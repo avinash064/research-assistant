@@ -1,0 +1,224 @@
+"""RIS V1 task dependency graph (seed for the Task Ledger).
+
+Derived from the master implementation prompt (sections 4-21) because the
+engineering blueprint documents were not available at P0 (see ADR-0001).
+Seeding is idempotent: tasks already in the ledger are never modified here;
+changes to existing tasks must go through ledger events.
+
+Conventions
+* ``profiles``: execution profiles a task applies to (A hybrid, B NVIDIA-first, C local).
+* ``Px.G``: phase gate; depends on the phase's mandatory all-profile tasks and the
+  previous gate. Profile-specific tasks are enforced by ``gate_status``.
+* ``required_evidence``: kinds the Task Ledger demands before PASSED.
+"""
+
+from __future__ import annotations
+
+ALL = ["A", "B", "C"]
+_tasks: list[dict] = []
+
+
+def T(task_id, title, *, deps=(), ev=("test",), w=2.0, profiles=ALL, mandatory=True, role="",
+      acceptance=(), watch=(), initial=None, desc=""):
+    t = {
+        "task_id": task_id, "phase_id": task_id.split(".")[0], "title": title, "description": desc,
+        "owner_role": role, "weight": w, "profiles": list(profiles), "mandatory": mandatory,
+        "depends_on": list(deps), "required_evidence": list(ev), "acceptance": list(acceptance),
+        "watch_paths": list(watch),
+    }
+    if initial:
+        t["initial_state"] = initial
+    _tasks.append(t)
+
+
+# --------------------------------------------------------------------------- P0
+T("P0.01", "Initialize engineering memory and Task Ledger (MTPA)", w=3, role="Memory and Task Progress Agent",
+  acceptance=["SQLite ledger with append-only events mirrored to events.jsonl",
+              "state machine rejects illegal transitions; PASSED requires fresh, hash-verified evidence",
+              "leases, expired-lease uncertainty, drift detection, projections, session protocols",
+              "unit tests pass"],
+  watch=["src/ris/memory/*", "src/ris/common/*", "tests/test_memory*.py"])
+T("P0.02", "Audit workspace and supplied blueprint", deps=["P0.01"], ev=["report"], w=1, role="System Architect",
+  acceptance=["inventory of supplied documents with hashes", "discrepancies recorded as ADR/issues"])
+T("P0.03", "Reconcile implementation with blueprint contracts and config", deps=["P0.02"], ev=["report", "approval"],
+  w=2, role="System Architect",
+  acceptance=["every blueprint contract mapped to a canonical model or an ADR", "human sign-off"],
+  desc="Blocked until RIS_Engineering_Blueprint_Illustrated.pdf and ris_blueprint/ are supplied.")
+T("P0.04", "Inspect hardware and runtime", deps=["P0.01"], ev=["environment"], w=1, role="Research Infrastructure Engineer",
+  acceptance=["CPU/GPU/MPS, memory, disk, OS, Python, tools and dependency versions captured without secrets"])
+T("P0.05", "Verify vendor repositories and licenses (vendor manifest)", deps=["P0.01"], ev=["report", "probe"], w=2,
+  role="System Architect",
+  acceptance=["manifest lists URL, pinned commit SHA, version/tag, SPDX license, selected modules, constraints, status",
+              "every entry verified against the live remote at probe time"])
+T("P0.06", "Probe Hugging Face daily, weekly and monthly paper APIs", deps=["P0.01"], ev=["probe"], w=2,
+  role="Research Infrastructure Engineer",
+  acceptance=["raw responses snapshotted by hash", "observed contract (fields, pagination, limits) documented"])
+T("P0.07", "Verify Google provider access (Gemini API / Vertex AI / ADK)", deps=["P0.01"], ev=["probe"], w=1,
+  profiles=["A"], role="Scientific Reasoning Engineer",
+  acceptance=["authenticated model list or minimal generation call succeeds within budget"])
+T("P0.08", "Verify NVIDIA provider access (API catalog / Nemotron / AI-Q)", deps=["P0.01"], ev=["probe"], w=1,
+  profiles=["A", "B"], role="Scientific Reasoning Engineer",
+  acceptance=["authenticated model list or minimal generation call succeeds within budget"])
+T("P0.09", "Establish frozen development and held-out corpora", deps=["P0.06"], ev=["report", "probe"], w=2,
+  role="Research Librarian",
+  acceptance=["5-paper dev subset and disjoint held-out set, arXiv IDs and versions verified against arXiv API",
+              "manifest frozen with content hashes"])
+T("P0.10", "Qualify document parser baseline on the dev corpus", deps=["P0.09"], ev=["test", "benchmark"], w=2,
+  role="Document Intelligence Engineer",
+  acceptance=["native PDF extraction runs on every dev paper with page locators",
+              "Docling availability/result recorded (pass or documented failure + fallback)"])
+T("P0.11", "Qualify Quarto sample book build", deps=["P0.01"], ev=["build"], w=1, role="Book Compiler Engineer",
+  acceptance=["pinned Quarto renders a sample book to HTML; PDF/EPUB status recorded"])
+T("P0.12", "Record ADRs and select initial provider profile", deps=["P0.02", "P0.04"], ev=["report"], w=1,
+  role="System Architect", acceptance=["ADRs for baseline, profile selection, layout, data placement"])
+T("P0.13", "Define canonical domain contracts v1 and export JSON Schemas", deps=["P0.01"], ev=["test"], w=2,
+  role="System Architect",
+  acceptance=["Paper, PaperVersion, Artifact, DiscoveryRecord, Evidence (REB v1) models with schema_version",
+              "JSON Schemas exported to contracts/ and validated by tests"],
+  watch=["src/ris/contracts/*", "contracts/*", "tests/test_contracts*.py"])
+T("P0.14", "Probe Gemini Notebook MCP server (tools/list)", deps=["P0.01"], ev=["probe"], w=1, profiles=["A"],
+  role="Research Infrastructure Engineer",
+  acceptance=["JSON-RPC tools/list over HTTPS with ADC token (notebook scope) and x-goog-user-project returns a tool list",
+              "tool catalogue snapshotted; token never persisted"])
+T("P0.15", "Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit", deps=["P0.05"], ev=["report"],
+  w=1, role="System Architect",
+  acceptance=["static audit (no execution) of architecture, configs, dependencies, hardware, license",
+              "integration decision as a bounded specialist under the durable controller"])
+
+# --------------------------------------------------------------------------- P1
+T("P1.01", "Content-addressed artifact store", deps=["P0.01", "P0.13"], w=2, role="Research Infrastructure Engineer",
+  acceptance=["sha256-addressed immutable blobs, atomic writes, verification, idempotent puts"],
+  watch=["src/ris/artifacts/*", "tests/test_artifacts*.py"])
+T("P1.02", "Paper identity resolution and versioning", deps=["P0.13"], w=2, role="Research Infrastructure Engineer",
+  acceptance=["arXiv new/old IDs, versions, DOIs, HF paper IDs normalize to one canonical paper key"],
+  watch=["src/ris/identity/*", "tests/test_identity*.py"])
+T("P1.03", "Durable job controller (jobs, leases, checkpoints, retries)", deps=["P0.01", "P0.13"], w=3,
+  role="Research Infrastructure Engineer",
+  acceptance=["idempotency keys, bounded retries with backoff, leases, explicit failure states, deadlines"],
+  watch=["src/ris/workflow/*", "tests/test_workflow*.py"])
+T("P1.04", "Hugging Face discovery adapter (daily/weekly/monthly)", deps=["P1.01", "P1.02", "P1.03", "P0.06"],
+  ev=["test", "probe"], w=2, role="Research Infrastructure Engineer")
+T("P1.05", "arXiv metadata, PDF and LaTeX source retrieval", deps=["P1.01", "P1.02", "P1.03"], ev=["test", "probe"],
+  w=3, role="Research Infrastructure Engineer", acceptance=["rate-limited, versioned, hashed, resumable"])
+T("P1.06", "OpenAlex historical backfill", deps=["P1.02", "P1.03"], ev=["test", "probe"], w=2, role="Research Historian")
+T("P1.07", "Deduplication of logical records", deps=["P1.04", "P1.05"], w=2, role="Research Infrastructure Engineer",
+  acceptance=["zero duplicate logical records after repeated ingestion"])
+T("P1.08", "Crash recovery and replay tests", deps=["P1.03", "P1.07"], w=2, role="Test and Evaluation Engineer",
+  acceptance=["kill mid-run, resume, identical final state; replay produces no duplicates"])
+T("P1.09", "Discovery coverage against captured snapshots (target 100%)", deps=["P1.04", "P1.08"], ev=["benchmark"],
+  w=2, role="Test and Evaluation Engineer")
+
+# --------------------------------------------------------------------------- P2
+T("P2.01", "Research Evidence Bus persistence and schema validation", deps=["P0.13", "P1.01"], w=3,
+  role="Document Intelligence Engineer")
+T("P2.02", "Native PDF text extraction with page locators", deps=["P2.01", "P1.05"], w=2, role="Document Intelligence Engineer")
+T("P2.03", "LaTeX source extraction (sections, equations, labels)", deps=["P2.01", "P1.05"], w=2,
+  role="Document Intelligence Engineer")
+T("P2.04", "Docling integration adapter", deps=["P2.01", "P0.10"], ev=["test", "benchmark"], w=2,
+  role="Document Intelligence Engineer")
+T("P2.05", "Nemotron Parse qualification", deps=["P2.04", "P0.08"], ev=["probe", "benchmark"], w=1, profiles=["A", "B"],
+  role="Document Intelligence Engineer")
+T("P2.06", "Human-reviewed extraction evaluation set", deps=["P0.09"], ev=["report", "approval"], w=2,
+  role="Test and Evaluation Engineer")
+T("P2.07", "Equation extraction accuracy (target >= 95%)", deps=["P2.03", "P2.04", "P2.06"], ev=["benchmark"], w=2,
+  role="Mathematical Analysis Agent")
+T("P2.08", "Benchmark table extraction accuracy (target >= 98%)", deps=["P2.04", "P2.06"], ev=["benchmark"], w=2,
+  role="Experimental Evidence Agent")
+T("P2.09", "Figure extraction with captions and locators", deps=["P2.04"], w=1, role="Document Intelligence Engineer")
+T("P2.10", "Source locator verification (target 100% valid)", deps=["P2.02", "P2.03"], ev=["benchmark"], w=2,
+  role="Scientific Reviewer")
+T("P2.11", "Parser fallback chain and failed-region queue", deps=["P2.02", "P2.04"], w=2, role="Document Intelligence Engineer")
+
+# --------------------------------------------------------------------------- P3
+T("P3.01", "Repository discovery and commit pinning", deps=["P1.01", "P1.03"], ev=["test", "probe"], w=2,
+  role="Repository Intelligence Engineer")
+T("P3.02", "Python AST symbol and line-range index", deps=["P3.01"], w=2, role="Repository Intelligence Engineer")
+T("P3.03", "Tree-sitter multi-language parsing", deps=["P3.01"], w=2, role="Repository Intelligence Engineer")
+T("P3.04", "Dependency graph and configuration extraction", deps=["P3.02"], w=1, role="Repository Intelligence Engineer")
+T("P3.05", "Lexical and semantic code retrieval", deps=["P3.02", "P3.03"], w=2, role="Code Analysis Agent")
+T("P3.06", "Paper-to-Code Alignment Engine", deps=["P3.05", "P2.01"], w=3, role="Code Analysis Agent")
+T("P3.07", "Alignment precision on labeled set (target >= 90%)", deps=["P3.06"], ev=["benchmark", "approval"], w=2,
+  role="Test and Evaluation Engineer")
+T("P3.08", "Approved sandboxed implementation tests", deps=["P3.06"], ev=["test", "approval"], w=1,
+  role="Security and Reliability Reviewer")
+
+# --------------------------------------------------------------------------- P4
+T("P4.01", "Hierarchical multi-label topic taxonomy", deps=["P2.01"], w=2, role="Taxonomy Agent")
+T("P4.02", "Scientific method representation and identity resolution", deps=["P2.01"], w=2, role="Knowledge Graph Engineer")
+T("P4.03", "Typed knowledge graph (NetworkX projection)", deps=["P4.02"], w=2, role="Knowledge Graph Engineer")
+T("P4.04", "PostgreSQL persistence", deps=["P4.03"], w=2, profiles=["A", "B"], role="Knowledge Graph Engineer")
+T("P4.05", "Lexical retrieval (SQLite FTS5)", deps=["P2.01"], w=2, role="Knowledge Graph Engineer")
+T("P4.06", "Embedding and reranking adapters", deps=["P4.05"], w=2, role="Knowledge Graph Engineer")
+T("P4.07", "Qdrant projection", deps=["P4.06"], w=1, profiles=["A"], mandatory=False, role="Knowledge Graph Engineer")
+T("P4.08", "Evidence retrieval recall@10 (target >= 90%)", deps=["P4.06"], ev=["benchmark", "approval"], w=2,
+  role="Test and Evaluation Engineer")
+T("P4.09", "Topic classification macro F1 (target >= 0.85)", deps=["P4.01"], ev=["benchmark", "approval"], w=2,
+  role="Test and Evaluation Engineer")
+T("P4.10", "Historical consolidation (lineage, contradictions, comparability)", deps=["P4.03", "P1.06"], w=3,
+  role="Knowledge Curator")
+
+# --------------------------------------------------------------------------- P5
+T("P5.01", "Reasoning provider interface, router, budgets, circuit breakers", deps=["P0.13"], w=3,
+  role="Scientific Reasoning Engineer")
+T("P5.02", "Gemini adapter", deps=["P5.01", "P0.07"], ev=["test", "probe"], w=2, profiles=["A"])
+T("P5.03", "Nemotron adapter", deps=["P5.01", "P0.08"], ev=["test", "probe"], w=2, profiles=["B"])
+T("P5.04", "Local quantized model adapter", deps=["P5.01"], ev=["test", "probe"], w=2, profiles=["C"])
+T("P5.05", "Google ADK bounded workflow integration", deps=["P5.02"], w=2, profiles=["A"])
+T("P5.06", "NVIDIA AI-Q bounded specialist integration", deps=["P5.01", "P0.15", "P0.08"], ev=["test", "probe"], w=2,
+  profiles=["A", "B"], mandatory=False)
+T("P5.07", "Structured generation with schema validation", deps=["P5.01"], w=2, role="Scientific Reasoning Engineer")
+T("P5.08", "Citation verification engine", deps=["P5.07", "P2.10"], ev=["test", "benchmark"], w=3, role="Scientific Reviewer")
+T("P5.09", "Plan A/B/C comparative evaluation", deps=["P5.08"], ev=["benchmark"], w=2, role="Test and Evaluation Engineer")
+T("P5.10", "Gemini Notebook MCP client adapter (bounded, approval-gated uploads)", deps=["P5.01", "P0.14"],
+  ev=["test", "probe"], w=2, profiles=["A"], role="Research Infrastructure Engineer")
+
+# --------------------------------------------------------------------------- P6
+T("P6.01", "Chapter claim manifest schema", deps=["P0.13"], w=2, role="Book Compiler Engineer")
+T("P6.02", "Book outline and prerequisite dependency graph", deps=["P6.01", "P4.03"], w=2, role="Technical Author")
+T("P6.03", "Shared theory consolidation", deps=["P6.02", "P4.10"], w=2, role="Knowledge Curator")
+T("P6.04", "Implementation walkthroughs and executable examples (100% passing)", deps=["P6.02", "P3.06"], w=3,
+  role="Code Analysis Agent")
+T("P6.05", "Mathematical and architecture diagrams", deps=["P6.02"], ev=["build"], w=1, role="Technical Author")
+T("P6.06", "Claim verification gate (>= 95% supported, 0 critical unsupported)", deps=["P6.01", "P5.08"],
+  ev=["benchmark", "approval"], w=3, role="Scientific Reviewer")
+T("P6.07", "Incremental chapter patch engine (anchors, base commit, stale rejection)", deps=["P6.01"], w=3,
+  role="Book Compiler Engineer")
+T("P6.08", "Quarto compilation (web, PDF, EPUB)", deps=["P0.11", "P6.02"], ev=["build"], w=2, role="Book Compiler Engineer")
+T("P6.09", "Versioned publication, human approval, last-good rollback", deps=["P6.08", "P6.07"], w=3,
+  role="Book Compiler Engineer")
+T("P6.10", "Qualification book on the 5-paper development subset", deps=["P6.03", "P6.04", "P6.06", "P6.09"],
+  ev=["build", "approval"], w=3, role="Editorial Agent")
+
+# --------------------------------------------------------------------------- P7
+T("P7.01", "Daily and weekly scheduling (durable)", deps=["P1.03", "P1.04"], w=2)
+T("P7.02", "MCP tool gateway", deps=["P5.01"], w=2)
+T("P7.03", "FastAPI backend", deps=["P4.05"], w=2)
+T("P7.04", "Research dashboard", deps=["P7.03"], w=2)
+T("P7.05", "Book review interface", deps=["P7.03", "P6.09"], w=2)
+T("P7.06", "Backups and restoration", deps=["P1.01"], w=2)
+T("P7.07", "Failure-injection tests", deps=["P1.08", "P6.09"], w=2)
+T("P7.08", "Operational replay (0 duplicate publications)", deps=["P7.07"], w=2)
+T("P7.09", "Security audit", deps=["P7.02", "P7.03"], ev=["report", "approval"], w=2, role="Security and Reliability Reviewer")
+T("P7.10", "Release qualification", deps=["P7.08", "P7.09"], ev=["qualification", "approval"], w=2)
+
+# --------------------------------------------------------------------------- P8 (deferred until V1 gates pass)
+for tid, title in [
+    ("P8.01", "Open Notebook integration"),
+    ("P8.02", "Gemini Notebook / NotebookLM synchronization of published editions"),
+    ("P8.03", "Research podcasts and audio overviews"),
+    ("P8.04", "Advanced graph learning"),
+    ("P8.05", "Neural Bellman-Ford experiments"),
+    ("P8.06", "Hypothesis generation (explicitly labelled as hypotheses)"),
+    ("P8.07", "Multiple research books"),
+]:
+    T(tid, title, ev=["test"], w=1, mandatory=False, initial="DEFERRED")
+
+# --------------------------------------------------------------------------- gates
+PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
+for i, ph in enumerate(PHASES):
+    members = [t["task_id"] for t in _tasks if t["phase_id"] == ph and t["mandatory"] and t["profiles"] == ALL]
+    deps = members + ([f"{PHASES[i - 1]}.G"] if i else [])
+    T(f"{ph}.G", f"{ph} qualification gate", deps=deps, ev=["qualification"], w=1, role="Implementation Supervisor",
+      acceptance=["every mandatory task applicable to the active profile is PASSED"])
+
+GRAPH = {"graph_id": "ris-v1-taskgraph-2026-12-13", "tasks": _tasks}

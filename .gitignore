@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Runtime data: artifact store, databases, downloaded corpora, tools (never committed)
+var/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# OS
+.DS_Store
+
+# Ledger runtime side files (the ledger itself IS committed)
+.agent/ledger/*.sqlite-wal
+.agent/ledger/*.sqlite-shm
+.agent/ledger/*.lock
+.agent/sessions/ACTIVE.json
