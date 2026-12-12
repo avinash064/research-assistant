@@ -196,6 +196,9 @@ class NotebookMCPClient:
 
 
 def _cli(argv: list[str]) -> int:
+    from ris.common.env import load_env
+
+    load_env(warn=False)  # headersHelper stdout must stay pure JSON
     cmd = argv[0] if argv else "tools"
     try:
         if cmd == "headers":

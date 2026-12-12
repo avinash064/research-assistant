@@ -65,6 +65,9 @@ def cmd_jobs(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> None:
+    from ris.common.env import load_env
+
+    load_env()
     p = argparse.ArgumentParser(prog="ris")
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("discover")
