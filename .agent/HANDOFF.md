@@ -2,30 +2,31 @@
 
 # Handoff
 
-Generated 2026-12-12 22:57 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
+Generated 2026-12-12 23:19 UTC. Phase **P0**, profile **Plan C**, verified 16.3% / implemented 17.4% (weighted).
 
-- Git: `main` @ `50b9f1adcb48`; dirty files: 3
+- Git: `main` @ `a7270a8bc60a`; dirty files: 14
+- Active session: `S-20261212T230205Z-74a3ee` (claude-code) — not yet ended
 - Last session `S-20261212T224908Z-1f8998` summary: GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env.
 - **Recorded next action:** Decide ADR-0003 (Plan B now has a working NVIDIA key); Quarto for P0.11; blueprint docs for P0.03; then P1.05 arXiv durable jobs.
 
 ## In flight (reconcile before resuming)
 
-- none
+- P0.03 VALIDATING — Reconcile implementation with blueprint contracts and config
 
 ## Next READY tasks
 
-- P0.11 — Qualify Quarto sample book build (needs evidence: build)
+- P0.16 — Expand frozen corpus to 30 papers and 5 repositories pinned at commits (needs evidence: report)
 - P1.05 — arXiv metadata, PDF and LaTeX source retrieval (needs evidence: test, probe)
+- P1.10 — Job controller conformance to blueprint 1.0 (fencing, attempts, states, outbox, retry defaults) (needs evidence: test)
 - P1.06 — OpenAlex historical backfill (needs evidence: test, probe)
+- P1.12 — Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI (needs evidence: test)
 - P2.01 — Research Evidence Bus persistence and schema validation (needs evidence: test)
 - P2.06 — Human-reviewed extraction evaluation set (needs evidence: report, approval)
-- P3.01 — Repository discovery and commit pinning (needs evidence: test, probe)
-- P5.01 — Reasoning provider interface, router, budgets, circuit breakers (needs evidence: test)
-- P6.01 — Chapter claim manifest schema (needs evidence: test)
+- P2.12 — Evidence contract conformance to blueprint 1.0 (needs evidence: test)
 
 ## Blocked
 
-- P0.03: blueprint documents not supplied (ADR-0001)
+- none
 
 ## Open failures
 

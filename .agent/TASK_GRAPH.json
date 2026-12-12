@@ -61,6 +61,34 @@
       "to": "P0.15"
     },
     {
+      "from": "P0.09",
+      "to": "P0.16"
+    },
+    {
+      "from": "P0.05",
+      "to": "P0.16"
+    },
+    {
+      "from": "P0.07",
+      "to": "P0.17"
+    },
+    {
+      "from": "P0.08",
+      "to": "P0.17"
+    },
+    {
+      "from": "P0.15",
+      "to": "P0.17"
+    },
+    {
+      "from": "P0.09",
+      "to": "P0.17"
+    },
+    {
+      "from": "P0.16",
+      "to": "P0.18"
+    },
+    {
       "from": "P0.01",
       "to": "P0.G"
     },
@@ -189,6 +217,22 @@
       "to": "P1.09"
     },
     {
+      "from": "P1.03",
+      "to": "P1.10"
+    },
+    {
+      "from": "P1.04",
+      "to": "P1.11"
+    },
+    {
+      "from": "P1.10",
+      "to": "P1.11"
+    },
+    {
+      "from": "P0.01",
+      "to": "P1.12"
+    },
+    {
       "from": "P1.01",
       "to": "P1.G"
     },
@@ -311,6 +355,10 @@
     {
       "from": "P2.04",
       "to": "P2.11"
+    },
+    {
+      "from": "P0.13",
+      "to": "P2.12"
     },
     {
       "from": "P2.01",
@@ -479,6 +527,14 @@
     {
       "from": "P1.06",
       "to": "P4.10"
+    },
+    {
+      "from": "P4.01",
+      "to": "P4.11"
+    },
+    {
+      "from": "P1.04",
+      "to": "P4.11"
     },
     {
       "from": "P4.01",
@@ -781,6 +837,10 @@
       "to": "P7.10"
     },
     {
+      "from": "P0.01",
+      "to": "P7.11"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -825,7 +885,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-12T22:57:48.604918Z",
+  "generated_utc": "2026-12-12T23:19:05.797925Z",
   "nodes": [
     {
       "acceptance": [
@@ -895,7 +955,7 @@
         "report",
         "approval"
       ],
-      "state": "BLOCKED",
+      "state": "VALIDATING",
       "task_id": "P0.03",
       "title": "Reconcile implementation with blueprint contracts and config",
       "weight": 2.0
@@ -1083,7 +1143,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P0.11",
       "title": "Qualify Quarto sample book build",
       "weight": 1.0
@@ -1181,6 +1241,86 @@
       "task_id": "P0.15",
       "title": "Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit",
       "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "30 curated transformer-detector papers incl. foundational, recent, difficult-PDF and missing-code cases",
+        "5 repositories pinned at commit SHA with license snapshot",
+        "dev/held-out split by paper family (not chunks); held-out never used for tuning"
+      ],
+      "depends_on": [
+        "P0.09",
+        "P0.05"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Curator",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "READY",
+      "task_id": "P0.16",
+      "title": "Expand frozen corpus to 30 papers and 5 repositories pinned at commits",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "same inputs and budgets; model ids, tokens, cost and latency logged",
+        "vendor code executed only with explicit approval and isolation; unsupported platforms recorded",
+        "smallest viable orchestration selected and recorded as an ADR"
+      ],
+      "depends_on": [
+        "P0.07",
+        "P0.08",
+        "P0.15",
+        "P0.09"
+      ],
+      "mandatory": true,
+      "owner_role": "System Architect",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "required_evidence": [
+        "benchmark",
+        "report",
+        "approval"
+      ],
+      "state": "READY",
+      "task_id": "P0.17",
+      "title": "Orchestration baseline: ADK Deep Search vs AI-Q vs deterministic runner on the 5-paper dev subset",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "human-checked against original sources; unresolved items excluded with coverage report",
+        "dev/held-out by paper family; second reviewer on a subset if available"
+      ],
+      "depends_on": [
+        "P0.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Human annotator",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P0.18",
+      "title": "Gold annotation set (100 claims, 100 code alignments, 100 equations/table cells, 50 queries, 100 topics)",
+      "weight": 3.0
     },
     {
       "acceptance": [
@@ -1430,6 +1570,85 @@
       "task_id": "P1.09",
       "title": "Discovery coverage against captured snapshots (target 100%)",
       "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "states incl. RETRY_WAIT, PARTIAL->REVIEW_REQUIRED, QUARANTINED; fencing token rejects stale workers",
+        "stage key = stage + input artifact hashes + config/model/schema version; job_attempts recorded",
+        "transactional outbox; kill-point tests after artifact write, after DB commit, before enqueue",
+        "3 attempts, 2s/8s backoff + jitter, Retry-After, defer beyond run window; no retry on auth/schema errors",
+        "breaker: 5 transient failures within 10 min, half-open probe after 15 min; auth opens until corrected",
+        "product SQLite databases in WAL mode with a single writer"
+      ],
+      "depends_on": [
+        "P1.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P1.10",
+      "title": "Job controller conformance to blueprint 1.0 (fencing, attempts, states, outbox, retry defaults)",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [
+        "golden fixture with duplicate versions, empty selection and 429; empty selection preserved, not failed",
+        "backfill yesterday and last three days; weekly replay",
+        "ris ingest --date/--week [--dry-run] and ris doctor --profile"
+      ],
+      "depends_on": [
+        "P1.04",
+        "P1.10"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.11",
+      "title": "Discovery replay fixtures, backfill and blueprint CLI (ris ingest, ris doctor)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "make test/lint/typecheck succeed",
+        "versioned migrations for product SQLite schemas",
+        "CI configuration runs without external credentials"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P1.12",
+      "title": "Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI",
+      "weight": 1.0
     },
     {
       "acceptance": [
@@ -1704,6 +1923,32 @@
       "state": "PENDING",
       "task_id": "P2.11",
       "title": "Parser fallback chain and failed-region queue",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "page bbox normalized to [0,1] with explicit top-left origin",
+        "LaTeX locator carries source archive hash",
+        "evidence trust level: primary, official impl, third-party impl, secondary analysis, generated hypothesis",
+        "result statuses incl. statically inspected and locally smoke-tested; schema version bumped"
+      ],
+      "depends_on": [
+        "P0.13"
+      ],
+      "mandatory": true,
+      "owner_role": "Evidence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P2.12",
+      "title": "Evidence contract conformance to blueprint 1.0",
       "weight": 2.0
     },
     {
@@ -2153,6 +2398,33 @@
       "task_id": "P4.10",
       "title": "Historical consolidation (lineage, contradictions, comparability)",
       "weight": 3.0
+    },
+    {
+      "acceptance": [
+        "stage 1: 0.45 relevance + 0.20 coverage gap + 0.15 HF popularity + 0.10 recency + 0.10 code",
+        "stage 2: 0.30 relevance + 0.20 novelty + 0.20 evidence quality + 0.15 implementation + 0.15 chapter gap",
+        "missing features flagged and renormalized; component values and ranking version logged",
+        "source rank stored separately from personalized rank"
+      ],
+      "depends_on": [
+        "P4.01",
+        "P1.04"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Curator",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.11",
+      "title": "Two-stage paper ranking with MMR diversity and exploration slot",
+      "weight": 2.0
     },
     {
       "acceptance": [
@@ -2896,6 +3168,31 @@
     },
     {
       "acceptance": [
+        "FastAPI app bound to 127.0.0.1; ledger opened read-only; every store opened mode=ro",
+        "no endpoint writes; documents served from a whitelist; path traversal rejected",
+        "secrets never present in API output; untrusted titles and links escaped in the client"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PASSED",
+      "task_id": "P7.11",
+      "title": "RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -3061,5 +3358,5 @@
       "weight": 1.0
     }
   ],
-  "task_graph_id": "ris-v1-taskgraph-2026-12-13"
+  "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

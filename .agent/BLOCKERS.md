@@ -2,10 +2,7 @@
 
 # Blockers
 
-## P0.03 — Reconcile implementation with blueprint contracts and config
-
-- Profiles: A, B, C
-- Reason: blueprint documents not supplied (ADR-0001)
+No BLOCKED tasks.
 
 ## Open blocker issues
 
