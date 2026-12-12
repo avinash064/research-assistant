@@ -1,0 +1,654 @@
+{
+  "documentation": [
+    {
+      "final_url": "https://adk.dev/",
+      "http_status": 200,
+      "reachable": true,
+      "title": "Google ADK documentation",
+      "url": "https://google.github.io/adk-docs/"
+    },
+    {
+      "final_url": "https://aistudio.google.com/docs",
+      "http_status": 200,
+      "reachable": true,
+      "title": "Gemini API documentation",
+      "url": "https://ai.google.dev/gemini-api/docs"
+    },
+    {
+      "final_url": "https://docs.cloud.google.com/gemini/platform/models",
+      "http_status": 200,
+      "reachable": true,
+      "title": "Vertex AI generative AI documentation",
+      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs"
+    },
+    {
+      "final_url": "https://docs.cloud.google.com/document-ai/docs",
+      "http_status": 200,
+      "reachable": true,
+      "title": "Google Document AI documentation",
+      "url": "https://cloud.google.com/document-ai/docs"
+    },
+    {
+      "final_url": "https://quarto.org/docs/books/",
+      "http_status": 200,
+      "reachable": true,
+      "title": "Quarto books documentation",
+      "url": "https://quarto.org/docs/books/"
+    },
+    {
+      "final_url": "https://docs.nvidia.com/nim/",
+      "http_status": 200,
+      "reachable": true,
+      "title": "NVIDIA NIM documentation",
+      "url": "https://docs.nvidia.com/nim/"
+    },
+    {
+      "final_url": "https://build.nvidia.com/",
+      "http_status": 200,
+      "reachable": true,
+      "title": "NVIDIA API catalog",
+      "url": "https://build.nvidia.com/"
+    }
+  ],
+  "generated_utc": "2026-12-12T21:52:51.811317Z",
+  "generator": "python -m ris.qualify.vendor_probe",
+  "note": "pinned_commit = default-branch HEAD at probe time; re-pin deliberately when integrating",
+  "repositories": [
+    {
+      "canonical": "google/adk-python",
+      "commit_date": "2026-12-12T15:31:05Z",
+      "constraints": "never the authoritative controller",
+      "default_branch": "main",
+      "description": "An open-source, code-first Python toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
+      "ecosystem": "google",
+      "latest_release": "v2.16.1",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "1ae8dd33ed91f2d3d3cd4cafbea8f98f16ff357e",
+      "profiles": [
+        "A"
+      ],
+      "pushed_at": "2026-12-12T15:31:12Z",
+      "requested": "google/adk-python",
+      "role": "bounded reasoning workflows under the durable controller",
+      "selected_modules": [
+        "google.adk.agents (LlmAgent, SequentialAgent)",
+        "google.adk.tools"
+      ],
+      "stars": 22630,
+      "status": "verified",
+      "url": "https://github.com/google/adk-python",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "google/adk-recipes",
+      "commit_date": "2026-12-11T00:13:35Z",
+      "constraints": "read-only reference",
+      "default_branch": "main",
+      "description": "A collection of agent recipes, reference patterns, and vertical plugins built with Agent Development Kit (ADK)",
+      "ecosystem": "google",
+      "latest_release": null,
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "c96d722070521c4cf66d0f3965d6b2e8fc56acde",
+      "profiles": [
+        "A"
+      ],
+      "pushed_at": "2026-12-11T00:13:38Z",
+      "requested": "google/adk-recipes",
+      "role": "reference patterns only",
+      "selected_modules": [],
+      "stars": 10788,
+      "status": "verified",
+      "url": "https://github.com/google/adk-recipes",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "googleapis/python-genai",
+      "commit_date": "2026-12-11T06:22:56Z",
+      "constraints": "budget-limited; structured output via response_schema",
+      "default_branch": "main",
+      "description": "Google Gen AI Python SDK provides an interface for developers to integrate Google's generative models into their Python applications.",
+      "ecosystem": "google",
+      "latest_release": "v3.9.0",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "ea7aaf659be334c2754b8faecf1836690e8cadfc",
+      "profiles": [
+        "A"
+      ],
+      "pushed_at": "2026-12-11T20:23:03Z",
+      "requested": "googleapis/python-genai",
+      "role": "Gemini API / Vertex AI client (Google Gen AI SDK)",
+      "selected_modules": [
+        "google.genai"
+      ],
+      "stars": 4144,
+      "status": "verified",
+      "url": "https://github.com/googleapis/python-genai",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA-AI-Blueprints/deep-researcher-agent",
+      "commit_date": "2026-10-09T19:49:55Z",
+      "constraints": "invoked as a bounded job; never owns workflow state",
+      "default_branch": "develop",
+      "description": "The NVIDIA Deep Researcher Agent Blueprint is an open reference example for building intelligent AI agents that connect to your enterprise data, reason using state-of-the-art models, and deliver trust",
+      "ecosystem": "nvidia",
+      "latest_release": "v2.2.1",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "951a1a1114e9818073ddbe2a5fdbfa824751f4d3",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "pushed_at": "2026-10-09T19:49:59Z",
+      "requested": "NVIDIA-AI-Blueprints/deep-researcher-agent",
+      "role": "AI-Q research assistant blueprint: optional bounded research specialist",
+      "selected_modules": [
+        "see P0.15 audit"
+      ],
+      "stars": 954,
+      "status": "verified",
+      "url": "https://github.com/NVIDIA-AI-Blueprints/deep-researcher-agent",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA-AI-Blueprints/rag",
+      "commit_date": "2026-11-23T12:15:51Z",
+      "constraints": "reference",
+      "default_branch": "main",
+      "description": "This NVIDIA RAG blueprint serves as a reference solution for a foundational Retrieval Augmented Generation (RAG) pipeline.",
+      "ecosystem": "nvidia",
+      "latest_release": "v2.6.2",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "7406dc7dedd6a2405d10a70b1fd401e0318e1495",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-11-23T12:28:28Z",
+      "requested": "NVIDIA-AI-Blueprints/rag",
+      "role": "reference RAG pipeline (ingestion/retrieval patterns)",
+      "selected_modules": [],
+      "stars": 822,
+      "status": "archived",
+      "url": "https://github.com/NVIDIA-AI-Blueprints/rag",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA/NeMo-Agent-Toolkit",
+      "commit_date": "2026-12-08T00:39:31Z",
+      "constraints": "bounded workflows only",
+      "default_branch": "develop",
+      "description": "The NVIDIA NeMo Agent toolkit is an open-source library for efficiently connecting and optimizing teams of AI agents.",
+      "ecosystem": "nvidia",
+      "latest_release": "v1.10.0",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "c4baaec16e4fafeead9ca2b37cb4cb552ebdba05",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-12-08T00:55:14Z",
+      "requested": "NVIDIA/NeMo-Agent-Toolkit",
+      "role": "agent/tool orchestration library for Plan B specialists",
+      "selected_modules": [
+        "nat workflow config",
+        "function/tool registration",
+        "profiling"
+      ],
+      "stars": 2725,
+      "status": "archived",
+      "url": "https://github.com/NVIDIA/NeMo-Agent-Toolkit",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA/NeMo-Fabric",
+      "commit_date": "2026-12-12T01:30:08Z",
+      "constraints": "candidate; see ADR-0003",
+      "default_branch": "main",
+      "description": "NVIDIA NeMo Fabric",
+      "ecosystem": "nvidia",
+      "latest_release": "v0.7.1",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "77b5c84a621b14b763fc625d47a150d3b60f7674",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-12-12T21:15:12Z",
+      "requested": "NVIDIA/NeMo-Fabric",
+      "role": "candidate successor: agent harness / custom agent execution via adapters",
+      "selected_modules": [],
+      "stars": 91,
+      "status": "verified",
+      "url": "https://github.com/NVIDIA/NeMo-Fabric",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA/NeMo-Relay",
+      "commit_date": "2026-12-11T13:55:58Z",
+      "constraints": "candidate; see ADR-0003",
+      "default_branch": "main",
+      "description": "Multi-language agent runtime and library for execution scope management, lifecycle events, and middleware on tool and LLM calls.",
+      "ecosystem": "nvidia",
+      "latest_release": "0.11.3",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "1e37b57a452b16df29048e69dab7f08ecea6f115",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-12-12T08:36:53Z",
+      "requested": "NVIDIA/NeMo-Relay",
+      "role": "candidate successor: agent observability, middleware, governance",
+      "selected_modules": [],
+      "stars": 285,
+      "status": "verified",
+      "url": "https://github.com/NVIDIA/NeMo-Relay",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA-NeMo/nemo-helix",
+      "commit_date": "2026-12-11T23:20:27Z",
+      "constraints": "candidate; see ADR-0003",
+      "default_branch": "main",
+      "description": "NeMo Helix: Make the agents you ship faster, more accurate, and safer.",
+      "ecosystem": "nvidia",
+      "latest_release": "0.11.1",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "5324cbaa2eff87eed2d10599bcff1434be9a8864",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-12-12T06:03:40Z",
+      "requested": "NVIDIA-NeMo/nemo-helix",
+      "role": "candidate successor: agent evaluation, optimization, hardening",
+      "selected_modules": [],
+      "stars": 168,
+      "status": "verified",
+      "url": "https://github.com/NVIDIA-NeMo/nemo-helix",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA/NeMo-Retriever",
+      "commit_date": "2026-12-10T02:52:39Z",
+      "constraints": "hosted or NIM; GPU required for self-hosting",
+      "default_branch": "main",
+      "description": "NeMo Retriever Library is a scalable, performance-oriented document content and metadata extraction microservice. NeMo Retriever Library uses specialized NVIDIA NIM microservices to find, contextualiz",
+      "ecosystem": "nvidia",
+      "latest_release": "26.8.2",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "6ed6631f78477ad31ffed6a75b680af22c4a7555",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-12-11T14:33:01Z",
+      "requested": "NVIDIA/NeMo-Retriever",
+      "role": "extraction/embedding/reranking microservices (Plan B retrieval)",
+      "selected_modules": [],
+      "stars": 3021,
+      "status": "verified",
+      "url": "https://github.com/NVIDIA/NeMo-Retriever",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA-AI-Blueprints/pdf-to-podcast",
+      "commit_date": "2026-06-26T07:45:37Z",
+      "constraints": "P8 only",
+      "default_branch": "main",
+      "description": "Transform PDFs into AI podcasts for engaging on-the-go audio content.",
+      "ecosystem": "nvidia",
+      "latest_release": "1.0.0",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "12fed50e907190aaafba182b26f750abb990b95a",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-10-14T10:32:08Z",
+      "requested": "NVIDIA-AI-Blueprints/pdf-to-podcast",
+      "role": "audio overview reference (P8)",
+      "selected_modules": [],
+      "stars": 890,
+      "status": "verified",
+      "url": "https://github.com/NVIDIA-AI-Blueprints/pdf-to-podcast",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "NVIDIA-NeMo/Nemotron",
+      "commit_date": "2026-12-11T14:11:48Z",
+      "constraints": "hosted inference in Plan B",
+      "default_branch": "main",
+      "description": "Developer Asset Hub for NVIDIA Nemotron — A one-stop resource for training recipes, usage cookbooks, datasets, and full end-to-end reference examples to build with Nemotron models",
+      "ecosystem": "nvidia",
+      "latest_release": "v0.2.0",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "7d366d8be421f07cf68046e2c17364d9b2a82af6",
+      "profiles": [
+        "B"
+      ],
+      "pushed_at": "2026-12-11T14:11:49Z",
+      "requested": "NVIDIA-NeMo/Nemotron",
+      "role": "Nemotron model family recipes and cards",
+      "selected_modules": [],
+      "stars": 2613,
+      "status": "verified",
+      "url": "https://github.com/NVIDIA-NeMo/Nemotron",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "lfnovo/open-notebook",
+      "commit_date": "2026-12-12T14:55:17Z",
+      "constraints": "P8 only",
+      "default_branch": "main",
+      "description": "An Open Source implementation of Notebook LM with more flexibility and features",
+      "ecosystem": "oss",
+      "latest_release": "v1.16.0",
+      "license_name": "MIT License",
+      "license_spdx": "MIT",
+      "pinned_commit": "214788ab66734d9e17d30a3a6c851472eaf0b382",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "pushed_at": "2026-12-12T14:55:17Z",
+      "requested": "lfnovo/open-notebook",
+      "role": "NotebookLM-style research workspace (P8.01)",
+      "selected_modules": [],
+      "stars": 42793,
+      "status": "verified",
+      "url": "https://github.com/lfnovo/open-notebook",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "Future-House/paper-qa",
+      "commit_date": "2026-10-26T01:56:13Z",
+      "constraints": "reference",
+      "default_branch": "main",
+      "description": "High accuracy RAG for answering questions from scientific documents with citations",
+      "ecosystem": "oss",
+      "latest_release": "v2026.08.12",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "c692d0dfeac4a0296599f7fe21a253a58b7ac12a",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-11-30T12:39:33Z",
+      "requested": "Future-House/paper-qa",
+      "role": "citation-grounded QA reference design",
+      "selected_modules": [],
+      "stars": 9770,
+      "status": "verified",
+      "url": "https://github.com/Future-House/paper-qa",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "stanford-oval/storm",
+      "commit_date": "2025-09-30T18:07:17Z",
+      "constraints": "reference",
+      "default_branch": "main",
+      "description": "An LLM-powered knowledge curation system that researches a topic and generates a full-length report with citations.",
+      "ecosystem": "oss",
+      "latest_release": "v1.1.0",
+      "license_name": "MIT License",
+      "license_spdx": "MIT",
+      "pinned_commit": "fb951af7744dab086e34962e9bc6fe878e145f83",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2025-09-30T18:07:21Z",
+      "requested": "stanford-oval/storm",
+      "role": "outline-driven long-form synthesis reference",
+      "selected_modules": [],
+      "stars": 32049,
+      "status": "verified",
+      "url": "https://github.com/stanford-oval/storm",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "docling-project/docling",
+      "commit_date": "2026-12-12T03:27:58Z",
+      "constraints": "must not alter shared-venv packages; see P0.10",
+      "default_branch": "main",
+      "description": "Get your documents ready for gen AI",
+      "ecosystem": "oss",
+      "latest_release": "v2.158.0",
+      "license_name": "MIT License",
+      "license_spdx": "MIT",
+      "pinned_commit": "8020a63ab69d73335a8f2d50ff5a58f24eca3fb4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-12-12T03:27:59Z",
+      "requested": "docling-project/docling",
+      "role": "document conversion (PDF layout, tables, equations)",
+      "selected_modules": [
+        "docling.document_converter"
+      ],
+      "stars": 71885,
+      "status": "verified",
+      "url": "https://github.com/docling-project/docling",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "opendatalab/MinerU",
+      "commit_date": "2026-12-12T09:02:00Z",
+      "constraints": "AGPL-3.0 check",
+      "default_branch": "master",
+      "description": "Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.",
+      "ecosystem": "oss",
+      "latest_release": "mineru-4.4.5-released",
+      "license_name": "Other",
+      "license_spdx": "NOASSERTION",
+      "pinned_commit": "c5a9bf07cb160be4a4fec6f8fc772736f6e3ed01",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-12-12T21:21:06Z",
+      "requested": "opendatalab/MinerU",
+      "role": "alternative PDF extraction (fallback candidate)",
+      "selected_modules": [],
+      "stars": 85121,
+      "status": "verified",
+      "url": "https://github.com/opendatalab/MinerU",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "grobidOrg/grobid",
+      "commit_date": "2026-12-12T21:34:36Z",
+      "constraints": "Java service; optional",
+      "default_branch": "master",
+      "description": "A machine learning software for extracting information from scholarly documents",
+      "ecosystem": "oss",
+      "latest_release": "0.9.1",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "23b71ba2cfda36fe6c11f7247bcd1c2967295eae",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-12-12T21:34:39Z",
+      "requested": "grobidOrg/grobid",
+      "role": "bibliographic/reference extraction service",
+      "selected_modules": [],
+      "stars": 5261,
+      "status": "verified",
+      "url": "https://github.com/grobidOrg/grobid",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "tree-sitter/tree-sitter",
+      "commit_date": "2026-12-12T19:28:46Z",
+      "constraints": "P3",
+      "default_branch": "master",
+      "description": "An incremental parsing system for programming tools",
+      "ecosystem": "oss",
+      "latest_release": "v0.27.2",
+      "license_name": "MIT License",
+      "license_spdx": "MIT",
+      "pinned_commit": "e7d9f6d4d227e0fbb7950bfa47f2922e1c639183",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-12-12T19:28:47Z",
+      "requested": "tree-sitter/tree-sitter",
+      "role": "multi-language parsing for repository intelligence",
+      "selected_modules": [
+        "py-tree-sitter bindings"
+      ],
+      "stars": 27816,
+      "status": "verified",
+      "url": "https://github.com/tree-sitter/tree-sitter",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "qdrant/qdrant",
+      "commit_date": "2026-12-07T13:43:18Z",
+      "constraints": "projection only; not system of record",
+      "default_branch": "master",
+      "description": "Qdrant - High-performance, massive-scale Vector Database and Vector Search Engine for the next generation of AI. Also available in the cloud https://cloud.qdrant.io/",
+      "ecosystem": "oss",
+      "latest_release": "v1.20.3",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "9195906acdca6701c8cff9e348e3779ba7be4a9e",
+      "profiles": [
+        "A"
+      ],
+      "pushed_at": "2026-12-12T17:12:53Z",
+      "requested": "qdrant/qdrant",
+      "role": "optional vector projection",
+      "selected_modules": [],
+      "stars": 36012,
+      "status": "verified",
+      "url": "https://github.com/qdrant/qdrant",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "modelcontextprotocol/python-sdk",
+      "commit_date": "2026-12-12T11:10:46Z",
+      "constraints": "P7.02",
+      "default_branch": "main",
+      "description": "The official Python SDK for Model Context Protocol servers and clients",
+      "ecosystem": "oss",
+      "latest_release": "v2.3.0",
+      "license_name": "MIT License",
+      "license_spdx": "MIT",
+      "pinned_commit": "51a5962b1e246802a2cca54e8fdf81799c2a30fb",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-12-12T11:10:49Z",
+      "requested": "modelcontextprotocol/python-sdk",
+      "role": "MCP tool gateway and MCP clients",
+      "selected_modules": [
+        "mcp.server.fastmcp",
+        "mcp.client"
+      ],
+      "stars": 25136,
+      "status": "verified",
+      "url": "https://github.com/modelcontextprotocol/python-sdk",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "jupyter-book/jupyter-book",
+      "commit_date": "2026-11-25T15:18:15Z",
+      "constraints": "fallback to Quarto",
+      "default_branch": "main",
+      "description": "Create beautiful, publication-quality books and documents from computational content.",
+      "ecosystem": "oss",
+      "latest_release": "v2.2.0",
+      "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+      "license_spdx": "BSD-3-Clause",
+      "pinned_commit": "580c5fcc20293d72d11b1db04e1771f5a4664e18",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-11-25T15:18:20Z",
+      "requested": "jupyter-book/jupyter-book",
+      "role": "alternative publishing backend",
+      "selected_modules": [],
+      "stars": 4299,
+      "status": "verified",
+      "url": "https://github.com/jupyter-book/jupyter-book",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "quarto-dev/quarto-cli",
+      "commit_date": "2026-12-11T15:44:21Z",
+      "constraints": "pinned binary",
+      "default_branch": "main",
+      "description": "Open-source scientific and technical publishing system built on Pandoc.",
+      "ecosystem": "oss",
+      "latest_release": "v1.11.9",
+      "license_name": "Other",
+      "license_spdx": "NOASSERTION",
+      "pinned_commit": "3884a5a2af5e4e485c86ae6536ea93ac3cd06246",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-12-11T16:48:23Z",
+      "requested": "quarto-dev/quarto-cli",
+      "role": "canonical book publishing backend",
+      "selected_modules": [
+        "quarto render (book project)"
+      ],
+      "stars": 6268,
+      "status": "verified",
+      "url": "https://github.com/quarto-dev/quarto-cli",
+      "validation_status": "metadata-verified; not integrated"
+    },
+    {
+      "canonical": "huggingface/huggingface_hub",
+      "commit_date": "2026-12-11T13:32:22Z",
+      "constraints": "already in shared venv (0.36.2); daily papers via REST (P0.06)",
+      "default_branch": "main",
+      "description": "The official CLI and Python client for the Hugging Face Hub.",
+      "ecosystem": "oss",
+      "latest_release": "v2.7.0",
+      "license_name": "Apache License 2.0",
+      "license_spdx": "Apache-2.0",
+      "pinned_commit": "05091b94e5b750494703d5cbc28b4fe87b6b4462",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "pushed_at": "2026-12-12T03:01:32Z",
+      "requested": "huggingface/huggingface_hub",
+      "role": "HF Hub client",
+      "selected_modules": [
+        "huggingface_hub.HfApi"
+      ],
+      "stars": 4128,
+      "status": "verified",
+      "url": "https://github.com/huggingface/huggingface_hub",
+      "validation_status": "metadata-verified; not integrated"
+    }
+  ]
+}
