@@ -52,7 +52,9 @@ def cmd_discover(args) -> int:
                "coverage": f"{covered}/{len(snapshot_ids)}",
                "duplicate_logical_records": dstore.duplicate_logical_records()}
     print(json.dumps(summary, indent=2, default=str))
-    ok = job["state"] == "SUCCEEDED" and covered == len(snapshot_ids) and summary["duplicate_logical_records"] == 0
+    # An empty snapshot is never a pass: coverage over zero ids is vacuous.
+    ok = (job["state"] == "SUCCEEDED" and len(snaps) > 0 and covered == len(snapshot_ids)
+          and summary["duplicate_logical_records"] == 0)
     return 0 if ok else 1
 
 

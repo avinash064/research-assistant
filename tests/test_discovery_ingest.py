@@ -84,3 +84,13 @@ def test_crash_mid_listing_resumes_from_next_page(stack, tmp_path):
     assert ctl.job(jid)["state"] == JobState.SUCCEEDED
     assert fake.requests == [0, 1, 2, 2]          # pages 0-1 were not re-fetched after recovery
     assert len(dstore.records()) == 250 and dstore.duplicate_logical_records() == 0
+
+
+def test_rerun_records_its_own_snapshot_observations(stack):
+    ctl, _, dstore = stack(FakeHF(fake_listing(30)))
+    a = ctl.submit("hf_listing", {"kind": "daily", "period": "2026-12-10"})
+    b = ctl.submit("hf_listing", {"kind": "daily", "period": "2026-12-10"}, idempotency_key="rerun")
+    ctl.run_until_idle()
+    rows = dstore.db.execute("SELECT job_id, sha256 FROM listing_snapshots ORDER BY job_id").fetchall()
+    assert {r["job_id"] for r in rows} == {a, b}          # each job's observation is kept
+    assert len({r["sha256"] for r in rows}) == 1          # identical bytes -> one CAS blob

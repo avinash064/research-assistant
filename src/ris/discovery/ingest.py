@@ -36,8 +36,8 @@ CREATE TABLE IF NOT EXISTS discovery_records (
     PRIMARY KEY (source, period, paper_key));
 CREATE TABLE IF NOT EXISTS listing_snapshots (
     source TEXT NOT NULL, period TEXT NOT NULL, page INTEGER NOT NULL, sha256 TEXT NOT NULL,
-    items INTEGER NOT NULL, observed_utc TEXT NOT NULL, job_id TEXT,
-    PRIMARY KEY (source, period, page, sha256));
+    items INTEGER NOT NULL, observed_utc TEXT NOT NULL, job_id TEXT NOT NULL,
+    PRIMARY KEY (job_id, page));  -- one row per observation; identical bytes across jobs share the CAS blob
 CREATE TABLE IF NOT EXISTS rejected_items (
     source TEXT NOT NULL, period TEXT NOT NULL, raw_id TEXT NOT NULL, reason TEXT NOT NULL,
     snapshot_sha256 TEXT NOT NULL, PRIMARY KEY (source, period, raw_id));
@@ -71,7 +71,7 @@ class DiscoveryStore:
             raise
 
     def record_snapshot(self, source: str, period: str, page: int, sha: str, items: int, job_id: str | None) -> None:
-        self.db.execute("INSERT OR IGNORE INTO listing_snapshots VALUES (?,?,?,?,?,?,?)",
+        self.db.execute("INSERT OR REPLACE INTO listing_snapshots VALUES (?,?,?,?,?,?,?)",
                         (source, period, page, sha, items, utc_now(), job_id))
 
     def reject(self, source: str, period: str, raw_id: str, reason: str, sha: str) -> None:
