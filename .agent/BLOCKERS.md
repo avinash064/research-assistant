@@ -20,7 +20,7 @@
 ## P0.14 — Probe Gemini Notebook MCP server (tools/list)
 
 - Profiles: A
-- Reason: User is installing gcloud. Then: gcloud auth login; pick PROJECT_ID; gcloud services enable notebook.googleapis.com --project=ID; gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook (personal account that has opened notebook.google.com); echo RIS_NOTEBOOK_PROJECT=ID > config/local/notebook.env; python -m ris.qualify.notebook_probe
+- Reason: Default gcloud ADC client refused notebook scope. User: create Desktop OAuth client in primal-asset-452406-q7 (Auth Platform: External/Testing, self as test user, add notebook scope), save JSON to config/local/notebook-oauth-client.json; then gcloud auth application-default login --client-id-file=config/local/notebook-oauth-client.json --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook; gcloud auth application-default set-quota-project primal-asset-452406-q7; python -m ris.qualify.notebook_probe
 
 ## Open blocker issues
 

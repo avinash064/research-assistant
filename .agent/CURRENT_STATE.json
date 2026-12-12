@@ -28,7 +28,7 @@
       "task_id": "P0.08"
     },
     {
-      "reason": "User is installing gcloud. Then: gcloud auth login; pick PROJECT_ID; gcloud services enable notebook.googleapis.com --project=ID; gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook (personal account that has opened notebook.google.com); echo RIS_NOTEBOOK_PROJECT=ID > config/local/notebook.env; python -m ris.qualify.notebook_probe",
+      "reason": "Default gcloud ADC client refused notebook scope. User: create Desktop OAuth client in primal-asset-452406-q7 (Auth Platform: External/Testing, self as test user, add notebook scope), save JSON to config/local/notebook-oauth-client.json; then gcloud auth application-default login --client-id-file=config/local/notebook-oauth-client.json --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook; gcloud auth application-default set-quota-project primal-asset-452406-q7; python -m ris.qualify.notebook_probe",
       "task_id": "P0.14"
     }
   ],
@@ -103,27 +103,25 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:30:43.991523Z",
+  "generated_utc": "2026-12-12T22:35:15.349845Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "95c906831a0c5bb569aa9f038601279732fb285c",
+    "commit": "170422eab3e8a6326add8eab85350dd7318d1f98",
     "dirty": true,
     "modified": [
-      "agent/CURRENT_STATE.json",
+      "agent/BLOCKERS.md",
+      ".agent/CURRENT_STATE.json",
+      ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
-      ".agent/MEMORY.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      ".mcp.json"
+      ".gitignore",
+      "docs/adr/ADR-0004-gemini-notebook-mcp-workspace.md",
+      "src/ris/providers/gemini_notebook.py"
     ],
-    "untracked": [
-      ".agent/sessions/S-20261212T222051Z-bdabca.json",
-      ".claude/skills/PROVENANCE.json",
-      ".claude/skills/gemini-api-dev/SKILL.md",
-      ".claude/skills/gemini-api-dev/references/migration.md"
-    ]
+    "untracked": []
   },
   "in_flight": [],
   "last_session": {
@@ -140,7 +138,7 @@
     "status": "ended",
     "summary": "Wired user .env: bare HF token normalized to HF_TOKEN=, mode 600; RIS auto-loads .env (no override, redacted); HF token verified (whoami-v2, fineGrained). Found and fixed latent NVIDIA probe false-pass (public /v1/models accepts bogus keys -> now INCONCLUSIVE exit 4; 1-token validation opt-in). Comment-only .env values treated as empty. Added .env.example. P0.01 re-validated twice after common/ changes. 82 tests pass."
   },
-  "ledger_event_seq": 291,
+  "ledger_event_seq": 296,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",
@@ -154,7 +152,7 @@
     "P7.06"
   ],
   "open_failures": [
-    "F-cea101c6"
+    "F-54dd89a9"
   ],
   "open_issues": [
     "I-21f38ca3",

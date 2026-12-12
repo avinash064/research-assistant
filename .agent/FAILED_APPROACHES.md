@@ -14,7 +14,7 @@ Do not repeat an approach listed here without addressing its recorded root cause
 - Fallback: split argv on literal -- before argparse
 - Regression test: tests/test_memory_cli.py::test_evidence_run_splits_command_after_double_dash
 
-## F-cea101c6 [blocked] Gemini Notebook MCP probe cannot run: gcloud not installed
+## F-cea101c6 [resolved] Gemini Notebook MCP probe cannot run: gcloud not installed
 
 - Task: P0.14; categories: dependency, provider
 - Reproduce: python -m ris.qualify.notebook_probe
@@ -23,6 +23,7 @@ Do not repeat an approach listed here without addressing its recorded root cause
 - Root-cause hypothesis: prerequisite not installed; user chose to install gcloud themselves
 - Fallback: Plan C continues without Notebook; adapter + config ready
 - Regression test: tests/test_gemini_notebook.py
+- Attempted: brew install --cask gcloud-cli (595.0.0); gcloud auth login OK; project primal-asset-452406-q7 chosen; notebook.googleapis.com enabled
 
 ## F-8bb3e578 [resolved] RF-DETR id resolution ambiguous under prefix rule
 
@@ -53,4 +54,17 @@ Do not repeat an approach listed here without addressing its recorded root cause
 - Root-cause hypothesis: catalog listing is unauthenticated
 - Fallback: listing-only result is INCONCLUSIVE (exit 4); validation requires opt-in 1-token completion (--allow-min-spend, needs approval)
 - Regression test: provider_probe nvidia exits 4 without --allow-min-spend
+
+## F-54dd89a9 [blocked] Google blocks notebook scope for gcloud default ADC client
+
+- Task: P0.14; categories: provider
+- Reproduce: gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook (personal account)
+- Expected: consent screen granting cloud-platform + notebook scopes; ADC file written
+- Actual: browser page: Google blocked access; ADC file not written; gcloud waited on localhost:8085 until stopped
+- Root-cause hypothesis: Default gcloud ADC OAuth client is not permitted non-Cloud scopes (Google ADC troubleshooting: use own client via --client-id-file)
+- Fallback: Own Desktop OAuth client in project (External/Testing, user as test user, notebook scope in Data Access) + --client-id-file; refresh tokens expire after 7 days in Testing
+
+```text
+This app tried to access some sensitive info in your Google Account. To keep your account safe, Google blocked this access.
+```
 

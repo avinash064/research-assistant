@@ -16,6 +16,7 @@ var/
 *.pem
 *.key
 credentials*.json
+client_secret*.json
 
 # OS
 .DS_Store

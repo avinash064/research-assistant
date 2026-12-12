@@ -1,6 +1,6 @@
 # ADR-0004: Gemini Notebook (NotebookLM) remote MCP as the Plan A research workspace
 
-- Status: Accepted (user-directed, 2026-12-13); connectivity pending (P0.14 BLOCKED on prerequisites)
+- Status: Accepted (user-directed, 2026-12-13); connectivity pending (P0.14 BLOCKED: default ADC client refused, see below)
 - Tasks: P0.14 (probe), P5.10 (adapter qualification), P8.02 (edition synchronisation, deferred)
 
 ## Context
@@ -43,9 +43,37 @@ the vendor audit and places "Official NotebookLM synchronization where supported
 6. Verify: `python -m ris.qualify.notebook_probe`. Then restart Claude Code in this folder and approve the
    project MCP server.
 
+Progress (2026-12-13): steps 1–3 and 5 done (gcloud 595.0.0; project `primal-asset-452406-q7`; API enabled).
+Step 4 failed: Google refused the default gcloud ADC client the notebook scope with "This app tried to access some
+sensitive info in your Google Account. To keep your account safe, Google blocked this access." The Notebook docs
+do not cover this. Google's ADC troubleshooting guide says the default client does not support scopes outside
+Google Cloud and recommends an own OAuth client, which the Notebook auth page also documents:
+
+4a. In the project's Google Auth Platform: Branding (app name, support email), Audience = External with publishing
+    status Testing and the personal account added as a test user, Data Access = add
+    `https://www.googleapis.com/auth/notebook`.
+4b. Clients → Create client → Desktop app → download JSON to `config/local/notebook-oauth-client.json`
+    (gitignored; `client_secret*.json` is also ignored).
+4c. `gcloud auth application-default login --client-id-file=config/local/notebook-oauth-client.json
+    --scopes="https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook"`, then
+    `gcloud auth application-default set-quota-project $PROJECT_ID` (with `--client-id-file` gcloud does not write
+    a quota project; RIS also sends `x-goog-user-project`).
+
+Caveat: Google issues refresh tokens that expire after 7 days to External apps in Testing status, so step 4c must
+be repeated weekly unless the app is published (verification may then be required for the scope).
+
 ## Consequences
 
 - Without the prerequisites the probe exits 3 (`gcloud_missing`, `no_project`, `adc_missing`, `scope_missing`,
   `api_not_enabled`), the task stays BLOCKED, and nothing else in Plan C is affected.
 - The `headersHelper` command contains this machine's absolute venv path. On another machine, regenerate
   `.mcp.json`.
+
+## Alternative considered: NotebookLM Enterprise API ("Gemini Notebook for business")
+
+Read on 2026-12-13 (docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks). It is a
+separate Preview REST API (`https://ENDPOINT_LOCATION-discoveryengine.googleapis.com/v1alpha/projects/PROJECT_NUMBER/
+locations/LOCATION/notebooks...`). It covers notebook CRUD, sharing, sources (`sources:batchCreate`,
+`sources:uploadFile`) and audio overviews. It requires a paid or trial Gemini Notebook for business licence and a
+Cloud Identity or Workspace identity, and it documents no query or chat method. Not adopted: the user's account is
+personal and RIS needs no notebook management beyond the MCP tools. Revisit if the user obtains a business licence.

@@ -93,7 +93,9 @@ def mint_access_token() -> str:
         raise NotebookUnavailable(
             "adc_missing",
             "ADC token unavailable; run: gcloud auth application-default login "
-            f"--scopes=https://www.googleapis.com/auth/cloud-platform,{NOTEBOOK_SCOPE}",
+            f"--scopes=https://www.googleapis.com/auth/cloud-platform,{NOTEBOOK_SCOPE} "
+            "(if Google blocks gcloud's default client, add "
+            "--client-id-file=config/local/notebook-oauth-client.json; see ADR-0004)",
         )
     return token
 
