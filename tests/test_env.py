@@ -40,3 +40,8 @@ def test_world_readable_env_warns(tmp_path, capsys):
         assert "chmod 600" in capsys.readouterr().err
     finally:
         os.environ.pop("RIS_TEST_X", None)
+
+
+def test_comment_only_value_is_empty():
+    values, _ = parse_env("GEMINI_API_KEY=   # unblocks P0.07\nNVIDIA_API_KEY=#x\n")
+    assert values == {"GEMINI_API_KEY": "", "NVIDIA_API_KEY": ""}

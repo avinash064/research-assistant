@@ -44,3 +44,13 @@ Do not repeat an approach listed here without addressing its recorded root cause
 - Fallback: PK (job_id,page) per observation; empty snapshot fails coverage
 - Regression test: tests/test_discovery_ingest.py::test_rerun_records_its_own_snapshot_observations
 
+## F-e8b486cc [resolved] NVIDIA probe would false-pass: /v1/models is public and accepts bogus keys
+
+- Task: P0.08; categories: provider, workflow_consistency
+- Reproduce: curl -H 'Authorization: Bearer <REDACTED>' https://integrate.api.nvidia.com/v1/models
+- Expected: 401/403 for an invalid key
+- Actual: HTTP 200 with no key and with a bogus key
+- Root-cause hypothesis: catalog listing is unauthenticated
+- Fallback: listing-only result is INCONCLUSIVE (exit 4); validation requires opt-in 1-token completion (--allow-min-spend, needs approval)
+- Regression test: provider_probe nvidia exits 4 without --allow-min-spend
+

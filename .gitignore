@@ -28,3 +28,4 @@ credentials*.json
 
 # Machine-local configuration (project ids, etc.)
 config/local/
+!.env.example

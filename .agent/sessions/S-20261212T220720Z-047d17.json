@@ -1,0 +1,50 @@
+{
+  "plan": "Wire user-supplied .env (HF token) into RIS: normalize .env to KEY=VALUE, owner-only perms, automatic .env loading, zero-cost HF token validation; re-validate any drifted tasks; then continue P1.05 if time permits",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P0.03",
+      "P0.07",
+      "P0.08",
+      "P0.14"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "e2fd3b751ca6e1fc7b9dab4cad226985929118af",
+      "dirty": true,
+      "modified": [
+        "agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": []
+    },
+    "integrity": {
+      "events": 270,
+      "evidence": 27,
+      "ok": true,
+      "problems": []
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P0.11",
+      "P1.05",
+      "P1.06",
+      "P2.01",
+      "P2.06",
+      "P3.01",
+      "P5.01",
+      "P6.01"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [],
+    "review_required": [],
+    "session_id": "S-20261212T220720Z-047d17"
+  }
+}

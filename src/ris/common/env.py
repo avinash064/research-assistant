@@ -33,6 +33,8 @@ def parse_env(text: str) -> tuple[dict[str, str], list[int]]:
         value = m.group(2).strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
             value = value[1:-1]
+        elif value.startswith("#"):
+            value = ""  # `KEY=   # comment` means an empty value, never the comment text
         else:
             value = re.sub(r"\s+#.*$", "", value)  # trailing comment on unquoted values
         values[m.group(1)] = value
