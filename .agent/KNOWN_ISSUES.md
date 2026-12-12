@@ -6,9 +6,14 @@
 
 - **I-bd8dba0e** [open] (project) Plan B lists NeMo Agent Toolkit, which reached end of life. ADR-0003 proposed; needs human approval
 
+## tech_debt
+
+- **I-edf53d1d** [open] (P1.08) Workflow DB and ingest DB can diverge if one is lost. A SUCCEEDED hf_listing job is not re-run by idempotent submit even if its ingest rows are gone. Add a startup reconciliation (job result vs snapshot rows) in P1.08, or co-locate stores. Stale dev file var/workflow.sqlite left in place (removal needs the user).
+
 ## risk
 
 - **I-6f7243d3** [open] (P5.06) AI-Q v2.2.1 pins nvidia-nat==1.8.0 (end-of-life toolkit). supply-chain risk; integrate only via its MCP server; re-audit on next AI-Q release
+- **I-0863b399** [open] (P2.07) Docling found 0 formula items in RF-DETR (2511.09554v2). Manual inspection needed; may be inline-only math or a detection miss. Do not infer accuracy from counts.
 
 ## blocker
 

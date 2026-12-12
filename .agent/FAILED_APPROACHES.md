@@ -24,3 +24,23 @@ Do not repeat an approach listed here without addressing its recorded root cause
 - Fallback: Plan C continues without Notebook; adapter + config ready
 - Regression test: tests/test_gemini_notebook.py
 
+## F-8bb3e578 [resolved] RF-DETR id resolution ambiguous under prefix rule
+
+- Task: P0.09; categories: data_quality
+- Reproduce: python -m ris.qualify.corpus
+- Expected: one RF-DETR method paper resolved
+- Actual: 3 titles start with RF-DETR (2511.09554 method paper; 2509.02599 and 2504.13099 application papers); entry excluded
+- Root-cause hypothesis: prefix 'RF-DETR' also matches application papers
+- Fallback: match the full method-defining title; still verified live, still refuses ambiguity
+- Regression test: corpus probe exit 0 with exactly one RF-DETR match
+
+## F-cbf39cf7 [resolved] Idempotency re-run reported vacuous coverage 0/0 as success
+
+- Task: P1.04; categories: data_quality, workflow_consistency
+- Reproduce: ris discover hf --kind weekly --period 2026-W49 --rerun
+- Expected: re-run observes 398 snapshot ids, coverage 398/398
+- Actual: coverage 0/0, exit 0
+- Root-cause hypothesis: listing_snapshots PK (source,period,page,sha256) + INSERT OR IGNORE kept first job's row; query filtered by new job_id
+- Fallback: PK (job_id,page) per observation; empty snapshot fails coverage
+- Regression test: tests/test_discovery_ingest.py::test_rerun_records_its_own_snapshot_observations
+

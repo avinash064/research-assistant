@@ -825,7 +825,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-12T21:57:04.928982Z",
+  "generated_utc": "2026-12-12T22:05:24.601896Z",
   "nodes": [
     {
       "acceptance": [
@@ -1035,7 +1035,7 @@
         "report",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P0.09",
       "title": "Establish frozen development and held-out corpora",
       "weight": 2.0
@@ -1060,7 +1060,7 @@
         "test",
         "benchmark"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P0.10",
       "title": "Qualify document parser baseline on the dev corpus",
       "weight": 2.0
@@ -1235,7 +1235,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P1.01",
       "title": "Content-addressed artifact store",
       "weight": 2.0
@@ -1258,7 +1258,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P1.02",
       "title": "Paper identity resolution and versioning",
       "weight": 2.0
@@ -1282,7 +1282,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P1.03",
       "title": "Durable job controller (jobs, leases, checkpoints, retries)",
       "weight": 3.0
@@ -1307,7 +1307,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P1.04",
       "title": "Hugging Face discovery adapter (daily/weekly/monthly)",
       "weight": 2.0
@@ -1333,7 +1333,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P1.05",
       "title": "arXiv metadata, PDF and LaTeX source retrieval",
       "weight": 3.0
@@ -1356,7 +1356,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P1.06",
       "title": "OpenAlex historical backfill",
       "weight": 2.0
@@ -1480,7 +1480,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P2.01",
       "title": "Research Evidence Bus persistence and schema validation",
       "weight": 3.0
@@ -1591,7 +1591,7 @@
         "report",
         "approval"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P2.06",
       "title": "Human-reviewed extraction evaluation set",
       "weight": 2.0
@@ -1757,7 +1757,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P3.01",
       "title": "Repository discovery and commit pinning",
       "weight": 2.0
@@ -2694,7 +2694,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P7.01",
       "title": "Daily and weekly scheduling (durable)",
       "weight": 2.0
@@ -2800,7 +2800,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P7.06",
       "title": "Backups and restoration",
       "weight": 2.0

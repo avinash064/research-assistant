@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **8.3%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **8.3%**
+- Verification completion (weighted PASSED): **16.7%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **16.7%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -13,8 +13,8 @@
 
 | Phase | Tasks | Passed | Verified (weighted) | Gate qualifies | Gate task |
 |---|---|---|---|---|---|
-| P0 | 13 | 8 | 61.9% | no | PENDING |
-| P1 | 10 | 0 | 0.0% | no | PENDING |
+| P0 | 13 | 10 | 81.0% | no | PENDING |
+| P1 | 10 | 4 | 42.9% | no | PENDING |
 | P2 | 11 | 0 | 0.0% | no | PENDING |
 | P3 | 9 | 0 | 0.0% | no | PENDING |
 | P4 | 9 | 0 | 0.0% | no | PENDING |
@@ -34,37 +34,37 @@
 | P0.06 | Probe Hugging Face daily, weekly and monthly paper APIs | PASSED | 2 | ABC | P0.01 |
 | P0.07 | Verify Google provider access (Gemini API / Vertex AI / ADK) | BLOCKED | 1 | A | P0.01 |
 | P0.08 | Verify NVIDIA provider access (API catalog / Nemotron / AI-Q) | BLOCKED | 1 | AB | P0.01 |
-| P0.09 | Establish frozen development and held-out corpora | READY | 2 | ABC | P0.06 |
-| P0.10 | Qualify document parser baseline on the dev corpus | PENDING | 2 | ABC | P0.09 |
+| P0.09 | Establish frozen development and held-out corpora | PASSED | 2 | ABC | P0.06 |
+| P0.10 | Qualify document parser baseline on the dev corpus | PASSED | 2 | ABC | P0.09 |
 | P0.11 | Qualify Quarto sample book build | READY | 1 | ABC | P0.01 |
 | P0.12 | Record ADRs and select initial provider profile | PASSED | 1 | ABC | P0.02, P0.04 |
 | P0.13 | Define canonical domain contracts v1 and export JSON Schemas | PASSED | 2 | ABC | P0.01 |
 | P0.14 | Probe Gemini Notebook MCP server (tools/list) | BLOCKED | 1 | A | P0.01 |
 | P0.15 | Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit | PASSED | 1 | ABC | P0.05 |
 | P0.G | P0 qualification gate | PENDING | 1 | ABC | P0.01, P0.02, P0.03, P0.04, P0.05, P0.06, P0.09, P0.10, P0.11, P0.12, P0.13, P0.15 |
-| P1.01 | Content-addressed artifact store | READY | 2 | ABC | P0.01, P0.13 |
-| P1.02 | Paper identity resolution and versioning | READY | 2 | ABC | P0.13 |
-| P1.03 | Durable job controller (jobs, leases, checkpoints, retries) | READY | 3 | ABC | P0.01, P0.13 |
-| P1.04 | Hugging Face discovery adapter (daily/weekly/monthly) | PENDING | 2 | ABC | P1.01, P1.02, P1.03, P0.06 |
-| P1.05 | arXiv metadata, PDF and LaTeX source retrieval | PENDING | 3 | ABC | P1.01, P1.02, P1.03 |
-| P1.06 | OpenAlex historical backfill | PENDING | 2 | ABC | P1.02, P1.03 |
+| P1.01 | Content-addressed artifact store | PASSED | 2 | ABC | P0.01, P0.13 |
+| P1.02 | Paper identity resolution and versioning | PASSED | 2 | ABC | P0.13 |
+| P1.03 | Durable job controller (jobs, leases, checkpoints, retries) | PASSED | 3 | ABC | P0.01, P0.13 |
+| P1.04 | Hugging Face discovery adapter (daily/weekly/monthly) | PASSED | 2 | ABC | P1.01, P1.02, P1.03, P0.06 |
+| P1.05 | arXiv metadata, PDF and LaTeX source retrieval | READY | 3 | ABC | P1.01, P1.02, P1.03 |
+| P1.06 | OpenAlex historical backfill | READY | 2 | ABC | P1.02, P1.03 |
 | P1.07 | Deduplication of logical records | PENDING | 2 | ABC | P1.04, P1.05 |
 | P1.08 | Crash recovery and replay tests | PENDING | 2 | ABC | P1.03, P1.07 |
 | P1.09 | Discovery coverage against captured snapshots (target 100%) | PENDING | 2 | ABC | P1.04, P1.08 |
 | P1.G | P1 qualification gate | PENDING | 1 | ABC | P1.01, P1.02, P1.03, P1.04, P1.05, P1.06, P1.07, P1.08, P1.09, P0.G |
-| P2.01 | Research Evidence Bus persistence and schema validation | PENDING | 3 | ABC | P0.13, P1.01 |
+| P2.01 | Research Evidence Bus persistence and schema validation | READY | 3 | ABC | P0.13, P1.01 |
 | P2.02 | Native PDF text extraction with page locators | PENDING | 2 | ABC | P2.01, P1.05 |
 | P2.03 | LaTeX source extraction (sections, equations, labels) | PENDING | 2 | ABC | P2.01, P1.05 |
 | P2.04 | Docling integration adapter | PENDING | 2 | ABC | P2.01, P0.10 |
 | P2.05 | Nemotron Parse qualification | PENDING | 1 | AB | P2.04, P0.08 |
-| P2.06 | Human-reviewed extraction evaluation set | PENDING | 2 | ABC | P0.09 |
+| P2.06 | Human-reviewed extraction evaluation set | READY | 2 | ABC | P0.09 |
 | P2.07 | Equation extraction accuracy (target >= 95%) | PENDING | 2 | ABC | P2.03, P2.04, P2.06 |
 | P2.08 | Benchmark table extraction accuracy (target >= 98%) | PENDING | 2 | ABC | P2.04, P2.06 |
 | P2.09 | Figure extraction with captions and locators | PENDING | 1 | ABC | P2.04 |
 | P2.10 | Source locator verification (target 100% valid) | PENDING | 2 | ABC | P2.02, P2.03 |
 | P2.11 | Parser fallback chain and failed-region queue | PENDING | 2 | ABC | P2.02, P2.04 |
 | P2.G | P2 qualification gate | PENDING | 1 | ABC | P2.01, P2.02, P2.03, P2.04, P2.06, P2.07, P2.08, P2.09, P2.10, P2.11, P1.G |
-| P3.01 | Repository discovery and commit pinning | PENDING | 2 | ABC | P1.01, P1.03 |
+| P3.01 | Repository discovery and commit pinning | READY | 2 | ABC | P1.01, P1.03 |
 | P3.02 | Python AST symbol and line-range index | PENDING | 2 | ABC | P3.01 |
 | P3.03 | Tree-sitter multi-language parsing | PENDING | 2 | ABC | P3.01 |
 | P3.04 | Dependency graph and configuration extraction | PENDING | 1 | ABC | P3.02 |
@@ -106,12 +106,12 @@
 | P6.09 | Versioned publication, human approval, last-good rollback | PENDING | 3 | ABC | P6.08, P6.07 |
 | P6.10 | Qualification book on the 5-paper development subset | PENDING | 3 | ABC | P6.03, P6.04, P6.06, P6.09 |
 | P6.G | P6 qualification gate | PENDING | 1 | ABC | P6.01, P6.02, P6.03, P6.04, P6.05, P6.06, P6.07, P6.08, P6.09, P6.10, P5.G |
-| P7.01 | Daily and weekly scheduling (durable) | PENDING | 2 | ABC | P1.03, P1.04 |
+| P7.01 | Daily and weekly scheduling (durable) | READY | 2 | ABC | P1.03, P1.04 |
 | P7.02 | MCP tool gateway | PENDING | 2 | ABC | P5.01 |
 | P7.03 | FastAPI backend | PENDING | 2 | ABC | P4.05 |
 | P7.04 | Research dashboard | PENDING | 2 | ABC | P7.03 |
 | P7.05 | Book review interface | PENDING | 2 | ABC | P7.03, P6.09 |
-| P7.06 | Backups and restoration | PENDING | 2 | ABC | P1.01 |
+| P7.06 | Backups and restoration | READY | 2 | ABC | P1.01 |
 | P7.07 | Failure-injection tests | PENDING | 2 | ABC | P1.08, P6.09 |
 | P7.08 | Operational replay (0 duplicate publications) | PENDING | 2 | ABC | P7.07 |
 | P7.09 | Security audit | PENDING | 2 | ABC | P7.02, P7.03 |

@@ -2,9 +2,9 @@
 
 # Handoff
 
-Generated 2026-12-12 21:57 UTC. Phase **P0**, profile **Plan C**, verified 8.3% / implemented 8.3% (weighted).
+Generated 2026-12-12 22:05 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
 
-- Git: `main` @ `99d2cff264f1`; dirty files: 31
+- Git: `main` @ `16971fc84c01`; dirty files: 22
 - Active session: `S-20261212T214419Z-e702ec` (claude-opus-5.5) — not yet ended
 
 ## In flight (reconcile before resuming)
@@ -13,11 +13,12 @@ Generated 2026-12-12 21:57 UTC. Phase **P0**, profile **Plan C**, verified 8.3% 
 
 ## Next READY tasks
 
-- P0.09 — Establish frozen development and held-out corpora (needs evidence: report, probe)
 - P0.11 — Qualify Quarto sample book build (needs evidence: build)
-- P1.03 — Durable job controller (jobs, leases, checkpoints, retries) (needs evidence: test)
-- P1.01 — Content-addressed artifact store (needs evidence: test)
-- P1.02 — Paper identity resolution and versioning (needs evidence: test)
+- P1.05 — arXiv metadata, PDF and LaTeX source retrieval (needs evidence: test, probe)
+- P1.06 — OpenAlex historical backfill (needs evidence: test, probe)
+- P2.01 — Research Evidence Bus persistence and schema validation (needs evidence: test)
+- P2.06 — Human-reviewed extraction evaluation set (needs evidence: report, approval)
+- P3.01 — Repository discovery and commit pinning (needs evidence: test, probe)
 - P5.01 — Reasoning provider interface, router, budgets, circuit breakers (needs evidence: test)
 - P6.01 — Chapter claim manifest schema (needs evidence: test)
 

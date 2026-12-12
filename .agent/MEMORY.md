@@ -18,4 +18,5 @@ Policy: `.agent/AGENTS.md`, `.agent/ARCHITECTURE_INVARIANTS.md`. Resume: `.agent
 ## Recorded facts
 
 - `active_profile`: C
+- `docling`: {"baseline": "docs/experiments/parser-baseline-v1.md", "install": "additive to ../.venv-grounding (63 packages, no existing package changed)", "version": "2.158.0"}
 - `environment`: {"accelerators": "MPS available (torch 2.8.0 smoke ok); no CUDA", "disk_free_gib": 36.8, "evidence": "EV-ba70cc37a426", "hardware": "Apple M6, 12 logical cores, 32 GiB unified memory", "missing_tools": ["quarto", "pandoc", "gcloud", "docker", "ollama", "LaTeX"], "provider_credentials": "none present (Google, NVIDIA, HF)", "python": "3.12.16 in shared ../.venv-grounding", "sqlite": "3.54.1 with FTS …

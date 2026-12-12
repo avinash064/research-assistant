@@ -35,6 +35,11 @@
   "current_phase": "P0",
   "facts": {
     "active_profile": "C",
+    "docling": {
+      "baseline": "docs/experiments/parser-baseline-v1.md",
+      "install": "additive to ../.venv-grounding (63 packages, no existing package changed)",
+      "version": "2.158.0"
+    },
     "environment": {
       "accelerators": "MPS available (torch 2.8.0 smoke ok); no CUDA",
       "disk_free_gib": 36.8,
@@ -54,59 +59,53 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T21:57:04.928767Z",
+  "generated_utc": "2026-12-12T22:05:24.601674Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "99d2cff264f18e6dd7a0679e25cd6fb11aa0eccf",
+    "commit": "16971fc84c01ccba2d1e131269d82812a75e570a",
     "dirty": true,
     "modified": [
-      "gitignore"
-    ],
-    "untracked": [
-      ".agent/BLOCKERS.md",
-      ".agent/CURRENT_STATE.json",
+      "agent/CURRENT_STATE.json",
       ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
       ".agent/KNOWN_ISSUES.md",
-      ".agent/MEMORY.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
-      ".agent/evidence/environment/P0.04__environment__20261212T214532009624Z.log",
-      ".agent/evidence/environment/environment.json",
-      ".agent/evidence/probes/P0.05__probe__20261212T214949711328Z.log",
-      ".agent/evidence/probes/P0.05__probe__20261212T215038334850Z.log",
-      ".agent/evidence/probes/P0.05__probe__20261212T215158184778Z.log",
-      ".agent/evidence/probes/P0.06__probe__20261212T214845739488Z.log",
-      ".agent/evidence/probes/P0.07__probe__20261212T215619986439Z.log",
-      ".agent/evidence/probes/P0.08__probe__20261212T215620413100Z.log",
-      ".agent/evidence/probes/P0.14__probe__20261212T215620825699Z.log",
-      ".agent/evidence/tests/P0.01__test__20261212T214454859318Z.log",
-      ".agent/evidence/tests/P0.13__test__20261212T214708265822Z.log",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite",
-      ".agent/sessions/S-20261212T214419Z-e702ec.json",
-      ".mcp.json",
-      "docs/adr/ADR-0002-initial-profile-layout-and-environment.md",
-      "docs/adr/ADR-0004-gemini-notebook-mcp-workspace.md",
-      "docs/adr/README.md",
-      "src/ris/providers/gemini_notebook.py",
-      "src/ris/qualify/notebook_probe.py",
-      "src/ris/qualify/provider_probe.py",
-      "tests/test_gemini_notebook.py"
+      ".agent/ledger/tasks.sqlite"
+    ],
+    "untracked": [
+      ".agent/evidence/benchmarks/P0.10__benchmark__20261212T220119713185Z.log",
+      ".agent/evidence/probes/P0.09__probe__20261212T215849954105Z.log",
+      ".agent/evidence/probes/P0.09__probe__20261212T215928683167Z.log",
+      ".agent/evidence/probes/P1.04__probe__20261212T220350805596Z.log",
+      ".agent/evidence/probes/P1.04__probe__20261212T220426590759Z.log",
+      ".agent/evidence/probes/P1.04__probe__20261212T220454871568Z.log",
+      ".agent/evidence/tests/P0.10__test__20261212T220114996453Z.log",
+      ".agent/evidence/tests/P1.01__test__20261212T215802573579Z.log",
+      ".agent/evidence/tests/P1.02__test__20261212T215803198059Z.log",
+      ".agent/evidence/tests/P1.03__test__20261212T220243414777Z.log",
+      ".agent/evidence/tests/P1.04__test__20261212T220349162043Z.log",
+      ".agent/evidence/tests/P1.04__test__20261212T220424953762Z.log",
+      "docs/experiments/parser-baseline-v1.json",
+      "docs/experiments/parser-baseline-v1.md"
     ]
   },
   "in_flight": [],
   "last_session": null,
-  "ledger_event_seq": 205,
+  "ledger_event_seq": 268,
   "next_ready_tasks": [
-    "P0.09",
     "P0.11",
-    "P1.03",
-    "P1.01",
-    "P1.02",
+    "P1.05",
+    "P1.06",
+    "P2.01",
+    "P2.06",
+    "P3.01",
     "P5.01",
-    "P6.01"
+    "P6.01",
+    "P7.01",
+    "P7.06"
   ],
   "open_failures": [
     "F-cea101c6"
@@ -114,19 +113,19 @@
   "open_issues": [
     "I-21f38ca3",
     "I-6f7243d3",
-    "I-bd8dba0e"
+    "I-bd8dba0e",
+    "I-edf53d1d",
+    "I-0863b399"
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 8.3,
+    "implementation_completion_pct": 16.7,
     "phases": {
       "P0": {
         "gate": {
           "gate_task_state": "PENDING",
           "not_passed": [
             "P0.03",
-            "P0.09",
-            "P0.10",
             "P0.11"
           ],
           "other_profile_blocked_or_failed": [
@@ -139,18 +138,14 @@
           "qualifies": false,
           "required": 12
         },
-        "passed": 8,
+        "passed": 10,
         "tasks": 13,
-        "verified_weighted_pct": 61.9
+        "verified_weighted_pct": 81.0
       },
       "P1": {
         "gate": {
           "gate_task_state": "PENDING",
           "not_passed": [
-            "P1.01",
-            "P1.02",
-            "P1.03",
-            "P1.04",
             "P1.05",
             "P1.06",
             "P1.07",
@@ -163,9 +158,9 @@
           "qualifies": false,
           "required": 9
         },
-        "passed": 0,
+        "passed": 4,
         "tasks": 10,
-        "verified_weighted_pct": 0.0
+        "verified_weighted_pct": 42.9
       },
       "P2": {
         "gate": {
@@ -313,12 +308,12 @@
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 1,
-      "PASSED": 8,
-      "PENDING": 64,
-      "READY": 7
+      "PASSED": 14,
+      "PENDING": 55,
+      "READY": 10
     },
     "total_weight": 156.0,
-    "verification_completion_pct": 8.3
+    "verification_completion_pct": 16.7
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13"
 }
