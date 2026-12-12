@@ -89,7 +89,7 @@ def cmd_evidence(args) -> None:
     ledger = _ledger()
     sid = _session(ledger, args.session)
     if args.mode == "run":
-        argv = args.argv[1:] if args.argv and args.argv[0] == "--" else args.argv
+        argv = args.argv
         if not argv:
             raise SystemExit("usage: ris-mem evidence run TASK --kind KIND -- <command ...>")
         result = ledger.record_command(args.task, args.kind, argv, session_id=sid, summary=args.summary or "",
@@ -238,8 +238,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--approver")
     s.add_argument("--timeout", type=int, default=3600)
     s.add_argument("--session")
-    s.add_argument("argv", nargs=argparse.REMAINDER)
-    s.set_defaults(fn=cmd_evidence)
+    s.set_defaults(fn=cmd_evidence)  # the command to run follows a literal `--`
 
     s = sub.add_parser("gate")
     s.add_argument("phase")
@@ -303,7 +302,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    command: list[str] = []
+    if "--" in argv:
+        cut = argv.index("--")
+        argv, command = argv[:cut], argv[cut + 1:]
     args = build_parser().parse_args(argv)
+    args.argv = command
     if args.cmd == "failure" and args.action == "add":
         if not args.title or not args.category:
             raise SystemExit("failure add requires --title and at least one --category")
