@@ -1,0 +1,172 @@
+{
+  "corpus_id": "transformer-detection-v1",
+  "native_all_ok": true,
+  "note": "Docling counts are descriptive; accuracy requires the human-labelled set (P2.06).",
+  "papers": [
+    {
+      "docling": {
+        "formulas": 11,
+        "item_labels": {
+          "caption": 20,
+          "code": 1,
+          "footnote": 4,
+          "formula": 11,
+          "list_item": 53,
+          "picture": 13,
+          "section_header": 25,
+          "table": 5,
+          "text": 85
+        },
+        "markdown_chars": 65895,
+        "pages": 26,
+        "pictures": 13,
+        "seconds": 72.0,
+        "status": "SUCCESS",
+        "tables": 5
+      },
+      "native": {
+        "chars": 65956,
+        "deterministic_ids": true,
+        "locators_verified": "26/26",
+        "nonempty_pages": 26,
+        "ok": true,
+        "pages": 26,
+        "seconds": 0.06
+      },
+      "paper_key": "arxiv:2005.12872",
+      "title": "End-to-End Object Detection with Transformers",
+      "version": 3
+    },
+    {
+      "docling": {
+        "formulas": 5,
+        "item_labels": {
+          "caption": 10,
+          "footnote": 1,
+          "formula": 5,
+          "list_item": 45,
+          "picture": 6,
+          "section_header": 23,
+          "table": 4,
+          "text": 70
+        },
+        "markdown_chars": 53613,
+        "pages": 16,
+        "pictures": 6,
+        "seconds": 7.5,
+        "status": "SUCCESS",
+        "tables": 4
+      },
+      "native": {
+        "chars": 51522,
+        "deterministic_ids": true,
+        "locators_verified": "16/16",
+        "nonempty_pages": 16,
+        "ok": true,
+        "pages": 16,
+        "seconds": 0.04
+      },
+      "paper_key": "arxiv:2010.04159",
+      "title": "Deformable DETR: Deformable Transformers for End-to-End Obje",
+      "version": 4
+    },
+    {
+      "docling": {
+        "formulas": 3,
+        "item_labels": {
+          "caption": 16,
+          "footnote": 6,
+          "formula": 3,
+          "list_item": 44,
+          "picture": 9,
+          "section_header": 27,
+          "table": 8,
+          "text": 57
+        },
+        "markdown_chars": 61397,
+        "pages": 23,
+        "pictures": 9,
+        "seconds": 11.4,
+        "status": "SUCCESS",
+        "tables": 8
+      },
+      "native": {
+        "chars": 58171,
+        "deterministic_ids": true,
+        "locators_verified": "23/23",
+        "nonempty_pages": 23,
+        "ok": true,
+        "pages": 23,
+        "seconds": 0.04
+      },
+      "paper_key": "arxiv:2203.03605",
+      "title": "DINO: DETR with Improved DeNoising Anchor Boxes for End-to-E",
+      "version": 4
+    },
+    {
+      "docling": {
+        "formulas": 3,
+        "item_labels": {
+          "caption": 24,
+          "footnote": 1,
+          "formula": 3,
+          "list_item": 50,
+          "picture": 10,
+          "section_header": 28,
+          "table": 8,
+          "text": 53
+        },
+        "markdown_chars": 82291,
+        "pages": 14,
+        "pictures": 10,
+        "seconds": 14.2,
+        "status": "SUCCESS",
+        "tables": 8
+      },
+      "native": {
+        "chars": 56776,
+        "deterministic_ids": true,
+        "locators_verified": "14/14",
+        "nonempty_pages": 14,
+        "ok": true,
+        "pages": 14,
+        "seconds": 0.2
+      },
+      "paper_key": "arxiv:2304.08069",
+      "title": "DETRs Beat YOLOs on Real-time Object Detection",
+      "version": 3
+    },
+    {
+      "docling": {
+        "formulas": 0,
+        "item_labels": {
+          "caption": 27,
+          "list_item": 71,
+          "picture": 8,
+          "section_header": 24,
+          "table": 20,
+          "text": 51
+        },
+        "markdown_chars": 162619,
+        "pages": 24,
+        "pictures": 8,
+        "seconds": 26.3,
+        "status": "SUCCESS",
+        "tables": 20
+      },
+      "native": {
+        "chars": 84738,
+        "deterministic_ids": true,
+        "locators_verified": "24/24",
+        "nonempty_pages": 24,
+        "ok": true,
+        "pages": 24,
+        "seconds": 0.07
+      },
+      "paper_key": "arxiv:2511.09554",
+      "title": "RF-DETR: Neural Architecture Search for Real-Time Detection ",
+      "version": 2
+    }
+  ],
+  "run_utc": "2026-12-12T22:03:44.977775Z"
+}
