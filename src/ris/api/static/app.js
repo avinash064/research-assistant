@@ -171,13 +171,13 @@ const routes = {
     view.innerHTML = `
       <div class="tiles">
         ${tile("Verified progress", `${o.progress.verification_completion_pct}%`, "weighted, P0–P7, evidence-gated")}
-        ${tile("Tasks passed", `${passed} <span class="muted" style="font-size:15px">of ${total}</span>`, "all profiles, incl. deferred P8")}
+        ${tile("Tasks passed", `${passed} <span class="muted" style="font-size:15px">of ${total}</span>`, `applicable to Plan ${esc(o.profile)}, excluding deferred`)}
         ${tile("Current phase", esc(cur), esc(PHASE_NAMES[cur] || ""))}
         ${tile("Blocked or failed", blocked, blocked ? "see Needs you" : "nothing blocked")}
         ${tile("Open issues", o.open_issues, "risks, debt, discrepancies")}
       </div>
       <div class="grid cols-2">
-        <div class="grid">
+        <div class="grid" style="align-content:start">
           <div class="card"><header><h2>Phase gates</h2><span class="muted">mandatory tasks for Plan ${esc(o.profile)}</span></header>${phaseRows}</div>
           <div class="card"><header><h2>Task states</h2><span class="muted">${total} tasks in the ledger</span></header>
             <div class="seg" role="img" aria-label="Task state distribution">${seg}</div>
@@ -248,10 +248,10 @@ const routes = {
         const id = (r.arxiv_id || r.paper_key.replace(/^arxiv:/, "")).replace(/[^\w.\-/]/g, "");
         const gh = safeUrl(r.github_repo);
         return `<tr><td class="num">${esc(r.rank ?? "–")}</td>
-          <td class="num"><div class="bar-cell" data-tip="${esc(r.upvotes ?? 0)} upvotes"><span class="b" style="width:${(56 * (r.upvotes || 0)) / max}px"></span>${esc(compact(r.upvotes || 0))}</div></td>
+          <td class="num"><div class="bar-cell" data-tip="${esc(r.upvotes ?? 0)} upvotes"><span class="num-v">${esc(compact(r.upvotes || 0))}</span><span class="track"><span class="b" style="width:${(100 * (r.upvotes || 0)) / max}%"></span></span></div></td>
           <td><a href="https://huggingface.co/papers/${esc(id)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>
             <div class="muted mono">${esc(r.paper_key)} · <a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener noreferrer">arXiv</a></div></td>
-          <td>${gh ? `<a href="${esc(gh)}" target="_blank" rel="noopener noreferrer">repository</a>` : '<span class="muted">none listed</span>'}</td></tr>`;
+          <td>${gh ? `<a href="${esc(gh)}" target="_blank" rel="noopener noreferrer">repository</a>` : '<span class="muted" style="white-space:nowrap">none listed</span>'}</td></tr>`;
       }).join("");
       $("#count").textContent = `${rows.length} papers shown`;
     };
