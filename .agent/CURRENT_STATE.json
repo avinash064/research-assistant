@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "claude-opus-5.5",
-    "dirty_files": "[]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "e2fd3b751ca6e1fc7b9dab4cad226985929118af",
-    "next_action": "",
-    "plan": "Wire user-supplied .env (HF token) into RIS: normalize .env to KEY=VALUE, owner-only perms, automatic .env loading, zero-cost HF token validation; re-validate any drifted tasks; then continue P1.05 if time permits",
-    "session_id": "S-20261212T220720Z-047d17",
-    "started_utc": "2026-12-12T22:07:20.422477Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "blueprint documents not supplied (ADR-0001)",
@@ -35,6 +22,12 @@
   "current_phase": "P0",
   "facts": {
     "active_profile": "C",
+    "credentials_needed": {
+      "P0.07": "GEMINI_API_KEY (or gcloud ADC + project)",
+      "P0.08": "NVIDIA_API_KEY (+ approval for 1-token validation call)",
+      "P0.11": "Quarto install",
+      "P0.14": "gcloud + ADC notebook scope + RIS_NOTEBOOK_PROJECT"
+    },
     "docling": {
       "baseline": "docs/experiments/parser-baseline-v1.md",
       "install": "additive to ../.venv-grounding (63 packages, no existing package changed)",
@@ -56,46 +49,51 @@
       "provider_credentials": "none present (Google, NVIDIA, HF)",
       "python": "3.12.16 in shared ../.venv-grounding",
       "sqlite": "3.54.1 with FTS5"
+    },
+    "hf_token": {
+      "present": true,
+      "role": "fineGrained",
+      "source": ".env (gitignored, mode 600)",
+      "unblocks": "none of the blocked tasks; improves HF Hub access",
+      "verified": "whoami-v2 OK 2026-12-13"
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:08:51.581482Z",
+  "generated_utc": "2026-12-12T22:09:28.861306Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "ad73c9f2c676948eb071fd73fb8ac21113f7cbc1",
+    "commit": "32b1635cd228adb30c947cf073b6fd7780819a4b",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
-      ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
-      ".agent/PROGRESS.md",
+      ".agent/MEMORY.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/evidence/probes/P0.06__probe__20261212T220849208483Z.log",
-      ".agent/evidence/tests/P0.01__test__20261212T220849903514Z.log",
-      ".agent/sessions/S-20261212T220720Z-047d17.json"
+      ".agent/checkpoints/20261212T220928Z_S-20261212T220720Z-047d17.json",
+      ".agent/evidence/tests/P0.01__test__20261212T220920610583Z.log"
     ]
   },
   "in_flight": [],
   "last_session": {
     "agent": "claude-opus-5.5",
-    "dirty_files": "[\".agent/BLOCKERS.md\",\".agent/CURRENT_STATE.json\",\".agent/FAILED_APPROACHES.md\",\".agent/HANDOFF.md\",\".agent/KNOWN_ISSUES.md\",\".agent/MEMORY.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\"]",
-    "ended_utc": "2026-12-12T22:06:00.008569Z",
+    "dirty_files": "[]",
+    "ended_utc": "2026-12-12T22:09:28.812255Z",
     "git_branch": "main",
-    "git_commit_end": "7d31f6593b6219f987efccb7be98030eeb4772cd",
-    "git_commit_start": "a1af0af197c342d3d5da50e2c6faae98c8c63122",
-    "next_action": "Claim P1.05: wrap ArxivClient (src/ris/sources/arxiv.py) in durable jobs (metadata/pdf/source, idempotency key per id+version, breaker arxiv.org), MockTransport tests, live probe on frozen dev corpus; then P1.06 OpenAlex, P1.07 dedup, P1.08 replay + reconcile I-edf53d1d. Awaiting user: Quarto install (P0.11), gcloud+project (P0.14), ADR-0003 approval, blueprint docs (P0.03).",
-    "plan": "P0: memory subsystem qualification, workspace/blueprint audit, environment, vendor audit (incl. NVIDIA AI-Q, NeMo Agent Toolkit), HF API probe, provider probes (Google, NVIDIA, Gemini Notebook MCP), corpora, parser, Quarto, ADRs, contracts; then P1 ingestion",
-    "session_id": "S-20261212T214419Z-e702ec",
-    "started_utc": "2026-12-12T21:44:19.786314Z",
+    "git_commit_end": "32b1635cd228adb30c947cf073b6fd7780819a4b",
+    "git_commit_start": "e2fd3b751ca6e1fc7b9dab4cad226985929118af",
+    "next_action": "Claim P1.05 (arXiv retrieval as durable jobs; see src/ris/sources/arxiv.py). Awaiting user: GEMINI_API_KEY (P0.07), NVIDIA_API_KEY + spend approval (P0.08), gcloud + project (P0.14), Quarto (P0.11), ADR-0003 approval, blueprint (P0.03).",
+    "plan": "Wire user-supplied .env (HF token) into RIS: normalize .env to KEY=VALUE, owner-only perms, automatic .env loading, zero-cost HF token validation; re-validate any drifted tasks; then continue P1.05 if time permits",
+    "session_id": "S-20261212T220720Z-047d17",
+    "started_utc": "2026-12-12T22:07:20.422477Z",
     "status": "ended",
-    "summary": "Built MTPA (ledger, evidence gate, leases, drift, projections, sessions). P0 PASSED: 01,02,04,05,06,09,10,12,13,15. P1 PASSED: 01 CAS, 02 identity, 03 durable controller, 04 HF discovery (live 398/398, 0 dups). BLOCKED: P0.03 (no blueprint), P0.07/P0.08 (no Google/NVIDIA creds), P0.14 (gcloud missing; Notebook MCP client+.mcp.json ready). NeMo Agent Toolkit EOL found -> ADR-0003 proposed. Docling installed additively; parser baseline recorded. 73 tests pass."
+    "summary": "Wired user .env: bare HF token normalized to HF_TOKEN=, mode 600; RIS auto-loads .env (no override, redacted); HF token verified (whoami-v2, fineGrained). Found and fixed latent NVIDIA probe false-pass (public /v1/models accepts bogus keys -> now INCONCLUSIVE exit 4; 1-token validation opt-in). Comment-only .env values treated as empty. Added .env.example. P0.01 re-validated twice after common/ changes. 82 tests pass."
   },
-  "ledger_event_seq": 278,
+  "ledger_event_seq": 287,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",

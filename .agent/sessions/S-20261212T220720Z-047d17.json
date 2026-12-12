@@ -46,5 +46,35 @@
     "revalidation_required": [],
     "review_required": [],
     "session_id": "S-20261212T220720Z-047d17"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261212T220928Z_S-20261212T220720Z-047d17.json",
+    "ended_utc": "2026-12-12T22:09:28.883347Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "32b1635cd228adb30c947cf073b6fd7780819a4b",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/MEMORY.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261212T220928Z_S-20261212T220720Z-047d17.json",
+        ".agent/evidence/tests/P0.01__test__20261212T220920610583Z.log"
+      ]
+    },
+    "integrity": {
+      "events": 286,
+      "evidence": 30,
+      "ok": true,
+      "problems": []
+    },
+    "next_action": "Claim P1.05 (arXiv retrieval as durable jobs; see src/ris/sources/arxiv.py). Awaiting user: GEMINI_API_KEY (P0.07), NVIDIA_API_KEY + spend approval (P0.08), gcloud + project (P0.14), Quarto (P0.11), ADR-0003 approval, blueprint (P0.03).",
+    "summary": "Wired user .env: bare HF token normalized to HF_TOKEN=, mode 600; RIS auto-loads .env (no override, redacted); HF token verified (whoami-v2, fineGrained). Found and fixed latent NVIDIA probe false-pass (public /v1/models accepts bogus keys -> now INCONCLUSIVE exit 4; 1-token validation opt-in). Comment-only .env values treated as empty. Added .env.example. P0.01 re-validated twice after common/ changes. 82 tests pass."
   }
 }

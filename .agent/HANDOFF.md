@@ -2,12 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-12 22:08 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
+Generated 2026-12-12 22:09 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
 
-- Git: `main` @ `ad73c9f2c676`; dirty files: 10
-- Active session: `S-20261212T220720Z-047d17` (claude-opus-5.5) — not yet ended
-- Last session `S-20261212T214419Z-e702ec` summary: Built MTPA (ledger, evidence gate, leases, drift, projections, sessions). P0 PASSED: 01,02,04,05,06,09,10,12,13,15. P1 PASSED: 01 CAS, 02 identity, 03 durable controller, 04 HF discovery (live 398/398, 0 dups). BLOCKED: P0.03 (no blueprint), P0.07/P0.08 (no Google/NVIDIA creds), P0.14 (gcloud missing; Notebook MCP client+.mcp.json ready). NeMo Agent Toolkit EOL found -> ADR-0003 proposed. Docling installed additively; parser baseline recorded. 73 tests pass.
-- **Recorded next action:** Claim P1.05: wrap ArxivClient (src/ris/sources/arxiv.py) in durable jobs (metadata/pdf/source, idempotency key per id+version, breaker arxiv.org), MockTransport tests, live probe on frozen dev corpus; then P1.06 OpenAlex, P1.07 dedup, P1.08 replay + reconcile I-edf53d1d. Awaiting user: Quarto install (P0.11), gcloud+project (P0.14), ADR-0003 approval, blueprint docs (P0.03).
+- Git: `main` @ `32b1635cd228`; dirty files: 8
+- Last session `S-20261212T220720Z-047d17` summary: Wired user .env: bare HF token normalized to HF_TOKEN=, mode 600; RIS auto-loads .env (no override, redacted); HF token verified (whoami-v2, fineGrained). Found and fixed latent NVIDIA probe false-pass (public /v1/models accepts bogus keys -> now INCONCLUSIVE exit 4; 1-token validation opt-in). Comment-only .env values treated as empty. Added .env.example. P0.01 re-validated twice after common/ changes. 82 tests pass.
+- **Recorded next action:** Claim P1.05 (arXiv retrieval as durable jobs; see src/ris/sources/arxiv.py). Awaiting user: GEMINI_API_KEY (P0.07), NVIDIA_API_KEY + spend approval (P0.08), gcloud + project (P0.14), Quarto (P0.11), ADR-0003 approval, blueprint (P0.03).
 
 ## In flight (reconcile before resuming)
 
