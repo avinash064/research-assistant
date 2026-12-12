@@ -46,5 +46,33 @@
     "revalidation_required": [],
     "review_required": [],
     "session_id": "S-20261212T222051Z-bdabca"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261212T224453Z_S-20261212T222051Z-bdabca.json",
+    "ended_utc": "2026-12-12T22:44:53.322998Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "d6f61619d48f3e9e714754f137b34889ce9ca700",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261212T224453Z_S-20261212T222051Z-bdabca.json"
+      ]
+    },
+    "integrity": {
+      "events": 307,
+      "evidence": 31,
+      "ok": true,
+      "problems": []
+    },
+    "next_action": "P1.05 arXiv durable jobs; user decisions pending: Quarto (P0.11), ADR-0003 approval, GEMINI_API_KEY (P0.07), NVIDIA_API_KEY (P0.08), blueprint docs (P0.03). Weekly Notebook re-login (I-1b9549ca).",
+    "summary": "Installed gcloud 595.0.0; project primal-asset-452406-q7; notebook API enabled; default ADC client blocked (F-54dd89a9) -> own Desktop OAuth client; P0.14 PASSED (9 tools). Added gemini-api-docs MCP + pinned gemini-api-dev skill. NotebookLM Enterprise API reviewed, not adopted (ADR-0004)."
   }
 }

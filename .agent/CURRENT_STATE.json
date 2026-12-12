@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "claude-opus-5.5",
-    "dirty_files": "[]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "95c906831a0c5bb569aa9f038601279732fb285c",
-    "next_action": "",
-    "plan": "Install gcloud (user request), then P0.14 prerequisites: gcloud auth login, list projects for user choice, enable notebook API, ADC with notebook scope, probe tools/list",
-    "session_id": "S-20261212T222051Z-bdabca",
-    "started_utc": "2026-12-12T22:20:51.916032Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "blueprint documents not supplied (ADR-0001)",
@@ -119,45 +106,36 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:44:42.465717Z",
+  "generated_utc": "2026-12-12T22:44:53.299818Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "f2ba07e25e564bed937932d2f0dac58554424100",
+    "commit": "d6f61619d48f3e9e714754f137b34889ce9ca700",
     "dirty": true,
     "modified": [
-      "agent/BLOCKERS.md",
-      ".agent/CURRENT_STATE.json",
-      ".agent/FAILED_APPROACHES.md",
-      ".agent/HANDOFF.md",
-      ".agent/KNOWN_ISSUES.md",
-      ".agent/MEMORY.md",
-      ".agent/PROGRESS.md",
-      ".agent/TASK_GRAPH.json",
-      ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite",
-      "docs/adr/ADR-0004-gemini-notebook-mcp-workspace.md"
+      "agent/ledger/events.jsonl",
+      ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/evidence/probes/P0.14__probe__20261212T224411563218Z.log"
+      ".agent/checkpoints/20261212T224453Z_S-20261212T222051Z-bdabca.json"
     ]
   },
   "in_flight": [],
   "last_session": {
     "agent": "claude-opus-5.5",
     "dirty_files": "[]",
-    "ended_utc": "2026-12-12T22:09:28.812255Z",
+    "ended_utc": "2026-12-12T22:44:53.250672Z",
     "git_branch": "main",
-    "git_commit_end": "32b1635cd228adb30c947cf073b6fd7780819a4b",
-    "git_commit_start": "e2fd3b751ca6e1fc7b9dab4cad226985929118af",
-    "next_action": "Claim P1.05 (arXiv retrieval as durable jobs; see src/ris/sources/arxiv.py). Awaiting user: GEMINI_API_KEY (P0.07), NVIDIA_API_KEY + spend approval (P0.08), gcloud + project (P0.14), Quarto (P0.11), ADR-0003 approval, blueprint (P0.03).",
-    "plan": "Wire user-supplied .env (HF token) into RIS: normalize .env to KEY=VALUE, owner-only perms, automatic .env loading, zero-cost HF token validation; re-validate any drifted tasks; then continue P1.05 if time permits",
-    "session_id": "S-20261212T220720Z-047d17",
-    "started_utc": "2026-12-12T22:07:20.422477Z",
+    "git_commit_end": "d6f61619d48f3e9e714754f137b34889ce9ca700",
+    "git_commit_start": "95c906831a0c5bb569aa9f038601279732fb285c",
+    "next_action": "P1.05 arXiv durable jobs; user decisions pending: Quarto (P0.11), ADR-0003 approval, GEMINI_API_KEY (P0.07), NVIDIA_API_KEY (P0.08), blueprint docs (P0.03). Weekly Notebook re-login (I-1b9549ca).",
+    "plan": "Install gcloud (user request), then P0.14 prerequisites: gcloud auth login, list projects for user choice, enable notebook API, ADC with notebook scope, probe tools/list",
+    "session_id": "S-20261212T222051Z-bdabca",
+    "started_utc": "2026-12-12T22:20:51.916032Z",
     "status": "ended",
-    "summary": "Wired user .env: bare HF token normalized to HF_TOKEN=, mode 600; RIS auto-loads .env (no override, redacted); HF token verified (whoami-v2, fineGrained). Found and fixed latent NVIDIA probe false-pass (public /v1/models accepts bogus keys -> now INCONCLUSIVE exit 4; 1-token validation opt-in). Comment-only .env values treated as empty. Added .env.example. P0.01 re-validated twice after common/ changes. 82 tests pass."
+    "summary": "Installed gcloud 595.0.0; project primal-asset-452406-q7; notebook API enabled; default ADC client blocked (F-54dd89a9) -> own Desktop OAuth client; P0.14 PASSED (9 tools). Added gemini-api-docs MCP + pinned gemini-api-dev skill. NotebookLM Enterprise API reviewed, not adopted (ADR-0004)."
   },
-  "ledger_event_seq": 307,
+  "ledger_event_seq": 308,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",
