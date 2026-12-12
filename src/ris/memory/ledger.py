@@ -900,14 +900,23 @@ class Ledger:
                         problems.append(f"events.jsonl line {n} is not a valid event")
         if [(r["seq"], r["event_id"]) for r in db_events] != jsonl_ids:
             problems.append(f"events.jsonl ({len(jsonl_ids)}) diverges from ledger events ({len(db_events)})")
+        # Command logs live under .agent/evidence and are immutable: any change is tampering. A registered file
+        # (report, manifest) lives in the working tree and may legitimately evolve once its task moves to a new
+        # epoch; such superseded records keep their recorded hash for audit and are reported, not failed.
+        # Evidence that still decides a PASSED task is checked strictly below.
+        epochs = {t["task_id"]: t["epoch_seq"] for t in self.tasks()}
+        superseded: list[str] = []
         for ev in self.evidence():
             p = self.root / ev["path"]
+            is_log = ev["kind"] in COMMAND_KINDS
+            current = ev["ledger_seq"] > (epochs.get(ev["task_id"]) or 0)
             if not p.is_file():
-                problems.append(f"{ev['evidence_id']}: missing file {ev['path']}")
+                (problems if is_log or current else superseded).append(f"{ev['evidence_id']}: missing file {ev['path']}")
             elif sha256_file(p) != ev["sha256"]:
-                problems.append(f"{ev['evidence_id']}: hash mismatch {ev['path']}")
+                (problems if is_log or current else superseded).append(f"{ev['evidence_id']}: hash mismatch {ev['path']}")
         for t in self.tasks(state=TaskState.PASSED):
             for ch in self._evidence_checks(self.conn, t):
                 if not ch.ok:
                     problems.append(f"{t['task_id']} PASSED but evidence now invalid: {ch.detail}")
-        return {"ok": not problems, "events": len(db_events), "evidence": len(self.evidence()), "problems": problems}
+        return {"ok": not problems, "events": len(db_events), "evidence": len(self.evidence()), "problems": problems,
+                "superseded_file_evidence_changed": superseded}

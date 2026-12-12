@@ -225,3 +225,29 @@ def test_projections_are_generated(ledger):
             "FAILED_APPROACHES.md", "MEMORY.md", "HANDOFF.md"} <= names
     graph = json.loads((ledger.agent_dir / "TASK_GRAPH.json").read_text())
     assert {"from": "P0.01", "to": "P0.02"} in graph["edges"]
+
+
+def test_superseded_file_evidence_may_change_but_decisive_evidence_may_not(ledger, tmp_path):
+    sid = ledger.start_session("t")
+    to_validating(ledger, sid)
+    run_ok(ledger, sid)
+    ledger.transition("P0.01", "PASSED", session_id=sid, reason="tests pass")
+    report = tmp_path / "docs" / "index.md"
+    report.parent.mkdir()
+    report.write_text("v1")
+    to_validating(ledger, sid, task="P0.02")
+    old = ledger.record_file("P0.02", "report", report, session_id=sid, summary="index v1")
+    ledger.transition("P0.02", "PASSED", session_id=sid, reason="report recorded")
+    report.write_text("v2")  # the decisive report changed under a PASSED task: strict failure
+    assert not ledger.verify()["ok"]
+    ledger.transition("P0.02", "REVIEW_REQUIRED", session_id=sid, reason="index changed")
+    v = ledger.verify()  # v1 record is now superseded: reported, not an integrity failure
+    assert v["ok"] and any(old in s for s in v["superseded_file_evidence_changed"])
+    ledger.transition("P0.02", "VALIDATING", session_id=sid, reason="re-record")
+    ledger.record_file("P0.02", "report", report, session_id=sid, summary="index v2")
+    ledger.transition("P0.02", "PASSED", session_id=sid, reason="re-recorded")
+    assert ledger.verify()["ok"]
+    log = ledger.evidence("P0.01")[0]  # command logs stay strictly immutable, superseded or not
+    with open(tmp_path / log["path"], "a") as fh:
+        fh.write("forged\n")
+    assert not ledger.verify()["ok"]
