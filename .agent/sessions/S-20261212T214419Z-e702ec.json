@@ -1,0 +1,46 @@
+{
+  "plan": "P0: memory subsystem qualification, workspace/blueprint audit, environment, vendor audit (incl. NVIDIA AI-Q, NeMo Agent Toolkit), HF API probe, provider probes (Google, NVIDIA, Gemini Notebook MCP), corpora, parser, Quarto, ADRs, contracts; then P1 ingestion",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "a1af0af197c342d3d5da50e2c6faae98c8c63122",
+      "dirty": true,
+      "modified": [],
+      "untracked": [
+        ".agent/BLOCKERS.md",
+        ".agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/KNOWN_ISSUES.md",
+        ".agent/MEMORY.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ]
+    },
+    "integrity": {
+      "events": 100,
+      "evidence": 0,
+      "ok": true,
+      "problems": []
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P0.01"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [],
+    "review_required": [],
+    "session_id": "S-20261212T214419Z-e702ec"
+  }
+}

@@ -1,0 +1,21 @@
+<!-- GENERATED from .agent/ledger/tasks.sqlite by `ris-mem project`. Do not edit by hand. -->
+
+# RIS engineering memory (index)
+
+Authoritative state: `.agent/ledger/tasks.sqlite` (append-only mirror `events.jsonl`).
+Policy: `.agent/AGENTS.md`, `.agent/ARCHITECTURE_INVARIANTS.md`. Resume: `.agent/HANDOFF.md`.
+
+- Active profile: Plan C
+- Current phase: P0
+
+## Architecture decisions
+
+- **ADR-0001** [Accepted-interim] Blueprint documents unavailable; master prompt adopted as interim baseline — `docs/adr/ADR-0001-blueprint-unavailable-interim-baseline.md`. P0.03 BLOCKED until blueprint supplied; provisional contracts 1.0.0-provisional
+- **ADR-0002** [Accepted] Initial profile Plan C, modular-monolith layout, shared venv, data placement — `docs/adr/ADR-0002-initial-profile-layout-and-environment.md`. Plan C active; ../.venv-grounding; RIS_DATA_DIR=var/
+- **ADR-0003** [Proposed-needs-approval] Plan B orchestration after NeMo Agent Toolkit end of life — `docs/adr/ADR-0003-plan-b-nemo-agent-toolkit-eol.md`. drop NAT from Plan B; RIS controller + hosted Nemotron; Fabric/Relay/Helix candidates
+- **ADR-0004** [Accepted-user-directed] Gemini Notebook remote MCP as Plan A research workspace — `docs/adr/ADR-0004-gemini-notebook-mcp-workspace.md`. .mcp.json headersHelper mints ADC token; write tools approval-gated; P0.14 blocked on gcloud
+
+## Recorded facts
+
+- `active_profile`: C
+- `environment`: {"accelerators": "MPS available (torch 2.8.0 smoke ok); no CUDA", "disk_free_gib": 36.8, "evidence": "EV-ba70cc37a426", "hardware": "Apple M6, 12 logical cores, 32 GiB unified memory", "missing_tools": ["quarto", "pandoc", "gcloud", "docker", "ollama", "LaTeX"], "provider_credentials": "none present (Google, NVIDIA, HF)", "python": "3.12.16 in shared ../.venv-grounding", "sqlite": "3.54.1 with FTS …

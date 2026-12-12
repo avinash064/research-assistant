@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gemini-notebook-api": {
+      "type": "http",
+      "url": "https://notebook.googleapis.com/mcp",
+      "headersHelper": "\"/Users/avinashkumarkashyap/Desktop/Ganesh/Research iitb/vision-studio/auto-annotation/sam-adapter-macos/.venv-grounding/bin/python\" -m ris.providers.gemini_notebook headers"
+    }
+  }
+}

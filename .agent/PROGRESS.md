@@ -1,0 +1,126 @@
+<!-- GENERATED from .agent/ledger/tasks.sqlite by `ris-mem project`. Do not edit by hand. -->
+
+# RIS engineering progress
+
+- Active profile: **Plan C**
+- Current phase: **P0**
+- Verification completion (weighted PASSED): **8.3%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **8.3%**
+- Production ready (P7 release gate PASSED): **no**
+- Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
+
+## Phase qualification
+
+| Phase | Tasks | Passed | Verified (weighted) | Gate qualifies | Gate task |
+|---|---|---|---|---|---|
+| P0 | 13 | 8 | 61.9% | no | PENDING |
+| P1 | 10 | 0 | 0.0% | no | PENDING |
+| P2 | 11 | 0 | 0.0% | no | PENDING |
+| P3 | 9 | 0 | 0.0% | no | PENDING |
+| P4 | 9 | 0 | 0.0% | no | PENDING |
+| P5 | 6 | 0 | 0.0% | no | PENDING |
+| P6 | 11 | 0 | 0.0% | no | PENDING |
+| P7 | 11 | 0 | 0.0% | no | PENDING |
+
+## Tasks
+
+| Task | Title | State | Weight | Profiles | Depends on |
+|---|---|---|---|---|---|
+| P0.01 | Initialize engineering memory and Task Ledger (MTPA) | PASSED | 3 | ABC | - |
+| P0.02 | Audit workspace and supplied blueprint | PASSED | 1 | ABC | P0.01 |
+| P0.03 | Reconcile implementation with blueprint contracts and config | BLOCKED | 2 | ABC | P0.02 |
+| P0.04 | Inspect hardware and runtime | PASSED | 1 | ABC | P0.01 |
+| P0.05 | Verify vendor repositories and licenses (vendor manifest) | PASSED | 2 | ABC | P0.01 |
+| P0.06 | Probe Hugging Face daily, weekly and monthly paper APIs | PASSED | 2 | ABC | P0.01 |
+| P0.07 | Verify Google provider access (Gemini API / Vertex AI / ADK) | BLOCKED | 1 | A | P0.01 |
+| P0.08 | Verify NVIDIA provider access (API catalog / Nemotron / AI-Q) | BLOCKED | 1 | AB | P0.01 |
+| P0.09 | Establish frozen development and held-out corpora | READY | 2 | ABC | P0.06 |
+| P0.10 | Qualify document parser baseline on the dev corpus | PENDING | 2 | ABC | P0.09 |
+| P0.11 | Qualify Quarto sample book build | READY | 1 | ABC | P0.01 |
+| P0.12 | Record ADRs and select initial provider profile | PASSED | 1 | ABC | P0.02, P0.04 |
+| P0.13 | Define canonical domain contracts v1 and export JSON Schemas | PASSED | 2 | ABC | P0.01 |
+| P0.14 | Probe Gemini Notebook MCP server (tools/list) | BLOCKED | 1 | A | P0.01 |
+| P0.15 | Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit | PASSED | 1 | ABC | P0.05 |
+| P0.G | P0 qualification gate | PENDING | 1 | ABC | P0.01, P0.02, P0.03, P0.04, P0.05, P0.06, P0.09, P0.10, P0.11, P0.12, P0.13, P0.15 |
+| P1.01 | Content-addressed artifact store | READY | 2 | ABC | P0.01, P0.13 |
+| P1.02 | Paper identity resolution and versioning | READY | 2 | ABC | P0.13 |
+| P1.03 | Durable job controller (jobs, leases, checkpoints, retries) | READY | 3 | ABC | P0.01, P0.13 |
+| P1.04 | Hugging Face discovery adapter (daily/weekly/monthly) | PENDING | 2 | ABC | P1.01, P1.02, P1.03, P0.06 |
+| P1.05 | arXiv metadata, PDF and LaTeX source retrieval | PENDING | 3 | ABC | P1.01, P1.02, P1.03 |
+| P1.06 | OpenAlex historical backfill | PENDING | 2 | ABC | P1.02, P1.03 |
+| P1.07 | Deduplication of logical records | PENDING | 2 | ABC | P1.04, P1.05 |
+| P1.08 | Crash recovery and replay tests | PENDING | 2 | ABC | P1.03, P1.07 |
+| P1.09 | Discovery coverage against captured snapshots (target 100%) | PENDING | 2 | ABC | P1.04, P1.08 |
+| P1.G | P1 qualification gate | PENDING | 1 | ABC | P1.01, P1.02, P1.03, P1.04, P1.05, P1.06, P1.07, P1.08, P1.09, P0.G |
+| P2.01 | Research Evidence Bus persistence and schema validation | PENDING | 3 | ABC | P0.13, P1.01 |
+| P2.02 | Native PDF text extraction with page locators | PENDING | 2 | ABC | P2.01, P1.05 |
+| P2.03 | LaTeX source extraction (sections, equations, labels) | PENDING | 2 | ABC | P2.01, P1.05 |
+| P2.04 | Docling integration adapter | PENDING | 2 | ABC | P2.01, P0.10 |
+| P2.05 | Nemotron Parse qualification | PENDING | 1 | AB | P2.04, P0.08 |
+| P2.06 | Human-reviewed extraction evaluation set | PENDING | 2 | ABC | P0.09 |
+| P2.07 | Equation extraction accuracy (target >= 95%) | PENDING | 2 | ABC | P2.03, P2.04, P2.06 |
+| P2.08 | Benchmark table extraction accuracy (target >= 98%) | PENDING | 2 | ABC | P2.04, P2.06 |
+| P2.09 | Figure extraction with captions and locators | PENDING | 1 | ABC | P2.04 |
+| P2.10 | Source locator verification (target 100% valid) | PENDING | 2 | ABC | P2.02, P2.03 |
+| P2.11 | Parser fallback chain and failed-region queue | PENDING | 2 | ABC | P2.02, P2.04 |
+| P2.G | P2 qualification gate | PENDING | 1 | ABC | P2.01, P2.02, P2.03, P2.04, P2.06, P2.07, P2.08, P2.09, P2.10, P2.11, P1.G |
+| P3.01 | Repository discovery and commit pinning | PENDING | 2 | ABC | P1.01, P1.03 |
+| P3.02 | Python AST symbol and line-range index | PENDING | 2 | ABC | P3.01 |
+| P3.03 | Tree-sitter multi-language parsing | PENDING | 2 | ABC | P3.01 |
+| P3.04 | Dependency graph and configuration extraction | PENDING | 1 | ABC | P3.02 |
+| P3.05 | Lexical and semantic code retrieval | PENDING | 2 | ABC | P3.02, P3.03 |
+| P3.06 | Paper-to-Code Alignment Engine | PENDING | 3 | ABC | P3.05, P2.01 |
+| P3.07 | Alignment precision on labeled set (target >= 90%) | PENDING | 2 | ABC | P3.06 |
+| P3.08 | Approved sandboxed implementation tests | PENDING | 1 | ABC | P3.06 |
+| P3.G | P3 qualification gate | PENDING | 1 | ABC | P3.01, P3.02, P3.03, P3.04, P3.05, P3.06, P3.07, P3.08, P2.G |
+| P4.01 | Hierarchical multi-label topic taxonomy | PENDING | 2 | ABC | P2.01 |
+| P4.02 | Scientific method representation and identity resolution | PENDING | 2 | ABC | P2.01 |
+| P4.03 | Typed knowledge graph (NetworkX projection) | PENDING | 2 | ABC | P4.02 |
+| P4.04 | PostgreSQL persistence | PENDING | 2 | AB | P4.03 |
+| P4.05 | Lexical retrieval (SQLite FTS5) | PENDING | 2 | ABC | P2.01 |
+| P4.06 | Embedding and reranking adapters | PENDING | 2 | ABC | P4.05 |
+| P4.07 | Qdrant projection | PENDING | 1 | A | P4.06 |
+| P4.08 | Evidence retrieval recall@10 (target >= 90%) | PENDING | 2 | ABC | P4.06 |
+| P4.09 | Topic classification macro F1 (target >= 0.85) | PENDING | 2 | ABC | P4.01 |
+| P4.10 | Historical consolidation (lineage, contradictions, comparability) | PENDING | 3 | ABC | P4.03, P1.06 |
+| P4.G | P4 qualification gate | PENDING | 1 | ABC | P4.01, P4.02, P4.03, P4.05, P4.06, P4.08, P4.09, P4.10, P3.G |
+| P5.01 | Reasoning provider interface, router, budgets, circuit breakers | READY | 3 | ABC | P0.13 |
+| P5.02 | Gemini adapter | PENDING | 2 | A | P5.01, P0.07 |
+| P5.03 | Nemotron adapter | PENDING | 2 | B | P5.01, P0.08 |
+| P5.04 | Local quantized model adapter | PENDING | 2 | C | P5.01 |
+| P5.05 | Google ADK bounded workflow integration | PENDING | 2 | A | P5.02 |
+| P5.06 | NVIDIA AI-Q bounded specialist integration | PENDING | 2 | AB | P5.01, P0.15, P0.08 |
+| P5.07 | Structured generation with schema validation | PENDING | 2 | ABC | P5.01 |
+| P5.08 | Citation verification engine | PENDING | 3 | ABC | P5.07, P2.10 |
+| P5.09 | Plan A/B/C comparative evaluation | PENDING | 2 | ABC | P5.08 |
+| P5.10 | Gemini Notebook MCP client adapter (bounded, approval-gated uploads) | PENDING | 2 | A | P5.01, P0.14 |
+| P5.G | P5 qualification gate | PENDING | 1 | ABC | P5.01, P5.07, P5.08, P5.09, P4.G |
+| P6.01 | Chapter claim manifest schema | READY | 2 | ABC | P0.13 |
+| P6.02 | Book outline and prerequisite dependency graph | PENDING | 2 | ABC | P6.01, P4.03 |
+| P6.03 | Shared theory consolidation | PENDING | 2 | ABC | P6.02, P4.10 |
+| P6.04 | Implementation walkthroughs and executable examples (100% passing) | PENDING | 3 | ABC | P6.02, P3.06 |
+| P6.05 | Mathematical and architecture diagrams | PENDING | 1 | ABC | P6.02 |
+| P6.06 | Claim verification gate (>= 95% supported, 0 critical unsupported) | PENDING | 3 | ABC | P6.01, P5.08 |
+| P6.07 | Incremental chapter patch engine (anchors, base commit, stale rejection) | PENDING | 3 | ABC | P6.01 |
+| P6.08 | Quarto compilation (web, PDF, EPUB) | PENDING | 2 | ABC | P0.11, P6.02 |
+| P6.09 | Versioned publication, human approval, last-good rollback | PENDING | 3 | ABC | P6.08, P6.07 |
+| P6.10 | Qualification book on the 5-paper development subset | PENDING | 3 | ABC | P6.03, P6.04, P6.06, P6.09 |
+| P6.G | P6 qualification gate | PENDING | 1 | ABC | P6.01, P6.02, P6.03, P6.04, P6.05, P6.06, P6.07, P6.08, P6.09, P6.10, P5.G |
+| P7.01 | Daily and weekly scheduling (durable) | PENDING | 2 | ABC | P1.03, P1.04 |
+| P7.02 | MCP tool gateway | PENDING | 2 | ABC | P5.01 |
+| P7.03 | FastAPI backend | PENDING | 2 | ABC | P4.05 |
+| P7.04 | Research dashboard | PENDING | 2 | ABC | P7.03 |
+| P7.05 | Book review interface | PENDING | 2 | ABC | P7.03, P6.09 |
+| P7.06 | Backups and restoration | PENDING | 2 | ABC | P1.01 |
+| P7.07 | Failure-injection tests | PENDING | 2 | ABC | P1.08, P6.09 |
+| P7.08 | Operational replay (0 duplicate publications) | PENDING | 2 | ABC | P7.07 |
+| P7.09 | Security audit | PENDING | 2 | ABC | P7.02, P7.03 |
+| P7.10 | Release qualification | PENDING | 2 | ABC | P7.08, P7.09 |
+| P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
+| P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
+| P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |
+| P8.03 | Research podcasts and audio overviews | DEFERRED | 1 | ABC | - |
+| P8.04 | Advanced graph learning | DEFERRED | 1 | ABC | - |
+| P8.05 | Neural Bellman-Ford experiments | DEFERRED | 1 | ABC | - |
+| P8.06 | Hypothesis generation (explicitly labelled as hypotheses) | DEFERRED | 1 | ABC | - |
+| P8.07 | Multiple research books | DEFERRED | 1 | ABC | - |

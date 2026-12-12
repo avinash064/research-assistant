@@ -1,0 +1,3065 @@
+{
+  "edges": [
+    {
+      "from": "P0.01",
+      "to": "P0.02"
+    },
+    {
+      "from": "P0.02",
+      "to": "P0.03"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.04"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.05"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.06"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.07"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.08"
+    },
+    {
+      "from": "P0.06",
+      "to": "P0.09"
+    },
+    {
+      "from": "P0.09",
+      "to": "P0.10"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.11"
+    },
+    {
+      "from": "P0.02",
+      "to": "P0.12"
+    },
+    {
+      "from": "P0.04",
+      "to": "P0.12"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.13"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.14"
+    },
+    {
+      "from": "P0.05",
+      "to": "P0.15"
+    },
+    {
+      "from": "P0.01",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.02",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.03",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.04",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.05",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.06",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.09",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.10",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.11",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.12",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.13",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.15",
+      "to": "P0.G"
+    },
+    {
+      "from": "P0.01",
+      "to": "P1.01"
+    },
+    {
+      "from": "P0.13",
+      "to": "P1.01"
+    },
+    {
+      "from": "P0.13",
+      "to": "P1.02"
+    },
+    {
+      "from": "P0.01",
+      "to": "P1.03"
+    },
+    {
+      "from": "P0.13",
+      "to": "P1.03"
+    },
+    {
+      "from": "P1.01",
+      "to": "P1.04"
+    },
+    {
+      "from": "P1.02",
+      "to": "P1.04"
+    },
+    {
+      "from": "P1.03",
+      "to": "P1.04"
+    },
+    {
+      "from": "P0.06",
+      "to": "P1.04"
+    },
+    {
+      "from": "P1.01",
+      "to": "P1.05"
+    },
+    {
+      "from": "P1.02",
+      "to": "P1.05"
+    },
+    {
+      "from": "P1.03",
+      "to": "P1.05"
+    },
+    {
+      "from": "P1.02",
+      "to": "P1.06"
+    },
+    {
+      "from": "P1.03",
+      "to": "P1.06"
+    },
+    {
+      "from": "P1.04",
+      "to": "P1.07"
+    },
+    {
+      "from": "P1.05",
+      "to": "P1.07"
+    },
+    {
+      "from": "P1.03",
+      "to": "P1.08"
+    },
+    {
+      "from": "P1.07",
+      "to": "P1.08"
+    },
+    {
+      "from": "P1.04",
+      "to": "P1.09"
+    },
+    {
+      "from": "P1.08",
+      "to": "P1.09"
+    },
+    {
+      "from": "P1.01",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.02",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.03",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.04",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.05",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.06",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.07",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.08",
+      "to": "P1.G"
+    },
+    {
+      "from": "P1.09",
+      "to": "P1.G"
+    },
+    {
+      "from": "P0.G",
+      "to": "P1.G"
+    },
+    {
+      "from": "P0.13",
+      "to": "P2.01"
+    },
+    {
+      "from": "P1.01",
+      "to": "P2.01"
+    },
+    {
+      "from": "P2.01",
+      "to": "P2.02"
+    },
+    {
+      "from": "P1.05",
+      "to": "P2.02"
+    },
+    {
+      "from": "P2.01",
+      "to": "P2.03"
+    },
+    {
+      "from": "P1.05",
+      "to": "P2.03"
+    },
+    {
+      "from": "P2.01",
+      "to": "P2.04"
+    },
+    {
+      "from": "P0.10",
+      "to": "P2.04"
+    },
+    {
+      "from": "P2.04",
+      "to": "P2.05"
+    },
+    {
+      "from": "P0.08",
+      "to": "P2.05"
+    },
+    {
+      "from": "P0.09",
+      "to": "P2.06"
+    },
+    {
+      "from": "P2.03",
+      "to": "P2.07"
+    },
+    {
+      "from": "P2.04",
+      "to": "P2.07"
+    },
+    {
+      "from": "P2.06",
+      "to": "P2.07"
+    },
+    {
+      "from": "P2.04",
+      "to": "P2.08"
+    },
+    {
+      "from": "P2.06",
+      "to": "P2.08"
+    },
+    {
+      "from": "P2.04",
+      "to": "P2.09"
+    },
+    {
+      "from": "P2.02",
+      "to": "P2.10"
+    },
+    {
+      "from": "P2.03",
+      "to": "P2.10"
+    },
+    {
+      "from": "P2.02",
+      "to": "P2.11"
+    },
+    {
+      "from": "P2.04",
+      "to": "P2.11"
+    },
+    {
+      "from": "P2.01",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.02",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.03",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.04",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.06",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.07",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.08",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.09",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.10",
+      "to": "P2.G"
+    },
+    {
+      "from": "P2.11",
+      "to": "P2.G"
+    },
+    {
+      "from": "P1.G",
+      "to": "P2.G"
+    },
+    {
+      "from": "P1.01",
+      "to": "P3.01"
+    },
+    {
+      "from": "P1.03",
+      "to": "P3.01"
+    },
+    {
+      "from": "P3.01",
+      "to": "P3.02"
+    },
+    {
+      "from": "P3.01",
+      "to": "P3.03"
+    },
+    {
+      "from": "P3.02",
+      "to": "P3.04"
+    },
+    {
+      "from": "P3.02",
+      "to": "P3.05"
+    },
+    {
+      "from": "P3.03",
+      "to": "P3.05"
+    },
+    {
+      "from": "P3.05",
+      "to": "P3.06"
+    },
+    {
+      "from": "P2.01",
+      "to": "P3.06"
+    },
+    {
+      "from": "P3.06",
+      "to": "P3.07"
+    },
+    {
+      "from": "P3.06",
+      "to": "P3.08"
+    },
+    {
+      "from": "P3.01",
+      "to": "P3.G"
+    },
+    {
+      "from": "P3.02",
+      "to": "P3.G"
+    },
+    {
+      "from": "P3.03",
+      "to": "P3.G"
+    },
+    {
+      "from": "P3.04",
+      "to": "P3.G"
+    },
+    {
+      "from": "P3.05",
+      "to": "P3.G"
+    },
+    {
+      "from": "P3.06",
+      "to": "P3.G"
+    },
+    {
+      "from": "P3.07",
+      "to": "P3.G"
+    },
+    {
+      "from": "P3.08",
+      "to": "P3.G"
+    },
+    {
+      "from": "P2.G",
+      "to": "P3.G"
+    },
+    {
+      "from": "P2.01",
+      "to": "P4.01"
+    },
+    {
+      "from": "P2.01",
+      "to": "P4.02"
+    },
+    {
+      "from": "P4.02",
+      "to": "P4.03"
+    },
+    {
+      "from": "P4.03",
+      "to": "P4.04"
+    },
+    {
+      "from": "P2.01",
+      "to": "P4.05"
+    },
+    {
+      "from": "P4.05",
+      "to": "P4.06"
+    },
+    {
+      "from": "P4.06",
+      "to": "P4.07"
+    },
+    {
+      "from": "P4.06",
+      "to": "P4.08"
+    },
+    {
+      "from": "P4.01",
+      "to": "P4.09"
+    },
+    {
+      "from": "P4.03",
+      "to": "P4.10"
+    },
+    {
+      "from": "P1.06",
+      "to": "P4.10"
+    },
+    {
+      "from": "P4.01",
+      "to": "P4.G"
+    },
+    {
+      "from": "P4.02",
+      "to": "P4.G"
+    },
+    {
+      "from": "P4.03",
+      "to": "P4.G"
+    },
+    {
+      "from": "P4.05",
+      "to": "P4.G"
+    },
+    {
+      "from": "P4.06",
+      "to": "P4.G"
+    },
+    {
+      "from": "P4.08",
+      "to": "P4.G"
+    },
+    {
+      "from": "P4.09",
+      "to": "P4.G"
+    },
+    {
+      "from": "P4.10",
+      "to": "P4.G"
+    },
+    {
+      "from": "P3.G",
+      "to": "P4.G"
+    },
+    {
+      "from": "P0.13",
+      "to": "P5.01"
+    },
+    {
+      "from": "P5.01",
+      "to": "P5.02"
+    },
+    {
+      "from": "P0.07",
+      "to": "P5.02"
+    },
+    {
+      "from": "P5.01",
+      "to": "P5.03"
+    },
+    {
+      "from": "P0.08",
+      "to": "P5.03"
+    },
+    {
+      "from": "P5.01",
+      "to": "P5.04"
+    },
+    {
+      "from": "P5.02",
+      "to": "P5.05"
+    },
+    {
+      "from": "P5.01",
+      "to": "P5.06"
+    },
+    {
+      "from": "P0.15",
+      "to": "P5.06"
+    },
+    {
+      "from": "P0.08",
+      "to": "P5.06"
+    },
+    {
+      "from": "P5.01",
+      "to": "P5.07"
+    },
+    {
+      "from": "P5.07",
+      "to": "P5.08"
+    },
+    {
+      "from": "P2.10",
+      "to": "P5.08"
+    },
+    {
+      "from": "P5.08",
+      "to": "P5.09"
+    },
+    {
+      "from": "P5.01",
+      "to": "P5.10"
+    },
+    {
+      "from": "P0.14",
+      "to": "P5.10"
+    },
+    {
+      "from": "P5.01",
+      "to": "P5.G"
+    },
+    {
+      "from": "P5.07",
+      "to": "P5.G"
+    },
+    {
+      "from": "P5.08",
+      "to": "P5.G"
+    },
+    {
+      "from": "P5.09",
+      "to": "P5.G"
+    },
+    {
+      "from": "P4.G",
+      "to": "P5.G"
+    },
+    {
+      "from": "P0.13",
+      "to": "P6.01"
+    },
+    {
+      "from": "P6.01",
+      "to": "P6.02"
+    },
+    {
+      "from": "P4.03",
+      "to": "P6.02"
+    },
+    {
+      "from": "P6.02",
+      "to": "P6.03"
+    },
+    {
+      "from": "P4.10",
+      "to": "P6.03"
+    },
+    {
+      "from": "P6.02",
+      "to": "P6.04"
+    },
+    {
+      "from": "P3.06",
+      "to": "P6.04"
+    },
+    {
+      "from": "P6.02",
+      "to": "P6.05"
+    },
+    {
+      "from": "P6.01",
+      "to": "P6.06"
+    },
+    {
+      "from": "P5.08",
+      "to": "P6.06"
+    },
+    {
+      "from": "P6.01",
+      "to": "P6.07"
+    },
+    {
+      "from": "P0.11",
+      "to": "P6.08"
+    },
+    {
+      "from": "P6.02",
+      "to": "P6.08"
+    },
+    {
+      "from": "P6.08",
+      "to": "P6.09"
+    },
+    {
+      "from": "P6.07",
+      "to": "P6.09"
+    },
+    {
+      "from": "P6.03",
+      "to": "P6.10"
+    },
+    {
+      "from": "P6.04",
+      "to": "P6.10"
+    },
+    {
+      "from": "P6.06",
+      "to": "P6.10"
+    },
+    {
+      "from": "P6.09",
+      "to": "P6.10"
+    },
+    {
+      "from": "P6.01",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.02",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.03",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.04",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.05",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.06",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.07",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.08",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.09",
+      "to": "P6.G"
+    },
+    {
+      "from": "P6.10",
+      "to": "P6.G"
+    },
+    {
+      "from": "P5.G",
+      "to": "P6.G"
+    },
+    {
+      "from": "P1.03",
+      "to": "P7.01"
+    },
+    {
+      "from": "P1.04",
+      "to": "P7.01"
+    },
+    {
+      "from": "P5.01",
+      "to": "P7.02"
+    },
+    {
+      "from": "P4.05",
+      "to": "P7.03"
+    },
+    {
+      "from": "P7.03",
+      "to": "P7.04"
+    },
+    {
+      "from": "P7.03",
+      "to": "P7.05"
+    },
+    {
+      "from": "P6.09",
+      "to": "P7.05"
+    },
+    {
+      "from": "P1.01",
+      "to": "P7.06"
+    },
+    {
+      "from": "P1.08",
+      "to": "P7.07"
+    },
+    {
+      "from": "P6.09",
+      "to": "P7.07"
+    },
+    {
+      "from": "P7.07",
+      "to": "P7.08"
+    },
+    {
+      "from": "P7.02",
+      "to": "P7.09"
+    },
+    {
+      "from": "P7.03",
+      "to": "P7.09"
+    },
+    {
+      "from": "P7.08",
+      "to": "P7.10"
+    },
+    {
+      "from": "P7.09",
+      "to": "P7.10"
+    },
+    {
+      "from": "P7.01",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.02",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.03",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.04",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.05",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.06",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.07",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.08",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.09",
+      "to": "P7.G"
+    },
+    {
+      "from": "P7.10",
+      "to": "P7.G"
+    },
+    {
+      "from": "P6.G",
+      "to": "P7.G"
+    }
+  ],
+  "generated_utc": "2026-12-12T21:57:04.928982Z",
+  "nodes": [
+    {
+      "acceptance": [
+        "SQLite ledger with append-only events mirrored to events.jsonl",
+        "state machine rejects illegal transitions; PASSED requires fresh, hash-verified evidence",
+        "leases, expired-lease uncertainty, drift detection, projections, session protocols",
+        "unit tests pass"
+      ],
+      "depends_on": [],
+      "mandatory": true,
+      "owner_role": "Memory and Task Progress Agent",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.01",
+      "title": "Initialize engineering memory and Task Ledger (MTPA)",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [
+        "inventory of supplied documents with hashes",
+        "discrepancies recorded as ADR/issues"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "System Architect",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.02",
+      "title": "Audit workspace and supplied blueprint",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "every blueprint contract mapped to a canonical model or an ADR",
+        "human sign-off"
+      ],
+      "depends_on": [
+        "P0.02"
+      ],
+      "mandatory": true,
+      "owner_role": "System Architect",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report",
+        "approval"
+      ],
+      "state": "BLOCKED",
+      "task_id": "P0.03",
+      "title": "Reconcile implementation with blueprint contracts and config",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "CPU/GPU/MPS, memory, disk, OS, Python, tools and dependency versions captured without secrets"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "environment"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.04",
+      "title": "Inspect hardware and runtime",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "manifest lists URL, pinned commit SHA, version/tag, SPDX license, selected modules, constraints, status",
+        "every entry verified against the live remote at probe time"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "System Architect",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.05",
+      "title": "Verify vendor repositories and licenses (vendor manifest)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "raw responses snapshotted by hash",
+        "observed contract (fields, pagination, limits) documented"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.06",
+      "title": "Probe Hugging Face daily, weekly and monthly paper APIs",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "authenticated model list or minimal generation call succeeds within budget"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P0",
+      "profiles": [
+        "A"
+      ],
+      "required_evidence": [
+        "probe"
+      ],
+      "state": "BLOCKED",
+      "task_id": "P0.07",
+      "title": "Verify Google provider access (Gemini API / Vertex AI / ADK)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "authenticated model list or minimal generation call succeeds within budget"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "required_evidence": [
+        "probe"
+      ],
+      "state": "BLOCKED",
+      "task_id": "P0.08",
+      "title": "Verify NVIDIA provider access (API catalog / Nemotron / AI-Q)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "5-paper dev subset and disjoint held-out set, arXiv IDs and versions verified against arXiv API",
+        "manifest frozen with content hashes"
+      ],
+      "depends_on": [
+        "P0.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Librarian",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report",
+        "probe"
+      ],
+      "state": "READY",
+      "task_id": "P0.09",
+      "title": "Establish frozen development and held-out corpora",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "native PDF extraction runs on every dev paper with page locators",
+        "Docling availability/result recorded (pass or documented failure + fallback)"
+      ],
+      "depends_on": [
+        "P0.09"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P0.10",
+      "title": "Qualify document parser baseline on the dev corpus",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "pinned Quarto renders a sample book to HTML; PDF/EPUB status recorded"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Book Compiler Engineer",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build"
+      ],
+      "state": "READY",
+      "task_id": "P0.11",
+      "title": "Qualify Quarto sample book build",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "ADRs for baseline, profile selection, layout, data placement"
+      ],
+      "depends_on": [
+        "P0.02",
+        "P0.04"
+      ],
+      "mandatory": true,
+      "owner_role": "System Architect",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.12",
+      "title": "Record ADRs and select initial provider profile",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "Paper, PaperVersion, Artifact, DiscoveryRecord, Evidence (REB v1) models with schema_version",
+        "JSON Schemas exported to contracts/ and validated by tests"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "System Architect",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.13",
+      "title": "Define canonical domain contracts v1 and export JSON Schemas",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "JSON-RPC tools/list over HTTPS with ADC token (notebook scope) and x-goog-user-project returns a tool list",
+        "tool catalogue snapshotted; token never persisted"
+      ],
+      "depends_on": [
+        "P0.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P0",
+      "profiles": [
+        "A"
+      ],
+      "required_evidence": [
+        "probe"
+      ],
+      "state": "BLOCKED",
+      "task_id": "P0.14",
+      "title": "Probe Gemini Notebook MCP server (tools/list)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "static audit (no execution) of architecture, configs, dependencies, hardware, license",
+        "integration decision as a bounded specialist under the durable controller"
+      ],
+      "depends_on": [
+        "P0.05"
+      ],
+      "mandatory": true,
+      "owner_role": "System Architect",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "PASSED",
+      "task_id": "P0.15",
+      "title": "Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P0.01",
+        "P0.02",
+        "P0.03",
+        "P0.04",
+        "P0.05",
+        "P0.06",
+        "P0.09",
+        "P0.10",
+        "P0.11",
+        "P0.12",
+        "P0.13",
+        "P0.15"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P0",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P0.G",
+      "title": "P0 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "sha256-addressed immutable blobs, atomic writes, verification, idempotent puts"
+      ],
+      "depends_on": [
+        "P0.01",
+        "P0.13"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P1.01",
+      "title": "Content-addressed artifact store",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "arXiv new/old IDs, versions, DOIs, HF paper IDs normalize to one canonical paper key"
+      ],
+      "depends_on": [
+        "P0.13"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P1.02",
+      "title": "Paper identity resolution and versioning",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "idempotency keys, bounded retries with backoff, leases, explicit failure states, deadlines"
+      ],
+      "depends_on": [
+        "P0.01",
+        "P0.13"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P1.03",
+      "title": "Durable job controller (jobs, leases, checkpoints, retries)",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P1.01",
+        "P1.02",
+        "P1.03",
+        "P0.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.04",
+      "title": "Hugging Face discovery adapter (daily/weekly/monthly)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "rate-limited, versioned, hashed, resumable"
+      ],
+      "depends_on": [
+        "P1.01",
+        "P1.02",
+        "P1.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.05",
+      "title": "arXiv metadata, PDF and LaTeX source retrieval",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P1.02",
+        "P1.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Historian",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.06",
+      "title": "OpenAlex historical backfill",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "zero duplicate logical records after repeated ingestion"
+      ],
+      "depends_on": [
+        "P1.04",
+        "P1.05"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.07",
+      "title": "Deduplication of logical records",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "kill mid-run, resume, identical final state; replay produces no duplicates"
+      ],
+      "depends_on": [
+        "P1.03",
+        "P1.07"
+      ],
+      "mandatory": true,
+      "owner_role": "Test and Evaluation Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.08",
+      "title": "Crash recovery and replay tests",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P1.04",
+        "P1.08"
+      ],
+      "mandatory": true,
+      "owner_role": "Test and Evaluation Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.09",
+      "title": "Discovery coverage against captured snapshots (target 100%)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P1.01",
+        "P1.02",
+        "P1.03",
+        "P1.04",
+        "P1.05",
+        "P1.06",
+        "P1.07",
+        "P1.08",
+        "P1.09",
+        "P0.G"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.G",
+      "title": "P1 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P0.13",
+        "P1.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.01",
+      "title": "Research Evidence Bus persistence and schema validation",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.01",
+        "P1.05"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.02",
+      "title": "Native PDF text extraction with page locators",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.01",
+        "P1.05"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.03",
+      "title": "LaTeX source extraction (sections, equations, labels)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.01",
+        "P0.10"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.04",
+      "title": "Docling integration adapter",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.04",
+        "P0.08"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "required_evidence": [
+        "probe",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.05",
+      "title": "Nemotron Parse qualification",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P0.09"
+      ],
+      "mandatory": true,
+      "owner_role": "Test and Evaluation Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.06",
+      "title": "Human-reviewed extraction evaluation set",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.03",
+        "P2.04",
+        "P2.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Mathematical Analysis Agent",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.07",
+      "title": "Equation extraction accuracy (target >= 95%)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.04",
+        "P2.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Experimental Evidence Agent",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.08",
+      "title": "Benchmark table extraction accuracy (target >= 98%)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.04"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.09",
+      "title": "Figure extraction with captions and locators",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.02",
+        "P2.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Scientific Reviewer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.10",
+      "title": "Source locator verification (target 100% valid)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.02",
+        "P2.04"
+      ],
+      "mandatory": true,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.11",
+      "title": "Parser fallback chain and failed-region queue",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P2.01",
+        "P2.02",
+        "P2.03",
+        "P2.04",
+        "P2.06",
+        "P2.07",
+        "P2.08",
+        "P2.09",
+        "P2.10",
+        "P2.11",
+        "P1.G"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.G",
+      "title": "P2 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P1.01",
+        "P1.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Repository Intelligence Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.01",
+      "title": "Repository discovery and commit pinning",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P3.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Repository Intelligence Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.02",
+      "title": "Python AST symbol and line-range index",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P3.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Repository Intelligence Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.03",
+      "title": "Tree-sitter multi-language parsing",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P3.02"
+      ],
+      "mandatory": true,
+      "owner_role": "Repository Intelligence Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.04",
+      "title": "Dependency graph and configuration extraction",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P3.02",
+        "P3.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Code Analysis Agent",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.05",
+      "title": "Lexical and semantic code retrieval",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P3.05",
+        "P2.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Code Analysis Agent",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.06",
+      "title": "Paper-to-Code Alignment Engine",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P3.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Test and Evaluation Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.07",
+      "title": "Alignment precision on labeled set (target >= 90%)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P3.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Security and Reliability Reviewer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.08",
+      "title": "Approved sandboxed implementation tests",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P3.01",
+        "P3.02",
+        "P3.03",
+        "P3.04",
+        "P3.05",
+        "P3.06",
+        "P3.07",
+        "P3.08",
+        "P2.G"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.G",
+      "title": "P3 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Taxonomy Agent",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.01",
+      "title": "Hierarchical multi-label topic taxonomy",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.02",
+      "title": "Scientific method representation and identity resolution",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.02"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.03",
+      "title": "Typed knowledge graph (NetworkX projection)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.04",
+      "title": "PostgreSQL persistence",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P2.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.05",
+      "title": "Lexical retrieval (SQLite FTS5)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.05"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.06",
+      "title": "Embedding and reranking adapters",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.06"
+      ],
+      "mandatory": false,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.07",
+      "title": "Qdrant projection",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Test and Evaluation Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.08",
+      "title": "Evidence retrieval recall@10 (target >= 90%)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Test and Evaluation Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.09",
+      "title": "Topic classification macro F1 (target >= 0.85)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.03",
+        "P1.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Curator",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.10",
+      "title": "Historical consolidation (lineage, contradictions, comparability)",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P4.01",
+        "P4.02",
+        "P4.03",
+        "P4.05",
+        "P4.06",
+        "P4.08",
+        "P4.09",
+        "P4.10",
+        "P3.G"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.G",
+      "title": "P4 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P0.13"
+      ],
+      "mandatory": true,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P5.01",
+      "title": "Reasoning provider interface, router, budgets, circuit breakers",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.01",
+        "P0.07"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P5",
+      "profiles": [
+        "A"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.02",
+      "title": "Gemini adapter",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.01",
+        "P0.08"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P5",
+      "profiles": [
+        "B"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.03",
+      "title": "Nemotron adapter",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.01"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P5",
+      "profiles": [
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.04",
+      "title": "Local quantized model adapter",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.02"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P5",
+      "profiles": [
+        "A"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.05",
+      "title": "Google ADK bounded workflow integration",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.01",
+        "P0.15",
+        "P0.08"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.06",
+      "title": "NVIDIA AI-Q bounded specialist integration",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.07",
+      "title": "Structured generation with schema validation",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.07",
+        "P2.10"
+      ],
+      "mandatory": true,
+      "owner_role": "Scientific Reviewer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.08",
+      "title": "Citation verification engine",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.08"
+      ],
+      "mandatory": true,
+      "owner_role": "Test and Evaluation Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.09",
+      "title": "Plan A/B/C comparative evaluation",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.01",
+        "P0.14"
+      ],
+      "mandatory": true,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.10",
+      "title": "Gemini Notebook MCP client adapter (bounded, approval-gated uploads)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P5.01",
+        "P5.07",
+        "P5.08",
+        "P5.09",
+        "P4.G"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.G",
+      "title": "P5 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P0.13"
+      ],
+      "mandatory": true,
+      "owner_role": "Book Compiler Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P6.01",
+      "title": "Chapter claim manifest schema",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.01",
+        "P4.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Technical Author",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.02",
+      "title": "Book outline and prerequisite dependency graph",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.02",
+        "P4.10"
+      ],
+      "mandatory": true,
+      "owner_role": "Knowledge Curator",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.03",
+      "title": "Shared theory consolidation",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.02",
+        "P3.06"
+      ],
+      "mandatory": true,
+      "owner_role": "Code Analysis Agent",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.04",
+      "title": "Implementation walkthroughs and executable examples (100% passing)",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.02"
+      ],
+      "mandatory": true,
+      "owner_role": "Technical Author",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.05",
+      "title": "Mathematical and architecture diagrams",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.01",
+        "P5.08"
+      ],
+      "mandatory": true,
+      "owner_role": "Scientific Reviewer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.06",
+      "title": "Claim verification gate (>= 95% supported, 0 critical unsupported)",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.01"
+      ],
+      "mandatory": true,
+      "owner_role": "Book Compiler Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.07",
+      "title": "Incremental chapter patch engine (anchors, base commit, stale rejection)",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P0.11",
+        "P6.02"
+      ],
+      "mandatory": true,
+      "owner_role": "Book Compiler Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.08",
+      "title": "Quarto compilation (web, PDF, EPUB)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.08",
+        "P6.07"
+      ],
+      "mandatory": true,
+      "owner_role": "Book Compiler Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.09",
+      "title": "Versioned publication, human approval, last-good rollback",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P6.03",
+        "P6.04",
+        "P6.06",
+        "P6.09"
+      ],
+      "mandatory": true,
+      "owner_role": "Editorial Agent",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.10",
+      "title": "Qualification book on the 5-paper development subset",
+      "weight": 3.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P6.01",
+        "P6.02",
+        "P6.03",
+        "P6.04",
+        "P6.05",
+        "P6.06",
+        "P6.07",
+        "P6.08",
+        "P6.09",
+        "P6.10",
+        "P5.G"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.G",
+      "title": "P6 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P1.03",
+        "P1.04"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.01",
+      "title": "Daily and weekly scheduling (durable)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.01"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.02",
+      "title": "MCP tool gateway",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.05"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.03",
+      "title": "FastAPI backend",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.03"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.04",
+      "title": "Research dashboard",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.03",
+        "P6.09"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.05",
+      "title": "Book review interface",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P1.01"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.06",
+      "title": "Backups and restoration",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P1.08",
+        "P6.09"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.07",
+      "title": "Failure-injection tests",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.07"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.08",
+      "title": "Operational replay (0 duplicate publications)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.02",
+        "P7.03"
+      ],
+      "mandatory": true,
+      "owner_role": "Security and Reliability Reviewer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.09",
+      "title": "Security audit",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.08",
+        "P7.09"
+      ],
+      "mandatory": true,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification",
+        "approval"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.10",
+      "title": "Release qualification",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "every mandatory task applicable to the active profile is PASSED"
+      ],
+      "depends_on": [
+        "P7.01",
+        "P7.02",
+        "P7.03",
+        "P7.04",
+        "P7.05",
+        "P7.06",
+        "P7.07",
+        "P7.08",
+        "P7.09",
+        "P7.10",
+        "P6.G"
+      ],
+      "mandatory": true,
+      "owner_role": "Implementation Supervisor",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.G",
+      "title": "P7 qualification gate",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P8",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P8.01",
+      "title": "Open Notebook integration",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P8",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P8.02",
+      "title": "Gemini Notebook / NotebookLM synchronization of published editions",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P8",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P8.03",
+      "title": "Research podcasts and audio overviews",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P8",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P8.04",
+      "title": "Advanced graph learning",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P8",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P8.05",
+      "title": "Neural Bellman-Ford experiments",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P8",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P8.06",
+      "title": "Hypothesis generation (explicitly labelled as hypotheses)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P8",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P8.07",
+      "title": "Multiple research books",
+      "weight": 1.0
+    }
+  ],
+  "task_graph_id": "ris-v1-taskgraph-2026-12-13"
+}

@@ -25,3 +25,6 @@ credentials*.json
 .agent/ledger/*.sqlite-shm
 .agent/ledger/*.lock
 .agent/sessions/ACTIVE.json
+
+# Machine-local configuration (project ids, etc.)
+config/local/

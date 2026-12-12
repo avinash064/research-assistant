@@ -1,0 +1,324 @@
+{
+  "active_profile": "C",
+  "active_session": {
+    "agent": "claude-opus-5.5",
+    "dirty_files": "[\".agent/BLOCKERS.md\",\".agent/CURRENT_STATE.json\",\".agent/FAILED_APPROACHES.md\",\".agent/HANDOFF.md\",\".agent/KNOWN_ISSUES.md\",\".agent/MEMORY.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\"]",
+    "ended_utc": null,
+    "git_branch": "main",
+    "git_commit_end": null,
+    "git_commit_start": "a1af0af197c342d3d5da50e2c6faae98c8c63122",
+    "next_action": "",
+    "plan": "P0: memory subsystem qualification, workspace/blueprint audit, environment, vendor audit (incl. NVIDIA AI-Q, NeMo Agent Toolkit), HF API probe, provider probes (Google, NVIDIA, Gemini Notebook MCP), corpora, parser, Quarto, ADRs, contracts; then P1 ingestion",
+    "session_id": "S-20261212T214419Z-e702ec",
+    "started_utc": "2026-12-12T21:44:19.786314Z",
+    "status": "active",
+    "summary": ""
+  },
+  "blocked": [
+    {
+      "reason": "blueprint documents not supplied (ADR-0001)",
+      "task_id": "P0.03"
+    },
+    {
+      "reason": "No Gemini API key or Vertex ADC. Unblock: export GEMINI_API_KEY (or install gcloud + ADC + project) then re-run python -m ris.qualify.provider_probe google",
+      "task_id": "P0.07"
+    },
+    {
+      "reason": "No NVIDIA_API_KEY. Unblock: create key at build.nvidia.com, export NVIDIA_API_KEY, re-run python -m ris.qualify.provider_probe nvidia",
+      "task_id": "P0.08"
+    },
+    {
+      "reason": "User is installing gcloud. Then: gcloud auth login; pick PROJECT_ID; gcloud services enable notebook.googleapis.com --project=ID; gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook (personal account that has opened notebook.google.com); echo RIS_NOTEBOOK_PROJECT=ID > config/local/notebook.env; python -m ris.qualify.notebook_probe",
+      "task_id": "P0.14"
+    }
+  ],
+  "current_phase": "P0",
+  "facts": {
+    "active_profile": "C",
+    "environment": {
+      "accelerators": "MPS available (torch 2.8.0 smoke ok); no CUDA",
+      "disk_free_gib": 36.8,
+      "evidence": "EV-ba70cc37a426",
+      "hardware": "Apple M6, 12 logical cores, 32 GiB unified memory",
+      "missing_tools": [
+        "quarto",
+        "pandoc",
+        "gcloud",
+        "docker",
+        "ollama",
+        "LaTeX"
+      ],
+      "provider_credentials": "none present (Google, NVIDIA, HF)",
+      "python": "3.12.16 in shared ../.venv-grounding",
+      "sqlite": "3.54.1 with FTS5"
+    }
+  },
+  "failed": [],
+  "generated_utc": "2026-12-12T21:57:04.928767Z",
+  "git": {
+    "available": true,
+    "branch": "main",
+    "commit": "99d2cff264f18e6dd7a0679e25cd6fb11aa0eccf",
+    "dirty": true,
+    "modified": [
+      "gitignore"
+    ],
+    "untracked": [
+      ".agent/BLOCKERS.md",
+      ".agent/CURRENT_STATE.json",
+      ".agent/FAILED_APPROACHES.md",
+      ".agent/HANDOFF.md",
+      ".agent/KNOWN_ISSUES.md",
+      ".agent/MEMORY.md",
+      ".agent/PROGRESS.md",
+      ".agent/TASK_GRAPH.json",
+      ".agent/evidence/environment/P0.04__environment__20261212T214532009624Z.log",
+      ".agent/evidence/environment/environment.json",
+      ".agent/evidence/probes/P0.05__probe__20261212T214949711328Z.log",
+      ".agent/evidence/probes/P0.05__probe__20261212T215038334850Z.log",
+      ".agent/evidence/probes/P0.05__probe__20261212T215158184778Z.log",
+      ".agent/evidence/probes/P0.06__probe__20261212T214845739488Z.log",
+      ".agent/evidence/probes/P0.07__probe__20261212T215619986439Z.log",
+      ".agent/evidence/probes/P0.08__probe__20261212T215620413100Z.log",
+      ".agent/evidence/probes/P0.14__probe__20261212T215620825699Z.log",
+      ".agent/evidence/tests/P0.01__test__20261212T214454859318Z.log",
+      ".agent/evidence/tests/P0.13__test__20261212T214708265822Z.log",
+      ".agent/ledger/events.jsonl",
+      ".agent/ledger/tasks.sqlite",
+      ".agent/sessions/S-20261212T214419Z-e702ec.json",
+      ".mcp.json",
+      "docs/adr/ADR-0002-initial-profile-layout-and-environment.md",
+      "docs/adr/ADR-0004-gemini-notebook-mcp-workspace.md",
+      "docs/adr/README.md",
+      "src/ris/providers/gemini_notebook.py",
+      "src/ris/qualify/notebook_probe.py",
+      "src/ris/qualify/provider_probe.py",
+      "tests/test_gemini_notebook.py"
+    ]
+  },
+  "in_flight": [],
+  "last_session": null,
+  "ledger_event_seq": 205,
+  "next_ready_tasks": [
+    "P0.09",
+    "P0.11",
+    "P1.03",
+    "P1.01",
+    "P1.02",
+    "P5.01",
+    "P6.01"
+  ],
+  "open_failures": [
+    "F-cea101c6"
+  ],
+  "open_issues": [
+    "I-21f38ca3",
+    "I-6f7243d3",
+    "I-bd8dba0e"
+  ],
+  "progress": {
+    "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
+    "implementation_completion_pct": 8.3,
+    "phases": {
+      "P0": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P0.03",
+            "P0.09",
+            "P0.10",
+            "P0.11"
+          ],
+          "other_profile_blocked_or_failed": [
+            "P0.07",
+            "P0.08",
+            "P0.14"
+          ],
+          "phase": "P0",
+          "profile": "C",
+          "qualifies": false,
+          "required": 12
+        },
+        "passed": 8,
+        "tasks": 13,
+        "verified_weighted_pct": 61.9
+      },
+      "P1": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P1.01",
+            "P1.02",
+            "P1.03",
+            "P1.04",
+            "P1.05",
+            "P1.06",
+            "P1.07",
+            "P1.08",
+            "P1.09"
+          ],
+          "other_profile_blocked_or_failed": [],
+          "phase": "P1",
+          "profile": "C",
+          "qualifies": false,
+          "required": 9
+        },
+        "passed": 0,
+        "tasks": 10,
+        "verified_weighted_pct": 0.0
+      },
+      "P2": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P2.01",
+            "P2.02",
+            "P2.03",
+            "P2.04",
+            "P2.06",
+            "P2.07",
+            "P2.08",
+            "P2.09",
+            "P2.10",
+            "P2.11"
+          ],
+          "other_profile_blocked_or_failed": [],
+          "phase": "P2",
+          "profile": "C",
+          "qualifies": false,
+          "required": 10
+        },
+        "passed": 0,
+        "tasks": 11,
+        "verified_weighted_pct": 0.0
+      },
+      "P3": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P3.01",
+            "P3.02",
+            "P3.03",
+            "P3.04",
+            "P3.05",
+            "P3.06",
+            "P3.07",
+            "P3.08"
+          ],
+          "other_profile_blocked_or_failed": [],
+          "phase": "P3",
+          "profile": "C",
+          "qualifies": false,
+          "required": 8
+        },
+        "passed": 0,
+        "tasks": 9,
+        "verified_weighted_pct": 0.0
+      },
+      "P4": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P4.01",
+            "P4.02",
+            "P4.03",
+            "P4.05",
+            "P4.06",
+            "P4.08",
+            "P4.09",
+            "P4.10"
+          ],
+          "other_profile_blocked_or_failed": [],
+          "phase": "P4",
+          "profile": "C",
+          "qualifies": false,
+          "required": 8
+        },
+        "passed": 0,
+        "tasks": 9,
+        "verified_weighted_pct": 0.0
+      },
+      "P5": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P5.01",
+            "P5.04",
+            "P5.07",
+            "P5.08",
+            "P5.09"
+          ],
+          "other_profile_blocked_or_failed": [],
+          "phase": "P5",
+          "profile": "C",
+          "qualifies": false,
+          "required": 5
+        },
+        "passed": 0,
+        "tasks": 6,
+        "verified_weighted_pct": 0.0
+      },
+      "P6": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P6.01",
+            "P6.02",
+            "P6.03",
+            "P6.04",
+            "P6.05",
+            "P6.06",
+            "P6.07",
+            "P6.08",
+            "P6.09",
+            "P6.10"
+          ],
+          "other_profile_blocked_or_failed": [],
+          "phase": "P6",
+          "profile": "C",
+          "qualifies": false,
+          "required": 10
+        },
+        "passed": 0,
+        "tasks": 11,
+        "verified_weighted_pct": 0.0
+      },
+      "P7": {
+        "gate": {
+          "gate_task_state": "PENDING",
+          "not_passed": [
+            "P7.01",
+            "P7.02",
+            "P7.03",
+            "P7.04",
+            "P7.05",
+            "P7.06",
+            "P7.07",
+            "P7.08",
+            "P7.09",
+            "P7.10"
+          ],
+          "other_profile_blocked_or_failed": [],
+          "phase": "P7",
+          "profile": "C",
+          "qualifies": false,
+          "required": 10
+        },
+        "passed": 0,
+        "tasks": 11,
+        "verified_weighted_pct": 0.0
+      }
+    },
+    "production_ready": false,
+    "profile": "C",
+    "tasks_by_state": {
+      "BLOCKED": 1,
+      "PASSED": 8,
+      "PENDING": 64,
+      "READY": 7
+    },
+    "total_weight": 156.0,
+    "verification_completion_pct": 8.3
+  },
+  "task_graph_id": "ris-v1-taskgraph-2026-12-13"
+}
