@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "claude-opus-5.5",
-    "dirty_files": "[\".agent/BLOCKERS.md\",\".agent/CURRENT_STATE.json\",\".agent/FAILED_APPROACHES.md\",\".agent/HANDOFF.md\",\".agent/KNOWN_ISSUES.md\",\".agent/MEMORY.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\"]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "a1af0af197c342d3d5da50e2c6faae98c8c63122",
-    "next_action": "",
-    "plan": "P0: memory subsystem qualification, workspace/blueprint audit, environment, vendor audit (incl. NVIDIA AI-Q, NeMo Agent Toolkit), HF API probe, provider probes (Google, NVIDIA, Gemini Notebook MCP), corpora, parser, Quarto, ADRs, contracts; then P1 ingestion",
-    "session_id": "S-20261212T214419Z-e702ec",
-    "started_utc": "2026-12-12T21:44:19.786314Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "blueprint documents not supplied (ADR-0001)",
@@ -59,42 +46,36 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:05:24.601674Z",
+  "generated_utc": "2026-12-12T22:06:00.057902Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "16971fc84c01ccba2d1e131269d82812a75e570a",
+    "commit": "7d31f6593b6219f987efccb7be98030eeb4772cd",
     "dirty": true,
     "modified": [
-      "agent/CURRENT_STATE.json",
-      ".agent/FAILED_APPROACHES.md",
-      ".agent/HANDOFF.md",
-      ".agent/KNOWN_ISSUES.md",
-      ".agent/PROGRESS.md",
-      ".agent/TASK_GRAPH.json",
-      ".agent/ledger/events.jsonl",
+      "agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/evidence/benchmarks/P0.10__benchmark__20261212T220119713185Z.log",
-      ".agent/evidence/probes/P0.09__probe__20261212T215849954105Z.log",
-      ".agent/evidence/probes/P0.09__probe__20261212T215928683167Z.log",
-      ".agent/evidence/probes/P1.04__probe__20261212T220350805596Z.log",
-      ".agent/evidence/probes/P1.04__probe__20261212T220426590759Z.log",
-      ".agent/evidence/probes/P1.04__probe__20261212T220454871568Z.log",
-      ".agent/evidence/tests/P0.10__test__20261212T220114996453Z.log",
-      ".agent/evidence/tests/P1.01__test__20261212T215802573579Z.log",
-      ".agent/evidence/tests/P1.02__test__20261212T215803198059Z.log",
-      ".agent/evidence/tests/P1.03__test__20261212T220243414777Z.log",
-      ".agent/evidence/tests/P1.04__test__20261212T220349162043Z.log",
-      ".agent/evidence/tests/P1.04__test__20261212T220424953762Z.log",
-      "docs/experiments/parser-baseline-v1.json",
-      "docs/experiments/parser-baseline-v1.md"
+      ".agent/checkpoints/20261212T220600Z_S-20261212T214419Z-e702ec.json"
     ]
   },
   "in_flight": [],
-  "last_session": null,
-  "ledger_event_seq": 268,
+  "last_session": {
+    "agent": "claude-opus-5.5",
+    "dirty_files": "[\".agent/BLOCKERS.md\",\".agent/CURRENT_STATE.json\",\".agent/FAILED_APPROACHES.md\",\".agent/HANDOFF.md\",\".agent/KNOWN_ISSUES.md\",\".agent/MEMORY.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\"]",
+    "ended_utc": "2026-12-12T22:06:00.008569Z",
+    "git_branch": "main",
+    "git_commit_end": "7d31f6593b6219f987efccb7be98030eeb4772cd",
+    "git_commit_start": "a1af0af197c342d3d5da50e2c6faae98c8c63122",
+    "next_action": "Claim P1.05: wrap ArxivClient (src/ris/sources/arxiv.py) in durable jobs (metadata/pdf/source, idempotency key per id+version, breaker arxiv.org), MockTransport tests, live probe on frozen dev corpus; then P1.06 OpenAlex, P1.07 dedup, P1.08 replay + reconcile I-edf53d1d. Awaiting user: Quarto install (P0.11), gcloud+project (P0.14), ADR-0003 approval, blueprint docs (P0.03).",
+    "plan": "P0: memory subsystem qualification, workspace/blueprint audit, environment, vendor audit (incl. NVIDIA AI-Q, NeMo Agent Toolkit), HF API probe, provider probes (Google, NVIDIA, Gemini Notebook MCP), corpora, parser, Quarto, ADRs, contracts; then P1 ingestion",
+    "session_id": "S-20261212T214419Z-e702ec",
+    "started_utc": "2026-12-12T21:44:19.786314Z",
+    "status": "ended",
+    "summary": "Built MTPA (ledger, evidence gate, leases, drift, projections, sessions). P0 PASSED: 01,02,04,05,06,09,10,12,13,15. P1 PASSED: 01 CAS, 02 identity, 03 durable controller, 04 HF discovery (live 398/398, 0 dups). BLOCKED: P0.03 (no blueprint), P0.07/P0.08 (no Google/NVIDIA creds), P0.14 (gcloud missing; Notebook MCP client+.mcp.json ready). NeMo Agent Toolkit EOL found -> ADR-0003 proposed. Docling installed additively; parser baseline recorded. 73 tests pass."
+  },
+  "ledger_event_seq": 269,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",

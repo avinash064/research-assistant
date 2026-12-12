@@ -42,5 +42,33 @@
     "revalidation_required": [],
     "review_required": [],
     "session_id": "S-20261212T214419Z-e702ec"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261212T220600Z_S-20261212T214419Z-e702ec.json",
+    "ended_utc": "2026-12-12T22:06:00.080018Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "7d31f6593b6219f987efccb7be98030eeb4772cd",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261212T220600Z_S-20261212T214419Z-e702ec.json"
+      ]
+    },
+    "integrity": {
+      "events": 268,
+      "evidence": 27,
+      "ok": true,
+      "problems": []
+    },
+    "next_action": "Claim P1.05: wrap ArxivClient (src/ris/sources/arxiv.py) in durable jobs (metadata/pdf/source, idempotency key per id+version, breaker arxiv.org), MockTransport tests, live probe on frozen dev corpus; then P1.06 OpenAlex, P1.07 dedup, P1.08 replay + reconcile I-edf53d1d. Awaiting user: Quarto install (P0.11), gcloud+project (P0.14), ADR-0003 approval, blueprint docs (P0.03).",
+    "summary": "Built MTPA (ledger, evidence gate, leases, drift, projections, sessions). P0 PASSED: 01,02,04,05,06,09,10,12,13,15. P1 PASSED: 01 CAS, 02 identity, 03 durable controller, 04 HF discovery (live 398/398, 0 dups). BLOCKED: P0.03 (no blueprint), P0.07/P0.08 (no Google/NVIDIA creds), P0.14 (gcloud missing; Notebook MCP client+.mcp.json ready). NeMo Agent Toolkit EOL found -> ADR-0003 proposed. Docling installed additively; parser baseline recorded. 73 tests pass."
   }
 }
