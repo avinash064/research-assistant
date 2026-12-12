@@ -1,0 +1,197 @@
+{
+  "corpus_id": "transformer-detection-v1",
+  "development": [
+    {
+      "arxiv_id": "2005.12872",
+      "chapter_hint": "DETR",
+      "first_author": "Nicolas Carion",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2005.12872",
+      "pdf": {
+        "sha256": "d4b846bd44896e1d21527f48eddc422c263c9a4f8a3fa4be249750956882698d",
+        "size_bytes": 7634041,
+        "source_uri": "https://arxiv.org/pdf/2005.12872v3",
+        "version": 3
+      },
+      "primary_category": "cs.CV",
+      "published": "2020-05-26",
+      "title": "End-to-End Object Detection with Transformers",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "chapter_hint": "Deformable DETR",
+      "first_author": "Xizhou Zhu",
+      "latest_version": 4,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2010.04159",
+      "pdf": {
+        "sha256": "9bbba0cd4474e8e5e936187be81c93b938d2ce567bed38aee0ac262dc97dd7e2",
+        "size_bytes": 4566251,
+        "source_uri": "https://arxiv.org/pdf/2010.04159v4",
+        "version": 4
+      },
+      "primary_category": "cs.CV",
+      "published": "2020-10-08",
+      "title": "Deformable DETR: Deformable Transformers for End-to-End Object Detection",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "chapter_hint": "DINO and denoising",
+      "first_author": "Hao Zhang",
+      "latest_version": 4,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2203.03605",
+      "pdf": {
+        "sha256": "2cda48e74a49e3552aedbf61bc6436767ed3867cb710bbd2b79e48624fd66126",
+        "size_bytes": 2331745,
+        "source_uri": "https://arxiv.org/pdf/2203.03605v4",
+        "version": 4
+      },
+      "primary_category": "cs.CV",
+      "published": "2022-03-07",
+      "title": "DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "chapter_hint": "RT-DETR / efficient detectors",
+      "first_author": "Yian Zhao",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2304.08069",
+      "pdf": {
+        "sha256": "01018b33f15723f057b1b65c4ae6958e8cc99b75acf1ca434467c9f5f0782f15",
+        "size_bytes": 2995096,
+        "source_uri": "https://arxiv.org/pdf/2304.08069v3",
+        "version": 3
+      },
+      "primary_category": "cs.CV",
+      "published": "2023-04-17",
+      "title": "DETRs Beat YOLOs on Real-time Object Detection",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "chapter_hint": "RF-DETR and foundation-model backbones",
+      "first_author": "Isaac Robinson",
+      "latest_version": 2,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2511.09554",
+      "pdf": {
+        "sha256": "803f2189de2f705a5a7906537cb9ca93448a5352979e505cbd00e86ea5c9505f",
+        "size_bytes": 12335355,
+        "source_uri": "https://arxiv.org/pdf/2511.09554v2",
+        "version": 2
+      },
+      "primary_category": "cs.CV",
+      "published": "2025-11-12",
+      "title": "RF-DETR: Neural Architecture Search for Real-Time Detection Transformers",
+      "title_verified": true
+    }
+  ],
+  "domain": "Modern Transformer-Based Object Detection",
+  "frozen_utc": "2026-12-12T21:59:53.142556Z",
+  "held_out": [
+    {
+      "arxiv_id": "1706.03762",
+      "chapter_hint": "attention foundations",
+      "first_author": "Ashish Vaswani",
+      "latest_version": 7,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:1706.03762",
+      "primary_category": "cs.CL",
+      "published": "2017-06-12",
+      "title": "Attention Is All You Need",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2108.06152",
+      "chapter_hint": "query design",
+      "first_author": "Depu Meng",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2108.06152",
+      "primary_category": "cs.CV",
+      "published": "2021-08-13",
+      "title": "Conditional DETR for Fast Training Convergence",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2201.12329",
+      "chapter_hint": "anchor queries",
+      "first_author": "Shilong Liu",
+      "latest_version": 4,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2201.12329",
+      "primary_category": "cs.CV",
+      "published": "2022-01-28",
+      "title": "DAB-DETR: Dynamic Anchor Boxes are Better Queries for DETR",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2203.01305",
+      "chapter_hint": "denoising",
+      "first_author": "Feng Li",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2203.01305",
+      "primary_category": "cs.CV",
+      "published": "2022-03-02",
+      "title": "DN-DETR: Accelerate DETR Training by Introducing Query DeNoising",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2207.13080",
+      "chapter_hint": "one-to-many matching",
+      "first_author": "Ding Jia",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2207.13080",
+      "primary_category": "cs.CV",
+      "published": "2022-07-26",
+      "title": "DETRs with Hybrid Matching",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2207.13085",
+      "chapter_hint": "one-to-many matching",
+      "first_author": "Qiang Chen",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2207.13085",
+      "primary_category": "cs.CV",
+      "published": "2022-07-26",
+      "title": "Group DETR: Fast DETR Training with Group-Wise One-to-Many Assignment",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2211.12860",
+      "chapter_hint": "Co-DETR",
+      "first_author": "Zhuofan Zong",
+      "latest_version": 6,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2211.12860",
+      "primary_category": "cs.CV",
+      "published": "2022-11-22",
+      "title": "DETRs with Collaborative Hybrid Assignments Training",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2410.13842",
+      "chapter_hint": "real-time refinement",
+      "first_author": "Yansong Peng",
+      "latest_version": 1,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2410.13842",
+      "primary_category": "cs.CV",
+      "published": "2024-10-17",
+      "title": "D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement",
+      "title_verified": true
+    }
+  ],
+  "policy": "dev = 5-paper development subset; held_out = disjoint evaluation set, never used for tuning. Versions frozen at latest-as-of-freeze; PDFs content-addressed in $RIS_DATA_DIR/artifacts.",
+  "problems": []
+}
