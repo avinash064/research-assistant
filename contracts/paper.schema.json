@@ -1,0 +1,90 @@
+{
+  "$id": "https://ris.local/contracts/paper/1.0.0-provisional",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "arxiv_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Arxiv Id"
+    },
+    "doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Doi"
+    },
+    "hf_paper_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Hf Paper Id"
+    },
+    "latest_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latest Version"
+    },
+    "openalex_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Openalex Id"
+    },
+    "paper_key": {
+      "description": "canonical paper key: arxiv:<id without version> | doi:<lowercase doi> | openalex:W<id>",
+      "pattern": "^(arxiv:(\\d{4}\\.\\d{4,5}|[a-z\\-]+(\\.[A-Z]{2})?/\\d{7})|doi:10\\.\\d{4,9}/\\S+|openalex:W\\d+)$",
+      "title": "Paper Key",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0-provisional",
+      "default": "1.0.0-provisional",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "paper_key",
+    "title"
+  ],
+  "title": "Paper",
+  "type": "object"
+}

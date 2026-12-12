@@ -1,0 +1,501 @@
+{
+  "$defs": {
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "description": "Reference to an immutable, content-addressed original artifact. Large bytes never travel inline.",
+      "properties": {
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "retrieved_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved Utc"
+        },
+        "schema_version": {
+          "const": "1.0.0-provisional",
+          "default": "1.0.0-provisional",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "lowercase hex SHA-256",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "source_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Uri"
+        }
+      },
+      "required": [
+        "sha256",
+        "size_bytes",
+        "media_type"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "CodeLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "commit_sha": {
+          "description": "full 40-hex Git commit SHA",
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Commit Sha",
+          "type": "string"
+        },
+        "kind": {
+          "const": "code",
+          "default": "code",
+          "title": "Kind",
+          "type": "string"
+        },
+        "line_end": {
+          "minimum": 1,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "line_start": {
+          "minimum": 1,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "official",
+            "third_party",
+            "generated_educational"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "repo_url": {
+          "title": "Repo Url",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0-provisional",
+          "default": "1.0.0-provisional",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        }
+      },
+      "required": [
+        "repo_url",
+        "commit_sha",
+        "path",
+        "line_start",
+        "line_end",
+        "provenance"
+      ],
+      "title": "CodeLocator",
+      "type": "object"
+    },
+    "EpistemicStatus": {
+      "description": "Kept separate per invariant 8: never merge these categories.",
+      "enum": [
+        "DOCUMENTED",
+        "AUTHOR_REPORTED_RESULT",
+        "INDEPENDENTLY_REPRODUCED",
+        "INFERRED",
+        "HYPOTHESIS"
+      ],
+      "title": "EpistemicStatus",
+      "type": "string"
+    },
+    "EvidenceCategory": {
+      "enum": [
+        "TEXT",
+        "EQUATION",
+        "FIGURE",
+        "TABLE",
+        "ARCHITECTURE",
+        "CODE",
+        "METRIC",
+        "CLAIM",
+        "CITATION",
+        "LIMITATION",
+        "EXPERIMENT"
+      ],
+      "title": "EvidenceCategory",
+      "type": "string"
+    },
+    "ExtractionInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "config_sha256": {
+          "description": "hash of the canonical extraction configuration",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Sha256",
+          "type": "string"
+        },
+        "provider": {
+          "description": "e.g. pypdfium2, docling, latex-native, nemotron-parse, python-ast",
+          "title": "Provider",
+          "type": "string"
+        },
+        "provider_version": {
+          "title": "Provider Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0.0-provisional",
+          "default": "1.0.0-provisional",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "provider_version",
+        "config_sha256"
+      ],
+      "title": "ExtractionInfo",
+      "type": "object"
+    },
+    "LatexLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "const": "latex",
+          "default": "latex",
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "line_end": {
+          "minimum": 1,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "line_start": {
+          "minimum": 1,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0.0-provisional",
+          "default": "1.0.0-provisional",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "line_start",
+        "line_end"
+      ],
+      "title": "LatexLocator",
+      "type": "object"
+    },
+    "PdfLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "x0,y0,x1,y1 in PDF points",
+          "title": "Bbox"
+        },
+        "char_end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char End"
+        },
+        "char_start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char Start"
+        },
+        "kind": {
+          "const": "pdf",
+          "default": "pdf",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "description": "1-based physical page index",
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0.0-provisional",
+          "default": "1.0.0-provisional",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page"
+      ],
+      "title": "PdfLocator",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "enum": [
+        "UNVERIFIED",
+        "LOCATOR_VERIFIED",
+        "HUMAN_VERIFIED",
+        "REJECTED"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://ris.local/contracts/evidence/1.0.0-provisional",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact": {
+      "$ref": "#/$defs/ArtifactRef"
+    },
+    "calibration_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "required when confidence is set",
+      "title": "Calibration Ref"
+    },
+    "category": {
+      "$ref": "#/$defs/EvidenceCategory"
+    },
+    "confidence": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Confidence"
+    },
+    "content": {
+      "minLength": 1,
+      "title": "Content",
+      "type": "string"
+    },
+    "content_sha256": {
+      "description": "lowercase hex SHA-256",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Content Sha256",
+      "type": "string"
+    },
+    "epistemic_status": {
+      "$ref": "#/$defs/EpistemicStatus",
+      "default": "DOCUMENTED"
+    },
+    "evidence_id": {
+      "pattern": "^ev:[0-9a-f]{32}$",
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "extraction": {
+      "$ref": "#/$defs/ExtractionInfo"
+    },
+    "locator": {
+      "discriminator": {
+        "mapping": {
+          "code": "#/$defs/CodeLocator",
+          "latex": "#/$defs/LatexLocator",
+          "pdf": "#/$defs/PdfLocator"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PdfLocator"
+        },
+        {
+          "$ref": "#/$defs/LatexLocator"
+        },
+        {
+          "$ref": "#/$defs/CodeLocator"
+        }
+      ],
+      "title": "Locator"
+    },
+    "method": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Method"
+    },
+    "paper_key": {
+      "description": "canonical paper key: arxiv:<id without version> | doi:<lowercase doi> | openalex:W<id>",
+      "pattern": "^(arxiv:(\\d{4}\\.\\d{4,5}|[a-z\\-]+(\\.[A-Z]{2})?/\\d{7})|doi:10\\.\\d{4,9}/\\S+|openalex:W\\d+)$",
+      "title": "Paper Key",
+      "type": "string"
+    },
+    "paper_version": {
+      "minimum": 1,
+      "title": "Paper Version",
+      "type": "integer"
+    },
+    "provenance": {
+      "description": "upstream evidence ids or job ids",
+      "items": {
+        "type": "string"
+      },
+      "title": "Provenance",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0.0-provisional",
+      "default": "1.0.0-provisional",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "section": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Section"
+    },
+    "source_uri": {
+      "title": "Source Uri",
+      "type": "string"
+    },
+    "topics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Topics",
+      "type": "array"
+    },
+    "verification": {
+      "$ref": "#/$defs/VerificationStatus",
+      "default": "UNVERIFIED"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "category",
+    "paper_key",
+    "paper_version",
+    "artifact",
+    "source_uri",
+    "locator",
+    "content",
+    "content_sha256",
+    "extraction"
+  ],
+  "title": "Evidence",
+  "type": "object"
+}

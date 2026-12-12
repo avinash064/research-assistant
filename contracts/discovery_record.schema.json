@@ -1,0 +1,161 @@
+{
+  "$defs": {
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "description": "Reference to an immutable, content-addressed original artifact. Large bytes never travel inline.",
+      "properties": {
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "retrieved_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved Utc"
+        },
+        "schema_version": {
+          "const": "1.0.0-provisional",
+          "default": "1.0.0-provisional",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "lowercase hex SHA-256",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "source_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Uri"
+        }
+      },
+      "required": [
+        "sha256",
+        "size_bytes",
+        "media_type"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "DiscoverySource": {
+      "enum": [
+        "hf_daily",
+        "hf_weekly",
+        "hf_monthly",
+        "openalex_backfill",
+        "manual"
+      ],
+      "title": "DiscoverySource",
+      "type": "string"
+    }
+  },
+  "$id": "https://ris.local/contracts/discovery_record/1.0.0-provisional",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One paper observed in one source listing. Identity: (source, period, paper_key).",
+  "properties": {
+    "github_repo": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Github Repo"
+    },
+    "observed_utc": {
+      "format": "date-time",
+      "title": "Observed Utc",
+      "type": "string"
+    },
+    "paper_key": {
+      "description": "canonical paper key: arxiv:<id without version> | doi:<lowercase doi> | openalex:W<id>",
+      "pattern": "^(arxiv:(\\d{4}\\.\\d{4,5}|[a-z\\-]+(\\.[A-Z]{2})?/\\d{7})|doi:10\\.\\d{4,9}/\\S+|openalex:W\\d+)$",
+      "title": "Paper Key",
+      "type": "string"
+    },
+    "period": {
+      "description": "YYYY-MM-DD (daily), YYYY-Www (weekly), YYYY-MM (monthly) or free text",
+      "title": "Period",
+      "type": "string"
+    },
+    "rank": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rank"
+    },
+    "schema_version": {
+      "const": "1.0.0-provisional",
+      "default": "1.0.0-provisional",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/ArtifactRef",
+      "description": "the raw listing response this record was parsed from"
+    },
+    "source": {
+      "$ref": "#/$defs/DiscoverySource"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "upvotes": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Upvotes"
+    }
+  },
+  "required": [
+    "source",
+    "period",
+    "paper_key",
+    "title",
+    "snapshot",
+    "observed_utc"
+  ],
+  "title": "DiscoveryRecord",
+  "type": "object"
+}

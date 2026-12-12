@@ -1,0 +1,61 @@
+{
+  "$id": "https://ris.local/contracts/artifact_ref/1.0.0-provisional",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Reference to an immutable, content-addressed original artifact. Large bytes never travel inline.",
+  "properties": {
+    "media_type": {
+      "title": "Media Type",
+      "type": "string"
+    },
+    "retrieved_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retrieved Utc"
+    },
+    "schema_version": {
+      "const": "1.0.0-provisional",
+      "default": "1.0.0-provisional",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sha256": {
+      "description": "lowercase hex SHA-256",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "source_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Uri"
+    }
+  },
+  "required": [
+    "sha256",
+    "size_bytes",
+    "media_type"
+  ],
+  "title": "ArtifactRef",
+  "type": "object"
+}
