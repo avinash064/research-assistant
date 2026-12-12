@@ -1,6 +1,8 @@
 # ADR-0003: Plan B orchestration after NeMo Agent Toolkit end of life
 
-- Status: **Proposed. Requires human approval** (it changes a golden-architecture profile)
+- Status: **Proposed. Requires human approval.** Blueprint 1.0 (ADR-0005 D3) lists NAT and AI-Q as *optional*
+  in Plan B and hosted Nemotron as its core. Dropping NAT therefore narrows the profile but does not change it.
+  Nemotron access was verified in P0.08.
 - Date: 2026-12-13
 - Evidence: P0.05 vendor probe (`vendor/manifest.json`), P0.15 audit
   (`docs/architecture/nvidia-aiq-research-assistant-audit.md`)

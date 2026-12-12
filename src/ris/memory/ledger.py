@@ -209,6 +209,29 @@ def _parse_utc(ts: str) -> datetime:
 class Ledger:
     """Task Ledger bound to a repository root (``<root>/.agent``)."""
 
+    read_only = False
+
+    @classmethod
+    def open_readonly(cls, root: str | Path) -> "Ledger":
+        """Open an existing ledger for reading only (dashboards, reports).
+
+        Creates nothing, repairs nothing and never writes. The SQLite connection is opened with ``mode=ro``,
+        so every mutating method fails with ``sqlite3.OperationalError``.
+        """
+        self = cls.__new__(cls)
+        self.root = Path(root).resolve()
+        self.git_root = self.root
+        self.agent_dir = self.root / ".agent"
+        self.ledger_dir = self.agent_dir / "ledger"
+        self.db_path = self.ledger_dir / "tasks.sqlite"
+        self.jsonl_path = self.ledger_dir / "events.jsonl"
+        if not self.db_path.exists():
+            raise LedgerError(f"no ledger at {self.db_path}")
+        self.conn = sqlite3.connect(f"{self.db_path.as_uri()}?mode=ro", uri=True, isolation_level=None, timeout=30)
+        self.conn.row_factory = sqlite3.Row
+        self.read_only = True
+        return self
+
     def __init__(self, root: str | Path, *, git_root: str | Path | None = None):
         self.root = Path(root).resolve()
         self.git_root = Path(git_root).resolve() if git_root else self.root

@@ -64,6 +64,16 @@ def cmd_jobs(args) -> int:
     return 0
 
 
+def cmd_studio(args) -> int:
+    try:
+        from ris.api.studio import serve
+    except ImportError as exc:  # fastapi/uvicorn are the optional "studio" extra
+        print(f"RIS Studio needs the studio extra (fastapi, uvicorn): {exc}")
+        return 2
+    serve(host=args.host, port=args.port, open_browser=args.open)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> None:
     from ris.common.env import load_env
 
@@ -78,6 +88,11 @@ def main(argv: list[str] | None = None) -> None:
     hf.add_argument("--rerun", action="store_true", help="force a new job for an already-ingested period")
     hf.set_defaults(fn=cmd_discover)
     sub.add_parser("jobs").set_defaults(fn=cmd_jobs)
+    st = sub.add_parser("studio", help="read-only local dashboard (RIS Studio)")
+    st.add_argument("--host", default="127.0.0.1")
+    st.add_argument("--port", type=int, default=8765)
+    st.add_argument("--open", action="store_true", help="open the dashboard in the default browser")
+    st.set_defaults(fn=cmd_studio)
     args = p.parse_args(argv)
     sys.exit(args.fn(args))
 

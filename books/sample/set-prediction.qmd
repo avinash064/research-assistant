@@ -1,0 +1,8 @@
+# Detection as set prediction {#sec-set}
+
+A detector that predicts a *set* of objects avoids hand-designed duplicate removal. The model emits a fixed number
+$N$ of predictions, and training compares that set with the ground-truth objects through a one-to-one assignment
+[@carion2020detr]. Objects missing from the ground truth are padded with a "no object" class $\varnothing$.
+
+Each prediction $\hat y_i = (\hat p_i, \hat b_i)$ holds class probabilities and a box. @sec-matching shows how the
+assignment is chosen.

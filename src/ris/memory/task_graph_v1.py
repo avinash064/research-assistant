@@ -213,12 +213,67 @@ for tid, title in [
 ]:
     T(tid, title, ev=["test"], w=1, mandatory=False, initial="DEFERRED")
 
+# --------------------------------------------------------------------------- blueprint 1.0 amendments (ADR-0005)
+# Gaps found by docs/architecture/blueprint-reconciliation.md. Existing ledgers gain these via idempotent seeding;
+# phase gates are evaluated dynamically over every mandatory applicable task in the phase.
+T("P0.16", "Expand frozen corpus to 30 papers and 5 repositories pinned at commits", deps=["P0.09", "P0.05"],
+  ev=["report"], w=2, role="Knowledge Curator",
+  acceptance=["30 curated transformer-detector papers incl. foundational, recent, difficult-PDF and missing-code cases",
+              "5 repositories pinned at commit SHA with license snapshot",
+              "dev/held-out split by paper family (not chunks); held-out never used for tuning"],
+  desc="Blueprint P0.3")
+T("P0.17", "Orchestration baseline: ADK Deep Search vs AI-Q vs deterministic runner on the 5-paper dev subset",
+  deps=["P0.07", "P0.08", "P0.15", "P0.09"], ev=["benchmark", "report", "approval"], w=2, profiles=["A", "B"],
+  role="System Architect",
+  acceptance=["same inputs and budgets; model ids, tokens, cost and latency logged",
+              "vendor code executed only with explicit approval and isolation; unsupported platforms recorded",
+              "smallest viable orchestration selected and recorded as an ADR"],
+  desc="Blueprint P0.4")
+T("P0.18", "Gold annotation set (100 claims, 100 code alignments, 100 equations/table cells, 50 queries, 100 topics)",
+  deps=["P0.16"], ev=["report", "approval"], w=3, mandatory=False, role="Human annotator",
+  acceptance=["human-checked against original sources; unresolved items excluded with coverage report",
+              "dev/held-out by paper family; second reviewer on a subset if available"],
+  desc="Blueprint P0.3; consumed by P2.06, P3.07, P4.08, P4.09")
+T("P1.10", "Job controller conformance to blueprint 1.0 (fencing, attempts, states, outbox, retry defaults)",
+  deps=["P1.03"], w=3, role="Research Infrastructure Engineer",
+  acceptance=["states incl. RETRY_WAIT, PARTIAL->REVIEW_REQUIRED, QUARANTINED; fencing token rejects stale workers",
+              "stage key = stage + input artifact hashes + config/model/schema version; job_attempts recorded",
+              "transactional outbox; kill-point tests after artifact write, after DB commit, before enqueue",
+              "3 attempts, 2s/8s backoff + jitter, Retry-After, defer beyond run window; no retry on auth/schema errors",
+              "breaker: 5 transient failures within 10 min, half-open probe after 15 min; auth opens until corrected",
+              "product SQLite databases in WAL mode with a single writer"],
+  desc="Blueprint P1.5, Part I §11, runbook §3-4")
+T("P1.11", "Discovery replay fixtures, backfill and blueprint CLI (ris ingest, ris doctor)", deps=["P1.04", "P1.10"],
+  w=2, role="Research Infrastructure Engineer",
+  acceptance=["golden fixture with duplicate versions, empty selection and 429; empty selection preserved, not failed",
+              "backfill yesterday and last three days; weekly replay",
+              "ris ingest --date/--week [--dry-run] and ris doctor --profile"],
+  desc="Blueprint P1.4 and Part II §4")
+T("P1.12", "Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI", deps=["P0.01"], w=1,
+  role="Research Infrastructure Engineer",
+  acceptance=["make test/lint/typecheck succeed", "versioned migrations for product SQLite schemas",
+              "CI configuration runs without external credentials"],
+  desc="Blueprint P1.1, P1.2")
+T("P2.12", "Evidence contract conformance to blueprint 1.0", deps=["P0.13"], w=2, role="Evidence Engineer",
+  acceptance=["page bbox normalized to [0,1] with explicit top-left origin",
+              "LaTeX locator carries source archive hash",
+              "evidence trust level: primary, official impl, third-party impl, secondary analysis, generated hypothesis",
+              "result statuses incl. statically inspected and locally smoke-tested; schema version bumped"],
+  desc="Blueprint Part I §4, P2.1")
+T("P4.11", "Two-stage paper ranking with MMR diversity and exploration slot", deps=["P4.01", "P1.04"], w=2,
+  role="Knowledge Curator",
+  acceptance=["stage 1: 0.45 relevance + 0.20 coverage gap + 0.15 HF popularity + 0.10 recency + 0.10 code",
+              "stage 2: 0.30 relevance + 0.20 novelty + 0.20 evidence quality + 0.15 implementation + 0.15 chapter gap",
+              "missing features flagged and renormalized; component values and ranking version logged",
+              "source rank stored separately from personalized rank"],
+  desc="Blueprint Part I §5, P4.4")
+
 # --------------------------------------------------------------------------- gates
-PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
+PHASES =["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):
     members = [t["task_id"] for t in _tasks if t["phase_id"] == ph and t["mandatory"] and t["profiles"] == ALL]
     deps = members + ([f"{PHASES[i - 1]}.G"] if i else [])
     T(f"{ph}.G", f"{ph} qualification gate", deps=deps, ev=["qualification"], w=1, role="Implementation Supervisor",
       acceptance=["every mandatory task applicable to the active profile is PASSED"])
 
-GRAPH = {"graph_id": "ris-v1-taskgraph-2026-12-13", "tasks": _tasks}
+GRAPH = {"graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0", "tasks": _tasks}

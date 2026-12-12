@@ -1,0 +1,389 @@
+// RIS Studio client. Read-only views over /api. Every value from the API is escaped before it reaches the DOM:
+// paper titles and repository links come from external sources and are untrusted.
+
+const $ = (s, el = document) => el.querySelector(s);
+const view = $("#view");
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
+const api = async (path) => {
+  const r = await fetch(path, { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+  return r.json();
+};
+const fmtTime = (ts) => (ts ? new Date(ts).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "");
+const compact = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : `${n}`);
+
+const PHASE_NAMES = {
+  P0: "Audit and baselines", P1: "Discovery and persistence", P2: "Scientific extraction",
+  P3: "Implementation intelligence", P4: "Knowledge and retrieval", P5: "Research reasoning",
+  P6: "Book construction", P7: "Operations and release",
+};
+const STATES = {
+  PASSED: ["s-good", "✓", "Passed"], FAILED: ["s-critical", "✕", "Failed"], BLOCKED: ["s-critical", "⊘", "Blocked"],
+  REVIEW_REQUIRED: ["s-serious", "!", "Review required"], IN_PROGRESS: ["s-accent", "●", "In progress"],
+  IMPLEMENTED: ["s-accent", "◐", "Implemented"], VALIDATING: ["s-accent", "◑", "Validating"],
+  READY: ["s-neutral", "○", "Ready"], PENDING: ["s-neutral", "·", "Pending"], DEFERRED: ["s-neutral", "‖", "Deferred"],
+};
+const chip = (state) => {
+  const [cls, ic, label] = STATES[state] || ["s-neutral", "·", state || "unknown"];
+  return `<span class="chip ${cls}"><span class="ic" aria-hidden="true">${ic}</span>${esc(label)}</span>`;
+};
+// Segmented bar groups (status colours, fixed order, always with a legend).
+const STATE_GROUPS = [
+  ["Passed", ["PASSED"], "var(--good)"],
+  ["In flight", ["IN_PROGRESS", "IMPLEMENTED", "VALIDATING"], "var(--accent)"],
+  ["Review required", ["REVIEW_REQUIRED"], "var(--serious)"],
+  ["Blocked or failed", ["BLOCKED", "FAILED"], "var(--critical)"],
+  ["Ready or pending", ["READY", "PENDING"], "var(--axis)"],
+];
+
+// ---------------------------------------------------------------- tooltip
+const tip = $("#tip");
+document.addEventListener("mousemove", (e) => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.classList.remove("show"); return; }
+  tip.textContent = t.dataset.tip;
+  tip.classList.add("show");
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = `${x}px`;
+  tip.style.top = `${e.clientY + 16}px`;
+});
+
+// ---------------------------------------------------------------- drawer
+const drawer = $("#drawer");
+const openDrawer = (title, html) => {
+  $("#drawer-title").textContent = title;
+  $("#drawer-body").innerHTML = html;
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden", "false");
+};
+const closeDrawer = () => { drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); };
+$("#drawer-close").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => e.key === "Escape" && closeDrawer());
+
+async function showTask(id) {
+  const t = await api(`/api/tasks/${encodeURIComponent(id)}`);
+  const evidence = t.evidence.length
+    ? `<div class="table-wrap"><table><thead><tr><th>Kind</th><th>Summary</th><th class="num">Exit</th><th>Recorded</th></tr></thead><tbody>${t.evidence
+        .map((e) => `<tr><td><span class="tag">${esc(e.kind)}</span></td><td>${esc(e.summary)}<div class="muted mono" data-tip="${esc(e.sha256)}">${esc(e.evidence_id)}</div></td><td class="num">${esc(e.exit_code ?? "–")}</td><td>${esc(fmtTime(e.recorded_utc))}</td></tr>`)
+        .join("")}</tbody></table></div>`
+    : `<p class="empty">No evidence recorded in this epoch or earlier.</p>`;
+  const events = t.events
+    .map((e) => `<li><div class="what"><b>${esc(e.event_type)}</b> ${e.new_state ? `→ ${chip(e.new_state)}` : ""}<div class="why">${esc(e.reason)}</div></div><span class="muted" style="font-size:12px">${esc(fmtTime(e.ts_utc))}</span></li>`)
+    .join("");
+  openDrawer(`${t.task_id} · ${t.title}`, `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${chip(t.state)}
+      ${(t.profiles || []).map((p) => `<span class="tag">Plan ${esc(p)}</span>`).join("")}
+      <span class="tag">${t.mandatory ? "mandatory" : "optional"}</span><span class="tag">weight ${esc(t.weight)}</span></div>
+    ${t.blocked_reason ? `<section><h3>Why it is blocked</h3><p>${esc(t.blocked_reason)}</p></section>` : ""}
+    ${t.description ? `<section><h3>Source</h3><p>${esc(t.description)}</p></section>` : ""}
+    <section><h3>Acceptance criteria</h3><ul>${(t.acceptance || []).map((a) => `<li>${esc(a)}</li>`).join("") || "<li class='muted'>Gate task: every mandatory applicable task in the phase passes.</li>"}</ul></section>
+    <section><h3>Depends on</h3><p>${(t.depends_on || []).map((d) => `<a href="#/tasks" data-task="${esc(d)}">${esc(d)}</a>`).join(", ") || "<span class='muted'>nothing</span>"}</p></section>
+    <section><h3>Required evidence</h3><p>${(t.required_evidence || []).map((k) => `<span class="tag">${esc(k)}</span>`).join(" ")}</p></section>
+    <section><h3>Evidence</h3>${evidence}</section>
+    <section><h3>History</h3><ul class="list">${events}</ul></section>`);
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-task]");
+  if (el) { e.preventDefault(); showTask(el.dataset.task); }
+});
+
+// ---------------------------------------------------------------- markdown (escape first, then a small safe subset)
+function md(src) {
+  const inline = (s) => esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, text, href) => {
+      const h = href.replace(/&amp;/g, "&");
+      if (/^https?:\/\//i.test(h)) return `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+      const doc = h.match(/^(?:\.\.\/)?(adr|architecture|experiments|qualification)?\/?([\w.-]+)\.md$/i);
+      if (doc) return `<a href="#/documents" data-doc-ref="${esc(doc[2])}">${text}</a>`;
+      return text;
+    });
+  const lines = src.replace(/\r/g, "").split("\n");
+  let out = "", i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) {
+      const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      out += `<pre><code>${esc(buf.join("\n"))}</code></pre>`; i++; continue;
+    }
+    const h = l.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { const n = Math.min(h[1].length, 3); out += `<h${n}>${inline(h[2])}</h${n}>`; i++; continue; }
+    if (/^\|.*\|\s*$/.test(l)) {
+      const rows = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+      const cells = (r) => r.trim().slice(1, -1).split("|").map((c) => c.trim());
+      const body = rows.filter((r, k) => !(k === 1 && /^\|[\s:|-]+\|$/.test(r.trim())));
+      out += `<div class="table-wrap"><table><thead><tr>${cells(body[0]).map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${body
+        .slice(1).map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const ordered = /^\s*\d+\./.test(l); const items = [];
+      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+        if (/^\s*([-*]|\d+\.)\s+/.test(lines[i])) items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ""));
+        else items[items.length - 1] += " " + lines[i].trim();
+        i++;
+      }
+      out += `<${ordered ? "ol" : "ul"}>${items.map((x) => `<li>${inline(x)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`;
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|\||\s*([-*]|\d+\.)\s)/.test(lines[i])) para.push(lines[i++]);
+    out += `<p>${inline(para.join(" "))}</p>`;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- views
+const routes = {
+  async overview() {
+    const o = await api("/api/overview");
+    const ev = await api("/api/events?limit=12");
+    const byState = o.progress.tasks_by_state || {};
+    const total = Object.values(byState).reduce((a, b) => a + b, 0);
+    const passed = byState.PASSED || 0;
+    const blocked = (byState.BLOCKED || 0) + (byState.FAILED || 0);
+    const cur = o.current_phase;
+    setHead("Overview", `Plan ${o.profile} is the active profile · progress counts only evidence-verified tasks`);
+    const groups = STATE_GROUPS.map(([name, states, color]) => [name, states.reduce((a, s) => a + (byState[s] || 0), 0), color]);
+    const seg = groups.filter(([, n]) => n > 0).map(([name, n, color]) =>
+      `<span style="flex:${n};background:${color}" data-tip="${esc(name)}: ${n} of ${total} tasks"></span>`).join("");
+    const phaseRows = o.phases.map((p) => {
+      const done = p.required - p.not_passed.length;
+      const pct = p.required ? (100 * done) / p.required : 0;
+      const gate = p.qualifies ? chip("PASSED").replace("Passed", "Gate qualifies") : (p.phase === cur ? chip("IN_PROGRESS").replace("In progress", "Current") : chip("PENDING").replace("Pending", "Not yet"));
+      const left = p.not_passed.length ? `Still open: ${p.not_passed.join(", ")}` : "All mandatory tasks passed";
+      return `<div class="phase-row" data-tip="${esc(p.phase)} · ${done} of ${p.required} mandatory tasks passed\n${esc(left)}">
+        <div class="name">${esc(p.phase)} ${esc(PHASE_NAMES[p.phase] || "")}<small>${p.tasks} tasks · ${p.verified_weighted_pct}% weighted</small></div>
+        <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${p.required}" aria-valuenow="${done}" aria-label="${esc(p.phase)} mandatory tasks passed"><span style="width:${pct}%"></span></div>
+        <div class="count">${done} / ${p.required}</div><div>${gate}</div></div>`;
+    }).join("");
+    const needs = [
+      ...o.needs_you.map((t) => ({ t: `${t.task_id} needs your sign-off`, why: t.title, task: t.task_id })),
+      ...o.proposed_adrs.map((a) => ({ t: `${a.title.split(":")[0]} awaits approval`, why: a.title.split(":").slice(1).join(":").trim(), doc: a.id })),
+      ...o.blocked.map((t) => ({ t: `${t.task_id} is blocked`, why: t.blocked_reason || t.title, task: t.task_id })),
+    ];
+    view.innerHTML = `
+      <div class="tiles">
+        ${tile("Verified progress", `${o.progress.verification_completion_pct}%`, "weighted, P0–P7, evidence-gated")}
+        ${tile("Tasks passed", `${passed} <span class="muted" style="font-size:15px">of ${total}</span>`, "all profiles, incl. deferred P8")}
+        ${tile("Current phase", esc(cur), esc(PHASE_NAMES[cur] || ""))}
+        ${tile("Blocked or failed", blocked, blocked ? "see Needs you" : "nothing blocked")}
+        ${tile("Open issues", o.open_issues, "risks, debt, discrepancies")}
+      </div>
+      <div class="grid cols-2">
+        <div class="grid">
+          <div class="card"><header><h2>Phase gates</h2><span class="muted">mandatory tasks for Plan ${esc(o.profile)}</span></header>${phaseRows}</div>
+          <div class="card"><header><h2>Task states</h2><span class="muted">${total} tasks in the ledger</span></header>
+            <div class="seg" role="img" aria-label="Task state distribution">${seg}</div>
+            <div class="legend">${groups.map(([name, n, color]) => `<span><i style="background:${color}"></i>${esc(name)} ${n}</span>`).join("")}</div>
+          </div>
+        </div>
+        <div class="grid" style="align-content:start">
+          <div class="card"><header><h2>Needs you</h2><span class="muted">${needs.length} items</span></header>
+            ${needs.length ? `<ul class="list">${needs.map((n) => `<li class="clickable" ${n.task ? `data-task="${esc(n.task)}"` : `data-doc="${esc(n.doc)}"`}><div class="what"><b>${esc(n.t)}</b><div class="why">${esc(n.why)}</div></div></li>`).join("")}</ul>` : `<p class="empty">Nothing waiting on you.</p>`}</div>
+          <div class="card"><header><h2>Next ready</h2><span class="muted">dependencies met</span></header>
+            ${o.next_ready.length ? `<ul class="list">${o.next_ready.map((t) => `<li class="clickable" data-task="${esc(t.task_id)}"><div class="what"><b>${esc(t.task_id)}</b> ${esc(t.title)}</div>${chip(t.state)}</li>`).join("")}</ul>` : `<p class="empty">No task is ready.</p>`}</div>
+          <div class="card"><header><h2>Recent activity</h2><a href="#/activity">All activity</a></header>${eventList(ev)}</div>
+        </div>
+      </div>`;
+    document.querySelectorAll("[data-doc]").forEach((el) => el.addEventListener("click", () => { location.hash = `#/documents/${el.dataset.doc}`; }));
+  },
+
+  async tasks() {
+    setHead("Tasks and gates", "The Task Ledger is the authority: a task passes only with fresh, hash-verified evidence");
+    const all = await api("/api/tasks");
+    const phases = [...new Set(all.map((t) => t.phase_id))];
+    const states = Object.keys(STATES).filter((s) => all.some((t) => t.state === s));
+    view.innerHTML = `
+      <div class="filters">
+        <select id="f-phase"><option value="">All phases</option>${phases.map((p) => `<option>${esc(p)}</option>`).join("")}</select>
+        <select id="f-state"><option value="">All states</option>${states.map((s) => `<option value="${s}">${esc(STATES[s][2])}</option>`).join("")}</select>
+        <input id="f-q" type="search" placeholder="Search tasks" aria-label="Search tasks">
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Task</th><th>Title</th><th>State</th><th>Profiles</th><th>Evidence</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="count-note" id="count"></p>`;
+    const draw = () => {
+      const ph = $("#f-phase").value, st = $("#f-state").value, q = $("#f-q").value.toLowerCase();
+      const rows = all.filter((t) => (!ph || t.phase_id === ph) && (!st || t.state === st) && (!q || `${t.task_id} ${t.title}`.toLowerCase().includes(q)));
+      $("#rows").innerHTML = rows.map((t) => `<tr class="clickable" data-task="${esc(t.task_id)}"><td class="mono">${esc(t.task_id)}</td>
+        <td>${esc(t.title)}${t.mandatory ? "" : ' <span class="tag">optional</span>'}${t.blocked_reason ? `<div class="muted" style="font-size:12px">${esc(t.blocked_reason).slice(0, 160)}</div>` : ""}</td>
+        <td>${chip(t.state)}</td><td>${(t.profiles || []).map((p) => `<span class="tag">${esc(p)}</span>`).join("")}</td>
+        <td>${(t.required_evidence || []).map((k) => `<span class="tag">${esc(k)}</span>`).join("")}</td></tr>`).join("");
+      $("#count").textContent = `${rows.length} of ${all.length} tasks`;
+    };
+    ["#f-phase", "#f-state", "#f-q"].forEach((s) => $(s).addEventListener("input", draw));
+    draw();
+  },
+
+  async discovery() {
+    setHead("Discovery feed", "Hugging Face paper selections captured by durable discovery jobs (raw snapshots in the artifact store)");
+    const sources = await api("/api/discovery/sources");
+    const withData = sources.filter((s) => s.records > 0);
+    if (!withData.length) { view.innerHTML = `<div class="card"><p class="empty">No discovery records yet. Run <code>ris discover hf --kind daily --period YYYY-MM-DD</code>.</p></div>`; return; }
+    view.innerHTML = `
+      <div class="notice">Ordered by the source rank Hugging Face returned (upvotes). Window listings only: the trending sort ignores the date window, so it is never used for coverage (ADR-0005 D1).</div>
+      <div class="filters">
+        <select id="f-db">${withData.map((s) => `<option value="${s.db}">${esc(s.label)} · ${s.records} records</option>`).join("")}</select>
+        <select id="f-period"></select>
+        <input id="f-q" type="search" placeholder="Search titles or arXiv ids" aria-label="Search papers">
+      </div>
+      <div class="table-wrap" style="max-height:calc(100vh - 260px)"><table><thead><tr><th class="num">Rank</th><th class="num">Upvotes</th><th>Paper</th><th>Code</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="count-note" id="count"></p>`;
+    const fillPeriods = () => {
+      const s = withData.find((x) => `${x.db}` === $("#f-db").value);
+      $("#f-period").innerHTML = s.groups.map((g) => `<option value="${esc(g.source)}|${esc(g.period)}">${esc(g.source)} · ${esc(g.period)} · ${g.n}</option>`).join("");
+    };
+    const draw = async () => {
+      const [source, period] = $("#f-period").value.split("|");
+      const q = $("#f-q").value.trim();
+      const rows = await api(`/api/discovery/records?db=${encodeURIComponent($("#f-db").value)}&source=${encodeURIComponent(source)}&period=${encodeURIComponent(period)}${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+      const max = Math.max(1, ...rows.map((r) => r.upvotes || 0));
+      $("#rows").innerHTML = rows.map((r) => {
+        const id = (r.arxiv_id || r.paper_key.replace(/^arxiv:/, "")).replace(/[^\w.\-/]/g, "");
+        const gh = safeUrl(r.github_repo);
+        return `<tr><td class="num">${esc(r.rank ?? "–")}</td>
+          <td class="num"><div class="bar-cell" data-tip="${esc(r.upvotes ?? 0)} upvotes"><span class="b" style="width:${(56 * (r.upvotes || 0)) / max}px"></span>${esc(compact(r.upvotes || 0))}</div></td>
+          <td><a href="https://huggingface.co/papers/${esc(id)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>
+            <div class="muted mono">${esc(r.paper_key)} · <a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener noreferrer">arXiv</a></div></td>
+          <td>${gh ? `<a href="${esc(gh)}" target="_blank" rel="noopener noreferrer">repository</a>` : '<span class="muted">none listed</span>'}</td></tr>`;
+      }).join("");
+      $("#count").textContent = `${rows.length} papers shown`;
+    };
+    $("#f-db").addEventListener("change", () => { fillPeriods(); draw(); });
+    $("#f-period").addEventListener("change", draw);
+    let deb; $("#f-q").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(draw, 200); });
+    fillPeriods(); draw();
+  },
+
+  async corpus() {
+    setHead("Corpus and parsing", "Frozen development and held-out corpora, with the document parser baseline (P0.09, P0.10)");
+    const [c, p] = await Promise.all([api("/api/corpus"), api("/api/parser")]);
+    const paperTable = (rows) => `<div class="table-wrap"><table><thead><tr><th>Paper</th><th>arXiv</th><th>Published</th><th>Chapter</th><th class="num">PDF</th></tr></thead><tbody>${(rows || []).map((r) => `
+      <tr><td>${esc(r.title)}<div class="muted" style="font-size:12px">${esc(r.first_author || "")}</div></td>
+      <td class="mono"><a href="https://arxiv.org/abs/${esc(r.arxiv_id)}v${esc(r.latest_version)}" target="_blank" rel="noopener noreferrer">${esc(r.arxiv_id)}v${esc(r.latest_version)}</a></td>
+      <td>${esc(r.published || "")}</td><td>${esc(r.chapter_hint || "")}</td>
+      <td class="num" data-tip="sha256 ${esc(r.pdf?.sha256 || "not stored")}">${r.pdf ? `${(r.pdf.size_bytes / 1048576).toFixed(1)} MB` : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+    const parserRows = (p.papers || []).map((r) => `<tr><td>${esc(r.title)}</td><td class="num">${esc(r.native?.pages)}</td>
+      <td class="num">${esc(r.native?.locators_verified)}</td><td class="num">${esc(r.docling?.tables)}</td><td class="num">${esc(r.docling?.formulas)}</td>
+      <td class="num">${esc(r.docling?.pictures)}</td><td class="num">${esc(r.docling?.seconds)} s</td><td>${chip(r.docling?.status === "SUCCESS" ? "PASSED" : "FAILED").replace("Passed", "Success")}</td></tr>`).join("");
+    view.innerHTML = `
+      <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        ${tile("Development papers", (c.development || []).length, "used for tuning")}
+        ${tile("Held-out papers", (c.held_out || []).length, "never used for tuning")}
+        ${tile("Blueprint target", "30", "papers + 5 pinned repositories (P0.16)")}
+        ${tile("Native locators", p.native_all_ok ? "All verified" : "Check", "every page re-found in its PDF")}
+      </div>
+      <div class="grid">
+        <div class="card"><header><h2>Development corpus</h2><span class="muted">${esc(c.corpus_id || "")} · frozen ${esc(fmtTime(c.frozen_utc))}</span></header>${paperTable(c.development)}</div>
+        <div class="card"><header><h2>Held-out corpus</h2><span class="muted">disjoint evaluation set</span></header>${paperTable(c.held_out)}</div>
+        <div class="card"><header><h2>Parser baseline</h2><span class="muted">native text (pypdfium2) + Docling, CPU · run ${esc(fmtTime(p.run_utc))}</span></header>
+          <div class="table-wrap"><table><thead><tr><th>Paper</th><th class="num">Pages</th><th class="num">Locators</th><th class="num">Tables</th><th class="num">Formulas</th><th class="num">Figures</th><th class="num">Docling time</th><th>Status</th></tr></thead><tbody>${parserRows}</tbody></table></div>
+          ${p.note ? `<p class="count-note">${esc(p.note)}</p>` : ""}</div>
+      </div>`;
+  },
+
+  async providers() {
+    setHead("Providers", "Plan A, B and C share one evidence schema and the same gates; fallback happens per stage, not by rebuilding");
+    const pr = await api("/api/providers");
+    const label = { A: "Plan A · Google (ADK + Gemini)", B: "Plan B · NVIDIA (Nemotron)", C: "Plan C · Local, deterministic" };
+    const factList = (f) => {
+      if (!f || typeof f !== "object") return "";
+      const entries = Object.entries(f).filter(([, v]) => v !== null && v !== "").slice(0, 8);
+      return `<dl class="kv">${entries.map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(typeof v === "object" ? (Array.isArray(v) ? v.join(", ") : Object.entries(v).map(([a, b]) => `${a}: ${typeof b === "object" ? JSON.stringify(b) : b}`).join("; ")) : v)}</dd>`).join("")}</dl>`;
+    };
+    view.innerHTML = `<div class="grid cols-3">${["A", "B", "C"].map((plan) => `
+      <div class="plan"><h2>${esc(label[plan])} ${pr.active_profile === plan ? '<span class="active-badge">Active</span>' : ""}</h2>
+        ${pr.plans[plan].map((c) => `<div class="card ${c.task_id ? "clickable" : ""}" ${c.task_id ? `data-task="${esc(c.task_id)}"` : ""}>
+          <header style="margin-bottom:4px"><h2 style="font-size:14px">${esc(c.name)}</h2>${c.state ? chip(c.state) : '<span class="tag">tooling</span>'}</header>
+          ${c.task_id ? `<div class="muted mono">${esc(c.task_id)}</div>` : ""}
+          ${c.blocked_reason ? `<p class="why" style="font-size:12.5px">${esc(c.blocked_reason)}</p>` : ""}
+          ${factList(c.fact)}</div>`).join("")}
+      </div>`).join("")}</div>
+      <p class="count-note">Credentials live only in <code>.env</code> and <code>config/local</code>, which this dashboard never reads. Facts shown here pass through secret redaction.</p>`;
+  },
+
+  async memory() {
+    setHead("Issues and decisions", "Known issues, recorded failures and architecture decisions from the Task Ledger");
+    const m = await api("/api/memory");
+    const issues = m.issues.map((i) => `<tr><td class="mono">${esc(i.issue_id)}</td><td><span class="tag">${esc(i.kind)}</span></td><td>${esc(i.title)}<div class="muted" style="font-size:12px">${esc(i.detail || "").slice(0, 240)}</div></td><td>${i.status === "open" ? chip("REVIEW_REQUIRED").replace("Review required", "Open") : chip("PASSED").replace("Passed", "Resolved")}</td><td class="mono">${esc(i.task_id || "")}</td></tr>`).join("");
+    const failures = m.failures.map((f) => `<tr><td class="mono">${esc(f.failure_id)}</td><td>${esc(f.title)}<div class="muted" style="font-size:12px">${esc(f.root_cause_hypothesis || f.actual || "").slice(0, 220)}</div></td><td>${(f.categories || [f.category]).filter(Boolean).map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</td><td>${f.status === "resolved" ? chip("PASSED").replace("Passed", "Resolved") : chip("BLOCKED").replace("Blocked", esc(f.status))}</td><td class="mono">${esc(f.task_id || "")}</td></tr>`).join("");
+    const decisions = m.decisions.map((d) => `<tr><td class="mono">${esc(d.adr_id || "")}</td><td>${esc(d.title || "")}<div class="muted" style="font-size:12px">${esc(d.summary || "").slice(0, 240)}</div></td><td>${esc(d.status || "")}</td></tr>`).join("");
+    view.innerHTML = `<div class="grid">
+      <div class="card"><header><h2>Issues</h2><span class="muted">${m.issues.length}</span></header>${issues ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Kind</th><th>Issue</th><th>Status</th><th>Task</th></tr></thead><tbody>${issues}</tbody></table></div>` : '<p class="empty">No issues.</p>'}</div>
+      <div class="card"><header><h2>Failures</h2><span class="muted">${m.failures.length} recorded, including resolved</span></header>${failures ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Failure</th><th>Category</th><th>Status</th><th>Task</th></tr></thead><tbody>${failures}</tbody></table></div>` : '<p class="empty">No failures.</p>'}</div>
+      <div class="card"><header><h2>Decisions</h2><span class="muted">${m.decisions.length}</span></header>${decisions ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Decision</th><th>Status</th></tr></thead><tbody>${decisions}</tbody></table></div>` : '<p class="empty">No decisions recorded in the ledger.</p>'}</div>
+    </div>`;
+  },
+
+  async activity() {
+    setHead("Activity", "Append-only ledger events, newest first");
+    const ev = await api("/api/events?limit=200");
+    view.innerHTML = `<div class="table-wrap"><table><thead><tr><th class="num">#</th><th>When</th><th>Event</th><th>Task</th><th>State</th><th>Reason</th></tr></thead><tbody>${ev.map((e) => `
+      <tr><td class="num">${e.seq}</td><td style="white-space:nowrap">${esc(fmtTime(e.ts_utc))}</td><td>${esc(e.event_type)}</td>
+      <td class="mono">${e.task_id ? `<a href="#/activity" data-task="${esc(e.task_id)}">${esc(e.task_id)}</a>` : ""}</td>
+      <td>${e.new_state ? chip(e.new_state) : ""}</td><td>${esc(e.reason).slice(0, 200)}</td></tr>`).join("")}</tbody></table></div>`;
+  },
+
+  async documents(arg) {
+    setHead("Blueprint and docs", "The design baseline, architecture decisions and qualification records");
+    const d = await api("/api/docs");
+    const groups = { adr: "Architecture decisions", architecture: "Architecture", experiments: "Experiments", qualification: "Qualification" };
+    view.innerHTML = `<div class="docs">
+      <div class="card doc-list"><h3>Design baseline</h3>
+        ${d.blueprint ? `<a href="#/documents/blueprint" data-open="blueprint">Engineering Blueprint 1.0 (PDF)</a>` : ""}
+        <a href="#/documents/architecture:blueprint-reconciliation">Blueprint reconciliation</a>
+        ${d.book ? `<a href="#/documents/book">Quarto sample book</a>` : ""}
+        ${Object.entries(groups).map(([g, name]) => `<h3>${esc(name)}</h3>${d.docs.filter((x) => x.group === g).map((x) => `<a href="#/documents/${esc(x.id)}">${esc(x.title)}</a>`).join("")}`).join("")}
+      </div>
+      <div class="card" id="doc-view"><p class="empty">Choose a document.</p></div></div>`;
+    const target = arg || "architecture:blueprint-reconciliation";
+    document.querySelectorAll(".doc-list a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#/documents/${target}`));
+    const pane = $("#doc-view");
+    if (target === "blueprint") pane.innerHTML = `<iframe class="viewer" src="/files/blueprint.pdf" title="RIS Engineering Blueprint 1.0"></iframe>`;
+    else if (target === "book") pane.innerHTML = `<p style="margin:0 0 10px"><a href="/book/" target="_blank" rel="noopener">Open the book in a new tab</a></p><iframe class="viewer" src="/book/" title="Quarto sample book"></iframe>`;
+    else {
+      const doc = await api(`/api/docs/${encodeURIComponent(target)}`).catch(() => null);
+      pane.innerHTML = doc ? `<article class="prose">${md(doc.markdown)}</article>` : `<p class="empty">Document not found.</p>`;
+      pane.querySelectorAll("[data-doc-ref]").forEach((a) => {
+        const hit = d.docs.find((x) => x.id.endsWith(`:${a.dataset.docRef}`));
+        if (hit) a.setAttribute("href", `#/documents/${hit.id}`);
+      });
+    }
+  },
+};
+
+function tile(label, value, sub) {
+  return `<div class="tile"><div class="label">${esc(label)}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+}
+function eventList(ev) {
+  return `<ul class="list">${ev.map((e) => `<li><div class="what"><b>${esc(e.task_id || e.event_type)}</b> ${e.new_state ? chip(e.new_state) : `<span class="muted">${esc(e.event_type)}</span>`}<div class="why">${esc(e.reason).slice(0, 140)}</div></div><span class="muted" style="font-size:12px;white-space:nowrap">${esc(fmtTime(e.ts_utc))}</span></li>`).join("")}</ul>`;
+}
+function setHead(title, sub) { $("#page-title").textContent = title; $("#page-sub").textContent = sub; document.title = `${title} · RIS Studio`; }
+
+async function foot() {
+  try {
+    const o = await api("/api/overview");
+    $("#foot").innerHTML = `<div class="row"><span>Profile</span><b>Plan ${esc(o.profile)}</b></div>
+      ${o.git ? `<div class="row"><span>${esc(o.git.branch)}</span><span class="mono">${esc(o.git.commit)}${o.git.dirty ? " · modified" : ""}</span></div>` : ""}
+      <div class="row"><span>Session</span><span>${o.session ? "active" : "none"}</span></div>`;
+  } catch { /* footer is best-effort */ }
+}
+
+async function render() {
+  const [, name = "overview", ...rest] = (location.hash || "#/overview").split("/");
+  const fn = routes[name] || routes.overview;
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === name));
+  closeDrawer();
+  view.innerHTML = `<p class="empty">Loading…</p>`;
+  try { await fn(rest.join("/") || undefined); } catch (err) { view.innerHTML = `<div class="card"><p class="empty">Could not load this view: ${esc(err.message)}</p></div>`; }
+}
+window.addEventListener("hashchange", render);
+$("#refresh").addEventListener("click", () => { render(); foot(); });
+render();
+foot();

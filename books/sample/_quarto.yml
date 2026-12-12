@@ -1,0 +1,26 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "RIS sample book"
+  subtitle: "Toolchain qualification (P0.11). Not a qualified edition."
+  author: "Research Intelligence Studio"
+  chapters:
+    - index.qmd
+    - set-prediction.qmd
+    - matching.qmd
+    - references.qmd
+
+bibliography: references.bib
+
+execute:
+  enabled: false
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+  epub: default
+  pdf:
+    documentclass: scrreprt

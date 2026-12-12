@@ -13,6 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 pdf = ["pypdfium2>=4.30"]
+studio = ["fastapi>=0.115", "uvicorn>=0.30"]
 
 [project.scripts]
 ris = "ris.cli:main"

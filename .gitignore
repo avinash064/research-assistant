@@ -30,3 +30,7 @@ client_secret*.json
 # Machine-local configuration (project ids, etc.)
 config/local/
 !.env.example
+books/*/_book/
+books/*/.quarto/
+books/*/*_files/
+books/*/_build/

@@ -1,0 +1,6 @@
+# Preface {.unnumbered}
+
+This book exists only to qualify the publishing toolchain. It checks that Quarto renders chapters, mathematics,
+cross-references, citations and code listings, and that the build is reproducible from source. Its prose is a
+short original explanation written for that test. It is **not** a reviewed edition, and none of its statements
+carry RIS evidence IDs.

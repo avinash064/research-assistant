@@ -1,6 +1,6 @@
 # ADR-0001: Blueprint documents unavailable; master prompt adopted as interim baseline
 
-- Status: Accepted (interim; supersede once the blueprint is supplied)
+- Status: Superseded by ADR-0005 (blueprint 1.0 supplied 2026-12-13)
 - Date: 2026-12-13
 - Task: P0.02 (audit), P0.03 (reconciliation, BLOCKED)
 

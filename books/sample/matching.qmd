@@ -1,0 +1,20 @@
+# Bipartite matching {#sec-matching}
+
+The assignment $\hat\sigma$ is the permutation of the $N$ predictions with the lowest total matching cost:
+
+$$
+\hat\sigma = \arg\min_{\sigma \in \mathfrak{S}_N} \sum_{i=1}^{N} \mathcal{L}_{\text{match}}\big(y_i, \hat y_{\sigma(i)}\big)
+$$ {#eq-assignment}
+
+@eq-assignment is solved exactly with the Hungarian algorithm. The listing below is an original educational sketch
+of that step. It is shown, not executed, because this build runs no code.
+
+```python
+from scipy.optimize import linear_sum_assignment
+
+def match(cost):            # cost: (num_targets, num_predictions) array
+    rows, cols = linear_sum_assignment(cost)
+    return list(zip(rows.tolist(), cols.tolist()))
+```
+
+The loss then compares each target with its matched prediction, as introduced in @sec-set.
