@@ -268,8 +268,16 @@ T("P4.11", "Two-stage paper ranking with MMR diversity and exploration slot", de
               "source rank stored separately from personalized rank"],
   desc="Blueprint Part I §5, P4.4")
 
+T("P7.11", "RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04)", deps=["P0.01"], w=1,
+  mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["FastAPI app bound to 127.0.0.1; ledger opened read-only; every store opened mode=ro",
+              "no endpoint writes; documents served from a whitelist; path traversal rejected",
+              "secrets never present in API output; untrusted titles and links escaped in the client"],
+  watch=["src/ris/api/*", "src/ris/api/static/*", "tests/test_studio.py"],
+  desc="User request 2026-12-13: design a UI, integrate it and show it")
+
 # --------------------------------------------------------------------------- gates
-PHASES =["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
+PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):
     members = [t["task_id"] for t in _tasks if t["phase_id"] == ph and t["mandatory"] and t["profiles"] == ALL]
     deps = members + ([f"{PHASES[i - 1]}.G"] if i else [])
