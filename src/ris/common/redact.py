@@ -17,7 +17,10 @@ REDACTED = "<REDACTED>"
 _SENSITIVE_NAME = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE|AUTH)", re.I)
 
 _PATTERNS: list[re.Pattern[str]] = [
-    re.compile(r"AIza[0-9A-Za-z_\-]{35}"),                 # Google API key
+    re.compile(r"AIza[0-9A-Za-z_\-]{35}"),                 # Google API key (standard)
+    re.compile(r"\bAQ\.[0-9A-Za-z_\-]{30,}"),              # Google API key (authorization key, 2026+)
+    re.compile(r"\bGOCSPX-[0-9A-Za-z_\-]{20,}"),           # Google OAuth client secret
+    re.compile(r"\b1//0[0-9A-Za-z_\-]{30,}"),              # Google OAuth refresh token
     re.compile(r"nvapi-[A-Za-z0-9_\-]{20,}"),              # NVIDIA API catalog key
     re.compile(r"\bhf_[A-Za-z0-9]{30,}\b"),                # Hugging Face token
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),         # GitHub tokens

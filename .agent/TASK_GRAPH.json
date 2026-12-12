@@ -825,7 +825,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-12T22:44:53.300074Z",
+  "generated_utc": "2026-12-12T22:49:57.734368Z",
   "nodes": [
     {
       "acceptance": [
@@ -988,7 +988,7 @@
       "required_evidence": [
         "probe"
       ],
-      "state": "BLOCKED",
+      "state": "PASSED",
       "task_id": "P0.07",
       "title": "Verify Google provider access (Gemini API / Vertex AI / ADK)",
       "weight": 1.0

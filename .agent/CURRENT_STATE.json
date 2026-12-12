@@ -1,14 +1,23 @@
 {
   "active_profile": "C",
-  "active_session": null,
+  "active_session": {
+    "agent": "claude-code",
+    "dirty_files": "[]",
+    "ended_utc": null,
+    "git_branch": "main",
+    "git_commit_end": null,
+    "git_commit_start": "53a40f11008284b7bbf805ab4f97fb40e6bb7925",
+    "next_action": "",
+    "plan": "Add GEMINI_API_KEY; extend redaction to AQ. auth keys + GOCSPX secrets; revalidate P0.01; run P0.07 Gemini key probe",
+    "session_id": "S-20261212T224908Z-1f8998",
+    "started_utc": "2026-12-12T22:49:08.959836Z",
+    "status": "active",
+    "summary": ""
+  },
   "blocked": [
     {
       "reason": "blueprint documents not supplied (ADR-0001)",
       "task_id": "P0.03"
-    },
-    {
-      "reason": "No Gemini API key or Vertex ADC. Unblock: export GEMINI_API_KEY (or install gcloud + ADC + project) then re-run python -m ris.qualify.provider_probe google",
-      "task_id": "P0.07"
     },
     {
       "reason": "No NVIDIA_API_KEY. Unblock: create key at build.nvidia.com, export NVIDIA_API_KEY, re-run python -m ris.qualify.provider_probe nvidia",
@@ -55,6 +64,13 @@
       "project": "primal-asset-452406-q7",
       "user_auth": "personal account",
       "version": "595.0.0"
+    },
+    "gemini_api": {
+      "data_policy": "free tier: Google may use submitted content; require approval before sending private project data",
+      "evidence": "EV-5dbac0d72693",
+      "key": "GEMINI_API_KEY in .env (AI Studio auth key, AQ. format)",
+      "spend": "none (listing only)",
+      "verified": "models.list HTTP 200"
     },
     "gemini_dev_tooling": {
       "docs_mcp": {
@@ -106,18 +122,28 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:44:53.299818Z",
+  "generated_utc": "2026-12-12T22:49:57.733969Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "d6f61619d48f3e9e714754f137b34889ce9ca700",
+    "commit": "53a40f11008284b7bbf805ab4f97fb40e6bb7925",
     "dirty": true,
     "modified": [
-      "agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite"
+      "agent/BLOCKERS.md",
+      ".agent/CURRENT_STATE.json",
+      ".agent/HANDOFF.md",
+      ".agent/MEMORY.md",
+      ".agent/PROGRESS.md",
+      ".agent/TASK_GRAPH.json",
+      ".agent/ledger/events.jsonl",
+      ".agent/ledger/tasks.sqlite",
+      "src/ris/common/redact.py"
     ],
     "untracked": [
-      ".agent/checkpoints/20261212T224453Z_S-20261212T222051Z-bdabca.json"
+      ".agent/evidence/probes/P0.07__probe__20261212T224948656854Z.log",
+      ".agent/evidence/tests/P0.01__test__20261212T224940428404Z.log",
+      ".agent/sessions/S-20261212T224908Z-1f8998.json",
+      "tests/test_redact.py"
     ]
   },
   "in_flight": [],
@@ -135,7 +161,7 @@
     "status": "ended",
     "summary": "Installed gcloud 595.0.0; project primal-asset-452406-q7; notebook API enabled; default ADC client blocked (F-54dd89a9) -> own Desktop OAuth client; P0.14 PASSED (9 tools). Added gemini-api-docs MCP + pinned gemini-api-dev skill. NotebookLM Enterprise API reviewed, not adopted (ADR-0004)."
   },
-  "ledger_event_seq": 308,
+  "ledger_event_seq": 323,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",
@@ -169,7 +195,6 @@
             "P0.11"
           ],
           "other_profile_blocked_or_failed": [
-            "P0.07",
             "P0.08"
           ],
           "phase": "P0",

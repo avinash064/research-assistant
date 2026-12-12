@@ -7,11 +7,6 @@
 - Profiles: A, B, C
 - Reason: blueprint documents not supplied (ADR-0001)
 
-## P0.07 — Verify Google provider access (Gemini API / Vertex AI / ADK)
-
-- Profiles: A
-- Reason: No Gemini API key or Vertex ADC. Unblock: export GEMINI_API_KEY (or install gcloud + ADC + project) then re-run python -m ris.qualify.provider_probe google
-
 ## P0.08 — Verify NVIDIA provider access (API catalog / Nemotron / AI-Q)
 
 - Profiles: A, B
