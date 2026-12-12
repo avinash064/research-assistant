@@ -276,6 +276,19 @@ T("P7.11", "RIS Studio read-only dashboard (user-directed early slice of P7.03/P
   watch=["src/ris/api/*", "src/ris/api/static/*", "tests/test_studio.py"],
   desc="User request 2026-12-13: design a UI, integrate it and show it")
 
+T("P7.12", "Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02)",
+  deps=["P0.07", "P0.09", "P7.11"], ev=["test", "probe"], w=1, mandatory=False, profiles=["A"],
+  role="Scientific Reasoning Engineer",
+  acceptance=["paper text fenced as untrusted data; injection-like phrases flagged; HTML, links and URLs stripped",
+              "every multi-digit or decimal number in a post occurs in the PDF; key numbers co-occur on a page or are "
+              "dropped; unmatched prose numbers get one repair pass, then the post is flagged",
+              "budget reserved before every call ($2/day, $20/month; <= 50k+repair input, <= 12k output per paper); "
+              "usage log holds token counts only",
+              "held-out evaluation papers refused by default; posts skipped when PDF, prompt and model are unchanged",
+              "posts labelled AI-written and kept out of the evidence store; studio serves them read-only by opaque id"],
+  watch=["src/ris/blog/*", "src/ris/providers/budget.py", "src/ris/providers/gemini_text.py", "tests/test_blog.py"],
+  desc="User request 2026-12-13: paper summaries like a blog")
+
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):

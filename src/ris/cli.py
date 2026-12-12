@@ -2,6 +2,8 @@
 
   ris discover hf --kind daily|weekly|monthly --period P [--rerun]
   ris jobs
+  ris blog [--paper ID ...] [--arxiv ID ...] [--model M] [--force] [--dry-run] [--recheck]
+  ris studio [--port 8765] [--open]
 """
 
 from __future__ import annotations
@@ -74,6 +76,52 @@ def cmd_studio(args) -> int:
     return 0
 
 
+def cmd_blog(args) -> int:
+    from ris.blog.run import DEFAULT_MODEL, BlogError, corpus_papers, fetch_arxiv, generate
+    from ris.common.paths import repo_root
+    from ris.providers.budget import Budget, BudgetExceeded
+    from ris.providers.gemini_text import GeminiText, ProviderError
+
+    d = data_dir()
+    store = ArtifactStore(d / "artifacts")
+    if args.recheck:
+        from ris.blog.run import recheck
+        results = [recheck(path, store) for path in sorted((d / "blog" / "posts").glob("*.json"))]
+        for r in results:
+            print(json.dumps(r))
+        return 0 if results and all(r["status"] == "numbers_checked" for r in results) else 1
+    dev, held_out = corpus_papers(repo_root())
+    papers = dev if not args.paper and not args.arxiv else [p for p in dev if p["arxiv_id"] in (args.paper or [])]
+    unknown = sorted(set(args.paper or []) - {p["arxiv_id"] for p in dev})
+    if unknown:
+        print(f"not in the development set: {', '.join(unknown)} (use --arxiv for other papers)")
+        return 2
+    for aid in args.arxiv or []:
+        if aid in held_out and not args.allow_held_out:
+            print(f"{aid} is in the held-out evaluation set; refusing (pass --allow-held-out to override)")
+            return 2
+        papers.append(fetch_arxiv(aid, store))
+    try:
+        provider = GeminiText(args.model or DEFAULT_MODEL)
+    except ProviderError as exc:
+        print(f"provider unavailable: {exc}")
+        return 3
+    budget = Budget(d / "budget" / "usage.jsonl")
+    rc = 0
+    for paper in papers:
+        try:
+            out = generate(paper, store, provider, budget, d / "blog" / "posts", force=args.force,
+                           dry_run=args.dry_run)
+        except BudgetExceeded as exc:
+            print(json.dumps({"arxiv_id": paper["arxiv_id"], "stopped": f"budget: {exc}"}))
+            return 4
+        except (BlogError, ProviderError, ValueError) as exc:
+            out, rc = {"arxiv_id": paper["arxiv_id"], "error": str(exc)[:300]}, 1
+        print(json.dumps(out, default=str))
+    print(json.dumps({"spent_estimate_usd": budget.spent()}))
+    return rc
+
+
 def main(argv: list[str] | None = None) -> None:
     from ris.common.env import load_env
 
@@ -88,6 +136,15 @@ def main(argv: list[str] | None = None) -> None:
     hf.add_argument("--rerun", action="store_true", help="force a new job for an already-ingested period")
     hf.set_defaults(fn=cmd_discover)
     sub.add_parser("jobs").set_defaults(fn=cmd_jobs)
+    b = sub.add_parser("blog", help="blog-style summaries of papers (Gemini; numbers checked against the PDF)")
+    b.add_argument("--paper", action="append", help="development-set arXiv id (default: all five)")
+    b.add_argument("--arxiv", action="append", help="any public arXiv id; the PDF is fetched into the store")
+    b.add_argument("--allow-held-out", action="store_true", help="permit held-out evaluation papers")
+    b.add_argument("--model", help="Gemini model id")
+    b.add_argument("--force", action="store_true", help="regenerate even if an identical post exists")
+    b.add_argument("--dry-run", action="store_true", help="count tokens and show the budget reservation only")
+    b.add_argument("--recheck", action="store_true", help="re-run the number checks on stored posts (no model call)")
+    b.set_defaults(fn=cmd_blog)
     st = sub.add_parser("studio", help="read-only local dashboard (RIS Studio)")
     st.add_argument("--host", default="127.0.0.1")
     st.add_argument("--port", type=int, default=8765)

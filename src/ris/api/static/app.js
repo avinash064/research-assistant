@@ -330,6 +330,18 @@ const routes = {
       <td>${e.new_state ? chip(e.new_state) : ""}</td><td>${esc(e.reason).slice(0, 200)}</td></tr>`).join("")}</tbody></table></div>`;
   },
 
+  async blog(arg) {
+    if (arg) return blogPost(decodeURIComponent(arg));
+    setHead("Paper blog", "Plain-language explainers of the corpus papers. AI-written; every number checked against the PDF");
+    const b = await api("/api/blog");
+    if (!b.posts.length) {
+      view.innerHTML = `<div class="card"><p class="empty">No posts yet. Run <code>ris blog</code> to write them.</p></div>`;
+      return;
+    }
+    const [hero, ...rest] = b.posts;
+    view.innerHTML = `<div class="blog-index">${postCard(hero, true)}<div class="post-grid">${rest.map((p) => postCard(p)).join("")}</div></div>`;
+  },
+
   async documents(arg) {
     setHead("Blueprint and docs", "The design baseline, architecture decisions and qualification records");
     const d = await api("/api/docs");
@@ -357,6 +369,83 @@ const routes = {
     }
   },
 };
+
+// ---------------------------------------------------------------- paper blog
+const checkBadge = (status) => (status === "numbers_checked"
+  ? `<span class="chip s-good"><span class="ic" aria-hidden="true">✓</span>Numbers checked</span>`
+  : `<span class="chip s-warning"><span class="ic" aria-hidden="true">!</span>Needs review</span>`);
+const authorYear = (p) => `${p.first_author ? `${esc(p.first_author.split(" ").slice(-1)[0])} et al.` : "Unknown authors"}, ${esc((p.published || "").slice(0, 4))}`;
+
+function postCard(p, hero = false) {
+  return `<a class="post-card${hero ? " hero" : ""}" href="#/blog/${encodeURIComponent(p.id)}">
+    <div class="kicker">${esc(p.paper.chapter_hint || "Paper")}</div>
+    <h2>${esc(p.headline)}</h2>
+    <p class="dek">${esc(p.dek)}</p>
+    ${hero ? `<ul class="tldr-mini">${(p.tldr || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <div class="post-meta"><span>${authorYear(p.paper)}</span><span>${esc(p.reading_minutes)} min read</span>${checkBadge(p.status)}</div>
+  </a>`;
+}
+
+async function blogPost(id) {
+  const r = await api(`/api/blog/${encodeURIComponent(id)}`);
+  const p = r.paper, post = r.post, chk = r.checks, gen = r.generation, n = chk.numbers || {};
+  setHead("Paper blog", p.title);
+  const abs = safeUrl(p.abs_url);
+  const unmatched = Object.keys(n.prose_unmatched || {});
+  const sections = [
+    ...post.sections.map((s, i) => [`sec-${i}`, s.heading]),
+    ...(post.key_numbers.length ? [["sec-numbers", "Key numbers"]] : []),
+    ...(post.glossary.length ? [["sec-glossary", "Glossary"]] : []),
+    ...(post.limitations.length ? [["sec-limits", "Limitations"]] : []),
+    ["sec-who", "Who should read it"],
+  ];
+  const calls = (gen.calls || []).map((c) => `${esc(c.purpose.split(":")[0])}: ${esc(c.input_tokens)} in / ${esc(c.output_tokens)} out`).join("<br>");
+  view.innerHTML = `<div class="article-wrap">
+    <article class="article">
+      <a class="back" href="#/blog">← All posts</a>
+      <div class="kicker">${esc(p.chapter_hint || "Paper")} · ${p.set === "development" ? "Development set" : "External paper"}</div>
+      <h1 class="headline">${esc(post.headline)}</h1>
+      <p class="dek">${esc(post.dek)}</p>
+      <div class="byline"><span>On <em>${esc(p.title)}</em></span><span>${authorYear(p)}</span>
+        <span class="mono">arXiv ${esc(p.arxiv_id)}v${esc(p.version)}</span><span>${esc(r.reading_minutes)} min read</span>${checkBadge(chk.status)}</div>
+      <div class="notice ai-note">${esc(r.label)}
+        ${unmatched.length ? `<br><b>Not found in the paper:</b> ${unmatched.map(esc).join(", ")}` : ""}
+        ${(chk.injection_flags || []).length ? `<br><b>Suspicious text in the PDF:</b> ${chk.injection_flags.map(esc).join("; ")}` : ""}</div>
+      <section class="tldr"><h2>TL;DR</h2><ul>${post.tldr.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
+      ${post.sections.map((s, i) => `<section id="sec-${i}"><h2>${esc(s.heading)}</h2><div class="body">${md(s.body)}</div></section>`).join("")}
+      ${post.key_numbers.length ? `<section id="sec-numbers"><h2>Key numbers</h2><div class="stats">${post.key_numbers.map((k) => `
+        <div class="stat"><div class="v">${esc(k.value)}</div><div class="w">${esc(k.what)}</div>
+        <div class="p"><span class="ic" aria-hidden="true">✓</span> Found on p. ${(k.pages_found || []).map(esc).join(", ")}</div></div>`).join("")}</div></section>` : ""}
+      ${post.glossary.length ? `<section id="sec-glossary"><h2>Glossary</h2><dl class="glossary">${post.glossary.map((g) => `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join("")}</dl></section>` : ""}
+      ${post.limitations.length ? `<section id="sec-limits"><h2>Limitations</h2><ul class="body">${post.limitations.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>` : ""}
+      <section id="sec-who"><h2>Who should read the paper</h2><p class="body">${esc(post.who_should_read)}</p></section>
+      <footer class="article-foot">
+        ${abs ? `<a class="btn primary" href="${esc(abs)}" target="_blank" rel="noopener noreferrer">Read the paper on arXiv ↗</a>` : ""}
+        <details class="howmade"><summary>How this post was made</summary>
+          <table class="kv"><tbody>
+            <tr><th>Model</th><td>${esc(gen.model_version || gen.model)} <span class="muted">(${esc(gen.provider)})</span></td></tr>
+            <tr><th>Prompt</th><td>${esc(gen.prompt_version)} <span class="mono muted">${esc((gen.prompt_sha256 || "").slice(0, 12))}</span></td></tr>
+            <tr><th>Calls</th><td>${calls}</td></tr>
+            <tr><th>Cost estimate</th><td>$${esc(gen.usd_estimate)} <span class="muted">(upper-bound prices; $0 on the free tier)</span></td></tr>
+            <tr><th>Number check</th><td>${esc(n.prose_numbers_checked)} numbers in the text, ${esc(unmatched.length)} unmatched;
+              ${esc(n.key_numbers_kept)} key numbers kept, ${esc((n.key_numbers_removed || []).length)} removed
+              ${(n.key_numbers_removed || []).length ? `<br>${n.key_numbers_removed.map((k) => `${esc(k.value)}: ${esc(k.reason)}`).join("<br>")}` : ""}
+              ${(n.repaired_numbers || []).length ? `<br>Removed by repair: ${n.repaired_numbers.map(esc).join(", ")}` : ""}</td></tr>
+            <tr><th>Source</th><td>${esc(chk.pages_sent)} of ${esc(p.pages)} PDF pages sent; PDF <span class="mono">${esc(p.pdf_sha256.slice(0, 12))}</span></td></tr>
+            <tr><th>Written</th><td>${esc(fmtTime(gen.generated_utc))}</td></tr>
+          </tbody></table>
+        </details>
+      </footer>
+    </article>
+    <nav class="toc" aria-label="On this page"><div class="toc-h">On this page</div>
+      ${sections.map(([sid, h]) => `<a href="#/blog/${encodeURIComponent(id)}" data-scroll="${sid}">${esc(h)}</a>`).join("")}</nav>
+  </div>`;
+  view.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  window.scrollTo(0, 0);
+}
 
 function tile(label, value, sub) {
   return `<div class="tile"><div class="label">${esc(label)}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;

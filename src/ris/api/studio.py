@@ -223,6 +223,36 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
         return {"generated_utc": m.get("generated_utc"),
                 "repositories": [{k: r.get(k) for k in keep} for r in m.get("repositories", [])]}
 
+    # ------------------------------------------------------------------ paper blog (AI-written, read-only)
+    blog_dir = data / "blog" / "posts"
+
+    def blog_index() -> dict[str, Path]:
+        return {p.stem: p for p in sorted(blog_dir.glob("*.json"))} if blog_dir.is_dir() else {}
+
+    @app.get("/api/blog")
+    def blog() -> dict:
+        posts = []
+        for pid, p in blog_index().items():
+            try:
+                r = json.loads(p.read_text())
+                posts.append({
+                    "id": pid, "headline": r["post"]["headline"], "dek": r["post"]["dek"], "tldr": r["post"]["tldr"],
+                    "paper": {k: r["paper"].get(k) for k in ("title", "first_author", "published", "arxiv_id",
+                                                              "chapter_hint", "set")},
+                    "reading_minutes": r.get("reading_minutes"), "status": r["checks"]["status"],
+                    "generated_utc": r["generation"]["generated_utc"]})
+            except (ValueError, KeyError, TypeError):
+                continue  # a malformed post is skipped, not served
+        posts.sort(key=lambda x: x["paper"].get("published") or "", reverse=True)
+        return {"posts": posts, "label": "AI-written summaries; numbers checked against the PDF text"}
+
+    @app.get("/api/blog/{post_id}")
+    def blog_post(post_id: str) -> dict:
+        p = blog_index().get(post_id)
+        if p is None:
+            raise HTTPException(404, "unknown post")
+        return redact_obj(json.loads(p.read_text()))
+
     # ------------------------------------------------------------------ documents
     def doc_index() -> dict[str, Path]:
         idx = {}
