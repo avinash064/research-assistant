@@ -1,6 +1,19 @@
 {
   "active_profile": "C",
-  "active_session": null,
+  "active_session": {
+    "agent": "claude-opus-5.5",
+    "dirty_files": "[]",
+    "ended_utc": null,
+    "git_branch": "main",
+    "git_commit_end": null,
+    "git_commit_start": "95c906831a0c5bb569aa9f038601279732fb285c",
+    "next_action": "",
+    "plan": "Install gcloud (user request), then P0.14 prerequisites: gcloud auth login, list projects for user choice, enable notebook API, ADC with notebook scope, probe tools/list",
+    "session_id": "S-20261212T222051Z-bdabca",
+    "started_utc": "2026-12-12T22:20:51.916032Z",
+    "status": "active",
+    "summary": ""
+  },
   "blocked": [
     {
       "reason": "blueprint documents not supplied (ADR-0001)",
@@ -50,6 +63,37 @@
       "python": "3.12.16 in shared ../.venv-grounding",
       "sqlite": "3.54.1 with FTS5"
     },
+    "gcloud": {
+      "adc": "login in progress (cloud-platform + notebook scopes)",
+      "installed": true,
+      "notebook_api": "enabled",
+      "path": "/opt/homebrew/bin/gcloud",
+      "project": "primal-asset-452406-q7",
+      "user_auth": "personal account signed in",
+      "version": "595.0.0"
+    },
+    "gemini_dev_tooling": {
+      "docs_mcp": {
+        "auth": "none",
+        "name": "gemini-api-docs",
+        "scope": "project .mcp.json",
+        "tools": [
+          "gemini_search_docs",
+          "gemini_get_doc"
+        ],
+        "url": "https://gemini-api-docs-mcp.dev",
+        "verified": "initialize + tools/list HTTP 200"
+      },
+      "markdown_reference": "curl -H \"Accept: text/markdown\" https://aistudio.google.com/api-reference/interactions-api (HTTP 200 text/markdown)",
+      "node": "not installed; npx commands replicated directly",
+      "not_applicable": "agy (Antigravity) plugin install",
+      "skill": {
+        "name": "gemini-api-dev",
+        "path": ".claude/skills/gemini-api-dev",
+        "pinned_commit": "a57b3f3be713",
+        "provenance": ".claude/skills/PROVENANCE.json"
+      }
+    },
     "hf_token": {
       "present": true,
       "role": "fineGrained",
@@ -59,11 +103,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:09:28.861306Z",
+  "generated_utc": "2026-12-12T22:30:43.991523Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "32b1635cd228adb30c947cf073b6fd7780819a4b",
+    "commit": "95c906831a0c5bb569aa9f038601279732fb285c",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -71,11 +115,14 @@
       ".agent/MEMORY.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite"
+      ".agent/ledger/tasks.sqlite",
+      ".mcp.json"
     ],
     "untracked": [
-      ".agent/checkpoints/20261212T220928Z_S-20261212T220720Z-047d17.json",
-      ".agent/evidence/tests/P0.01__test__20261212T220920610583Z.log"
+      ".agent/sessions/S-20261212T222051Z-bdabca.json",
+      ".claude/skills/PROVENANCE.json",
+      ".claude/skills/gemini-api-dev/SKILL.md",
+      ".claude/skills/gemini-api-dev/references/migration.md"
     ]
   },
   "in_flight": [],
@@ -93,7 +140,7 @@
     "status": "ended",
     "summary": "Wired user .env: bare HF token normalized to HF_TOKEN=, mode 600; RIS auto-loads .env (no override, redacted); HF token verified (whoami-v2, fineGrained). Found and fixed latent NVIDIA probe false-pass (public /v1/models accepts bogus keys -> now INCONCLUSIVE exit 4; 1-token validation opt-in). Comment-only .env values treated as empty. Added .env.example. P0.01 re-validated twice after common/ changes. 82 tests pass."
   },
-  "ledger_event_seq": 287,
+  "ledger_event_seq": 291,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",

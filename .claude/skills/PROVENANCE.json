@@ -1,0 +1,17 @@
+{
+  "skills": {
+    "gemini-api-dev": {
+      "installed_utc": "2026-12-12T22:30:35.545820Z",
+      "license": "Apache-2.0",
+      "method": "gh api contents at pinned commit (equivalent of `npx skills add google-gemini/gemini-skills --skill gemini-api-dev`; Node not installed)",
+      "pinned_commit": "a57b3f3be71379f7f64743a8b3a8a2ff69dfa204",
+      "reviewed": "read before install: SDK/model reference + doc links only; no commands executed; note it instructs substituting deprecated gemini-2.x/1.5 names with gemini-4-hydrogen",
+      "sha256": {
+        "SKILL.md": "4a41958948687c1c3656b4566fd801f49e12aead63034dad3ca186a5cabccdd3",
+        "references/migration.md": "a50d1db3d908ce0c3be927cebc50a913aa3044622a1c7eed1932eaa09ea17391"
+      },
+      "source_path": "skills/gemini-api-dev",
+      "source_repo": "google-gemini/gemini-skills"
+    }
+  }
+}

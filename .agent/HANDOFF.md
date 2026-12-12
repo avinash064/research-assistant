@@ -2,9 +2,10 @@
 
 # Handoff
 
-Generated 2026-12-12 22:09 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
+Generated 2026-12-12 22:30 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
 
-- Git: `main` @ `32b1635cd228`; dirty files: 8
+- Git: `main` @ `95c906831a0c`; dirty files: 11
+- Active session: `S-20261212T222051Z-bdabca` (claude-opus-5.5) — not yet ended
 - Last session `S-20261212T220720Z-047d17` summary: Wired user .env: bare HF token normalized to HF_TOKEN=, mode 600; RIS auto-loads .env (no override, redacted); HF token verified (whoami-v2, fineGrained). Found and fixed latent NVIDIA probe false-pass (public /v1/models accepts bogus keys -> now INCONCLUSIVE exit 4; 1-token validation opt-in). Comment-only .env values treated as empty. Added .env.example. P0.01 re-validated twice after common/ changes. 82 tests pass.
 - **Recorded next action:** Claim P1.05 (arXiv retrieval as durable jobs; see src/ris/sources/arxiv.py). Awaiting user: GEMINI_API_KEY (P0.07), NVIDIA_API_KEY + spend approval (P0.08), gcloud + project (P0.14), Quarto (P0.11), ADR-0003 approval, blueprint (P0.03).
 
