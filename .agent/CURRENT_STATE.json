@@ -18,10 +18,6 @@
     {
       "reason": "blueprint documents not supplied (ADR-0001)",
       "task_id": "P0.03"
-    },
-    {
-      "reason": "No NVIDIA_API_KEY. Unblock: create key at build.nvidia.com, export NVIDIA_API_KEY, re-run python -m ris.qualify.provider_probe nvidia",
-      "task_id": "P0.08"
     }
   ],
   "current_phase": "P0",
@@ -119,14 +115,21 @@
         "upload_source"
       ],
       "verified_utc": "2026-12-12T22:44Z"
+    },
+    "nvidia_api": {
+      "catalogue_models": 33,
+      "evidence": "EV-f17816368112",
+      "key": "NVIDIA_API_KEY in .env (build.nvidia.com)",
+      "spend": "1 output token (user-approved)",
+      "verified": "1-token chat completion accepted by nvidia/nemotron-3.5-lightning-30b-a3b"
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:49:57.733969Z",
+  "generated_utc": "2026-12-12T22:57:40.931976Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "53a40f11008284b7bbf805ab4f97fb40e6bb7925",
+    "commit": "f5a47967eb0c61090580b147f82096f25b4bfa6b",
     "dirty": true,
     "modified": [
       "agent/BLOCKERS.md",
@@ -136,14 +139,10 @@
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite",
-      "src/ris/common/redact.py"
+      ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/evidence/probes/P0.07__probe__20261212T224948656854Z.log",
-      ".agent/evidence/tests/P0.01__test__20261212T224940428404Z.log",
-      ".agent/sessions/S-20261212T224908Z-1f8998.json",
-      "tests/test_redact.py"
+      ".agent/evidence/probes/P0.08__probe__20261212T225731997575Z.log"
     ]
   },
   "in_flight": [],
@@ -161,7 +160,7 @@
     "status": "ended",
     "summary": "Installed gcloud 595.0.0; project primal-asset-452406-q7; notebook API enabled; default ADC client blocked (F-54dd89a9) -> own Desktop OAuth client; P0.14 PASSED (9 tools). Added gemini-api-docs MCP + pinned gemini-api-dev skill. NotebookLM Enterprise API reviewed, not adopted (ADR-0004)."
   },
-  "ledger_event_seq": 323,
+  "ledger_event_seq": 331,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",
@@ -194,9 +193,7 @@
             "P0.03",
             "P0.11"
           ],
-          "other_profile_blocked_or_failed": [
-            "P0.08"
-          ],
+          "other_profile_blocked_or_failed": [],
           "phase": "P0",
           "profile": "C",
           "qualifies": false,

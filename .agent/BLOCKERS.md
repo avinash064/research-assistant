@@ -7,11 +7,6 @@
 - Profiles: A, B, C
 - Reason: blueprint documents not supplied (ADR-0001)
 
-## P0.08 — Verify NVIDIA provider access (API catalog / Nemotron / AI-Q)
-
-- Profiles: A, B
-- Reason: No NVIDIA_API_KEY. Unblock: create key at build.nvidia.com, export NVIDIA_API_KEY, re-run python -m ris.qualify.provider_probe nvidia
-
 ## Open blocker issues
 
 - **I-21f38ca3** (P0.03): Engineering blueprint documents not supplied — RIS_Engineering_Blueprint_Illustrated.pdf and ris_blueprint/ not found locally or in Google Drive

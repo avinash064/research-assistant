@@ -825,7 +825,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-12T22:49:57.734368Z",
+  "generated_utc": "2026-12-12T22:57:40.932337Z",
   "nodes": [
     {
       "acceptance": [
@@ -1010,7 +1010,7 @@
       "required_evidence": [
         "probe"
       ],
-      "state": "BLOCKED",
+      "state": "PASSED",
       "task_id": "P0.08",
       "title": "Verify NVIDIA provider access (API catalog / Nemotron / AI-Q)",
       "weight": 1.0

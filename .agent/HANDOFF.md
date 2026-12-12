@@ -2,9 +2,9 @@
 
 # Handoff
 
-Generated 2026-12-12 22:49 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
+Generated 2026-12-12 22:57 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
 
-- Git: `main` @ `53a40f110082`; dirty files: 13
+- Git: `main` @ `f5a47967eb0c`; dirty files: 9
 - Active session: `S-20261212T224908Z-1f8998` (claude-code) — not yet ended
 - Last session `S-20261212T222051Z-bdabca` summary: Installed gcloud 595.0.0; project primal-asset-452406-q7; notebook API enabled; default ADC client blocked (F-54dd89a9) -> own Desktop OAuth client; P0.14 PASSED (9 tools). Added gemini-api-docs MCP + pinned gemini-api-dev skill. NotebookLM Enterprise API reviewed, not adopted (ADR-0004).
 - **Recorded next action:** P1.05 arXiv durable jobs; user decisions pending: Quarto (P0.11), ADR-0003 approval, GEMINI_API_KEY (P0.07), NVIDIA_API_KEY (P0.08), blueprint docs (P0.03). Weekly Notebook re-login (I-1b9549ca).
@@ -27,7 +27,6 @@ Generated 2026-12-12 22:49 UTC. Phase **P0**, profile **Plan C**, verified 16.7%
 ## Blocked
 
 - P0.03: blueprint documents not supplied (ADR-0001)
-- P0.08: No NVIDIA_API_KEY. Unblock: create key at build.nvidia.com, export NVIDIA_API_KEY, re-run python -m ris.qualify.provider_probe nvidia
 
 ## Open failures
 

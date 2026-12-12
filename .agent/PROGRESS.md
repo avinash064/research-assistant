@@ -33,7 +33,7 @@
 | P0.05 | Verify vendor repositories and licenses (vendor manifest) | PASSED | 2 | ABC | P0.01 |
 | P0.06 | Probe Hugging Face daily, weekly and monthly paper APIs | PASSED | 2 | ABC | P0.01 |
 | P0.07 | Verify Google provider access (Gemini API / Vertex AI / ADK) | PASSED | 1 | A | P0.01 |
-| P0.08 | Verify NVIDIA provider access (API catalog / Nemotron / AI-Q) | BLOCKED | 1 | AB | P0.01 |
+| P0.08 | Verify NVIDIA provider access (API catalog / Nemotron / AI-Q) | PASSED | 1 | AB | P0.01 |
 | P0.09 | Establish frozen development and held-out corpora | PASSED | 2 | ABC | P0.06 |
 | P0.10 | Qualify document parser baseline on the dev corpus | PASSED | 2 | ABC | P0.09 |
 | P0.11 | Qualify Quarto sample book build | READY | 1 | ABC | P0.01 |
