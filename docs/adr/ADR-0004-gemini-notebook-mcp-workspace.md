@@ -1,6 +1,6 @@
 # ADR-0004: Gemini Notebook (NotebookLM) remote MCP as the Plan A research workspace
 
-- Status: Accepted (user-directed, 2026-12-13); connectivity pending (P0.14 BLOCKED: default ADC client refused, see below)
+- Status: Accepted (user-directed, 2026-12-13); connectivity verified 2026-12-13 (P0.14 PASSED, evidence EV-47396f629f29)
 - Tasks: P0.14 (probe), P5.10 (adapter qualification), P8.02 (edition synchronisation, deferred)
 
 ## Context
@@ -61,6 +61,12 @@ Google Cloud and recommends an own OAuth client, which the Notebook auth page al
 
 Caveat: Google issues refresh tokens that expire after 7 days to External apps in Testing status, so step 4c must
 be repeated weekly unless the app is published (verification may then be required for the scope).
+
+Result (2026-12-13): steps 4a–4c succeeded. Tokeninfo shows `cloud-platform` and `notebook`. `set-quota-project`
+failed because `cloudresourcemanager.googleapis.com` is disabled. That is harmless, since every request carries
+`x-goog-user-project`. `tools/list` returned 9 tools, one more than the docs list (`read_source_content`). Read:
+get_notebook, get_source, list_notebooks, list_sources, read_source_content. Write (approval-gated):
+create_notebook, create_source, update_notebook, upload_source. The weekly re-login is tracked as a known issue.
 
 ## Consequences
 

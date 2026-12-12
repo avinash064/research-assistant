@@ -39,7 +39,7 @@
 | P0.11 | Qualify Quarto sample book build | READY | 1 | ABC | P0.01 |
 | P0.12 | Record ADRs and select initial provider profile | PASSED | 1 | ABC | P0.02, P0.04 |
 | P0.13 | Define canonical domain contracts v1 and export JSON Schemas | PASSED | 2 | ABC | P0.01 |
-| P0.14 | Probe Gemini Notebook MCP server (tools/list) | BLOCKED | 1 | A | P0.01 |
+| P0.14 | Probe Gemini Notebook MCP server (tools/list) | PASSED | 1 | A | P0.01 |
 | P0.15 | Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit | PASSED | 1 | ABC | P0.05 |
 | P0.G | P0 qualification gate | PENDING | 1 | ABC | P0.01, P0.02, P0.03, P0.04, P0.05, P0.06, P0.09, P0.10, P0.11, P0.12, P0.13, P0.15 |
 | P1.01 | Content-addressed artifact store | PASSED | 2 | ABC | P0.01, P0.13 |

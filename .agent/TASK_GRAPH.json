@@ -825,7 +825,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-12T22:35:15.350222Z",
+  "generated_utc": "2026-12-12T22:44:42.466179Z",
   "nodes": [
     {
       "acceptance": [
@@ -1153,7 +1153,7 @@
       "required_evidence": [
         "probe"
       ],
-      "state": "BLOCKED",
+      "state": "PASSED",
       "task_id": "P0.14",
       "title": "Probe Gemini Notebook MCP server (tools/list)",
       "weight": 1.0

@@ -55,7 +55,7 @@ Do not repeat an approach listed here without addressing its recorded root cause
 - Fallback: listing-only result is INCONCLUSIVE (exit 4); validation requires opt-in 1-token completion (--allow-min-spend, needs approval)
 - Regression test: provider_probe nvidia exits 4 without --allow-min-spend
 
-## F-54dd89a9 [blocked] Google blocks notebook scope for gcloud default ADC client
+## F-54dd89a9 [resolved] Google blocks notebook scope for gcloud default ADC client
 
 - Task: P0.14; categories: provider
 - Reproduce: gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook (personal account)
@@ -63,6 +63,7 @@ Do not repeat an approach listed here without addressing its recorded root cause
 - Actual: browser page: Google blocked access; ADC file not written; gcloud waited on localhost:8085 until stopped
 - Root-cause hypothesis: Default gcloud ADC OAuth client is not permitted non-Cloud scopes (Google ADC troubleshooting: use own client via --client-id-file)
 - Fallback: Own Desktop OAuth client in project (External/Testing, user as test user, notebook scope in Data Access) + --client-id-file; refresh tokens expire after 7 days in Testing
+- Attempted: Own Desktop OAuth client (External/Testing, user as test user, notebook scope) + gcloud auth application-default login --client-id-file=config/local/notebook-oauth-client.json; tokeninfo shows cloud-platform+notebook; probe exit 0
 
 ```text
 This app tried to access some sensitive info in your Google Account. To keep your account safe, Google blocked this access.
