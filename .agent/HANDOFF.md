@@ -4,10 +4,9 @@
 
 Generated 2026-12-12 22:57 UTC. Phase **P0**, profile **Plan C**, verified 16.7% / implemented 16.7% (weighted).
 
-- Git: `main` @ `f5a47967eb0c`; dirty files: 9
-- Active session: `S-20261212T224908Z-1f8998` (claude-code) — not yet ended
-- Last session `S-20261212T222051Z-bdabca` summary: Installed gcloud 595.0.0; project primal-asset-452406-q7; notebook API enabled; default ADC client blocked (F-54dd89a9) -> own Desktop OAuth client; P0.14 PASSED (9 tools). Added gemini-api-docs MCP + pinned gemini-api-dev skill. NotebookLM Enterprise API reviewed, not adopted (ADR-0004).
-- **Recorded next action:** P1.05 arXiv durable jobs; user decisions pending: Quarto (P0.11), ADR-0003 approval, GEMINI_API_KEY (P0.07), NVIDIA_API_KEY (P0.08), blueprint docs (P0.03). Weekly Notebook re-login (I-1b9549ca).
+- Git: `main` @ `50b9f1adcb48`; dirty files: 3
+- Last session `S-20261212T224908Z-1f8998` summary: GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env.
+- **Recorded next action:** Decide ADR-0003 (Plan B now has a working NVIDIA key); Quarto for P0.11; blueprint docs for P0.03; then P1.05 arXiv durable jobs.
 
 ## In flight (reconcile before resuming)
 

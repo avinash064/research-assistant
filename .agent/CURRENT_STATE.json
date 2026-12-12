@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "claude-code",
-    "dirty_files": "[]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "53a40f11008284b7bbf805ab4f97fb40e6bb7925",
-    "next_action": "",
-    "plan": "Add GEMINI_API_KEY; extend redaction to AQ. auth keys + GOCSPX secrets; revalidate P0.01; run P0.07 Gemini key probe",
-    "session_id": "S-20261212T224908Z-1f8998",
-    "started_utc": "2026-12-12T22:49:08.959836Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "blueprint documents not supplied (ADR-0001)",
@@ -125,42 +112,36 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T22:57:40.931976Z",
+  "generated_utc": "2026-12-12T22:57:48.604633Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "f5a47967eb0c61090580b147f82096f25b4bfa6b",
+    "commit": "50b9f1adcb489d7e889286b93fb5cba4fdddad67",
     "dirty": true,
     "modified": [
-      "agent/BLOCKERS.md",
-      ".agent/CURRENT_STATE.json",
-      ".agent/HANDOFF.md",
-      ".agent/MEMORY.md",
-      ".agent/PROGRESS.md",
-      ".agent/TASK_GRAPH.json",
-      ".agent/ledger/events.jsonl",
+      "agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/evidence/probes/P0.08__probe__20261212T225731997575Z.log"
+      ".agent/checkpoints/20261212T225748Z_S-20261212T224908Z-1f8998.json"
     ]
   },
   "in_flight": [],
   "last_session": {
-    "agent": "claude-opus-5.5",
+    "agent": "claude-code",
     "dirty_files": "[]",
-    "ended_utc": "2026-12-12T22:44:53.250672Z",
+    "ended_utc": "2026-12-12T22:57:48.548143Z",
     "git_branch": "main",
-    "git_commit_end": "d6f61619d48f3e9e714754f137b34889ce9ca700",
-    "git_commit_start": "95c906831a0c5bb569aa9f038601279732fb285c",
-    "next_action": "P1.05 arXiv durable jobs; user decisions pending: Quarto (P0.11), ADR-0003 approval, GEMINI_API_KEY (P0.07), NVIDIA_API_KEY (P0.08), blueprint docs (P0.03). Weekly Notebook re-login (I-1b9549ca).",
-    "plan": "Install gcloud (user request), then P0.14 prerequisites: gcloud auth login, list projects for user choice, enable notebook API, ADC with notebook scope, probe tools/list",
-    "session_id": "S-20261212T222051Z-bdabca",
-    "started_utc": "2026-12-12T22:20:51.916032Z",
+    "git_commit_end": "50b9f1adcb489d7e889286b93fb5cba4fdddad67",
+    "git_commit_start": "53a40f11008284b7bbf805ab4f97fb40e6bb7925",
+    "next_action": "Decide ADR-0003 (Plan B now has a working NVIDIA key); Quarto for P0.11; blueprint docs for P0.03; then P1.05 arXiv durable jobs.",
+    "plan": "Add GEMINI_API_KEY; extend redaction to AQ. auth keys + GOCSPX secrets; revalidate P0.01; run P0.07 Gemini key probe",
+    "session_id": "S-20261212T224908Z-1f8998",
+    "started_utc": "2026-12-12T22:49:08.959836Z",
     "status": "ended",
-    "summary": "Installed gcloud 595.0.0; project primal-asset-452406-q7; notebook API enabled; default ADC client blocked (F-54dd89a9) -> own Desktop OAuth client; P0.14 PASSED (9 tools). Added gemini-api-docs MCP + pinned gemini-api-dev skill. NotebookLM Enterprise API reviewed, not adopted (ADR-0004)."
+    "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 331,
+  "ledger_event_seq": 332,
   "next_ready_tasks": [
     "P0.11",
     "P1.05",
