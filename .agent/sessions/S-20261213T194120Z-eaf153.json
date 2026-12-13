@@ -1,0 +1,89 @@
+{
+  "plan": "Document verified RIS achievements and limits in README",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P3.16"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "42038f0eec523a7173fb818a6efd2a302bfbde12",
+      "dirty": true,
+      "modified": [
+        "agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md"
+      ],
+      "untracked": []
+    },
+    "integrity": {
+      "events": 676,
+      "evidence": 103,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P0.16",
+      "P1.05",
+      "P1.10",
+      "P1.06",
+      "P1.12",
+      "P2.01",
+      "P2.06",
+      "P2.12"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [],
+    "review_required": [
+      "P0.03",
+      "P3.15"
+    ],
+    "session_id": "S-20261213T194120Z-eaf153"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261213T194251Z_S-20261213T194120Z-eaf153.json",
+    "ended_utc": "2026-12-13T19:42:51.703845Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "54818a67dfb8c3e2fefe1f0a2dc56fe526c80c63",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261213T194251Z_S-20261213T194120Z-eaf153.json",
+        ".agent/sessions/S-20261213T194120Z-eaf153.json"
+      ]
+    },
+    "integrity": {
+      "events": 676,
+      "evidence": 103,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "next_action": "Resume figure workflow with ris-mem claim P6.11 for original figures in the book, followed by P2.15 qualification.",
+    "summary": "Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched."
+  }
+}

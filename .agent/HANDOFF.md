@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-13 19:39 UTC. Phase **P0**, profile **Plan C**, verified 23.6% / implemented 23.6% (weighted).
+Generated 2026-12-13 19:42 UTC. Phase **P0**, profile **Plan C**, verified 23.6% / implemented 23.6% (weighted).
 
-- Git: `main` @ `4447a21dc931`; dirty files: 5
-- Last session `S-20261213T193654Z-be3bcf` summary: P7.13 passed. Five covers, 44 original figures, six reading modes, graph flow, inline Netron. 153 tests passed. Checked 390px layout for index and all posts. Existing qualification timestamp changes left untouched.
-- **Recorded next action:** Resume figure workflow with ris-mem claim P6.11 for book integration, then P2.15 qualification.
+- Git: `main` @ `54818a67dfb8`; dirty files: 9
+- Last session `S-20261213T194120Z-eaf153` summary: Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched.
+- **Recorded next action:** Resume figure workflow with ris-mem claim P6.11 for original figures in the book, followed by P2.15 qualification.
 
 ## In flight (reconcile before resuming)
 

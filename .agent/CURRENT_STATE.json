@@ -112,20 +112,24 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T19:39:37.330976Z",
+  "generated_utc": "2026-12-13T19:42:51.676738Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "4447a21dc931f2ab8c0dc974493dafe4f6258b20",
+    "commit": "54818a67dfb8c3e2fefe1f0a2dc56fe526c80c63",
     "dirty": true,
     "modified": [
-      "agent/ledger/events.jsonl",
+      "agent/CURRENT_STATE.json",
+      ".agent/HANDOFF.md",
+      ".agent/TASK_GRAPH.json",
+      ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
       "docs/qualification/architecture-qualification-v1.md"
     ],
     "untracked": [
-      ".agent/checkpoints/20261213T193937Z_S-20261213T193654Z-be3bcf.json"
+      ".agent/checkpoints/20261213T194251Z_S-20261213T194120Z-eaf153.json",
+      ".agent/sessions/S-20261213T194120Z-eaf153.json"
     ]
   },
   "in_flight": [
@@ -145,18 +149,18 @@
   "last_session": {
     "agent": "codex",
     "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
-    "ended_utc": "2026-12-13T19:39:37.272136Z",
+    "ended_utc": "2026-12-13T19:42:51.614279Z",
     "git_branch": "main",
-    "git_commit_end": "4447a21dc931f2ab8c0dc974493dafe4f6258b20",
-    "git_commit_start": "659cc541a1f57247cfe18bd133ddd155b3675599",
-    "next_action": "Resume figure workflow with ris-mem claim P6.11 for book integration, then P2.15 qualification.",
-    "plan": "P7.13 original paper images in blog with attribution and reading modes",
-    "session_id": "S-20261213T193654Z-be3bcf",
-    "started_utc": "2026-12-13T19:36:54.873177Z",
+    "git_commit_end": "54818a67dfb8c3e2fefe1f0a2dc56fe526c80c63",
+    "git_commit_start": "42038f0eec523a7173fb818a6efd2a302bfbde12",
+    "next_action": "Resume figure workflow with ris-mem claim P6.11 for original figures in the book, followed by P2.15 qualification.",
+    "plan": "Document verified RIS achievements and limits in README",
+    "session_id": "S-20261213T194120Z-eaf153",
+    "started_utc": "2026-12-13T19:41:20.890057Z",
     "status": "ended",
-    "summary": "P7.13 passed. Five covers, 44 original figures, six reading modes, graph flow, inline Netron. 153 tests passed. Checked 390px layout for index and all posts. Existing qualification timestamp changes left untouched."
+    "summary": "Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched."
   },
-  "ledger_event_seq": 675,
+  "ledger_event_seq": 677,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
