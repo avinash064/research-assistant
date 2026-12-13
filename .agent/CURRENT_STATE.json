@@ -1,6 +1,19 @@
 {
   "active_profile": "C",
-  "active_session": null,
+  "active_session": {
+    "agent": "claude-code",
+    "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
+    "ended_utc": null,
+    "git_branch": "main",
+    "git_commit_end": null,
+    "git_commit_start": "dae50a58235007f311fb8134acb023a506880e96",
+    "next_action": "",
+    "plan": "Resume from HANDOFF: reconcile in-flight tasks; P6.11/P3.16 editorial acceptance review (living qualify + PDF caption inspection); then P2.15",
+    "session_id": "S-20261213T205604Z-b540c5",
+    "started_utc": "2026-12-13T20:56:04.063509Z",
+    "status": "active",
+    "summary": ""
+  },
   "blocked": [
     {
       "reason": "NVIDIA account not confirmed free-only. Do not send completion requests until free inference is established. Broader scientific reasoning also remains unqualified.",
@@ -112,20 +125,27 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T20:14:47.761934Z",
+  "generated_utc": "2026-12-13T21:00:31.490075Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "7322c094f15ded0f2e9af433e0664b14de7ae4dc",
+    "commit": "dae50a58235007f311fb8134acb023a506880e96",
     "dirty": true,
     "modified": [
-      "agent/ledger/events.jsonl",
+      "agent/CURRENT_STATE.json",
+      ".agent/FAILED_APPROACHES.md",
+      ".agent/HANDOFF.md",
+      ".agent/TASK_GRAPH.json",
+      ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
-      "docs/qualification/architecture-qualification-v1.md"
+      "docs/qualification/architecture-qualification-v1.md",
+      "src/ris/figures/engine.py",
+      "src/ris/figures/pdf.py",
+      "tests/test_figures.py"
     ],
     "untracked": [
-      ".agent/checkpoints/20261213T201447Z_S-20261213T194623Z-19599b.json"
+      ".agent/sessions/S-20261213T205604Z-b540c5.json"
     ]
   },
   "in_flight": [
@@ -198,7 +218,7 @@
     "status": "ended",
     "summary": "Baseline 153, final 168 tests. Workspace 8790, engineering 8786. Reference-04 builds HTML/EPUB/68p PDF. J-56dae172ef344a83 is a 73-page 5+25 detector review draft. Mask DINO candidate changes foundations and synthesis only. New tasks remain unapproved, P6.12 and P6.13 carry evidence pending predecessor review. Gemini extractive probe only, no NVIDIA generation. Two pre-existing qualification timestamp edits untouched."
   },
-  "ledger_event_seq": 786,
+  "ledger_event_seq": 789,
   "next_ready_tasks": [
     "P1.05",
     "P1.10",

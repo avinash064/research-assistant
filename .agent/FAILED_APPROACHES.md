@@ -130,3 +130,24 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Fallback: Rewrite edition links to loopback console and use native MathML
 - Attempted: Workspace rewrites links to 127.0.0.1:8786. Browser received 14 MathML elements on the foundations page.
 
+## F-965cf338 [resolved] Author caption lost its hyphens in reference-04 (RF-DETR Fig. 7)
+
+- Task: P6.11; categories: data_quality
+- Reproduce: Render page 66 of var/editions/reference-04/_build/pdf/book.pdf
+- Expected: Figure 7 caption verbatim: 'dataset-specific', 'COCO-optimized'
+- Actual: Printed 'datasetspecific' and 'COCOoptimized'; record caption held U+FFFE markers from the PDF text layer
+- Root-cause hypothesis: Docling missed this caption, so it came from pypdfium2's text layer, which marks line-end hyphens with U+FFFE without saying whether the author wrote them; XeTeX dropped the marker
+- Fallback: Resolve each marker from the author's LaTeX caption, else the paper's own spelling, else keep the hyphen and report it (ris.figures.engine.resolve_hyphens); build a new edition reference-05; reference-04 preserved
+- Regression test: tests/test_figures.py::test_line_break_hyphens_follow_the_authors_spelling
+- Attempted: Editorial inspection of all 44 captions in the reference-04 PDF: 42 verbatim, this one altered
+
+## F-edc95cfe [resolved] Plan B vector-region PDFs got a new hash on every run
+
+- Task: P2.13; categories: workflow_consistency
+- Reproduce: Run python -m ris.figures.engine twice; compare extracted_artifacts
+- Expected: Same region, same bytes, same SHA-256
+- Actual: All 44 pdf_vector_region hashes changed between runs
+- Root-cause hypothesis: PDFium writes /CreationDate (local time) and a random trailer /ID on save
+- Fallback: Blank both with same-length bytes (ris.figures.pdf.deterministic_pdf); two consecutive runs now give 0 differing records
+- Regression test: tests/test_figures.py::test_vector_crop_and_render_keep_the_region
+

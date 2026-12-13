@@ -151,7 +151,15 @@ def vector_crop(pdf_bytes: bytes, page: int, bbox: list[float], size: list[float
     pg.set_cropbox(l, b, r, t)
     buf = io.BytesIO()
     dst.save(buf)
-    return buf.getvalue()
+    return deterministic_pdf(buf.getvalue())
+
+
+def deterministic_pdf(data: bytes) -> bytes:
+    """PDFium stamps a creation date and a random file ID on save, so the same region would get a new hash on
+    every run. Both are blanked with same-length bytes, so cross-reference offsets stay valid."""
+    data = re.sub(rb"/CreationDate\(D:[^)]*\)", lambda m: b"/CreationDate(D:" + b"0" * (len(m.group(0)) - 17) + b")", data)
+    return re.sub(rb"/ID\s*\[\s*<[0-9A-Fa-f]*>\s*<[0-9A-Fa-f]*>\s*\]",
+                  lambda m: re.sub(rb"[0-9A-Fa-f](?=[0-9A-Fa-f]*>)", b"0", m.group(0)), data)
 
 
 def render_region(pdf_bytes: bytes, page: int, bbox: list[float] | None, size: list[float],

@@ -73,6 +73,32 @@ def similarity(a: str, b: str) -> float:
 COMPONENTS = r"\b(backbone|encoder|decoder|transformer|FFN|feed forward|prediction heads?|object queries)\b"
 
 
+HYPHEN_MARK = re.compile(r"([A-Za-z0-9]+)[\ufffe\u00ad]\s*([A-Za-z0-9]+)")
+
+
+def resolve_hyphens(caption: str, latex_plain: str | None, paper_text: str) -> tuple[str, list[dict]]:
+    """pdfium marks a hyphen at a line end with U+FFFE without saying whether the author wrote it. The author's
+    LaTeX caption decides (``dataset-specific`` keeps it, ``architecture`` drops it); without LaTeX, the paper's
+    own spelling elsewhere decides; with neither, the hyphen is kept and the word is reported."""
+    decisions: list[dict] = []
+    flat = re.sub(r"[\ufffe\u00ad]\s*", "", paper_text)
+
+    def fix(m: re.Match) -> str:
+        left, right = m.group(1), m.group(2)
+        hyph, joined = f"{left}-{right}", f"{left}{right}"
+        for basis, text in (("latex caption", latex_plain or ""), ("paper text", flat)):
+            n_h = len(re.findall(rf"\b{re.escape(hyph)}\b", text, re.I))
+            n_j = len(re.findall(rf"\b{re.escape(joined)}\b", text, re.I))
+            if n_h or n_j:
+                word = hyph if n_h >= n_j else joined
+                decisions.append({"word": word, "basis": basis})
+                return word
+        decisions.append({"word": hyph, "basis": "unresolved: hyphen kept"})
+        return hyph
+
+    return HYPHEN_MARK.sub(fix, caption), decisions
+
+
 def classify(caption: str) -> tuple[FigureCategory, str | None]:
     body = px.CAPTION.sub("", caption or "", count=1)
     parts = sorted({m.group(1).lower() for m in re.finditer(COMPONENTS, body, re.I)})
@@ -208,6 +234,7 @@ def process(paper: dict, store: ArtifactStore, data: Path, eprint_sha: str | Non
         if display is None:
             extracted.append(page_link)
         method = display.method if display else FigureExtraction.PAGE_LINK
+        pf.caption, hyphens = resolve_hyphens(pf.caption, unit["caption"] if unit else None, " ".join(texts.values()))
         cat, basis = classify(pf.caption)
         # ---- verification
         disp_png = store.get(display.sha256) if display and display.media_type == "image/png" else None
@@ -228,6 +255,7 @@ def process(paper: dict, store: ArtifactStore, data: Path, eprint_sha: str | Non
                                                (display_reason == "the author's single image file"
                                                 and (display.width_px or 0) >= 500))),
             "caption_source": pf.caption_source,
+            "caption_hyphens_resolved": hyphens or None,
             "hashes_verified": all(store.has(a.sha256) for a in originals + extracted + ([display] if display else [])
                                    if a.sha256),
             "display_reason": display_reason, "region_dpi": (crop_meta or {}).get("dpi"),

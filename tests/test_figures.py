@@ -9,7 +9,7 @@ import pytest
 from ris.contracts.models import FigureCategory, FigureLicense, FigureRecord, VerificationStatus
 from ris.figures import latex as lx
 from ris.figures import pdf as px
-from ris.figures.engine import classify, similarity
+from ris.figures.engine import classify, resolve_hyphens, similarity
 
 PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00"
        b"\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82")
@@ -113,6 +113,7 @@ def test_vector_crop_and_render_keep_the_region():
     vec = px.vector_crop(pdf, 1, [100, 600, 300, 700], [600, 800])
     import pypdfium2 as pdfium
 
+    assert vec == px.vector_crop(pdf, 1, [100, 600, 300, 700], [600, 800])  # same region, same bytes
     w, h = pdfium.PdfDocument(vec)[0].get_size()
     assert round(w) == 206 and round(h) == 106  # region plus 3 pt padding on each side
     png, meta = px.render_region(pdf, 1, [100, 600, 300, 700], [600, 800])
@@ -137,3 +138,13 @@ def test_figure_record_contract_requires_explicit_unknowns():
     assert rec.display is None and rec.bbox is None and "display" in rec.unresolved
     with pytest.raises(ValueError):
         FigureRecord(**{**rec.model_dump(), "figure_id": "not-a-figure-id"})
+
+
+def test_line_break_hyphens_follow_the_authors_spelling():
+    cap = "benefit of dataset\ufffespecific NAS on the COCO\ufffe optimized architec\ufffeture for well\ufffeknown cases"
+    latex = "benefit of dataset-specific NAS by transferring the COCO-optimized architecture"
+    fixed, how = resolve_hyphens(cap, latex, "well-known results")
+    assert fixed == "benefit of dataset-specific NAS on the COCO-optimized architecture for well-known cases"
+    assert [d["basis"] for d in how] == ["latex caption", "latex caption", "latex caption", "paper text"]
+    fixed, how = resolve_hyphens("a gen\ufffeeralization", None, "no evidence here")
+    assert fixed == "a gen-eralization" and how == [{"word": "gen-eralization", "basis": "unresolved: hyphen kept"}]
