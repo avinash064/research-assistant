@@ -142,6 +142,61 @@ T("P3.07", "Alignment precision on labeled set (target >= 90%)", deps=["P3.06"],
 T("P3.08", "Approved sandboxed implementation tests", deps=["P3.06"], ev=["test", "approval"], w=1,
   role="Security and Reliability Reviewer")
 
+# Netron model architecture intelligence (user extension 2026-12-13, N01-N08). Optional extension track: the
+# P3 gate is unchanged. Qualification order: DETR, Deformable DETR, DINO, RT-DETR, RF-DETR.
+_N = dict(mandatory=False, role="Model Architecture Engineer")
+T("P3.10", "N01 Netron source audit: pinned clone, parsers, server, formats, license, integration mechanism",
+  deps=["P0.05"], ev=["report", "probe"], w=1, **_N,
+  acceptance=["official repo cloned at a pinned release commit under $RIS_DATA_DIR/vendor/src",
+              "license, browser entry, Python server, URL parameters and format support verified in source",
+              "no embedding or graph API assumed without a source reference; integration mechanism recorded"],
+  watch=["docs/architecture/netron-audit.md"])
+T("P3.11", "N02 Paper-to-model discovery (official repo, HF repos, configs, checkpoints, ONNX, licenses, revisions)",
+  deps=["P0.09"], ev=["test", "probe"], w=2, **_N,
+  acceptance=["official code URL taken from the paper text with a page locator, then confirmed via the GitHub API",
+              "every artifact records repository, commit or revision, file list, license and a classification "
+              "(official / author-endorsed / third-party) with the reason",
+              "nothing downloaded or executed during discovery"],
+  watch=["src/ris/modelarch/discovery.py", "tests/test_modelarch_discovery.py"])
+T("P3.12", "N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO)",
+  deps=["P3.11"], ev=["test", "probe"], w=2, **_N,
+  acceptance=["one adapter interface; unavailable back-ends report UNAVAILABLE with the reason, never fake output",
+              "existing artifacts preferred over conversion; random-init extraction labelled as such",
+              "pickle checkpoints loaded with weights_only=True; external repository code never executed without "
+              "approval and a qualified sandbox"],
+  watch=["src/ris/modelarch/adapters.py", "src/ris/modelarch/export.py", "tests/test_modelarch_adapters.py"])
+T("P3.13", "N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer",
+  deps=["P3.10", "P7.11"], ev=["test", "probe"], w=1, **_N,
+  acceptance=["Netron served from the pinned clone on 127.0.0.1; models served by opaque id from a whitelist",
+              "a real artifact renders in Netron in a headless browser (screenshot evidence)",
+              "fallback viewer works from the Architecture IR without Netron; nothing sent to external services"],
+  watch=["src/ris/api/studio.py", "src/ris/api/static/*", "tests/test_modelarch_studio.py"])
+T("P3.14", "N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels)",
+  deps=["P0.13", "P3.12"], ev=["test"], w=2, **_N,
+  acceptance=["versioned schema; every node and tensor carries a provenance level: conceptual, static_inferred, "
+              "exported or runtime_verified",
+              "artifact sha256, export configuration, repository and revision recorded; source file and symbol "
+              "taken from export metadata, never guessed"],
+  watch=["src/ris/modelarch/ir.py", "tests/test_modelarch_ir.py"])
+T("P3.15", "N06 Paper-to-graph alignment (paper, equation, module, operator, source)",
+  deps=["P3.14"], ev=["test", "review"], w=2, **_N,
+  acceptance=["bidirectional links with evidence locators on both sides",
+              "mappings that export transformations make unreliable are recorded as unaligned, not guessed",
+              "alignments stay 'proposed' until a named human reviews them"],
+  watch=["src/ris/modelarch/align.py", "tests/test_modelarch_align.py"])
+T("P3.16", "N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references",
+  deps=["P3.14", "P0.11"], ev=["build"], w=1, **_N,
+  acceptance=["static vector diagrams for PDF and EPUB; interactive links in HTML",
+              "every figure and shape statement traceable to an IR id"],
+  watch=["src/ris/modelarch/diagram.py"])
+T("P3.17", "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
+  deps=["P3.12", "P3.13", "P3.14"], ev=["qualification"], w=2, **_N,
+  acceptance=["graph integrity, tensor shapes, output parity where applicable, provenance, identity and rendering "
+              "checked per model",
+              "a model counts only after its actual artifact was opened and inspected",
+              "failures recorded with the plan that was used instead"],
+  watch=["src/ris/modelarch/*"])
+
 # --------------------------------------------------------------------------- P4
 T("P4.01", "Hierarchical multi-label topic taxonomy", deps=["P2.01"], w=2, role="Taxonomy Agent")
 T("P4.02", "Scientific method representation and identity resolution", deps=["P2.01"], w=2, role="Knowledge Graph Engineer")

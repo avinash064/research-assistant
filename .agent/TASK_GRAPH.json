@@ -449,6 +449,58 @@
       "to": "P3.08"
     },
     {
+      "from": "P0.05",
+      "to": "P3.10"
+    },
+    {
+      "from": "P0.09",
+      "to": "P3.11"
+    },
+    {
+      "from": "P3.11",
+      "to": "P3.12"
+    },
+    {
+      "from": "P3.10",
+      "to": "P3.13"
+    },
+    {
+      "from": "P7.11",
+      "to": "P3.13"
+    },
+    {
+      "from": "P0.13",
+      "to": "P3.14"
+    },
+    {
+      "from": "P3.12",
+      "to": "P3.14"
+    },
+    {
+      "from": "P3.14",
+      "to": "P3.15"
+    },
+    {
+      "from": "P3.14",
+      "to": "P3.16"
+    },
+    {
+      "from": "P0.11",
+      "to": "P3.16"
+    },
+    {
+      "from": "P3.12",
+      "to": "P3.17"
+    },
+    {
+      "from": "P3.13",
+      "to": "P3.17"
+    },
+    {
+      "from": "P3.14",
+      "to": "P3.17"
+    },
+    {
       "from": "P3.01",
       "to": "P3.G"
     },
@@ -897,7 +949,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T15:56:27.622339Z",
+  "generated_utc": "2026-12-13T16:15:50.588410Z",
   "nodes": [
     {
       "acceptance": [
@@ -2169,6 +2221,214 @@
       "task_id": "P3.08",
       "title": "Approved sandboxed implementation tests",
       "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "official repo cloned at a pinned release commit under $RIS_DATA_DIR/vendor/src",
+        "license, browser entry, Python server, URL parameters and format support verified in source",
+        "no embedding or graph API assumed without a source reference; integration mechanism recorded"
+      ],
+      "depends_on": [
+        "P0.05"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report",
+        "probe"
+      ],
+      "state": "READY",
+      "task_id": "P3.10",
+      "title": "N01 Netron source audit: pinned clone, parsers, server, formats, license, integration mechanism",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "official code URL taken from the paper text with a page locator, then confirmed via the GitHub API",
+        "every artifact records repository, commit or revision, file list, license and a classification (official / author-endorsed / third-party) with the reason",
+        "nothing downloaded or executed during discovery"
+      ],
+      "depends_on": [
+        "P0.09"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "READY",
+      "task_id": "P3.11",
+      "title": "N02 Paper-to-model discovery (official repo, HF repos, configs, checkpoints, ONNX, licenses, revisions)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "one adapter interface; unavailable back-ends report UNAVAILABLE with the reason, never fake output",
+        "existing artifacts preferred over conversion; random-init extraction labelled as such",
+        "pickle checkpoints loaded with weights_only=True; external repository code never executed without approval and a qualified sandbox"
+      ],
+      "depends_on": [
+        "P3.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.12",
+      "title": "N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "Netron served from the pinned clone on 127.0.0.1; models served by opaque id from a whitelist",
+        "a real artifact renders in Netron in a headless browser (screenshot evidence)",
+        "fallback viewer works from the Architecture IR without Netron; nothing sent to external services"
+      ],
+      "depends_on": [
+        "P3.10",
+        "P7.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.13",
+      "title": "N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "versioned schema; every node and tensor carries a provenance level: conceptual, static_inferred, exported or runtime_verified",
+        "artifact sha256, export configuration, repository and revision recorded; source file and symbol taken from export metadata, never guessed"
+      ],
+      "depends_on": [
+        "P0.13",
+        "P3.12"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.14",
+      "title": "N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "bidirectional links with evidence locators on both sides",
+        "mappings that export transformations make unreliable are recorded as unaligned, not guessed",
+        "alignments stay 'proposed' until a named human reviews them"
+      ],
+      "depends_on": [
+        "P3.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "review"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.15",
+      "title": "N06 Paper-to-graph alignment (paper, equation, module, operator, source)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "static vector diagrams for PDF and EPUB; interactive links in HTML",
+        "every figure and shape statement traceable to an IR id"
+      ],
+      "depends_on": [
+        "P3.14",
+        "P0.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.16",
+      "title": "N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "graph integrity, tensor shapes, output parity where applicable, provenance, identity and rendering checked per model",
+        "a model counts only after its actual artifact was opened and inspected",
+        "failures recorded with the plan that was used instead"
+      ],
+      "depends_on": [
+        "P3.12",
+        "P3.13",
+        "P3.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.17",
+      "title": "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
+      "weight": 2.0
     },
     {
       "acceptance": [
