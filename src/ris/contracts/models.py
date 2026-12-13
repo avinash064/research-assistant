@@ -268,10 +268,88 @@ class Evidence(Contract):
         return cls(**kw)
 
 
+# --------------------------------------------------------------------------- figures (F03)
+class FigureCategory(StrEnum):
+    ARCHITECTURE = "architecture"
+    METHODOLOGY = "methodology"
+    MODULE = "module"
+    MATH_ILLUSTRATION = "math_illustration"
+    WORKFLOW = "workflow"
+    BENCHMARK_PLOT = "benchmark_plot"
+    ABLATION_PLOT = "ablation_plot"
+    QUALITATIVE_RESULTS = "qualitative_results"
+    ATTENTION_VISUALIZATION = "attention_visualization"
+    DATASET_ILLUSTRATION = "dataset_illustration"
+    UNKNOWN = "unknown"
+
+
+class FigureExtraction(StrEnum):
+    LATEX_ASSET = "latex_asset"            # Plan A: the author's own file from the arXiv source
+    PDF_VECTOR_REGION = "pdf_vector_region"  # Plan B: the figure region of the PDF, kept as vector PDF
+    PDF_PAGE_CROP = "pdf_page_crop"        # Plan C: the region rendered from the page at a recorded resolution
+    PAGE_LINK = "page_link"                # nothing extracted: a link to the source page
+
+
+class FigureArtifact(Contract):
+    role: Literal["original", "extracted", "display"]
+    method: FigureExtraction
+    uri: str = Field(description="cas://sha256/<hex> for stored bytes, or the source page URL for page_link")
+    sha256: Sha256 | None = None
+    media_type: str | None = None
+    size_bytes: int | None = Field(default=None, ge=0)
+    width_px: int | None = None
+    height_px: int | None = None
+    dpi: float | None = Field(default=None, description="render resolution for raster crops and renders")
+    source_path: str | None = Field(default=None, description="member path inside the arXiv source archive")
+
+
+class FigureLicense(Contract):
+    url: str | None = None
+    name: str | None = None
+    source: str = Field(description="where the license was read, e.g. arXiv OAI-PMH")
+    reuse: Literal["attribution_required", "permission_required", "unknown"]
+    publication_allowed: bool = Field(description="false until reuse rights are verified for publication")
+
+
+class FigureRecord(Contract):
+    """One original figure of a paper version. Unresolved fields are null and named in ``unresolved``."""
+
+    figure_schema: Literal["ris.figure-record/1"] = "ris.figure-record/1"
+    figure_id: str = Field(pattern=r"^fig:.+:[0-9A-Za-z]+$")
+    paper_key: PaperKey
+    paper_version: int = Field(ge=1)
+    printed_number: str = Field(description="the number as printed: '3', or 'A' for appendix figures")
+    figure_number: int | None = Field(description="numeric figure number; null for lettered appendix figures")
+    label: str | None = Field(default=None, description="LaTeX label")
+    category: FigureCategory
+    category_basis: str | None = Field(default=None, description="rule and caption words that decided the category")
+    multi_panel: bool | None = None
+    panels: int | None = None
+    caption: str | None = Field(default=None, description="the author's caption as printed in the PDF")
+    caption_latex: str | None = None
+    page: int | None = Field(default=None, ge=1, description="1-based physical page of the figure")
+    bbox: list[float] | None = Field(default=None, description="[left, bottom, right, top] in PDF points, origin bottom-left")
+    original_artifacts: list[FigureArtifact] = Field(default_factory=list)
+    extracted_artifacts: list[FigureArtifact] = Field(default_factory=list)
+    display: FigureArtifact | None = None
+    extraction_method: FigureExtraction
+    related_sections: list[str] | None = None
+    related_equations: list[str] | None = None
+    architecture_ir_refs: list[dict] | None = None
+    netron_operator_ids: list[str] | None = None
+    source_code_refs: list[dict] | None = None
+    license: FigureLicense
+    attribution: str
+    verification: dict = Field(default_factory=dict)
+    verification_status: VerificationStatus
+    unresolved: list[str] = Field(default_factory=list)
+
+
 EXPORTED = {
     "artifact_ref": ArtifactRef,
     "paper": Paper,
     "paper_version": PaperVersion,
     "discovery_record": DiscoveryRecord,
     "evidence": Evidence,
+    "figure_record": FigureRecord,
 }

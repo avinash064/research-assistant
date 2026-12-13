@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **21.8%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **22.9%**
+- Verification completion (weighted PASSED): **21.0%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **22.1%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -15,12 +15,12 @@
 |---|---|---|---|---|---|
 | P0 | 15 | 11 | 69.2% | no | PENDING |
 | P1 | 13 | 4 | 33.3% | no | PENDING |
-| P2 | 12 | 0 | 0.0% | no | PENDING |
+| P2 | 15 | 0 | 0.0% | no | PENDING |
 | P3 | 20 | 9 | 40.6% | no | PENDING |
 | P4 | 10 | 0 | 0.0% | no | PENDING |
 | P5 | 6 | 0 | 0.0% | no | PENDING |
-| P6 | 11 | 0 | 0.0% | no | PENDING |
-| P7 | 12 | 1 | 4.5% | no | PENDING |
+| P6 | 12 | 0 | 0.0% | no | PENDING |
+| P7 | 14 | 1 | 4.2% | no | PENDING |
 
 ## Tasks
 
@@ -70,6 +70,9 @@
 | P2.10 | Source locator verification (target 100% valid) | PENDING | 2 | ABC | P2.02, P2.03 |
 | P2.11 | Parser fallback chain and failed-region queue | PENDING | 2 | ABC | P2.02, P2.04 |
 | P2.12 | Evidence contract conformance to blueprint 1.0 | READY | 2 | ABC | P0.13 |
+| P2.13 | F01-F03 Figure intelligence engine: original figures from LaTeX (A), PDF regions (B), page crops (C) | READY | 2 | ABC | P0.09, P0.10 |
+| P2.14 | F06 Paper-to-figure-to-graph alignment (section, figure, component, equation, IR node, operator, source) | PENDING | 1 | ABC | P2.13, P3.14 |
+| P2.15 | F10 Figure qualification on the five-paper detector corpus | PENDING | 1 | ABC | P2.13, P7.13, P6.11 |
 | P2.G | P2 qualification gate | PENDING | 1 | ABC | P2.01, P2.02, P2.03, P2.04, P2.06, P2.07, P2.08, P2.09, P2.10, P2.11, P1.G |
 | P3.01 | Repository discovery and commit pinning | READY | 2 | ABC | P1.01, P1.03 |
 | P3.02 | Python AST symbol and line-range index | PENDING | 2 | ABC | P3.01 |
@@ -124,6 +127,7 @@
 | P6.08 | Quarto compilation (web, PDF, EPUB) | PENDING | 2 | ABC | P0.11, P6.02 |
 | P6.09 | Versioned publication, human approval, last-good rollback | PENDING | 3 | ABC | P6.08, P6.07 |
 | P6.10 | Qualification book on the 5-paper development subset | PENDING | 3 | ABC | P6.03, P6.04, P6.06, P6.09 |
+| P6.11 | F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready) | PENDING | 1 | ABC | P2.13, P0.11 |
 | P6.G | P6 qualification gate | PENDING | 1 | ABC | P6.01, P6.02, P6.03, P6.04, P6.05, P6.06, P6.07, P6.08, P6.09, P6.10, P5.G |
 | P7.01 | Daily and weekly scheduling (durable) | READY | 2 | ABC | P1.03, P1.04 |
 | P7.02 | MCP tool gateway | PENDING | 2 | ABC | P5.01 |
@@ -137,6 +141,8 @@
 | P7.10 | Release qualification | PENDING | 2 | ABC | P7.08, P7.09 |
 | P7.11 | RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04) | PASSED | 1 | ABC | P0.01 |
 | P7.12 | Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02) | PASSED | 1 | A | P0.07, P0.09, P7.11 |
+| P7.13 | F04/F09 Visual paper blog with original figures beside the explanation, and reading modes | PENDING | 1 | ABC | P2.13, P7.12 |
+| P7.14 | F05/F07 Figure explorer and multi-model visual comparison in RIS Studio | PENDING | 1 | ABC | P2.13, P7.11 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

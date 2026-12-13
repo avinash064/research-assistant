@@ -361,6 +361,34 @@
       "to": "P2.12"
     },
     {
+      "from": "P0.09",
+      "to": "P2.13"
+    },
+    {
+      "from": "P0.10",
+      "to": "P2.13"
+    },
+    {
+      "from": "P2.13",
+      "to": "P2.14"
+    },
+    {
+      "from": "P3.14",
+      "to": "P2.14"
+    },
+    {
+      "from": "P2.13",
+      "to": "P2.15"
+    },
+    {
+      "from": "P7.13",
+      "to": "P2.15"
+    },
+    {
+      "from": "P6.11",
+      "to": "P2.15"
+    },
+    {
       "from": "P2.01",
       "to": "P2.G"
     },
@@ -797,6 +825,14 @@
       "to": "P6.10"
     },
     {
+      "from": "P2.13",
+      "to": "P6.11"
+    },
+    {
+      "from": "P0.11",
+      "to": "P6.11"
+    },
+    {
       "from": "P6.01",
       "to": "P6.G"
     },
@@ -917,6 +953,22 @@
       "to": "P7.12"
     },
     {
+      "from": "P2.13",
+      "to": "P7.13"
+    },
+    {
+      "from": "P7.12",
+      "to": "P7.13"
+    },
+    {
+      "from": "P2.13",
+      "to": "P7.14"
+    },
+    {
+      "from": "P7.11",
+      "to": "P7.14"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -961,7 +1013,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T19:08:57.766629Z",
+  "generated_utc": "2026-12-13T19:10:28.021674Z",
   "nodes": [
     {
       "acceptance": [
@@ -2026,6 +2078,86 @@
       "task_id": "P2.12",
       "title": "Evidence contract conformance to blueprint 1.0",
       "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "Plan A: figure environments, includegraphics, captions and labels from the arXiv source; assets resolved and kept byte-for-byte in the content-addressed store (vector PDFs stay vector)",
+        "Plan B: figure regions from the PDF (Docling layout + pypdfium2) with figure number, caption, page and bounding box; vector crop where possible. Plan C: rendered page crop; a page link when all fail",
+        "versioned FigureRecord contract; unresolved fields explicitly null and listed",
+        "no web-search or generated image ever stands in for an original figure"
+      ],
+      "depends_on": [
+        "P0.09",
+        "P0.10"
+      ],
+      "mandatory": false,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "READY",
+      "task_id": "P2.13",
+      "title": "F01-F03 Figure intelligence engine: original figures from LaTeX (A), PDF regions (B), page crops (C)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "many-to-many links with proposed / verified / rejected states; nothing verified by name matching",
+        "every link keeps the evidence on both sides (caption or section text; IR module or operator)"
+      ],
+      "depends_on": [
+        "P2.13",
+        "P3.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.14",
+      "title": "F06 Paper-to-figure-to-graph alignment (section, figure, component, equation, IR node, operator, source)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "figure-to-caption association, page locators, crop completeness, resolution, attribution and hashes checked per figure for DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
+        "original figures shown in the paper blog and the generated book; reuse rights recorded per paper",
+        "the five exported model graphs still qualify (figure work is independent of model export)"
+      ],
+      "depends_on": [
+        "P2.13",
+        "P7.13",
+        "P6.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.15",
+      "title": "F10 Figure qualification on the five-paper detector corpus",
+      "weight": 1.0
     },
     {
       "acceptance": [
@@ -3277,6 +3409,31 @@
     },
     {
       "acceptance": [
+        "original architecture and method figures inserted into the matching chapter with explanation, author caption, source locator and attribution",
+        "figure numbering and cross-references resolve"
+      ],
+      "depends_on": [
+        "P2.13",
+        "P0.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.11",
+      "title": "F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -3576,6 +3733,58 @@
       "state": "PASSED",
       "task_id": "P7.12",
       "title": "Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "original figures embedded beside the matching section, each with author caption, page locator and attribution; author captions kept apart from AI-written text",
+        "reconstructed architecture, tensor shapes and Netron viewer from the IR where a graph exists",
+        "reading modes: quick, visual architecture (original figure first), maths, implementation, experiments, full"
+      ],
+      "depends_on": [
+        "P2.13",
+        "P7.12"
+      ],
+      "mandatory": false,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.13",
+      "title": "F04/F09 Visual paper blog with original figures beside the explanation, and reading modes",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "zoom, pan, fullscreen, navigation, caption, source page, equations, IR and Netron links",
+        "side-by-side original architecture figures and IR-based diagrams with shared, added and removed components, recorded with model variant and input resolution"
+      ],
+      "depends_on": [
+        "P2.13",
+        "P7.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.14",
+      "title": "F05/F07 Figure explorer and multi-model visual comparison in RIS Studio",
       "weight": 1.0
     },
     {

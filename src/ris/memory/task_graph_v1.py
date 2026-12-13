@@ -365,6 +365,49 @@ T("P7.12", "Paper blog: AI-written explainers with number checks (user-directed;
   watch=["src/ris/blog/*", "src/ris/providers/budget.py", "src/ris/providers/gemini_text.py", "tests/test_blog.py"],
   desc="User request 2026-12-13: paper summaries like a blog")
 
+# ---- user request 2026-12-14: original scientific figures and visual paper blogs (F01-F10) ----------------------
+_F = dict(mandatory=False, role="Document Intelligence Engineer",
+          desc="User request 2026-12-14 (F01-F10); user-directed slice of P2.09, P6 and P7")
+T("P2.13", "F01-F03 Figure intelligence engine: original figures from LaTeX (A), PDF regions (B), page crops (C)",
+  deps=["P0.09", "P0.10"], ev=["test", "probe"], w=2, **_F,
+  acceptance=["Plan A: figure environments, includegraphics, captions and labels from the arXiv source; assets "
+              "resolved and kept byte-for-byte in the content-addressed store (vector PDFs stay vector)",
+              "Plan B: figure regions from the PDF (Docling layout + pypdfium2) with figure number, caption, page and "
+              "bounding box; vector crop where possible. Plan C: rendered page crop; a page link when all fail",
+              "versioned FigureRecord contract; unresolved fields explicitly null and listed",
+              "no web-search or generated image ever stands in for an original figure"],
+  watch=["src/ris/figures/*", "tests/test_figures.py"])
+T("P2.14", "F06 Paper-to-figure-to-graph alignment (section, figure, component, equation, IR node, operator, source)",
+  deps=["P2.13", "P3.14"], ev=["test"], w=1, **_F,
+  acceptance=["many-to-many links with proposed / verified / rejected states; nothing verified by name matching",
+              "every link keeps the evidence on both sides (caption or section text; IR module or operator)"],
+  watch=["src/ris/figures/align.py"])
+T("P2.15", "F10 Figure qualification on the five-paper detector corpus",
+  deps=["P2.13", "P7.13", "P6.11"], ev=["qualification"], w=1, **_F,
+  acceptance=["figure-to-caption association, page locators, crop completeness, resolution, attribution and hashes "
+              "checked per figure for DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
+              "original figures shown in the paper blog and the generated book; reuse rights recorded per paper",
+              "the five exported model graphs still qualify (figure work is independent of model export)"])
+T("P7.13", "F04/F09 Visual paper blog with original figures beside the explanation, and reading modes",
+  deps=["P2.13", "P7.12"], ev=["test", "probe"], w=1, **_F,
+  acceptance=["original figures embedded beside the matching section, each with author caption, page locator and "
+              "attribution; author captions kept apart from AI-written text",
+              "reconstructed architecture, tensor shapes and Netron viewer from the IR where a graph exists",
+              "reading modes: quick, visual architecture (original figure first), maths, implementation, "
+              "experiments, full"],
+  watch=["src/ris/api/static/*", "src/ris/api/studio.py"])
+T("P7.14", "F05/F07 Figure explorer and multi-model visual comparison in RIS Studio",
+  deps=["P2.13", "P7.11"], ev=["test"], w=1, **_F,
+  acceptance=["zoom, pan, fullscreen, navigation, caption, source page, equations, IR and Netron links",
+              "side-by-side original architecture figures and IR-based diagrams with shared, added and removed "
+              "components, recorded with model variant and input resolution"],
+  watch=["src/ris/api/static/*", "src/ris/api/studio.py"])
+T("P6.11", "F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)",
+  deps=["P2.13", "P0.11"], ev=["build"], w=1, **_F,
+  acceptance=["original architecture and method figures inserted into the matching chapter with explanation, "
+              "author caption, source locator and attribution", "figure numbering and cross-references resolve"],
+  watch=["src/ris/modelarch/book.py"])
+
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):
