@@ -336,6 +336,45 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
             raise HTTPException(404, "IR not stored")
         return json.loads(p.read_text())
 
+    @app.get("/api/architectures/{model_id}/summary")
+    def architecture_summary(model_id: str) -> dict:
+        """Compact view for the blog and the comparison page: alignments without operator lists, equations,
+        stage-to-stage tensor flow, operator counts. Everything is read from the stored IR."""
+        from ris.modelarch.diagram import stage_edges, stages
+
+        m = registry()["models"].get(model_id)
+        if not m or not m.get("ir"):
+            raise HTTPException(404, "no IR for this model")
+        p = (data / m["ir"]).resolve()
+        if not p.is_file() or not p.is_relative_to((data / "models").resolve()):
+            raise HTTPException(404, "IR not stored")
+        ir = json.loads(p.read_text())
+        st = stages(ir)
+        edges, _ = stage_edges(ir, st)
+        ops: dict[str, int] = {}
+        for n in ir["graph"]["nodes"]:
+            ops[n["op_type"]] = ops.get(n["op_type"], 0) + 1
+        mods = {x["path"]: x for x in ir["graph"]["modules"]}
+        return redact_obj({
+            "model_id": model_id, "ir_id": ir.get("ir_id"), "summary": ir.get("summary"),
+            "input": ir["graph"]["inputs"], "outputs": ir["graph"]["outputs"],
+            "stages": [{"path": x["path"], "class": x.get("class"), "ops": x["ops"], "parameters": x["parameters"]}
+                       for x in st],
+            "flow": [{"from": a, "to": b, "shape": label} for a, b, label, _t in edges],
+            "op_counts": dict(sorted(ops.items(), key=lambda kv: -kv[1])),
+            "equations": [{"id": e["id"], "latex": e["latex"], "locator": e.get("locator")}
+                          for e in ir.get("equations", [])],
+            "alignments": [{k: a.get(k) for k in ("id", "concept", "name", "status", "reason", "note",
+                                                  "operator_count", "op_types", "reviewer")} |
+                           {"equations": a.get("paper", {}).get("equations", []),
+                            "passages": a.get("paper", {}).get("passages", [])[:2],
+                            "modules": [x | {"class": (mods.get(x["path"]) or {}).get("class") or x.get("class")}
+                                        for x in a.get("modules", [])][:8],
+                            "source": a.get("source", [])[:6]} for a in ir.get("alignments", [])],
+            "official_repository": m.get("official_repository"), "label": m.get("label"),
+            "input_shape": next((t["shape"] for t in ir["graph"]["tensors"] if t["kind"] == "input"), None),
+        })
+
     @app.get("/api/architectures/{model_id}/concepts")
     def architecture_concepts(model_id: str) -> dict:
         m = registry()["models"].get(model_id)
@@ -362,6 +401,68 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
         if hit is None or hit[0]["name"] != filename:
             raise HTTPException(404, "unknown artifact")
         return FileResponse(hit[1], media_type="application/octet-stream")
+
+    # ------------------------------------------------------------------ original figures (F04, F05, F07)
+    FIG_RE = re.compile(r"^[0-9a-f]{64}$")
+
+    def figure_docs() -> dict[str, dict]:
+        idx_path = data / "figures" / "index.json"
+        if not idx_path.exists():
+            return {}
+        out = {}
+        for aid in json.loads(idx_path.read_text()).get("papers", {}):
+            p = data / "figures" / f"{aid}.json"
+            if re.fullmatch(r"\d{4}\.\d{4,5}", aid) and p.is_file():
+                out[aid] = json.loads(p.read_text())
+        return out
+
+    def figure_files() -> dict[str, tuple[str, str]]:
+        """sha256 -> (media type, download name) for every artifact a figure record lists: the whitelist."""
+        out = {}
+        for aid, doc in figure_docs().items():
+            for r in doc["records"]:
+                arts = ([r["display"]] if r.get("display") else []) + r["original_artifacts"] + r["extracted_artifacts"]
+                for a in arts:
+                    if a.get("sha256"):
+                        ext = {"image/png": "png", "image/jpeg": "jpg", "application/pdf": "pdf",
+                               "application/postscript": "eps", "image/svg+xml": "svg"}.get(a.get("media_type"), "bin")
+                        out[a["sha256"]] = (a["media_type"], f"{aid}-fig{r['printed_number']}-{a['method']}.{ext}")
+        return out
+
+    @app.get("/api/figures")
+    def figures() -> dict:
+        papers = []
+        for aid, doc in figure_docs().items():
+            recs = doc["records"]
+            papers.append({"arxiv_id": aid, "summary": doc["summary"], "alignment": doc.get("alignment"),
+                           "figures": [{k: r.get(k) for k in ("figure_id", "printed_number", "category", "caption",
+                                                              "page", "verification_status", "extraction_method",
+                                                              "multi_panel", "panels")} |
+                                       {"display": (r.get("display") or {}).get("sha256"),
+                                        "links": len(r.get("architecture_ir_refs") or [])} for r in recs]})
+        return {"papers": redact_obj(papers),
+                "label": "Original figures from the papers; captions are the authors'. Shown for local study; "
+                         "publishing them needs the reuse check recorded per paper."}
+
+    @app.get("/api/figures/{arxiv_id}")
+    def figure_doc(arxiv_id: str) -> dict:
+        doc = figure_docs().get(arxiv_id)
+        if doc is None:
+            raise HTTPException(404, "unknown paper")
+        return redact_obj(doc)
+
+    @app.get("/fig/{sha}")
+    def figure_file(sha: str, download: int = 0):
+        hit = figure_files().get(sha) if FIG_RE.fullmatch(sha) else None
+        path = data / "artifacts" / "objects" / sha[:2] / sha[2:4] / sha
+        if hit is None or not path.is_file() or path.resolve() != path.absolute():
+            raise HTTPException(404, "unknown figure file")
+        headers = {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"}
+        if download:
+            return FileResponse(path, media_type=hit[0], filename=hit[1], headers=headers)
+        if hit[0] not in ("image/png", "image/jpeg"):  # only images render inline; other originals download
+            return FileResponse(path, media_type=hit[0], filename=hit[1], headers=headers)
+        return FileResponse(path, media_type=hit[0], headers=headers)
 
     app.mount("/netron", StaticFiles(directory=data / NETRON_SOURCE, html=True, check_dir=False), name="netron")
     app.mount("/book", StaticFiles(directory=root / SAMPLE_BOOK, html=True, check_dir=False), name="book")

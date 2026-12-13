@@ -1,0 +1,89 @@
+{
+  "plan": "Reconcile interrupted P3.15 paper-to-graph alignment and verify it against local evidence",
+  "startup": {
+    "abandoned_sessions": [
+      "S-20261212T230205Z-74a3ee"
+    ],
+    "blocked": [
+      "P3.16"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [
+      "P0.03"
+    ],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "858b9facaed3a96d567af9eec9f09da75e38ac3a",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md",
+        "src/ris/api/studio.py"
+      ],
+      "untracked": [
+        ".agent/evidence/probes/P2.13__probe__20261213T192133474318Z.log",
+        ".agent/evidence/tests/P2.13__test__20261213T192133131142Z.log",
+        "src/ris/figures/align.py"
+      ]
+    },
+    "integrity": {
+      "events": 587,
+      "evidence": 80,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P0.16",
+      "P1.05",
+      "P1.10",
+      "P1.06",
+      "P2.06",
+      "P3.01",
+      "P7.01",
+      "P7.06"
+    ],
+    "readiness": {
+      "demoted": [
+        "P1.12",
+        "P2.01",
+        "P2.12",
+        "P2.14",
+        "P5.01",
+        "P6.01",
+        "P6.11",
+        "P7.13",
+        "P7.14"
+      ],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P0.01",
+      "P0.13",
+      "P2.13",
+      "P3.13",
+      "P7.11"
+    ],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.13",
+      "P2.13",
+      "P3.13",
+      "P3.15",
+      "P7.11"
+    ],
+    "session_id": "S-20261213T193025Z-a2960f"
+  }
+}

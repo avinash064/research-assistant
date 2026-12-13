@@ -54,3 +54,32 @@ def test_models_served_only_by_id_and_name_from_the_models_dir(client):
     assert client.get("/api/architectures/toy/ir").json()["summary"]["nodes"] == 0
     assert "AQ." not in client.get("/api/architectures/toy/manifest").text  # manifests pass the redactor
     assert client.post("/models/abc123/toy.onnx").status_code == 405
+
+
+def test_figure_whitelist_and_redaction(client, tmp_path):
+    data = tmp_path / "var"
+    figs = data / "figures"
+    figs.mkdir()
+    aid = "2005.12872"
+    (figs / "index.json").write_text(json.dumps({"papers": {aid: {}}}))
+    assets = []
+    for digit, mime in [("1", "image/png"), ("2", "application/pdf"), ("3", "image/jpeg")]:
+        sha = digit * 64
+        path = data / "artifacts/objects" / sha[:2] / sha[2:4] / sha
+        path.parent.mkdir(parents=True)
+        if digit == "3":
+            path.symlink_to(tmp_path / ".env")
+        else:
+            path.write_bytes(b"figure")
+        assets.append({"sha256": sha, "media_type": mime, "method": "original"})
+    doc = {"summary": {}, "records": [{"display": assets[0], "original_artifacts": assets,
+           "printed_number": "1", "caption": "AQ." + "x" * 50, "extracted_artifacts": []}]}
+    (figs / f"{aid}.json").write_text(json.dumps(doc))
+    for url in ["/api/figures", f"/api/figures/{aid}"]:
+        response = client.get(url)
+        assert response.status_code == 200 and "x" * 40 not in response.text
+    assert client.get("/fig/" + "1"*64).content == b"figure"
+    for url in ["/fig/" + "1"*64 + "?download=1", "/fig/" + "2"*64]:
+        assert client.get(url).headers["content-disposition"].startswith("attachment")
+    for url in ["/fig/" + "3"*64, "/fig/" + "4"*64, "/api/figures/no", "/api/architectures/evil/summary"]:
+        assert client.get(url).status_code == 404

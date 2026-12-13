@@ -1,16 +1,16 @@
 {
   "active_profile": "C",
   "active_session": {
-    "agent": "claude-code",
-    "dirty_files": "[]",
+    "agent": "codex",
+    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\"docs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\",\"src/ris/api/studio.py\",\".agent/evidence/probes/P2.13__probe__20261213T192133474318Z.log\",\".agent/evidence/tests/P2.13__test__20261213T192133131142Z.log\",\"src/ris/figures/align.py\"]",
     "ended_utc": null,
     "git_branch": "main",
     "git_commit_end": null,
-    "git_commit_start": "9165d1e3821b4b71d81b77d9b44ed62a7c701579",
+    "git_commit_start": "858b9facaed3a96d567af9eec9f09da75e38ac3a",
     "next_action": "",
-    "plan": "Ingest blueprint 1.0 PDF; reconcile implementation vs blueprint; ADRs; resolve P0.03; fix clear conflicts; add blueprint-derived tasks",
-    "session_id": "S-20261212T230205Z-74a3ee",
-    "started_utc": "2026-12-12T23:02:05.218740Z",
+    "plan": "Reconcile interrupted P3.15 paper-to-graph alignment and verify it against local evidence",
+    "session_id": "S-20261213T193025Z-a2960f",
+    "started_utc": "2026-12-13T19:30:25.895668Z",
     "status": "active",
     "summary": ""
   },
@@ -125,26 +125,45 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T19:10:28.021410Z",
+  "generated_utc": "2026-12-13T19:32:27.686266Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "b692edfa54177e716a35ec3c9f891e6baae4c280",
+    "commit": "858b9facaed3a96d567af9eec9f09da75e38ac3a",
     "dirty": true,
     "modified": [
-      "agent/ledger/events.jsonl",
+      "agent/CURRENT_STATE.json",
+      ".agent/HANDOFF.md",
+      ".agent/PROGRESS.md",
+      ".agent/TASK_GRAPH.json",
+      ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
       "docs/qualification/architecture-qualification-v1.md",
-      "src/ris/memory/task_graph_v1.py"
+      "src/ris/api/studio.py",
+      "tests/test_modelarch_studio.py"
     ],
-    "untracked": []
+    "untracked": [
+      ".agent/evidence/probes/P2.13__probe__20261213T192133474318Z.log",
+      ".agent/evidence/probes/P2.13__probe__20261213T193059199717Z.log",
+      ".agent/evidence/probes/P3.13__probe__20261213T193110436257Z.log",
+      ".agent/evidence/tests/P0.01__test__20261213T193102855928Z.log",
+      ".agent/evidence/tests/P0.13__test__20261213T193052882961Z.log",
+      ".agent/evidence/tests/P2.13__test__20261213T192133131142Z.log",
+      ".agent/evidence/tests/P2.13__test__20261213T193058857341Z.log",
+      ".agent/evidence/tests/P2.14__test__20261213T193211148929Z.log",
+      ".agent/evidence/tests/P3.13__test__20261213T193226892676Z.log",
+      ".agent/evidence/tests/P7.11__test__20261213T193226180227Z.log",
+      ".agent/sessions/S-20261213T193025Z-a2960f.json",
+      "src/ris/figures/align.py",
+      "tests/test_figure_align.py"
+    ]
   },
   "in_flight": [
     {
-      "execution_uncertain": false,
-      "lease_owner": "S-20261212T230205Z-74a3ee",
-      "state": "VALIDATING",
+      "execution_uncertain": true,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
       "task_id": "P0.03"
     },
     {
@@ -152,6 +171,12 @@
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
       "task_id": "P3.15"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T193025Z-a2960f",
+      "state": "IN_PROGRESS",
+      "task_id": "P7.14"
     }
   ],
   "last_session": {
@@ -168,7 +193,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 558,
+  "ledger_event_seq": 621,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -178,8 +203,8 @@
     "P2.01",
     "P2.06",
     "P2.12",
-    "P2.13",
-    "P3.01"
+    "P3.01",
+    "P5.01"
   ],
   "open_failures": [],
   "open_issues": [
@@ -192,7 +217,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 22.1,
+    "implementation_completion_pct": 22.6,
     "phases": {
       "P0": {
         "gate": {
@@ -256,9 +281,9 @@
           "qualifies": false,
           "required": 11
         },
-        "passed": 0,
+        "passed": 2,
         "tasks": 15,
-        "verified_weighted_pct": 0.0
+        "verified_weighted_pct": 11.1
       },
       "P3": {
         "gate": {
@@ -382,14 +407,14 @@
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 1,
-      "PASSED": 25,
-      "PENDING": 63,
-      "READY": 14,
-      "REVIEW_REQUIRED": 1,
-      "VALIDATING": 1
+      "IN_PROGRESS": 1,
+      "PASSED": 27,
+      "PENDING": 59,
+      "READY": 15,
+      "REVIEW_REQUIRED": 2
     },
     "total_weight": 195.0,
-    "verification_completion_pct": 21.0
+    "verification_completion_pct": 22.6
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

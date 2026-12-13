@@ -1013,7 +1013,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T19:10:28.021674Z",
+  "generated_utc": "2026-12-13T19:32:27.686547Z",
   "nodes": [
     {
       "acceptance": [
@@ -1083,7 +1083,7 @@
         "report",
         "approval"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P0.03",
       "title": "Reconcile implementation with blueprint contracts and config",
       "weight": 2.0
@@ -2102,7 +2102,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P2.13",
       "title": "F01-F03 Figure intelligence engine: original figures from LaTeX (A), PDF regions (B), page crops (C)",
       "weight": 2.0
@@ -2127,7 +2127,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P2.14",
       "title": "F06 Paper-to-figure-to-graph alignment (section, figure, component, equation, IR node, operator, source)",
       "weight": 1.0
@@ -3427,7 +3427,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P6.11",
       "title": "F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)",
       "weight": 1.0
@@ -3757,7 +3757,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P7.13",
       "title": "F04/F09 Visual paper blog with original figures beside the explanation, and reading modes",
       "weight": 1.0
@@ -3782,7 +3782,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "IN_PROGRESS",
       "task_id": "P7.14",
       "title": "F05/F07 Figure explorer and multi-model visual comparison in RIS Studio",
       "weight": 1.0
