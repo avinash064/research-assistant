@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "codex",
-    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\"docs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\",\"src/ris/api/studio.py\",\".agent/evidence/probes/P2.13__probe__20261213T192133474318Z.log\",\".agent/evidence/tests/P2.13__test__20261213T192133131142Z.log\",\"src/ris/figures/align.py\"]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "858b9facaed3a96d567af9eec9f09da75e38ac3a",
-    "next_action": "",
-    "plan": "Reconcile interrupted P3.15 paper-to-graph alignment and verify it against local evidence",
-    "session_id": "S-20261213T193025Z-a2960f",
-    "started_utc": "2026-12-13T19:30:25.895668Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready",
@@ -125,36 +112,20 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T19:35:13.946295Z",
+  "generated_utc": "2026-12-13T19:35:22.201701Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "4634cbbf76c7f5b8ea53d78720a9b677791fab54",
+    "commit": "16ba64a2e8571c8bc35c21047bb4ad25a7bbb4d5",
     "dirty": true,
     "modified": [
-      "agent/BLOCKERS.md",
-      ".agent/CURRENT_STATE.json",
-      ".agent/HANDOFF.md",
-      ".agent/KNOWN_ISSUES.md",
-      ".agent/PROGRESS.md",
-      ".agent/TASK_GRAPH.json",
-      ".agent/ledger/events.jsonl",
+      "agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
-      "docs/qualification/architecture-qualification-v1.md",
-      "src/ris/api/static/app.js",
-      "src/ris/api/static/index.html",
-      "src/ris/api/static/style.css"
+      "docs/qualification/architecture-qualification-v1.md"
     ],
     "untracked": [
-      ".agent/evidence/probes/P2.13__probe__20261213T193447737025Z.log",
-      ".agent/evidence/probes/P3.13__probe__20261213T193416832157Z.log",
-      ".agent/evidence/tests/P2.13__test__20261213T193446003090Z.log",
-      ".agent/evidence/tests/P3.13__test__20261213T193450639421Z.log",
-      ".agent/evidence/tests/P7.11__test__20261213T193448869709Z.log",
-      ".agent/evidence/tests/P7.14__test__20261213T193452624891Z.log",
-      "src/ris/api/static/figures.js",
-      "tests/test_figure_studio_live.py"
+      ".agent/checkpoints/20261213T193522Z_S-20261213T193025Z-a2960f.json"
     ]
   },
   "in_flight": [
@@ -172,20 +143,20 @@
     }
   ],
   "last_session": {
-    "agent": "claude-code",
-    "dirty_files": "[]",
-    "ended_utc": "2026-12-12T22:57:48.548143Z",
+    "agent": "codex",
+    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\"docs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\",\"src/ris/api/studio.py\",\".agent/evidence/probes/P2.13__probe__20261213T192133474318Z.log\",\".agent/evidence/tests/P2.13__test__20261213T192133131142Z.log\",\"src/ris/figures/align.py\"]",
+    "ended_utc": "2026-12-13T19:35:22.146943Z",
     "git_branch": "main",
-    "git_commit_end": "50b9f1adcb489d7e889286b93fb5cba4fdddad67",
-    "git_commit_start": "53a40f11008284b7bbf805ab4f97fb40e6bb7925",
-    "next_action": "Decide ADR-0003 (Plan B now has a working NVIDIA key); Quarto for P0.11; blueprint docs for P0.03; then P1.05 arXiv durable jobs.",
-    "plan": "Add GEMINI_API_KEY; extend redaction to AQ. auth keys + GOCSPX secrets; revalidate P0.01; run P0.07 Gemini key probe",
-    "session_id": "S-20261212T224908Z-1f8998",
-    "started_utc": "2026-12-12T22:49:08.959836Z",
+    "git_commit_end": "16ba64a2e8571c8bc35c21047bb4ad25a7bbb4d5",
+    "git_commit_start": "858b9facaed3a96d567af9eec9f09da75e38ac3a",
+    "next_action": "Continue the figure workflow with ris-mem claim P7.13 for blog figures and reading modes, then P6.11 book integration and P2.15 qualification.",
+    "plan": "Reconcile interrupted P3.15 paper-to-graph alignment and verify it against local evidence",
+    "session_id": "S-20261213T193025Z-a2960f",
+    "started_utc": "2026-12-13T19:30:25.895668Z",
     "status": "ended",
-    "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
+    "summary": "Resumed figure work from uncommitted alignment and API. P2.14 and P7.14 passed, 44 figures across five papers, 8 proposed links (none for DINO), 152 tests and 20 Netron renders. P0.03 report verified and P3.15 pending human review. Local Studio tested on 8786. Prior qualification timestamp edits left alone."
   },
-  "ledger_event_seq": 651,
+  "ledger_event_seq": 652,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",

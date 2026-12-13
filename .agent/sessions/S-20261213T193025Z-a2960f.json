@@ -85,5 +85,38 @@
       "P7.11"
     ],
     "session_id": "S-20261213T193025Z-a2960f"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261213T193522Z_S-20261213T193025Z-a2960f.json",
+    "ended_utc": "2026-12-13T19:35:22.229022Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "16ba64a2e8571c8bc35c21047bb4ad25a7bbb4d5",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261213T193522Z_S-20261213T193025Z-a2960f.json"
+      ]
+    },
+    "integrity": {
+      "events": 651,
+      "evidence": 96,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "next_action": "Continue the figure workflow with ris-mem claim P7.13 for blog figures and reading modes, then P6.11 book integration and P2.15 qualification.",
+    "summary": "Resumed figure work from uncommitted alignment and API. P2.14 and P7.14 passed, 44 figures across five papers, 8 proposed links (none for DINO), 152 tests and 20 Netron renders. P0.03 report verified and P3.15 pending human review. Local Studio tested on 8786. Prior qualification timestamp edits left alone."
   }
 }
