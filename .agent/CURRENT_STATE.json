@@ -1,6 +1,19 @@
 {
   "active_profile": "C",
-  "active_session": null,
+  "active_session": {
+    "agent": "claude-code",
+    "dirty_files": "[]",
+    "ended_utc": null,
+    "git_branch": "main",
+    "git_commit_end": null,
+    "git_commit_start": "68380e3542370181d958bd2ec98e2755443935c0",
+    "next_action": "",
+    "plan": "RIS V2: recover state, register V2 tasks, foundation-first (P1.05, P1.06, P2.01/P2.12 audit), then canonical registry, PostgreSQL, cache, online search toward milestone 1",
+    "session_id": "S-20261213T213159Z-da7b18",
+    "started_utc": "2026-12-13T21:31:59.504225Z",
+    "status": "active",
+    "summary": ""
+  },
   "blocked": [
     {
       "reason": "NVIDIA account not confirmed free-only. Do not send completion requests until free inference is established. Broader scientific reasoning also remains unqualified.",
@@ -112,28 +125,31 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T21:11:43.984698Z",
+  "generated_utc": "2026-12-13T21:37:42.344127Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "0b6e97d7dca470363632ca1038cca859f22fb687",
+    "commit": "68380e3542370181d958bd2ec98e2755443935c0",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
+      ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
+      ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
       "docs/qualification/architecture-qualification-v1.md",
-      "docs/qualification/book-figures-reference-07.json",
-      "docs/qualification/book-figures-reference-07.md",
-      "docs/qualification/figures-v1.json",
-      "docs/qualification/figures-v1.md"
+      "src/ris/memory/task_graph_v1.py"
     ],
     "untracked": [
-      ".agent/checkpoints/20261213T211143Z_S-20261213T205604Z-b540c5.json",
-      ".agent/evidence/qualification/P2.15__qualification__20261213T211113855708Z.log"
+      ".agent/evidence/probes/P2.13__probe__20261213T213235606358Z.log",
+      ".agent/evidence/qualification/P3.17__qualification__20261213T213254832680Z.log",
+      ".agent/evidence/tests/P2.13__test__20261213T213235138281Z.log",
+      ".agent/sessions/S-20261213T213159Z-da7b18.json",
+      "docs/adr/ADR-0007-v2-shared-scientific-memory.md",
+      "docs/architecture/v2-scholarly-api-audit.md"
     ]
   },
   "in_flight": [
@@ -206,18 +222,18 @@
     "status": "ended",
     "summary": "Editorial review of reference-04 against original captions (new ris.figures.bookcheck): found RF-DETR Fig. 7 lost the authors' hyphens (F-965cf338), 26/44 attributions floated 1-3 pages from their figure, 5 dead Netron links in EPUB. Fixed at source (hyphen resolution from LaTeX; source line inside each caption; html:js), plus deterministic vector crops (F-edc95cfe) and engine re-running alignment (links were lost on engine-only runs). New edition reference-07 (reference-04 preserved): 44/44 figures, 10 vector IR diagrams, Netron HTML-only. P2.13 re-validated PASSED. P2.15 qualification 44/44 (blog rendered, book, hashes, licenses; model graphs 5/5) recorded; P2.15 waits on P6.11. P6.11 and P3.16 gates green but leased by S-20261213T194623Z-19599b (until 23:46Z / 00:05Z). Tests 163 passed, 7 skipped. No paid API calls; nothing published."
   },
-  "ledger_event_seq": 811,
+  "ledger_event_seq": 855,
   "next_ready_tasks": [
     "P1.05",
     "P1.10",
     "P1.06",
+    "P1.14",
     "P1.12",
     "P2.01",
     "P2.06",
     "P2.12",
     "P3.01",
-    "P5.01",
-    "P6.01"
+    "P4.13"
   ],
   "open_failures": [],
   "open_issues": [
@@ -230,7 +246,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 26.7,
+    "implementation_completion_pct": 22.0,
     "phases": {
       "P0": {
         "gate": {
@@ -269,8 +285,8 @@
           "required": 12
         },
         "passed": 4,
-        "tasks": 14,
-        "verified_weighted_pct": 32.1
+        "tasks": 18,
+        "verified_weighted_pct": 26.5
       },
       "P2": {
         "gate": {
@@ -295,8 +311,8 @@
           "required": 11
         },
         "passed": 2,
-        "tasks": 15,
-        "verified_weighted_pct": 11.1
+        "tasks": 18,
+        "verified_weighted_pct": 9.4
       },
       "P3": {
         "gate": {
@@ -342,7 +358,7 @@
           "required": 9
         },
         "passed": 0,
-        "tasks": 11,
+        "tasks": 17,
         "verified_weighted_pct": 0.0
       },
       "P5": {
@@ -362,7 +378,7 @@
           "required": 5
         },
         "passed": 0,
-        "tasks": 7,
+        "tasks": 13,
         "verified_weighted_pct": 0.0
       },
       "P6": {
@@ -387,7 +403,7 @@
           "required": 10
         },
         "passed": 0,
-        "tasks": 14,
+        "tasks": 15,
         "verified_weighted_pct": 0.0
       },
       "P7": {
@@ -412,8 +428,8 @@
           "required": 10
         },
         "passed": 3,
-        "tasks": 15,
-        "verified_weighted_pct": 12.0
+        "tasks": 23,
+        "verified_weighted_pct": 8.1
       }
     },
     "production_ready": false,
@@ -421,13 +437,13 @@
     "tasks_by_state": {
       "BLOCKED": 1,
       "PASSED": 29,
-      "PENDING": 61,
-      "READY": 12,
+      "PENDING": 86,
+      "READY": 15,
       "REVIEW_REQUIRED": 2,
       "VALIDATING": 7
     },
-    "total_weight": 202.0,
-    "verification_completion_pct": 22.8
+    "total_weight": 246.0,
+    "verification_completion_pct": 18.7
   },
-  "task_graph_id": "living-books-1"
+  "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

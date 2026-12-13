@@ -408,6 +408,103 @@ T("P6.11", "F08 Original figures in the generated book (numbered, captioned, cro
               "author caption, source locator and attribution", "figure numbering and cross-references resolve"],
   watch=["src/ris/modelarch/book.py"])
 
+# ---- user request 2026-12-14: RIS V2 online research intelligence, shared memory and hybrid GraphRAG -------------
+# Decisions: docs/adr/ADR-0007-v2-shared-scientific-memory.md; API terms: docs/architecture/v2-scholarly-api-audit.md
+_V = dict(mandatory=False, desc="User request 2026-12-14: RIS V2 specification (online, shared memory, GraphRAG)")
+T("P1.14", "V2 Canonical paper registry: identity across arXiv, DOI, OpenAlex and Semantic Scholar ids, revisions",
+  deps=["P1.02"], ev=["test"], w=2, role="Discovery Engineer", **_V,
+  acceptance=["one canonical paper per work across providers; DOI and arXiv ids normalised; revisions kept",
+              "repeated ingestion from several providers creates zero duplicate papers"],
+  watch=["src/ris/online/registry.py"])
+T("P1.15", "V2 Federated online scientific search (arXiv, OpenAlex, Semantic Scholar, Crossref, Hugging Face Papers)",
+  deps=["P1.14"], ev=["test", "probe"], w=2, role="Discovery Engineer", **_V,
+  acceptance=["arbitrary query with date, author and topic filters and pagination; provider terms and limits from the audit",
+              "partial results with per-provider status when a provider fails; never claims exhaustive coverage"],
+  watch=["src/ris/online/search.py", "src/ris/online/providers.py"])
+T("P1.16", "V2 Further providers after owner decisions (OpenReview, PubMed, GitHub, Hugging Face Models)",
+  deps=["P1.15"], ev=["test", "probe"], w=1, role="Discovery Engineer", **_V,
+  acceptance=["each provider re-audited; credentials only with owner approval"])
+T("P1.17", "V2 Hybrid search ranking (BM25, embeddings, RRF, topic, citations, recency; relevance vs popularity vs quality)",
+  deps=["P1.15", "P4.15"], ev=["test", "benchmark"], w=1, role="Discovery Engineer", **_V,
+  acceptance=["relevance, popularity and quality reported as separate signals; fusion measured on a labelled query set"])
+T("P2.16", "V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention",
+  deps=["P1.05"], ev=["test", "probe"], w=2, role="Document Intelligence Engineer", **_V,
+  acceptance=["abstract, introduction, method, results, ablations, limitations, conclusion, references located with page "
+              "or source locators", "e-print bytes kept only under permitting licenses; otherwise derived evidence and "
+              "source hash only"],
+  watch=["src/ris/online/sections.py"])
+T("P2.17", "V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, "
+  "results, limitations, claims, evidence ids)", deps=["P2.16"], ev=["test"], w=2, role="Evidence Engineer", **_V,
+  acceptance=["extracted once per paper revision and parser version; reused by summary, blog, graph and books",
+              "every field carries evidence locators or is explicitly unknown"],
+  watch=["src/ris/online/representation.py"])
+T("P2.18", "V2 Research Context Optimization Engine (section priority, task budgets, redundancy reduction)",
+  deps=["P2.17"], ev=["test", "benchmark"], w=1, role="Evidence Engineer", **_V,
+  acceptance=["never silently truncates equations or drops contradicting results; token budgets measured, not estimated"])
+T("P4.13", "V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early)",
+  deps=["P1.01", "P1.02"], ev=["test"], w=2, role="Knowledge Graph Engineer", **_V,
+  acceptance=["project-local server on 127.0.0.1; migrations versioned and idempotent; scope columns on shareable rows",
+              "artifact bytes stay in the content-addressed store, referenced by SHA-256"],
+  watch=["src/ris/scimem/*"])
+T("P4.14", "V2 Exact shared artifact cache with dependency-aware invalidation and immutable versions",
+  deps=["P4.13"], ev=["test"], w=1, role="Knowledge Graph Engineer", **_V,
+  acceptance=["cache key covers revision, source hash, parser, pipeline, prompt, provider and model, language, depth, scope",
+              "a new revision invalidates only dependent artifacts; old versions stay readable"])
+T("P4.15", "V2 Hybrid lexical and vector retrieval in PostgreSQL (full-text search + pgvector, local embeddings)",
+  deps=["P4.13"], ev=["test", "benchmark"], w=2, role="Knowledge Graph Engineer", **_V,
+  acceptance=["full-text, vector and fused retrieval with scope filters; passages returned with locators"])
+T("P4.16", "V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing",
+  deps=["P4.13", "P2.17"], ev=["test"], w=2, role="Knowledge Graph Engineer", **_V,
+  acceptance=["typed nodes and relations (INTRODUCES, EXTENDS, USES, ... CONTRADICTS, CITES, EXPLAINS) with evidence, "
+              "revision, time and state (proposed, author_reported, verified, rejected)", "adding a paper never rebuilds the graph"])
+T("P4.17", "V2 Multi-hop retrieval (bounded traversal, Personalized PageRank, communities) and deterministic router",
+  deps=["P4.15", "P4.16"], ev=["test", "benchmark"], w=2, role="Knowledge Graph Engineer", **_V,
+  acceptance=["cycle-safe bounded expansion with context budgets; supporting passages returned with every relation"])
+T("P4.18", "V2 GraphRAG framework audit (Microsoft GraphRAG, LightRAG, HippoRAG, pgvector)",
+  deps=[], ev=["report"], w=1, role="Knowledge Graph Engineer", **_V,
+  acceptance=["algorithms, storage, licences, token costs and dependencies compared; adopt algorithms, not parallel stores"])
+T("P5.11", "V2 Paper Summary Engine (quick and extended; Plan C extractive, Plan A cached Gemini)",
+  deps=["P2.17", "P4.14"], ev=["test", "probe"], w=2, role="Scientific Reasoning Engineer", **_V,
+  acceptance=["problem, key idea, contributions, method, reported results, limitations, link; cache checked first",
+              "Plan C works with no paid inference; author claims and RIS interpretation kept apart"])
+T("P5.12", "V2 Technical paper blog for arbitrary papers (figures by license, IR and Netron when available)",
+  deps=["P5.11", "P2.13"], ev=["test", "probe"], w=2, role="Scientific Reasoning Engineer", **_V,
+  acceptance=["never blocked by a failed model export; author-reported, RIS-interpreted and verified statements separated"])
+T("P5.13", "V2 Scientific observation extraction (benchmark observations with conditions and provenance)",
+  deps=["P2.17"], ev=["test"], w=2, role="Scientific Reasoning Engineer", **_V,
+  acceptance=["dataset, split, metric, protocol, schedule, resolution, compute, source locator; missing values kept missing"])
+T("P5.14", "V2 Scientific meta-analysis (matched comparisons, ablations, Pareto fronts; no causal claims)",
+  deps=["P5.13"], ev=["test", "report"], w=1, role="Scientific Reasoning Engineer", **_V)
+T("P5.15", "V2 Research Alpha Learning (residual against matched baselines, with uncertainty; experimental)",
+  deps=["P5.14"], ev=["report"], w=1, role="Scientific Reasoning Engineer", **_V,
+  acceptance=["no alpha score without sufficient comparable observations; sample size and confounders reported"])
+T("P5.16", "V2 Temporal scientific graph and trend intelligence (strict historical cutoffs; experimental forecasting)",
+  deps=["P4.16"], ev=["test", "report"], w=1, role="Scientific Reasoning Engineer", **_V)
+T("P6.14", "V2 Topic-independent living book compiler (concept table of contents from shared memory and GraphRAG)",
+  deps=["P4.17", "P6.11"], ev=["build"], w=2, role="Book Compiler Engineer", **_V,
+  acceptance=["any research topic; concepts consolidated, not concatenated blogs; HTML, EPUB and PDF kept"])
+T("P7.16", "V2 Multi-user authentication and scopes (global, team, personal) enforced on every query path",
+  deps=["P4.13"], ev=["test"], w=2, role="Research Infrastructure Engineer", **_V,
+  acceptance=["SQL, vector, graph, cache, jobs and downloads filter by scope; private by default; network location grants nothing"],
+  watch=["src/ris/online/auth.py"])
+T("P7.17", "V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress)",
+  deps=["P1.03", "P4.14"], ev=["test"], w=2, role="Research Infrastructure Engineer", **_V,
+  acceptance=["twenty equivalent concurrent requests create one active job; results published atomically"],
+  watch=["src/ris/online/jobs.py"])
+T("P7.18", "V2 RIS Online: search-first research workspace with shared-knowledge indicators",
+  deps=["P7.16", "P1.15", "P5.11"], ev=["test", "probe"], w=2, role="Research Infrastructure Engineer", **_V,
+  watch=["src/ris/online/app.py", "src/ris/online/static/*"])
+T("P7.19", "V2 Docker Compose deployment (prepared for LAN and Tailscale; no public exposure without approval)",
+  deps=["P7.16"], ev=["build"], w=1, role="Research Infrastructure Engineer", **_V)
+T("P7.20", "V2 Milestone 1 acceptance: users A, B, C on an unseen topic; reuse without generation; measured cache and tokens",
+  deps=["P7.18", "P7.17", "P5.12", "P4.15"], ev=["qualification"], w=2, role="Research Infrastructure Engineer", **_V)
+T("P7.21", "V2 Multi-user acceptance tests E-H (revision invalidation, isolation, crash recovery, backup and restore)",
+  deps=["P7.20"], ev=["qualification"], w=1, role="Research Infrastructure Engineer", **_V)
+T("P7.22", "V2 Generalization acceptance on six unseen research domains",
+  deps=["P7.20", "P6.14"], ev=["qualification"], w=1, role="Research Infrastructure Engineer", **_V)
+T("P7.23", "V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments",
+  deps=["P7.20", "P4.17", "P2.18"], ev=["benchmark", "report"], w=1, role="Research Infrastructure Engineer", **_V)
+
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):

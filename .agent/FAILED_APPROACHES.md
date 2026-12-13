@@ -151,3 +151,12 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Fallback: Blank both with same-length bytes (ris.figures.pdf.deterministic_pdf); two consecutive runs now give 0 differing records
 - Regression test: tests/test_figures.py::test_vector_crop_and_render_keep_the_region
 
+## F-b4d23cd9 [resolved] Registered report evidence overwritten by a later run of the same generator
+
+- Task: P6.11; categories: workflow_consistency
+- Reproduce: ris-mem evidence file ... book-figures-reference-07.md; then python -m ris.figures.bookcheck reference-07
+- Expected: Registered evidence file unchanged
+- Actual: ris-mem verify: EV-257e930af25e hash mismatch (timestamp line rewritten)
+- Root-cause hypothesis: Generated reports carry a timestamp and are rewritten by every run
+- Fallback: Register file evidence only after the last run; re-registered the current file (supersedes EV-257e930af25e)
+

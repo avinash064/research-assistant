@@ -237,6 +237,26 @@
       "to": "P1.13"
     },
     {
+      "from": "P1.02",
+      "to": "P1.14"
+    },
+    {
+      "from": "P1.14",
+      "to": "P1.15"
+    },
+    {
+      "from": "P1.15",
+      "to": "P1.16"
+    },
+    {
+      "from": "P1.15",
+      "to": "P1.17"
+    },
+    {
+      "from": "P4.15",
+      "to": "P1.17"
+    },
+    {
       "from": "P1.01",
       "to": "P1.G"
     },
@@ -391,6 +411,18 @@
     {
       "from": "P6.11",
       "to": "P2.15"
+    },
+    {
+      "from": "P1.05",
+      "to": "P2.16"
+    },
+    {
+      "from": "P2.16",
+      "to": "P2.17"
+    },
+    {
+      "from": "P2.17",
+      "to": "P2.18"
     },
     {
       "from": "P2.01",
@@ -645,6 +677,38 @@
       "to": "P4.12"
     },
     {
+      "from": "P1.01",
+      "to": "P4.13"
+    },
+    {
+      "from": "P1.02",
+      "to": "P4.13"
+    },
+    {
+      "from": "P4.13",
+      "to": "P4.14"
+    },
+    {
+      "from": "P4.13",
+      "to": "P4.15"
+    },
+    {
+      "from": "P4.13",
+      "to": "P4.16"
+    },
+    {
+      "from": "P2.17",
+      "to": "P4.16"
+    },
+    {
+      "from": "P4.15",
+      "to": "P4.17"
+    },
+    {
+      "from": "P4.16",
+      "to": "P4.17"
+    },
+    {
       "from": "P4.01",
       "to": "P4.G"
     },
@@ -747,6 +811,38 @@
     {
       "from": "P0.14",
       "to": "P5.10"
+    },
+    {
+      "from": "P2.17",
+      "to": "P5.11"
+    },
+    {
+      "from": "P4.14",
+      "to": "P5.11"
+    },
+    {
+      "from": "P5.11",
+      "to": "P5.12"
+    },
+    {
+      "from": "P2.13",
+      "to": "P5.12"
+    },
+    {
+      "from": "P2.17",
+      "to": "P5.13"
+    },
+    {
+      "from": "P5.13",
+      "to": "P5.14"
+    },
+    {
+      "from": "P5.14",
+      "to": "P5.15"
+    },
+    {
+      "from": "P4.16",
+      "to": "P5.16"
     },
     {
       "from": "P5.01",
@@ -863,6 +959,14 @@
     {
       "from": "P6.12",
       "to": "P6.13"
+    },
+    {
+      "from": "P4.17",
+      "to": "P6.14"
+    },
+    {
+      "from": "P6.11",
+      "to": "P6.14"
     },
     {
       "from": "P6.01",
@@ -1005,6 +1109,74 @@
       "to": "P7.15"
     },
     {
+      "from": "P4.13",
+      "to": "P7.16"
+    },
+    {
+      "from": "P1.03",
+      "to": "P7.17"
+    },
+    {
+      "from": "P4.14",
+      "to": "P7.17"
+    },
+    {
+      "from": "P7.16",
+      "to": "P7.18"
+    },
+    {
+      "from": "P1.15",
+      "to": "P7.18"
+    },
+    {
+      "from": "P5.11",
+      "to": "P7.18"
+    },
+    {
+      "from": "P7.16",
+      "to": "P7.19"
+    },
+    {
+      "from": "P7.18",
+      "to": "P7.20"
+    },
+    {
+      "from": "P7.17",
+      "to": "P7.20"
+    },
+    {
+      "from": "P5.12",
+      "to": "P7.20"
+    },
+    {
+      "from": "P4.15",
+      "to": "P7.20"
+    },
+    {
+      "from": "P7.20",
+      "to": "P7.21"
+    },
+    {
+      "from": "P7.20",
+      "to": "P7.22"
+    },
+    {
+      "from": "P6.14",
+      "to": "P7.22"
+    },
+    {
+      "from": "P7.20",
+      "to": "P7.23"
+    },
+    {
+      "from": "P4.17",
+      "to": "P7.23"
+    },
+    {
+      "from": "P2.18",
+      "to": "P7.23"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -1049,7 +1221,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T21:11:43.985010Z",
+  "generated_utc": "2026-12-13T21:37:42.344457Z",
   "nodes": [
     {
       "acceptance": [
@@ -1839,6 +2011,104 @@
     },
     {
       "acceptance": [
+        "one canonical paper per work across providers; DOI and arXiv ids normalised; revisions kept",
+        "repeated ingestion from several providers creates zero duplicate papers"
+      ],
+      "depends_on": [
+        "P1.02"
+      ],
+      "mandatory": false,
+      "owner_role": "Discovery Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P1.14",
+      "title": "V2 Canonical paper registry: identity across arXiv, DOI, OpenAlex and Semantic Scholar ids, revisions",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "arbitrary query with date, author and topic filters and pagination; provider terms and limits from the audit",
+        "partial results with per-provider status when a provider fails; never claims exhaustive coverage"
+      ],
+      "depends_on": [
+        "P1.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Discovery Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.15",
+      "title": "V2 Federated online scientific search (arXiv, OpenAlex, Semantic Scholar, Crossref, Hugging Face Papers)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "each provider re-audited; credentials only with owner approval"
+      ],
+      "depends_on": [
+        "P1.15"
+      ],
+      "mandatory": false,
+      "owner_role": "Discovery Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.16",
+      "title": "V2 Further providers after owner decisions (OpenReview, PubMed, GitHub, Hugging Face Models)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "relevance, popularity and quality reported as separate signals; fusion measured on a labelled query set"
+      ],
+      "depends_on": [
+        "P1.15",
+        "P4.15"
+      ],
+      "mandatory": false,
+      "owner_role": "Discovery Engineer",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P1.17",
+      "title": "V2 Hybrid search ranking (BM25, embeddings, RRF, topic, citations, recency; relevance vs popularity vs quality)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -2216,6 +2486,79 @@
       "state": "PENDING",
       "task_id": "P2.15",
       "title": "F10 Figure qualification on the five-paper detector corpus",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "abstract, introduction, method, results, ablations, limitations, conclusion, references located with page or source locators",
+        "e-print bytes kept only under permitting licenses; otherwise derived evidence and source hash only"
+      ],
+      "depends_on": [
+        "P1.05"
+      ],
+      "mandatory": false,
+      "owner_role": "Document Intelligence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.16",
+      "title": "V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "extracted once per paper revision and parser version; reused by summary, blog, graph and books",
+        "every field carries evidence locators or is explicitly unknown"
+      ],
+      "depends_on": [
+        "P2.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Evidence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.17",
+      "title": "V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "never silently truncates equations or drops contradicting results; token budgets measured, not estimated"
+      ],
+      "depends_on": [
+        "P2.17"
+      ],
+      "mandatory": false,
+      "owner_role": "Evidence Engineer",
+      "phase_id": "P2",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P2.18",
+      "title": "V2 Research Context Optimization Engine (section priority, task budgets, redundancy reduction)",
       "weight": 1.0
     },
     {
@@ -3025,6 +3368,150 @@
     },
     {
       "acceptance": [
+        "project-local server on 127.0.0.1; migrations versioned and idempotent; scope columns on shareable rows",
+        "artifact bytes stay in the content-addressed store, referenced by SHA-256"
+      ],
+      "depends_on": [
+        "P1.01",
+        "P1.02"
+      ],
+      "mandatory": false,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "READY",
+      "task_id": "P4.13",
+      "title": "V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "cache key covers revision, source hash, parser, pipeline, prompt, provider and model, language, depth, scope",
+        "a new revision invalidates only dependent artifacts; old versions stay readable"
+      ],
+      "depends_on": [
+        "P4.13"
+      ],
+      "mandatory": false,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.14",
+      "title": "V2 Exact shared artifact cache with dependency-aware invalidation and immutable versions",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "full-text, vector and fused retrieval with scope filters; passages returned with locators"
+      ],
+      "depends_on": [
+        "P4.13"
+      ],
+      "mandatory": false,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.15",
+      "title": "V2 Hybrid lexical and vector retrieval in PostgreSQL (full-text search + pgvector, local embeddings)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "typed nodes and relations (INTRODUCES, EXTENDS, USES, ... CONTRADICTS, CITES, EXPLAINS) with evidence, revision, time and state (proposed, author_reported, verified, rejected)",
+        "adding a paper never rebuilds the graph"
+      ],
+      "depends_on": [
+        "P4.13",
+        "P2.17"
+      ],
+      "mandatory": false,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.16",
+      "title": "V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "cycle-safe bounded expansion with context budgets; supporting passages returned with every relation"
+      ],
+      "depends_on": [
+        "P4.15",
+        "P4.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "benchmark"
+      ],
+      "state": "PENDING",
+      "task_id": "P4.17",
+      "title": "V2 Multi-hop retrieval (bounded traversal, Personalized PageRank, communities) and deterministic router",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "algorithms, storage, licences, token costs and dependencies compared; adopt algorithms, not parallel stores"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Knowledge Graph Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "READY",
+      "task_id": "P4.18",
+      "title": "V2 GraphRAG framework audit (Microsoft GraphRAG, LightRAG, HippoRAG, pgvector)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -3287,6 +3774,147 @@
       "task_id": "P5.10",
       "title": "Gemini Notebook MCP client adapter (bounded, approval-gated uploads)",
       "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "problem, key idea, contributions, method, reported results, limitations, link; cache checked first",
+        "Plan C works with no paid inference; author claims and RIS interpretation kept apart"
+      ],
+      "depends_on": [
+        "P2.17",
+        "P4.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.11",
+      "title": "V2 Paper Summary Engine (quick and extended; Plan C extractive, Plan A cached Gemini)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "never blocked by a failed model export; author-reported, RIS-interpreted and verified statements separated"
+      ],
+      "depends_on": [
+        "P5.11",
+        "P2.13"
+      ],
+      "mandatory": false,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.12",
+      "title": "V2 Technical paper blog for arbitrary papers (figures by license, IR and Netron when available)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "dataset, split, metric, protocol, schedule, resolution, compute, source locator; missing values kept missing"
+      ],
+      "depends_on": [
+        "P2.17"
+      ],
+      "mandatory": false,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.13",
+      "title": "V2 Scientific observation extraction (benchmark observations with conditions and provenance)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.13"
+      ],
+      "mandatory": false,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "report"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.14",
+      "title": "V2 Scientific meta-analysis (matched comparisons, ablations, Pareto fronts; no causal claims)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "no alpha score without sufficient comparable observations; sample size and confounders reported"
+      ],
+      "depends_on": [
+        "P5.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.15",
+      "title": "V2 Research Alpha Learning (residual against matched baselines, with uncertainty; experimental)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P4.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "report"
+      ],
+      "state": "PENDING",
+      "task_id": "P5.16",
+      "title": "V2 Temporal scientific graph and trend intelligence (strict historical cutoffs; experimental forecasting)",
+      "weight": 1.0
     },
     {
       "acceptance": [
@@ -3607,6 +4235,30 @@
       "task_id": "P6.13",
       "title": "Scoped reviewed updates and rollback",
       "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "any research topic; concepts consolidated, not concatenated blogs; HTML, EPUB and PDF kept"
+      ],
+      "depends_on": [
+        "P4.17",
+        "P6.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Book Compiler Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.14",
+      "title": "V2 Topic-independent living book compiler (concept table of contents from shared memory and GraphRAG)",
+      "weight": 2.0
     },
     {
       "acceptance": [
@@ -3988,6 +4640,189 @@
     },
     {
       "acceptance": [
+        "SQL, vector, graph, cache, jobs and downloads filter by scope; private by default; network location grants nothing"
+      ],
+      "depends_on": [
+        "P4.13"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.16",
+      "title": "V2 Multi-user authentication and scopes (global, team, personal) enforced on every query path",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "twenty equivalent concurrent requests create one active job; results published atomically"
+      ],
+      "depends_on": [
+        "P1.03",
+        "P4.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.17",
+      "title": "V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress)",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.16",
+        "P1.15",
+        "P5.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.18",
+      "title": "V2 RIS Online: search-first research workspace with shared-knowledge indicators",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "build"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.19",
+      "title": "V2 Docker Compose deployment (prepared for LAN and Tailscale; no public exposure without approval)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.18",
+        "P7.17",
+        "P5.12",
+        "P4.15"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.20",
+      "title": "V2 Milestone 1 acceptance: users A, B, C on an unseen topic; reuse without generation; measured cache and tokens",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.20"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.21",
+      "title": "V2 Multi-user acceptance tests E-H (revision invalidation, isolation, crash recovery, backup and restore)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.20",
+        "P6.14"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.22",
+      "title": "V2 Generalization acceptance on six unseen research domains",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.20",
+        "P4.17",
+        "P2.18"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark",
+        "report"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.23",
+      "title": "V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -4153,5 +4988,5 @@
       "weight": 1.0
     }
   ],
-  "task_graph_id": "living-books-1"
+  "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

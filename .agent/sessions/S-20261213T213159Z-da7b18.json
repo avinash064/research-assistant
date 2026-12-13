@@ -1,0 +1,60 @@
+{
+  "plan": "RIS V2: recover state, register V2 tasks, foundation-first (P1.05, P1.06, P2.01/P2.12 audit), then canonical registry, PostgreSQL, cache, online search toward milestone 1",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "68380e3542370181d958bd2ec98e2755443935c0",
+      "dirty": true,
+      "modified": [
+        "agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": []
+    },
+    "integrity": {
+      "events": 814,
+      "evidence": 159,
+      "ok": false,
+      "problems": [
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.05",
+      "P1.10",
+      "P1.06",
+      "P1.12",
+      "P2.01",
+      "P2.06",
+      "P2.12",
+      "P3.01"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P2.13",
+      "P3.17"
+    ],
+    "review_required": [
+      "P0.03",
+      "P2.13",
+      "P3.15",
+      "P3.17"
+    ],
+    "session_id": "S-20261213T213159Z-da7b18"
+  }
+}
