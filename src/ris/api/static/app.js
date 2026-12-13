@@ -348,7 +348,7 @@ const routes = {
     const a = await api("/api/architectures");
     const order = ["detr-r50", "deformable-detr", "dino-4scale", "rt-detr-r50vd", "rf-detr-base"];
     const models = a.models.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-    if (!models.length) { view.innerHTML = `<div class="card"><p class="empty">No models yet. Run <code>ris arch export</code>.</p></div>`; return; }
+    if (!models.length) { view.innerHTML = `<div class="card"><p class="empty">No models yet. Run <code>python -m ris.modelarch.export</code>.</p></div>`; return; }
     view.innerHTML = `<div class="notice">Plan A opens an official or author-published artifact in Netron. Plan B is a graph exported by RIS
       with output parity checked against PyTorch. Plan C is a conceptual architecture from the paper only. Netron runs from a pinned local copy;
       nothing is sent to external services.${a.book ? ` <a href="/arch-book/" target="_blank" rel="noopener">Read the generated book →</a>` : ""}</div>
