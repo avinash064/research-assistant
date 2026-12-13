@@ -8,14 +8,15 @@
 In about 24 hours of development (first commit 12 December 2026, 21:44 UTC), Research Intelligence Studio (RIS)
 went from an empty directory to a working research system. On five object-detection papers it does three things:
 
-1. It reads the paper and checks every number in the plain-language summaries it writes against the PDF.
+1. It reads the paper and checks that every number in the plain-language summaries it writes occurs in the PDF.
+   This is a **numerical presence check**, not verification of the scientific claims around those numbers.
 2. It extracts all 44 of the authors' original figures and verifies each one.
 3. It exports each detector's computational graph and links the paper's equations and figures to the graph's
    operators and source lines.
 
 Each step is checked by an automated qualification, and every check's output is recorded as evidence.
 
-The system is best described as **a qualified vertical slice on a non-qualified foundation**.
+The system is best described as **a qualified vertical slice on a non-qualified foundation**. Technical qualification of the slice means its defined checks pass; it does not imply complete semantic or scientific editorial qualification of the outputs.
 
 - **The vertical slice is qualified.** On the five-paper corpus, the path from paper to figures to model graph to
   book passes its checks end to end.
@@ -30,9 +31,9 @@ phase gate has passed yet; the closest is P0 with 11 of 13 mandatory tasks.
 
 | Area | Result | Evidence |
 |---|---|---|
-| Paper blog | Five plain-language posts. Every multi-digit or decimal number is checked against the PDF; unmatched numbers are removed or the post is flagged. All five passed with nothing removed. | P7.12 |
-| Original figures | All **44** printed figures of the five papers, from the authors' own LaTeX files (Plan A), the printed PDF region (Plan B) and a page render (Plan C). **44/44** pass every qualification check. | P2.13, `figures-v1.md` |
-| Model graphs | **5/5** detectors exported (ONNX, torch.export, TorchScript) and opened in a self-hosted Netron. **7,143/7,143** tensor shapes confirmed at runtime. Exports match PyTorch within 0.001. | P3.12–P3.17, `architecture-qualification-v1.md` |
+| Paper blog | Five plain-language posts. Every multi-digit or decimal number must occur in the PDF; unmatched numbers are removed or the post is flagged. All five passed with nothing removed. This is a numerical presence check, not complete claim verification. | P7.12 |
+| Original figures | All **44** printed figures of the five papers, from the authors' own LaTeX files (Plan A), the printed PDF region (Plan B) and a page render (Plan C). **44/44** pass the defined acceptance checks (caption re-found on its page, complete crop, resolution, recomputed hashes, attribution, shown in blog and book); this is not an editorial review of what each figure means. | P2.13, `figures-v1.md` |
+| Model graphs | **5/5** detectors exported (ONNX, torch.export, TorchScript) and opened in a self-hosted Netron. **7,143/7,143** tensor shapes confirmed at runtime. Exports match PyTorch within 0.001; for DINO and RF-DETR the ONNX parity is **conditional**: it holds only with PyTorch's top-k proposal selection held fixed (unconditional comparison fails because near-equal scores reorder). | P3.12–P3.17, `architecture-qualification-v1.md` |
 | Official paper code | DINO and RF-DETR built from their official repositories inside a qualified macOS sandbox. DINO's checkpoint loads strictly (626 tensors, 0 missing); RF-DETR's weights match the vendor's own MD5. | P3.18–P3.20 |
 | Paper-to-graph links | Paper equations and concepts linked to graph modules, operators and source lines; figure captions linked to the same components (8 links). All are *proposed* until a person reviews them. | P3.15, P2.14 |
 | Books | Quarto books in HTML, EPUB and PDF with vector diagrams generated from the graphs. Edition `reference-07` passes the editorial check on all 44 figures, up from 18/44 for `reference-04`. | P6.11, P3.16, `book-figures-reference-07.md` |

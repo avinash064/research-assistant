@@ -18,6 +18,7 @@ for it was written.
 
 - [What it does](#what-it-does)
 - [Progress and architecture maturity](#progress-and-architecture-maturity)
+- [RIS Online (V2, in progress)](#ris-online-v2-in-progress)
 - [How it works](#how-it-works)
 - [Getting started](#getting-started)
 - [A tour of the Studio](#a-tour-of-the-studio)
@@ -89,6 +90,41 @@ Maturity of each plane, from **L0** (not started) to **L4** (production: phase g
 **Biggest gap:** no accuracy has been measured against ground truth yet, because the gold annotation set (P0.18,
 P2.06) does not exist. **Next:** close P0, build the gold set, finish P1, then mandatory code intelligence. The full
 report explains every rating, the strengths and weaknesses, and the order of the next steps.
+
+## RIS Online (V2, in progress)
+
+RIS V2 turns the single-user detector prototype into a multi-user research service over **arbitrary** online
+literature. The first working milestone is in place and passes its acceptance run
+([report](docs/qualification/v2-milestone1.md)): three authenticated users, live providers, shared memory and
+measured reuse. Most of V2 (GraphRAG, meta-analysis, Alpha Learning, topic-independent books, deployment) is
+designed in the Task Ledger but **not built yet**; see the [maturity report](docs/reports/2026-12-14-progress-and-architecture-maturity.md).
+
+What works today:
+
+- **Federated search** over arXiv, OpenAlex, Semantic Scholar, Crossref and Hugging Face Papers. Each provider
+  reports its own status (ok, throttled, timed out or out of budget), and results are never claimed exhaustive.
+  Relevance (RRF + BM25) is reported separately from popularity; scientific quality is not assessed.
+- **One canonical paper per work** across arXiv, DOI, OpenAlex and Semantic Scholar identifiers.
+- **Shared scientific memory** in PostgreSQL 18 with pgvector ([ADR-0007](docs/adr/ADR-0007-v2-shared-scientific-memory.md)).
+  Every row carries a scope (global, team or personal), and every query path filters on it.
+- **Local, section-aware parsing.** E-prints are kept only when the paper's license permits; otherwise RIS keeps
+  derived evidence and the source hash ([API audit](docs/architecture/v2-scholarly-api-audit.md)).
+- **Summaries and technical blogs** built without a language model (Plan C). They quote the authors' own located
+  sentences, equations and figures. Original figures appear only under permitting licenses.
+- **Exact shared cache and single-flight jobs.** User B gets User A's blog with no new generation, and twenty
+  concurrent identical requests run one job.
+- **Hybrid retrieval** (PostgreSQL full text + local embeddings, fused by RRF) over everything users have analysed.
+
+```bash
+brew install postgresql@18 pgvector
+python -m ris.scimem.server init                          # project-local, 127.0.0.1 only
+python -m ris.online.app adduser alice "Alice"            # password from a prompt
+python -m ris.online.app serve                            # http://127.0.0.1:8770 (add --host for LAN access)
+python -m ris.online.acceptance                           # the milestone 1 acceptance run
+```
+
+Every API route requires a login, even on a LAN or Tailscale network. The read-only Engineering Console
+(`ris studio`) stays separate and loopback-only.
 
 ## How it works
 

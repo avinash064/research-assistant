@@ -161,3 +161,35 @@ class AnalysisService:
                  "image": r.display.sha256 if r.display else None,
                  "media_type": r.display.media_type if r.display else None, "attribution": r.attribution,
                  "page_url": f"https://arxiv.org/pdf/{aid}v{v}#page={r.page}"} for r in records]
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Live probe (P5.11, P5.12): python -m ris.online.jobs <paper_id> -- analyse once, then confirm a cache hit."""
+    import sys
+
+    argv = sys.argv[1:] if argv is None else argv
+    pid = argv[0] if argv else "arxiv:2506.06406"
+    svc = AnalysisService()
+    conn = db.connect(autocommit=True)
+    db.migrate(db.connect())
+    with conn.transaction():
+        conn.execute("INSERT INTO users(user_id, display_name, password_hash) VALUES ('probe','Probe','!') "
+                     "ON CONFLICT DO NOTHING")
+    first = svc.request(conn, "probe", pid, "blog")
+    if first.get("job_id"):
+        svc.controller().run_once([JOB_KIND])
+        job = svc.job(first["job_id"])
+        print("job:", job["state"], {k: (job["result"] or {}).get(k) for k in
+                                     ("sections", "retained", "license", "figures", "generation_calls", "input_tokens")})
+    second = svc.request(conn, "probe", pid, "blog")
+    art = conn.execute("SELECT content FROM artifacts WHERE artifact_id=%s", (second.get("artifact_id"),)).fetchone()
+    blocks = (art or {}).get("content", {}).get("blocks", [])
+    filled = [b["heading"] for b in blocks if any(b.get(k) for k in ("quotes", "equations", "figures", "links"))]
+    print("second request:", second.get("cache"), "| blog blocks with content:", len(filled), "of", len(blocks))
+    figs = next((b["figures"] for b in blocks if b["heading"] == "Original figures"), [])
+    print("figures:", len(figs), "with images:", sum(1 for f in figs if f.get("image")))
+    sys.exit(0 if second.get("cache") == "hit" and filled else 1)
+
+
+if __name__ == "__main__":
+    main()

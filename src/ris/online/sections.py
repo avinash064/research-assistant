@@ -192,3 +192,26 @@ def _json(x) -> str:
     import json
 
     return json.dumps(x)
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Live probe (P2.16): python -m ris.online.sections <arxiv_id> -- parse, classify sections, apply retention."""
+    import sys
+
+    from ris.artifacts.store import ArtifactStore
+    from ris.common.paths import data_dir
+    from ris.figures.engine import license_for
+
+    argv = sys.argv[1:] if argv is None else argv
+    aid = argv[0] if argv else "2505.20355"
+    lic = license_for(aid, ArtifactStore(data_dir() / "artifacts"))
+    parsed, _ = parse_arxiv(aid, license_url=lic.url)
+    kinds = [s.kind for s in parsed.sections]
+    print(f"{parsed.paper_id}{parsed.revision} source={parsed.source_kind} license={lic.name} retained={parsed.retained} "
+          f"sections={len(kinds)} equations={len(parsed.equations)} figures={len(parsed.figures)}")
+    print("  kinds:", kinds)
+    sys.exit(0 if parsed.sections and parsed.retained == permissive(lic.url) else 1)
+
+
+if __name__ == "__main__":
+    main()

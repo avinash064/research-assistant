@@ -184,3 +184,24 @@ def test_app_requires_auth_csrf_and_isolates_users(dsn, conn):
         assert bob.get(f"/api/artifacts/{aid}", headers=h).status_code == 404   # alice's private artifact
         assert bob.get("/fig/" + "f" * 64, headers=h).status_code == 404
         assert client.get("/").headers["content-security-policy"].startswith("default-src 'self'")
+
+
+def test_summary_and_blog_keep_sources_apart_and_respect_licenses():
+    from ris.online import analysis
+
+    sections, eqs, figs = sec.from_latex(_tar({"main.tex": TEX}))
+    parsed = sec.Parsed("arxiv:2401.00001", "v1", "latex", "c" * 64, False, None, sections, eqs, figs,
+                        ["https://github.com/example/balanced-routing"])
+    rep = representation.build(parsed, title="Sparse Experts")
+    s = analysis.summary(rep, {"authors": ["A. Author"]}, depth="quick")
+    assert s["generator"] == "plan-c-extractive" and "not verified" in s["notice"]
+    assert s["key_idea"][0]["status"] == "author_reported" and s["reported_results"]
+    caption_only = [{"caption": "Router diagram", "image": None}]
+    b = analysis.blog(rep, {}, figures=caption_only, related=[], license_info={"publication_allowed": False})
+    kinds = {blk["kind"] for blk in b["blocks"]}
+    assert kinds <= {"author_reported", "ris_structure"} and "verified" not in kinds    # Plan C verifies nothing
+    figures = next(blk for blk in b["blocks"] if blk["heading"] == "Original figures")
+    assert "does not allow" in figures["note"] and figures["figures"][0]["image"] is None
+    graph = next(blk for blk in b["blocks"] if "computational graph" in blk["heading"])
+    assert "does not wait" in graph["note"]                      # a missing model export never blocks the blog
+    assert b["blocks"][-1]["links"][1]["url"] == "https://github.com/example/balanced-routing"

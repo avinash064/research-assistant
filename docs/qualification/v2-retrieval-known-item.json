@@ -1,0 +1,26 @@
+{
+  "caveat": "Known-item queries drawn from the target section itself: an upper bound on lexical matching, not human relevance.",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "generated_utc": "2026-12-13T22:02:53.098249Z",
+  "metrics": {
+    "fused": {
+      "mrr": 0.919,
+      "recall@1": 0.877,
+      "recall@5": 0.965
+    },
+    "lexical": {
+      "mrr": 0.932,
+      "recall@1": 0.912,
+      "recall@5": 0.947
+    },
+    "vector": {
+      "mrr": 0.504,
+      "recall@1": 0.368,
+      "recall@5": 0.684
+    }
+  },
+  "papers": 5,
+  "queries": 57,
+  "schema": "ris.retrieval-known-item/1",
+  "sections": 57
+}
