@@ -488,7 +488,7 @@ criteria and evidence. The mandatory phase gates beyond P0 and P1 are still open
 - **Not yet qualified.** Broader scientific reasoning by a model provider. Gemini passed only a constrained
   extraction probe, and NVIDIA generation is disabled under the free-only constraint.
 
-The current hand-off for the next session is always in [`.agent/HANDOFF.md`](.agent/HANDOFF.md).
+The current hand-off for the next session is always in [`.agent/HANDOFF.md`](.agent/HANDOFF.md). For an assessment of what has been achieved and how mature each part of the architecture is, read the [progress and architecture maturity report](docs/reports/2026-12-14-progress-and-architecture-maturity.md).
 
 ## License and acknowledgements
 
