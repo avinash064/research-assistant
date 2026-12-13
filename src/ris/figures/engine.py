@@ -341,6 +341,11 @@ def main(argv: list[str] | None = None) -> None:
               f" license={summary['license']['name']}")
     index["generated_utc"] = utc_now()
     atomic_write_json(index_path, index)
+    # Records are rewritten above without graph links; add them back in the same run so a record on disk is never
+    # missing its figure-to-graph alignment (F06).
+    from ris.figures import align
+
+    align.main([])
 
 
 if __name__ == "__main__":

@@ -125,37 +125,30 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T21:06:04.760725Z",
+  "generated_utc": "2026-12-13T21:08:09.180024Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "a67f60de5af0ad1a521dac0fac90e4856efdb7d7",
+    "commit": "5294bb7ef9e23a67e0066bbe99bc38c114bec53a",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
       ".agent/HANDOFF.md",
+      ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
       "docs/qualification/architecture-qualification-v1.md",
-      "src/ris/living/illustrate.py",
-      "src/ris/modelarch/book.py"
+      "docs/qualification/book-figures-reference-07.json",
+      "docs/qualification/book-figures-reference-07.md"
     ],
     "untracked": [
-      ".agent/evidence/qualification/P6.11__build__20261213T210110422437Z.log",
-      ".agent/evidence/qualification/P6.11__build__20261213T210115764999Z.log",
-      ".agent/evidence/qualification/P6.11__build__20261213T210326343683Z.log",
-      ".agent/evidence/qualification/P6.11__build__20261213T210331375450Z.log",
-      ".agent/evidence/qualification/P6.11__build__20261213T210522628583Z.log",
-      ".agent/evidence/qualification/P6.11__build__20261213T210527599992Z.log",
-      "docs/qualification/book-figures-reference-04.json",
-      "docs/qualification/book-figures-reference-04.md",
-      "docs/qualification/book-figures-reference-05.json",
-      "docs/qualification/book-figures-reference-05.md",
-      "docs/qualification/book-figures-reference-06.json",
-      "docs/qualification/book-figures-reference-06.md",
-      "src/ris/figures/bookcheck.py"
+      ".agent/evidence/probes/P2.13__probe__20261213T210750209660Z.log",
+      ".agent/evidence/probes/P3.16__probe__20261213T210738558164Z.log",
+      ".agent/evidence/probes/P6.11__probe__20261213T210735218152Z.log",
+      ".agent/evidence/qualification/P3.16__build__20261213T210735624380Z.log",
+      ".agent/evidence/tests/P2.13__test__20261213T210749827469Z.log"
     ]
   },
   "in_flight": [
@@ -228,7 +221,7 @@
     "status": "ended",
     "summary": "Baseline 153, final 168 tests. Workspace 8790, engineering 8786. Reference-04 builds HTML/EPUB/68p PDF. J-56dae172ef344a83 is a 73-page 5+25 detector review draft. Mask DINO candidate changes foundations and synthesis only. New tasks remain unapproved, P6.12 and P6.13 carry evidence pending predecessor review. Gemini extractive probe only, no NVIDIA generation. Two pre-existing qualification timestamp edits untouched."
   },
-  "ledger_event_seq": 795,
+  "ledger_event_seq": 804,
   "next_ready_tasks": [
     "P1.05",
     "P1.10",
