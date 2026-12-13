@@ -2,8 +2,5 @@
 
 # Blockers
 
-## P3.16 — N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references
-
-- Profiles: A, B, C
-- Reason: PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready
+No BLOCKED tasks.
 

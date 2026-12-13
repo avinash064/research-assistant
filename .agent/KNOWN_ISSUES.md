@@ -15,6 +15,7 @@
 - **I-6f7243d3** [open] (P5.06) AI-Q v2.2.1 pins nvidia-nat==1.8.0 (end-of-life toolkit). supply-chain risk; integrate only via its MCP server; re-audit on next AI-Q release
 - **I-0863b399** [open] (P2.07) Docling found 0 formula items in RF-DETR (2511.09554v2). Manual inspection needed; may be inline-only math or a detection miss. Do not infer accuracy from counts.
 - **I-1b9549ca** [open] (P0.14) Notebook ADC refresh token expires every 7 days (OAuth app in Testing). Re-run: gcloud auth application-default login --client-id-file=config/local/notebook-oauth-client.json --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook. Symptom: headersHelper/probe fails with adc_missing or invalid_grant. Permanent fix needs publishing the OAuth app (may need Google verification for the notebook scope). ADC quota project not set (cloudresourcemanager API disabled); RIS sends x-goog-user-project instead.
+- **I-b3b662f9** [open] (P5.02L) Nemotron structured generation has no free-only billing confirmation. Gemini constrained extraction passed. No NVIDIA completion authorized under free-only scope. Offline fallback exercised.
 
 ## blocker
 

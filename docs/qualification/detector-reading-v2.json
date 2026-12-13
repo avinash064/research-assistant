@@ -1,0 +1,436 @@
+{
+  "corpus_id": "detector-reading-v2",
+  "development": [
+    {
+      "arxiv_id": "2005.12872",
+      "chapter_hint": "DETR",
+      "first_author": "Nicolas Carion",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2005.12872",
+      "pdf": {
+        "sha256": "d4b846bd44896e1d21527f48eddc422c263c9a4f8a3fa4be249750956882698d",
+        "size_bytes": 7634041,
+        "source_uri": "https://arxiv.org/pdf/2005.12872v3",
+        "version": 3
+      },
+      "primary_category": "cs.CV",
+      "published": "2020-05-26",
+      "title": "End-to-End Object Detection with Transformers",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "chapter_hint": "Deformable DETR",
+      "first_author": "Xizhou Zhu",
+      "latest_version": 4,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2010.04159",
+      "pdf": {
+        "sha256": "9bbba0cd4474e8e5e936187be81c93b938d2ce567bed38aee0ac262dc97dd7e2",
+        "size_bytes": 4566251,
+        "source_uri": "https://arxiv.org/pdf/2010.04159v4",
+        "version": 4
+      },
+      "primary_category": "cs.CV",
+      "published": "2020-10-08",
+      "title": "Deformable DETR: Deformable Transformers for End-to-End Object Detection",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "chapter_hint": "DINO and denoising",
+      "first_author": "Hao Zhang",
+      "latest_version": 4,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2203.03605",
+      "pdf": {
+        "sha256": "2cda48e74a49e3552aedbf61bc6436767ed3867cb710bbd2b79e48624fd66126",
+        "size_bytes": 2331745,
+        "source_uri": "https://arxiv.org/pdf/2203.03605v4",
+        "version": 4
+      },
+      "primary_category": "cs.CV",
+      "published": "2022-03-07",
+      "title": "DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "chapter_hint": "RT-DETR / efficient detectors",
+      "first_author": "Yian Zhao",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2304.08069",
+      "pdf": {
+        "sha256": "01018b33f15723f057b1b65c4ae6958e8cc99b75acf1ca434467c9f5f0782f15",
+        "size_bytes": 2995096,
+        "source_uri": "https://arxiv.org/pdf/2304.08069v3",
+        "version": 3
+      },
+      "primary_category": "cs.CV",
+      "published": "2023-04-17",
+      "title": "DETRs Beat YOLOs on Real-time Object Detection",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "chapter_hint": "RF-DETR and foundation-model backbones",
+      "first_author": "Isaac Robinson",
+      "latest_version": 2,
+      "metadata_snapshot_sha256": "385d2bdcac95eaa7c91b4285d747f1337f2d66252bcfc460e746374c6cc6bd96",
+      "paper_key": "arxiv:2511.09554",
+      "pdf": {
+        "sha256": "803f2189de2f705a5a7906537cb9ca93448a5352979e505cbd00e86ea5c9505f",
+        "size_bytes": 12335355,
+        "source_uri": "https://arxiv.org/pdf/2511.09554v2",
+        "version": 2
+      },
+      "primary_category": "cs.CV",
+      "published": "2025-11-12",
+      "title": "RF-DETR: Neural Architecture Search for Real-Time Detection Transformers",
+      "title_verified": true
+    }
+  ],
+  "domain": "Modern Transformer-Based Object Detection",
+  "frozen_utc": "2026-12-12T21:59:53.142556Z",
+  "held_out": [
+    {
+      "arxiv_id": "1706.03762",
+      "chapter_hint": "attention foundations",
+      "first_author": "Ashish Vaswani",
+      "latest_version": 7,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:1706.03762",
+      "primary_category": "cs.CL",
+      "published": "2017-06-12",
+      "title": "Attention Is All You Need",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2108.06152",
+      "chapter_hint": "query design",
+      "first_author": "Depu Meng",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2108.06152",
+      "primary_category": "cs.CV",
+      "published": "2021-08-13",
+      "title": "Conditional DETR for Fast Training Convergence",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2201.12329",
+      "chapter_hint": "anchor queries",
+      "first_author": "Shilong Liu",
+      "latest_version": 4,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2201.12329",
+      "primary_category": "cs.CV",
+      "published": "2022-01-28",
+      "title": "DAB-DETR: Dynamic Anchor Boxes are Better Queries for DETR",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2203.01305",
+      "chapter_hint": "denoising",
+      "first_author": "Feng Li",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2203.01305",
+      "primary_category": "cs.CV",
+      "published": "2022-03-02",
+      "title": "DN-DETR: Accelerate DETR Training by Introducing Query DeNoising",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2207.13080",
+      "chapter_hint": "one-to-many matching",
+      "first_author": "Ding Jia",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2207.13080",
+      "primary_category": "cs.CV",
+      "published": "2022-07-26",
+      "title": "DETRs with Hybrid Matching",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2207.13085",
+      "chapter_hint": "one-to-many matching",
+      "first_author": "Qiang Chen",
+      "latest_version": 3,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2207.13085",
+      "primary_category": "cs.CV",
+      "published": "2022-07-26",
+      "title": "Group DETR: Fast DETR Training with Group-Wise One-to-Many Assignment",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2211.12860",
+      "chapter_hint": "Co-DETR",
+      "first_author": "Zhuofan Zong",
+      "latest_version": 6,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2211.12860",
+      "primary_category": "cs.CV",
+      "published": "2022-11-22",
+      "title": "DETRs with Collaborative Hybrid Assignments Training",
+      "title_verified": true
+    },
+    {
+      "arxiv_id": "2410.13842",
+      "chapter_hint": "real-time refinement",
+      "first_author": "Yansong Peng",
+      "latest_version": 1,
+      "metadata_snapshot_sha256": "e4bd43c5af9e7fbc4d74671acc9f3e4181ffe8f905612a7384428d5b543b1198",
+      "paper_key": "arxiv:2410.13842",
+      "primary_category": "cs.CV",
+      "published": "2024-10-17",
+      "title": "D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement",
+      "title_verified": true
+    }
+  ],
+  "policy": "Keep original development and held-out partitions unchanged. Related papers are separate development reading. Never tune on held-out papers.",
+  "problems": [],
+  "related": [
+    {
+      "arxiv_id": "1902.09630",
+      "pages": 9,
+      "pdf": "56fceedbbe952fd132eb75a6e6bc637028c365fa5a8c6b584e4020ddf01f291e",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Generalized Intersection over Union: A Metric and A Loss for Bounding Box Regression",
+      "version": 2
+    },
+    {
+      "arxiv_id": "1804.02767",
+      "pages": 6,
+      "pdf": "37049049b5e06f67c6cd22b72f7b9352914b0eb3a03e99abf54594c1005a8468",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "YOLOv3: An Incremental Improvement",
+      "version": 1
+    },
+    {
+      "arxiv_id": "1703.06211",
+      "pages": 12,
+      "pdf": "f87b0e43d5cd1b8d770188c524baee8144354c78179fdb790c378753c0939115",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Deformable Convolutional Networks",
+      "version": 3
+    },
+    {
+      "arxiv_id": "1512.03385",
+      "pages": 12,
+      "pdf": "1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Deep Residual Learning for Image Recognition",
+      "version": 1
+    },
+    {
+      "arxiv_id": "1506.01497",
+      "pages": 14,
+      "pdf": "f2630182ccfabd6fc89ac20270b4daf15a0ca849298a7db1e5d124ca443051f1",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+      "version": 3
+    },
+    {
+      "arxiv_id": "1904.07850",
+      "pages": 12,
+      "pdf": "69e4ae852862159402758c2130dde572c2d4e9927a1df22aa977e8eac14a876e",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Objects as Points",
+      "version": 2
+    },
+    {
+      "arxiv_id": "1311.2524",
+      "pages": 21,
+      "pdf": "ed7c448793d4c8a750bf4892c9ad5ef901b51f797a7195c18db540cffaed25bd",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Rich feature hierarchies for accurate object detection and semantic segmentation",
+      "version": 5
+    },
+    {
+      "arxiv_id": "1512.02325",
+      "pages": 17,
+      "pdf": "e4b11c92a23d099d8380fc92fbd894c65151fec43293291477b7a619a4c35e92",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "SSD: Single Shot MultiBox Detector",
+      "version": 5
+    },
+    {
+      "arxiv_id": "1811.11168",
+      "pages": 13,
+      "pdf": "a5c7f7d1ec0032afe4fef5712b9a41a9b0b74ff1ca5f4bcee85c98e278e8e0dc",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Deformable ConvNets v2: More Deformable, Better Results",
+      "version": 2
+    },
+    {
+      "arxiv_id": "2104.14294",
+      "pages": 21,
+      "pdf": "aa464cfd59a428890190bea1065823a491a853478b4fb2a25f5eb44d442ce296",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Emerging Properties in Self-Supervised Vision Transformers",
+      "version": 2
+    },
+    {
+      "arxiv_id": "1506.02640",
+      "pages": 10,
+      "pdf": "54bcd2dd05dc618849e8a94d8b88fe3eeb37f80e96e200600d38f1f733931678",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "You Only Look Once: Unified, Real-Time Object Detection",
+      "version": 5
+    },
+    {
+      "arxiv_id": "2304.07193",
+      "pages": 32,
+      "pdf": "3add205547f3ece5fb1ac7a91720aa9fabf02d9cde29a096643ff022449f3e91",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "DINOv2: Learning Robust Visual Features without Supervision",
+      "version": 2
+    },
+    {
+      "arxiv_id": "1904.01355",
+      "pages": 13,
+      "pdf": "371091dbe8d3d9e990eecd9a435d350ce24a0602c0ceec327d0a48eddbf95ec4",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "FCOS: Fully Convolutional One-Stage Object Detection",
+      "version": 5
+    },
+    {
+      "arxiv_id": "2111.06377",
+      "pages": 14,
+      "pdf": "1b490443925c72a2b7c770f90dd797e248729ae34a57e1abfe9ed36751c4cc5b",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Masked Autoencoders Are Scalable Vision Learners",
+      "version": 3
+    },
+    {
+      "arxiv_id": "2106.00666",
+      "pages": 18,
+      "pdf": "4437dd79f86ab94e3f0ccefbc44981e46cf89695cff41e5a83dcb26ae55acd51",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "You Only Look at One Sequence: Rethinking Transformer in Vision through Object Detection",
+      "version": 3
+    },
+    {
+      "arxiv_id": "2104.01318",
+      "pages": 10,
+      "pdf": "2ac739d9451fb39941dda875ca284e3137cad76abe80ee5c114d6a1afe59a094",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Efficient DETR: Improving End-to-End Object Detector with Dense Prior",
+      "version": 1
+    },
+    {
+      "arxiv_id": "2201.03545",
+      "pages": 15,
+      "pdf": "1fde2340370d0eb8045bda97fc94da7adb2a7abe8e6ded1a473d22475b945e1a",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "A ConvNet for the 2020s",
+      "version": 2
+    },
+    {
+      "arxiv_id": "1703.06870",
+      "pages": 12,
+      "pdf": "b595a882b763d55d933543131f32a2c4b6f41d0818d418ef46a2b66f946b67a8",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Mask R-CNN",
+      "version": 3
+    },
+    {
+      "arxiv_id": "1504.08083",
+      "pages": 9,
+      "pdf": "a6bebb46b58dfdc89ff28f7bd577c314ba4132f6d7e264c6f39befb0cd496191",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Fast R-CNN",
+      "version": 2
+    },
+    {
+      "arxiv_id": "2012.12877",
+      "pages": 22,
+      "pdf": "a0fbdd27c115594326fd75b3a0f569fb94cbf0b5c34c84fdc204d993064188bb",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Training data-efficient image transformers & distillation through attention",
+      "version": 2
+    },
+    {
+      "arxiv_id": "2010.11929",
+      "pages": 22,
+      "pdf": "8ce7b83971a14508ca711a27c875c9b6914c4f6767cf3150fb1ca6c07aa056d6",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+      "version": 2
+    },
+    {
+      "arxiv_id": "2103.14030",
+      "pages": 14,
+      "pdf": "dfdc7631fe2a35bb5892080b9c0eeadc4432d55cf1856f84bc88802efa877a7c",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows",
+      "version": 2
+    },
+    {
+      "arxiv_id": "1708.02002",
+      "pages": 10,
+      "pdf": "2e6f45b97007009f32b82a3c19f35638d8da7022d8d4e4416b9078de91339f71",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Focal Loss for Dense Object Detection",
+      "version": 2
+    },
+    {
+      "arxiv_id": "2303.05499",
+      "pages": 33,
+      "pdf": "ba1c64ec2ac4fedeb50b269eadc994456a8428dbe64a8dba2673f22df0fa20b3",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection",
+      "version": 5
+    },
+    {
+      "arxiv_id": "1612.03144",
+      "pages": 10,
+      "pdf": "3a33e7ad38c17037624defde57f380f49dee918c1c14abd5dbcad032bae91428",
+      "source": "13eb1a2fa09ee40a900402ee3b56c9d5970c19d780c1dd4fe841eef31bee4ae7",
+      "title": "Feature Pyramid Networks for Object Detection",
+      "version": 2
+    }
+  ],
+  "repositories": {
+    "deformable-detr": {
+      "canonical": "fundamentalvision/Deformable-DETR",
+      "commit": "11169a60c33333af00a4849f1808023eba96a931",
+      "license_metadata_sha256": "51d423aaa459a4a51bc485c164f999304eab0554c1113124444dc8c2eb242011",
+      "license_spdx": "Apache-2.0",
+      "url": "https://github.com/fundamentalvision/Deformable-DETR"
+    },
+    "detr-r50": {
+      "canonical": "facebookresearch/detr",
+      "commit": "29901c51d7fe8712168b8d0d64351170bc0f83e0",
+      "license_metadata_sha256": "5d78552a0bc9bee4ffc78f85b95f473e2db4caec17d01d5cac3522f5101e39c7",
+      "license_spdx": "Apache-2.0",
+      "url": "https://github.com/facebookresearch/detr"
+    },
+    "dino-4scale": {
+      "canonical": "IDEA-Research/DINO",
+      "commit": "d84a491d41898b3befd8294d1cf2614661fc0953",
+      "license_file_sha256": "465ed5f2f9d61880f2f37c7b8de6c7342813c80c92bc3542ea7dd55422c4637c",
+      "license_spdx": "Apache-2.0",
+      "url": "https://github.com/IDEA-Research/DINO"
+    },
+    "rf-detr-base": {
+      "canonical": "roboflow/rf-detr",
+      "commit": "32096a7e2bc5eee798fddb4043e8f8177c036403",
+      "license_metadata_sha256": "73ade41c569e41dc8186f98c7bebc6a54336644f135c4c91328a3287c7c400c0",
+      "license_spdx": "Apache-2.0",
+      "url": "https://github.com/roboflow/rf-detr"
+    },
+    "rt-detr-r50vd": {
+      "canonical": "lyuwenyu/RT-DETR",
+      "commit": "0e359ab8821311d31108c3956111bf261a556056",
+      "license_metadata_sha256": "66b0cd9407b901bb2793e5a561920dfe5901025e517f3c16829f0c787a890734",
+      "license_spdx": "Apache-2.0",
+      "url": "https://github.com/lyuwenyu/RT-DETR"
+    }
+  }
+}

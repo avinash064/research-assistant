@@ -1049,7 +1049,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T19:50:31.523833Z",
+  "generated_utc": "2026-12-13T20:12:43.889616Z",
   "nodes": [
     {
       "acceptance": [
@@ -1427,7 +1427,7 @@
       "required_evidence": [
         "report"
       ],
-      "state": "READY",
+      "state": "VALIDATING",
       "task_id": "P0.16",
       "title": "Expand frozen corpus to 30 papers and 5 repositories pinned at commits",
       "weight": 2.0
@@ -1832,7 +1832,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
       "task_id": "P1.13",
       "title": "Personalized discovery on frozen snapshot and historical search",
       "weight": 1.0
@@ -2601,7 +2601,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "BLOCKED",
+      "state": "VALIDATING",
       "task_id": "P3.16",
       "title": "N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references",
       "weight": 1.0
@@ -2726,7 +2726,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
       "task_id": "P3.21",
       "title": "Conditional parity diagnostics and alignment audit",
       "weight": 1.0
@@ -3018,7 +3018,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
       "task_id": "P4.12",
       "title": "Evidence-linked detector graph and consolidation",
       "weight": 1.0
@@ -3981,7 +3981,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
       "task_id": "P7.15",
       "title": "Living books research workspace and authenticated preferences",
       "weight": 1.0

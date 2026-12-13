@@ -14,12 +14,7 @@
     "status": "active",
     "summary": ""
   },
-  "blocked": [
-    {
-      "reason": "PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready",
-      "task_id": "P3.16"
-    }
-  ],
+  "blocked": [],
   "current_phase": "P0",
   "facts": {
     "active_profile": "C",
@@ -125,35 +120,84 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T19:50:31.523541Z",
+  "generated_utc": "2026-12-13T20:12:43.889293Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "39203337b216aa3f3fae008f0e121c0832b82587",
+    "commit": "04de749deb5d93275ccfc4f4499f7e6e96504715",
     "dirty": true,
     "modified": [
-      "agent/CURRENT_STATE.json",
+      "agent/BLOCKERS.md",
+      ".agent/CURRENT_STATE.json",
       ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
-      ".agent/MEMORY.md",
+      ".agent/KNOWN_ISSUES.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
       "docs/qualification/architecture-qualification-v1.md",
+      "src/ris/living/illustrate.py",
       "src/ris/modelarch/book.py"
     ],
     "untracked": [
-      ".agent/evidence/qualification/P6.11__build__20261213T194929704643Z.log",
-      ".agent/evidence/qualification/P6.11__build__20261213T194955347296Z.log",
-      ".agent/evidence/tests/P6.11__test__20261213T194634933977Z.log",
-      ".agent/sessions/S-20261213T194623Z-19599b.json",
-      "docs/adr/ADR-0006-living-books.md",
-      "docs/qualification/living-baseline.md",
-      "src/ris/living/__init__.py",
-      "src/ris/living/illustrate.py",
-      "src/ris/living/pdf.py"
+      ".agent/evidence/probes/P0.16__probe__20261213T200745920089Z.log",
+      ".agent/evidence/probes/P1.13__probe__20261213T200047002883Z.log",
+      ".agent/evidence/probes/P1.13__probe__20261213T200422073383Z.log",
+      ".agent/evidence/probes/P1.13__probe__20261213T200424844593Z.log",
+      ".agent/evidence/probes/P3.21__probe__20261213T195217256716Z.log",
+      ".agent/evidence/probes/P4.12__probe__20261213T195303532144Z.log",
+      ".agent/evidence/probes/P4.12__probe__20261213T200924080527Z.log",
+      ".agent/evidence/probes/P5.02L__probe__20261213T200119759286Z.log",
+      ".agent/evidence/probes/P5.02L__probe__20261213T200210470284Z.log",
+      ".agent/evidence/probes/P5.02L__probe__20261213T200240193067Z.log",
+      ".agent/evidence/probes/P5.02L__probe__20261213T200306004110Z.log",
+      ".agent/evidence/probes/P5.02L__probe__20261213T200343938066Z.log",
+      ".agent/evidence/probes/P5.02L__probe__20261213T200406057270Z.log",
+      ".agent/evidence/probes/P6.12__probe__20261213T200247774709Z.log",
+      ".agent/evidence/probes/P6.12__probe__20261213T201043293387Z.log",
+      ".agent/evidence/qualification/P3.16__build__20261213T200754144399Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T195058027235Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T200248375947Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T200253099538Z.log",
+      ".agent/evidence/qualification/P6.12__build__20261213T195420943240Z.log",
+      ".agent/evidence/qualification/P6.12__build__20261213T195914695120Z.log",
+      ".agent/evidence/qualification/P6.12__build__20261213T200012170767Z.log",
+      ".agent/evidence/qualification/P6.12__build__20261213T200104686401Z.log",
+      ".agent/evidence/qualification/P6.12__build__20261213T200144180743Z.log",
+      ".agent/evidence/qualification/P6.12__build__20261213T200816723817Z.log",
+      ".agent/evidence/qualification/P6.12__build__20261213T200854440664Z.log",
+      ".agent/evidence/qualification/P6.13__build__20261213T201022784813Z.log",
+      ".agent/evidence/tests/P1.13__test__20261213T201220982735Z.log",
+      ".agent/evidence/tests/P3.21__test__20261213T201221469068Z.log",
+      ".agent/evidence/tests/P4.12__test__20261213T201222795843Z.log",
+      ".agent/evidence/tests/P5.02L__test__20261213T201221912032Z.log",
+      ".agent/evidence/tests/P6.12__test__20261213T201226737851Z.log",
+      ".agent/evidence/tests/P6.13__test__20261213T201222349436Z.log",
+      ".agent/evidence/tests/P7.15__test__20261213T201103589007Z.log",
+      ".agent/evidence/tests/P7.15__test__20261213T201230648293Z.log",
+      "docs/images/studio/18-research-fields.png",
+      "docs/images/studio/19-personal-feed.png",
+      "docs/images/studio/20-living-book.png",
+      "docs/qualification/detector-reading-v2.json",
+      "src/ris/living/audit.py",
+      "src/ris/living/compiler.py",
+      "src/ris/living/corpus.py",
+      "src/ris/living/discovery.py",
+      "src/ris/living/knowledge.py",
+      "src/ris/living/pdf.py",
+      "src/ris/living/qualify.py",
+      "src/ris/living/reasoning.py",
+      "src/ris/living/related.py",
+      "src/ris/living/subscriptions.py",
+      "src/ris/living/updates.py",
+      "src/ris/living/workspace.css",
+      "src/ris/living/workspace.html",
+      "src/ris/living/workspace.js",
+      "src/ris/living/workspace.py",
+      "tests/test_living.py",
+      "tests/test_living_corpus.py"
     ]
   },
   "in_flight": [
@@ -166,7 +210,13 @@
     {
       "execution_uncertain": false,
       "lease_owner": "S-20261213T194623Z-19599b",
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
+      "task_id": "P0.16"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "VALIDATING",
       "task_id": "P1.13"
     },
     {
@@ -178,13 +228,19 @@
     {
       "execution_uncertain": false,
       "lease_owner": "S-20261213T194623Z-19599b",
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
+      "task_id": "P3.16"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "VALIDATING",
       "task_id": "P3.21"
     },
     {
       "execution_uncertain": false,
       "lease_owner": "S-20261213T194623Z-19599b",
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
       "task_id": "P4.12"
     },
     {
@@ -202,7 +258,7 @@
     {
       "execution_uncertain": false,
       "lease_owner": "S-20261213T194623Z-19599b",
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
       "task_id": "P7.15"
     }
   ],
@@ -220,9 +276,8 @@
     "status": "ended",
     "summary": "Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched."
   },
-  "ledger_event_seq": 710,
+  "ledger_event_seq": 779,
   "next_ready_tasks": [
-    "P0.16",
     "P1.05",
     "P1.10",
     "P1.06",
@@ -231,7 +286,8 @@
     "P2.06",
     "P2.12",
     "P3.01",
-    "P5.01"
+    "P5.01",
+    "P6.01"
   ],
   "open_failures": [],
   "open_issues": [
@@ -239,11 +295,12 @@
     "I-bd8dba0e",
     "I-edf53d1d",
     "I-0863b399",
-    "I-1b9549ca"
+    "I-1b9549ca",
+    "I-b3b662f9"
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 23.3,
+    "implementation_completion_pct": 26.7,
     "phases": {
       "P0": {
         "gate": {
@@ -432,13 +489,12 @@
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
-      "BLOCKED": 1,
-      "IN_PROGRESS": 5,
+      "IN_PROGRESS": 1,
       "PASSED": 29,
       "PENDING": 61,
-      "READY": 13,
+      "READY": 12,
       "REVIEW_REQUIRED": 2,
-      "VALIDATING": 1
+      "VALIDATING": 7
     },
     "total_weight": 202.0,
     "verification_completion_pct": 22.8

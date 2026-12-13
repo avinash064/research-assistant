@@ -5,7 +5,7 @@
 - Active profile: **Plan C**
 - Current phase: **P0**
 - Verification completion (weighted PASSED): **22.8%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **23.3%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **26.7%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -41,7 +41,7 @@
 | P0.13 | Define canonical domain contracts v1 and export JSON Schemas | PASSED | 2 | ABC | P0.01 |
 | P0.14 | Probe Gemini Notebook MCP server (tools/list) | PASSED | 1 | A | P0.01 |
 | P0.15 | Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit | PASSED | 1 | ABC | P0.05 |
-| P0.16 | Expand frozen corpus to 30 papers and 5 repositories pinned at commits | READY | 2 | ABC | P0.09, P0.05 |
+| P0.16 | Expand frozen corpus to 30 papers and 5 repositories pinned at commits | VALIDATING | 2 | ABC | P0.09, P0.05 |
 | P0.17 | Orchestration baseline: ADK Deep Search vs AI-Q vs deterministic runner on the 5-paper dev subset | READY | 2 | AB | P0.07, P0.08, P0.15, P0.09 |
 | P0.18 | Gold annotation set (100 claims, 100 code alignments, 100 equations/table cells, 50 queries, 100 topics) | PENDING | 3 | ABC | P0.16 |
 | P0.G | P0 qualification gate | PENDING | 1 | ABC | P0.01, P0.02, P0.03, P0.04, P0.05, P0.06, P0.09, P0.10, P0.11, P0.12, P0.13, P0.15 |
@@ -57,7 +57,7 @@
 | P1.10 | Job controller conformance to blueprint 1.0 (fencing, attempts, states, outbox, retry defaults) | READY | 3 | ABC | P1.03 |
 | P1.11 | Discovery replay fixtures, backfill and blueprint CLI (ris ingest, ris doctor) | PENDING | 2 | ABC | P1.04, P1.10 |
 | P1.12 | Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI | READY | 1 | ABC | P0.01 |
-| P1.13 | Personalized discovery on frozen snapshot and historical search | IN_PROGRESS | 1 | ABC | P1.04 |
+| P1.13 | Personalized discovery on frozen snapshot and historical search | VALIDATING | 1 | ABC | P1.04 |
 | P1.G | P1 qualification gate | PENDING | 1 | ABC | P1.01, P1.02, P1.03, P1.04, P1.05, P1.06, P1.07, P1.08, P1.09, P0.G |
 | P2.01 | Research Evidence Bus persistence and schema validation | READY | 3 | ABC | P0.13, P1.01 |
 | P2.02 | Native PDF text extraction with page locators | PENDING | 2 | ABC | P2.01, P1.05 |
@@ -89,12 +89,12 @@
 | P3.13 | N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer | PASSED | 1 | ABC | P3.10, P7.11 |
 | P3.14 | N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels) | PASSED | 2 | ABC | P0.13, P3.12 |
 | P3.15 | N06 Paper-to-graph alignment (paper, equation, module, operator, source) | REVIEW_REQUIRED | 2 | ABC | P3.14 |
-| P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | BLOCKED | 1 | ABC | P3.14, P0.11 |
+| P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | VALIDATING | 1 | ABC | P3.14, P0.11 |
 | P3.17 | N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR | PASSED | 2 | ABC | P3.12, P3.13, P3.14 |
 | P3.18 | Qualified sandbox for untrusted model code (macOS Seatbelt, deny by default) | PASSED | 1 | ABC | P3.12 |
 | P3.19 | DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox | PASSED | 1 | ABC | P3.18 |
 | P3.20 | RF-DETR graph from the official roboflow/rf-detr code, run in the qualified sandbox | PASSED | 1 | ABC | P3.18 |
-| P3.21 | Conditional parity diagnostics and alignment audit | IN_PROGRESS | 1 | ABC | P3.14 |
+| P3.21 | Conditional parity diagnostics and alignment audit | VALIDATING | 1 | ABC | P3.14 |
 | P3.G | P3 qualification gate | PENDING | 1 | ABC | P3.01, P3.02, P3.03, P3.04, P3.05, P3.06, P3.07, P3.08, P2.G |
 | P4.01 | Hierarchical multi-label topic taxonomy | PENDING | 2 | ABC | P2.01 |
 | P4.02 | Scientific method representation and identity resolution | PENDING | 2 | ABC | P2.01 |
@@ -107,7 +107,7 @@
 | P4.09 | Topic classification macro F1 (target >= 0.85) | PENDING | 2 | ABC | P4.01 |
 | P4.10 | Historical consolidation (lineage, contradictions, comparability) | PENDING | 3 | ABC | P4.03, P1.06 |
 | P4.11 | Two-stage paper ranking with MMR diversity and exploration slot | PENDING | 2 | ABC | P4.01, P1.04 |
-| P4.12 | Evidence-linked detector graph and consolidation | IN_PROGRESS | 1 | ABC | P2.14, P3.14 |
+| P4.12 | Evidence-linked detector graph and consolidation | VALIDATING | 1 | ABC | P2.14, P3.14 |
 | P4.G | P4 qualification gate | PENDING | 1 | ABC | P4.01, P4.02, P4.03, P4.05, P4.06, P4.08, P4.09, P4.10, P3.G |
 | P5.01 | Reasoning provider interface, router, budgets, circuit breakers | READY | 3 | ABC | P0.13 |
 | P5.02 | Gemini adapter | PENDING | 2 | A | P5.01, P0.07 |
@@ -149,7 +149,7 @@
 | P7.12 | Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02) | PASSED | 1 | A | P0.07, P0.09, P7.11 |
 | P7.13 | F04/F09 Visual paper blog with original figures beside the explanation, and reading modes | PASSED | 1 | ABC | P2.13, P7.12 |
 | P7.14 | F05/F07 Figure explorer and multi-model visual comparison in RIS Studio | PASSED | 1 | ABC | P2.13, P7.11 |
-| P7.15 | Living books research workspace and authenticated preferences | IN_PROGRESS | 1 | ABC | P7.11 |
+| P7.15 | Living books research workspace and authenticated preferences | VALIDATING | 1 | ABC | P7.11 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

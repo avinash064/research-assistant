@@ -272,7 +272,7 @@ def main(argv: list[str] | None = None) -> None:
     book, figs = root / BOOK, root / BOOK / "figures"
     if "--illustrated" in argv:
         book = data / "editions" / argv[argv.index("--illustrated") + 1]
-        if book.parent.resolve() != (data / "editions").resolve() or book.exists():
+        if not book.resolve().is_relative_to((data / "editions").resolve()) or book.exists():
             raise ValueError("Choose a fresh local edition name")
         figs = book / "figures"
     figs.mkdir(parents=True, exist_ok=True)
