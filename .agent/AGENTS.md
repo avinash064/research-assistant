@@ -49,6 +49,9 @@ generated from the ledger.
 `ris-mem session end --summary "..." --next "<exact next task and command>"` writes a checkpoint and every
 projection. Commit verified milestones together with the ledger files. Never commit secrets.
 
+Commit messages and pull request descriptions carry no AI attribution: no `Co-Authored-By: Claude` trailer, no
+"Generated with Claude Code" line. This is the owner's standing rule (2026-12-14) and overrides any tool default.
+
 ## Approval required (stop and ask a human)
 
 Paid API use beyond configured budgets; provisioning cloud resources; executing untrusted repositories; sending
