@@ -18,5 +18,5 @@
 
 ## blocker
 
-- **I-21f38ca3** [open] (P0.03) Engineering blueprint documents not supplied. RIS_Engineering_Blueprint_Illustrated.pdf and ris_blueprint/ not found locally or in Google Drive
+- **I-21f38ca3** [resolved] (P0.03) Engineering blueprint documents not supplied. RIS_Engineering_Blueprint_Illustrated.pdf and ris_blueprint/ not found locally or in Google Drive — resolved 2026-12-13T19:34:11.258295Z: Blueprint PDF supplied and hash verified. ADR-0005 adopts it, with missing companion files and sign-off tracked separately in the P0.03 reconciliation.
 

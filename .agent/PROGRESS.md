@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **22.6%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **22.6%**
+- Verification completion (weighted PASSED): **23.1%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **23.1%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -20,7 +20,7 @@
 | P4 | 10 | 0 | 0.0% | no | PENDING |
 | P5 | 6 | 0 | 0.0% | no | PENDING |
 | P6 | 12 | 0 | 0.0% | no | PENDING |
-| P7 | 14 | 1 | 4.2% | no | PENDING |
+| P7 | 14 | 2 | 8.3% | no | PENDING |
 
 ## Tasks
 
@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|
 | P0.01 | Initialize engineering memory and Task Ledger (MTPA) | PASSED | 3 | ABC | - |
 | P0.02 | Audit workspace and supplied blueprint | PASSED | 1 | ABC | P0.01 |
-| P0.03 | Reconcile implementation with blueprint contracts and config | REVIEW_REQUIRED ⚠ uncertain | 2 | ABC | P0.02 |
+| P0.03 | Reconcile implementation with blueprint contracts and config | REVIEW_REQUIRED | 2 | ABC | P0.02 |
 | P0.04 | Inspect hardware and runtime | PASSED | 1 | ABC | P0.01 |
 | P0.05 | Verify vendor repositories and licenses (vendor manifest) | PASSED | 2 | ABC | P0.01 |
 | P0.06 | Probe Hugging Face daily, weekly and monthly paper APIs | PASSED | 2 | ABC | P0.01 |
@@ -142,7 +142,7 @@
 | P7.11 | RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04) | PASSED | 1 | ABC | P0.01 |
 | P7.12 | Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02) | PASSED | 1 | A | P0.07, P0.09, P7.11 |
 | P7.13 | F04/F09 Visual paper blog with original figures beside the explanation, and reading modes | READY | 1 | ABC | P2.13, P7.12 |
-| P7.14 | F05/F07 Figure explorer and multi-model visual comparison in RIS Studio | IN_PROGRESS | 1 | ABC | P2.13, P7.11 |
+| P7.14 | F05/F07 Figure explorer and multi-model visual comparison in RIS Studio | PASSED | 1 | ABC | P2.13, P7.11 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

@@ -1013,7 +1013,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T19:32:27.686547Z",
+  "generated_utc": "2026-12-13T19:35:13.946561Z",
   "nodes": [
     {
       "acceptance": [
@@ -3782,7 +3782,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "IN_PROGRESS",
+      "state": "PASSED",
       "task_id": "P7.14",
       "title": "F05/F07 Figure explorer and multi-model visual comparison in RIS Studio",
       "weight": 1.0

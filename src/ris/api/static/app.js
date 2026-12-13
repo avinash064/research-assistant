@@ -342,8 +342,16 @@ const routes = {
     view.innerHTML = `<div class="blog-index">${postCard(hero, true)}<div class="post-grid">${rest.map((p) => postCard(p)).join("")}</div></div>`;
   },
 
+  async figures(arg) {
+    setHead("Figures", "Explore original paper figures and compare exported graphs");
+    const { showFigures } = await import("./figures.js");
+    await showFigures({ view, api, esc, arg });
+  },
   async arch(arg) {
-    if (arg) return archModel(decodeURIComponent(arg));
+    if (arg) {
+      const [id, tab] = arg.split("/");
+      return archModel(decodeURIComponent(id), tab);
+    }
     setHead("Architectures", "Model graphs for the corpus papers: official artifacts first, verified exports second, paper concepts last");
     const a = await api("/api/architectures");
     const order = ["detr-r50", "deformable-detr", "dino-4scale", "rt-detr-r50vd", "rf-detr-base"];

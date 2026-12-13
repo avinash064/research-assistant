@@ -262,3 +262,20 @@ iframe.viewer.netron { height: calc(100vh - 300px); min-height: 520px; backgroun
 
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cols-2, .cols-3, .docs { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { body { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; } .phase-row { grid-template-columns: 1fr 1fr; } }
+
+/* Original figures */
+.fig-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:var(--gap); align-items:start }
+.fig-col,.fig-diff { min-width:0; overflow-wrap:anywhere }
+.fig-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0 }
+.fig-tools select { padding:7px; border-radius:6px; border:1px solid var(--axis); color:var(--ink); background:var(--surface); max-width:100% }
+.fig-stage { background:var(--surface-2); padding:8px; border-radius:8px }
+.fig-stage .fig-tools { justify-content:center; margin:8px 0 0 }
+.fig-stage:fullscreen { display:flex; flex-direction:column }
+.fig-window { flex:1; height:clamp(260px,39vh,540px); overflow:hidden; touch-action:none; cursor:grab; background:white }
+.fig-window:active { cursor:grabbing }
+.fig-window img { width:100%; height:100%; object-fit:contain; user-select:none }
+.fig-caption { font:1.05rem/1.55 var(--serif) }
+.fig-edge { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; font-size:13px }
+.fig-edge span { background:var(--accent-wash); color:var(--accent-ink); border-radius:5px; padding:5px }
+.fig-diff { margin-bottom:16px }
+.fig-diff details,.fig-col details { cursor:pointer; margin:6px 0 }
