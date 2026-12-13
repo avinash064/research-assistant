@@ -156,7 +156,9 @@ T("P3.11", "N02 Paper-to-model discovery (official repo, HF repos, configs, chec
   acceptance=["official code URL taken from the paper text with a page locator, then confirmed via the GitHub API",
               "every artifact records repository, commit or revision, file list, license and a classification "
               "(official / author-endorsed / third-party) with the reason",
-              "nothing downloaded or executed during discovery"],
+              "no weights downloaded and nothing executed; only API metadata, config.json and model cards fetched, "
+              "each snapshotted in the artifact store",
+              "repositories that merely cite the paper are marked by architecture relation, not presented as its model"],
   watch=["src/ris/modelarch/discovery.py", "tests/test_modelarch_discovery.py"])
 T("P3.12", "N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO)",
   deps=["P3.11"], ev=["test", "probe"], w=2, **_N,

@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **15.7%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **16.8%**
+- Verification completion (weighted PASSED): **16.8%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **17.8%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -16,7 +16,7 @@
 | P0 | 15 | 11 | 69.2% | no | PENDING |
 | P1 | 13 | 4 | 33.3% | no | PENDING |
 | P2 | 12 | 0 | 0.0% | no | PENDING |
-| P3 | 17 | 1 | 3.4% | no | PENDING |
+| P3 | 17 | 2 | 10.3% | no | PENDING |
 | P4 | 10 | 0 | 0.0% | no | PENDING |
 | P5 | 6 | 0 | 0.0% | no | PENDING |
 | P6 | 11 | 0 | 0.0% | no | PENDING |
@@ -80,8 +80,8 @@
 | P3.07 | Alignment precision on labeled set (target >= 90%) | PENDING | 2 | ABC | P3.06 |
 | P3.08 | Approved sandboxed implementation tests | PENDING | 1 | ABC | P3.06 |
 | P3.10 | N01 Netron source audit: pinned clone, parsers, server, formats, license, integration mechanism | PASSED | 1 | ABC | P0.05 |
-| P3.11 | N02 Paper-to-model discovery (official repo, HF repos, configs, checkpoints, ONNX, licenses, revisions) | READY | 2 | ABC | P0.09 |
-| P3.12 | N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO) | PENDING | 2 | ABC | P3.11 |
+| P3.11 | N02 Paper-to-model discovery (official repo, HF repos, configs, checkpoints, ONNX, licenses, revisions) | PASSED | 2 | ABC | P0.09 |
+| P3.12 | N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO) | READY | 2 | ABC | P3.11 |
 | P3.13 | N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer | READY | 1 | ABC | P3.10, P7.11 |
 | P3.14 | N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels) | PENDING | 2 | ABC | P0.13, P3.12 |
 | P3.15 | N06 Paper-to-graph alignment (paper, equation, module, operator, source) | PENDING | 2 | ABC | P3.14 |

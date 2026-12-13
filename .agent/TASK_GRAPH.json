@@ -949,7 +949,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T16:18:15.580906Z",
+  "generated_utc": "2026-12-13T16:25:42.229518Z",
   "nodes": [
     {
       "acceptance": [
@@ -2269,7 +2269,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P3.11",
       "title": "N02 Paper-to-model discovery (official repo, HF repos, configs, checkpoints, ONNX, licenses, revisions)",
       "weight": 2.0
@@ -2295,7 +2295,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P3.12",
       "title": "N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO)",
       "weight": 2.0

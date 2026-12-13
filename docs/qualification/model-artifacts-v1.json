@@ -1,0 +1,2816 @@
+{
+  "generated_utc": "2026-12-13T16:25:22.933006Z",
+  "method": "metadata only; no weights downloaded; nothing executed; see ris.modelarch.discovery",
+  "papers": [
+    {
+      "architecture_family": [
+        "detr"
+      ],
+      "arxiv_id": "2005.12872",
+      "huggingface": [
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0"
+          },
+          "downloads": 175335,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "830f5e2eeaada8c8c8281779dcc8ab12833972eb8514ed0a35be6c1d4420ad81",
+                "size_bytes": 166587896
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "9400d5a6a433c73bb3440f42daab69a7b728b4bce0922904ac4779cb04e08989",
+                "size_bytes": 166731871
+              }
+            ]
+          },
+          "id": "facebook/detr-resnet-50",
+          "last_modified": "2024-04-10T13:56:31.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'facebook' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "1d5f47bd3bdd2c4bbfa585418ffe6da5028b4c0b"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DetrForObjectDetection"
+            ],
+            "backbone": "resnet101",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0"
+          },
+          "downloads": 11740,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "86cec5ddf787238c249f1eee18c67d403ae04bf74b062766adfcc075ae467809",
+                "size_bytes": 242797616
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "0943b5a9085a95a0e3ecc1c99a7db0451ecb9d79f4dcb543b0939c1a12481a5d",
+                "size_bytes": 243011543
+              }
+            ]
+          },
+          "id": "facebook/detr-resnet-101",
+          "last_modified": "2023-12-14T17:21:17.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'facebook' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "7d14702e444d98d0b1764824567fc2b45e1eb218"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DetrForSegmentation"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0"
+          },
+          "downloads": 7367,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "3f8024c4744402adf5ebba3be495c91e5af388d73fb32f1e0a93c053767abeca",
+                "size_bytes": 172245279
+              }
+            ]
+          },
+          "id": "facebook/detr-resnet-50-panoptic",
+          "last_modified": "2024-04-10T14:14:21.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "image-segmentation",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'facebook' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "d53b52a799403a8867920f82c869e40732b47037"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DetrForObjectDetection"
+            ],
+            "backbone": "resnet101",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0"
+          },
+          "downloads": 2683,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "707de69ca32dee6b518798a866219809eb3e76c190f70acda1c1f67c9f7de6c7",
+                "size_bytes": 242797616
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "7bd3d719aaea1dc63844e7ced0c820fa5e4cc7b041beea54f18559a88717f287",
+                "size_bytes": 243011543
+              }
+            ]
+          },
+          "id": "facebook/detr-resnet-101-dc5",
+          "last_modified": "2023-09-06T19:19:43.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'facebook' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "96317ca979e231bd960cb3cac31328e0165a3e94"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0"
+          },
+          "downloads": 1668,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "ec729a51f970737ef4c5c419520c36e175d160cf537011e7f972518368b75a85",
+                "size_bytes": 166587896
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "6da76d54c0d7a1d27cb30394c6d6291be3aa5604c4a4cc1675b2308b81cfe776",
+                "size_bytes": 166731871
+              }
+            ]
+          },
+          "id": "facebook/detr-resnet-50-dc5",
+          "last_modified": "2023-09-07T15:35:22.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'facebook' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "6da4ef8c063ac1e8b8df9522e8113c5cc9ade5c9"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DetrForSegmentation"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0"
+          },
+          "downloads": 164,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "4cd07ecf1a35e9b92233147e1e775ba559eb88aa5848975a7291cff785e73c2a",
+                "size_bytes": 172091704
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "d9b0227b10a6665774ec5240f8f850e135d711b0e0fad364a8b0bbca088ca298",
+                "size_bytes": 172245279
+              }
+            ]
+          },
+          "id": "facebook/detr-resnet-50-dc5-panoptic",
+          "last_modified": "2023-09-11T20:45:44.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "image-segmentation",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'facebook' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "9592dad3091c0c650ec967461a1c27a630b414e9"
+        },
+        {
+          "classification": "third_party",
+          "config": {
+            "architectures": [
+              "DetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "torch_dtype": "float32",
+            "transformers_version": "4.17.0"
+          },
+          "downloads": 225284,
+          "files": {
+            "count": 9,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "onnx/model.onnx",
+                "sha256": "fe10a923bc0f87c5ba907f031f7b5d7348b11b57e601bbf263e2399a6ae6adec",
+                "size_bytes": 166716921
+              }
+            ],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "3ff889d5b3492bc510eaf4611cb9c7cb748be365b285689c961fd67413ba8acd",
+                "size_bytes": 166496396
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "7e87cd360a5e13dbf93082b3079d5759fea057d2584462d23217cf684e6af4ec",
+                "size_bytes": 166637077
+              }
+            ]
+          },
+          "id": "TahaDouaji/detr-doc-table-detection",
+          "last_modified": "2025-11-10T05:52:21.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'TahaDouaji' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "14ed1f62a7b71629c187634e565d7abe3273b2c6"
+        },
+        {
+          "classification": "third_party",
+          "config": {
+            "architectures": [
+              "DetrForSegmentation"
+            ],
+            "backbone": "resnet50",
+            "backbone_config": null,
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0",
+            "use_timm_backbone": true
+          },
+          "downloads": 4796,
+          "files": {
+            "count": 7,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "onnx/model.onnx",
+                "sha256": "f41a80cd659d1ae2e4981f2423955d983d28657d747e965ddc980b7768042de1",
+                "size_bytes": 172282717
+              },
+              {
+                "name": "onnx/model_fp16.onnx",
+                "sha256": "afd9f02d864302d690356fd4bfcb2feed2397a1190bf46a7306cb430464d734a",
+                "size_bytes": 86559030
+              },
+              {
+                "name": "onnx/model_quantized.onnx",
+                "sha256": "93abfec8b8abd77329f203726b231ee5e5d4c2d52c881a74ab1c1134d888c41d",
+                "size_bytes": 44483407
+              }
+            ],
+            "weights": []
+          },
+          "id": "Xenova/detr-resnet-50-panoptic",
+          "last_modified": "2025-06-30T18:43:07.000Z",
+          "library": "transformers.js",
+          "license": null,
+          "pipeline_tag": "image-segmentation",
+          "ported_by": null,
+          "reason": "organisation 'Xenova' is not linked from the paper or the official repository",
+          "redistribution": "unknown: check the license before redistributing",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "ea24b2d4e0bfae31f0a1299ba3fb892a2df064de"
+        },
+        {
+          "classification": "third_party",
+          "config": {
+            "architectures": [
+              "DetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "backbone_config": null,
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "detr",
+            "num_queries": 100,
+            "transformers_version": "4.7.0.dev0",
+            "use_timm_backbone": true
+          },
+          "downloads": 25471,
+          "files": {
+            "count": 11,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "onnx/model.onnx",
+                "sha256": "5dffb3205e68b0be1686eea283ecf87e7592d3dceed5dfc83249f7303e9e95e8",
+                "size_bytes": 166789212
+              },
+              {
+                "name": "onnx/model_bnb4.onnx",
+                "sha256": "8d740c2650087028b10015ba22dda7f075f791056e4db3623804db52306f0201",
+                "size_bytes": 106776417
+              },
+              {
+                "name": "onnx/model_fp16.onnx",
+                "sha256": "dd346adcf8a9aa59c15d4e4cb884227fa617ea509834229dc33195145bbc4e0e",
+                "size_bytes": 83812437
+              },
+              {
+                "name": "onnx/model_q4.onnx",
+                "sha256": "b41bf93e86686e4247c2a5d684bdce1a88ce9ef5f299038c99677444f870e6a2",
+                "size_bytes": 107866715
+              },
+              {
+                "name": "onnx/model_q4f16.onnx",
+                "sha256": "8f26dbd9c4485f160a0a4a93fe3238ad3c8797f9bd8f444e21cf8a6d704817ef",
+                "size_bytes": 58545965
+              },
+              {
+                "name": "onnx/model_quantized.onnx",
+                "sha256": "cae09a307ed9247da7e2ce8bcf81522a6817f1ea2e82b9c4dde59f5964b62b4f",
+                "size_bytes": 43102531
+              },
+              {
+                "name": "onnx/model_uint8.onnx",
+                "sha256": "5392e8cd0df04c8c33a87d96ca9ad0c9ef2dca9a14d7d75e853823e525261fb3",
+                "size_bytes": 42680347
+              }
+            ],
+            "weights": []
+          },
+          "id": "Xenova/detr-resnet-50",
+          "last_modified": "2025-06-30T18:50:32.000Z",
+          "library": "transformers.js",
+          "license": null,
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'Xenova' is not linked from the paper or the official repository",
+          "redistribution": "unknown: check the license before redistributing",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e"
+        }
+      ],
+      "huggingface_skipped": [
+        {
+          "classification": "third_party",
+          "id": "apple/coreml-detr-semantic-segmentation",
+          "reason": "organisation 'apple' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/person-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/vehicle-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/perimeter-breach-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "qualcomm/DETR-ResNet50",
+          "reason": "organisation 'qualcomm' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "qualcomm/DETR-ResNet101",
+          "reason": "organisation 'qualcomm' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/heatmap-generation",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/object-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "author_affiliated",
+          "id": "facebook/detr-resnet-101-panoptic",
+          "reason": "organisation 'facebook' matches an affiliation on page 1 of the paper"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/loitering-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/vehicle-stopped-too-long-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/crowd-analysis",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/vehicle-entry-exit-logging",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/object-classification",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/object-counting",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/intrusion-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/delivery-package-verification",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "open-edge-platform/running-detection",
+          "reason": "organisation 'open-edge-platform' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "open-edge-platform/motion-tracking",
+          "reason": "organisation 'open-edge-platform' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/crowd-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/motion-tracking",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "qualcomm/DETR-ResNet101-DC5",
+          "reason": "organisation 'qualcomm' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "qualcomm/DETR-ResNet50-DC5",
+          "reason": "organisation 'qualcomm' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Intel/running-detection",
+          "reason": "organisation 'Intel' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "harness-race/control-r3",
+          "reason": "organisation 'harness-race' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "CollectionStudio/detr-resnet-50-dc5-panoptic",
+          "reason": "organisation 'CollectionStudio' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "CollectionStudio/detr-resnet-101",
+          "reason": "organisation 'CollectionStudio' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "CollectionStudio/detr-resnet-101-panoptic",
+          "reason": "organisation 'CollectionStudio' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "CollectionStudio/detr-resnet-101-dc5",
+          "reason": "organisation 'CollectionStudio' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/detr-resnet-50",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Mokemw/detr-resnet-50",
+          "reason": "organisation 'Mokemw' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "xaitalk/detr-resnet-50-mirror",
+          "reason": "organisation 'xaitalk' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/detr-resnet-101",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "KnightsAnalytics/detr-resnet-50",
+          "reason": "organisation 'KnightsAnalytics' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "onnx-community/detr-resnet-50-ONNX",
+          "reason": "organisation 'onnx-community' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "merve/detr-resnet-50-onnx",
+          "reason": "organisation 'merve' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "skillsafe-ai/detr-resnet-50",
+          "reason": "organisation 'skillsafe-ai' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "developerjeremylive/detr-resnet-50-etheroi",
+          "reason": "organisation 'developerjeremylive' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "merve/detr-resnet-50-fp16",
+          "reason": "organisation 'merve' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "JONNYVERSE/detr-resnet-50",
+          "reason": "organisation 'JONNYVERSE' is not linked from the paper or the official repository"
+        }
+      ],
+      "official_onnx_available": false,
+      "official_repository": {
+        "archived": true,
+        "canonical": "facebookresearch/detr",
+        "commit": "29901c51d7fe8712168b8d0d64351170bc0f83e0",
+        "commit_date": "2024-03-12T15:58:25Z",
+        "default_branch": "main",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "hat it significantly outperforms com￾petitive baselines. Training code and pretrained models are available at https://github.com/facebookresearch/detr. 1 Introdu",
+            "source": "paper_text"
+          }
+        ],
+        "hf_papers_agrees": null,
+        "hf_papers_github": null,
+        "license_spdx": "Apache-2.0",
+        "paper_links": [
+          {
+            "code_cue": true,
+            "kind": "github",
+            "page": 1,
+            "quote": "hat it significantly outperforms com￾petitive baselines. Training code and pretrained models are available at https://github.com/facebookresearch/detr. 1 Introdu",
+            "url": "https://github.com/facebookresearch/detr"
+          },
+          {
+            "code_cue": true,
+            "kind": "github",
+            "page": 8,
+            "quote": "small extension on a fixed DETR model. We provide code and pretrained models to reproduce our experiments at https://github.com/facebookresearch/detr. Dataset.",
+            "url": "https://github.com/facebookresearch/detr"
+          }
+        ],
+        "readme": {
+          "huggingface_models": [],
+          "weights": [
+            "https://dl.fbaipublicfiles.com/detr/detr-r101-2c7b67e5.pth",
+            "https://dl.fbaipublicfiles.com/detr/detr-r101-dc5-a2e86def.pth",
+            "https://dl.fbaipublicfiles.com/detr/detr-r101-panoptic-40021d53.pth",
+            "https://dl.fbaipublicfiles.com/detr/detr-r50-dc5-f0fb7ef5.pth",
+            "https://dl.fbaipublicfiles.com/detr/detr-r50-dc5-panoptic-da08f1b1.pth",
+            "https://dl.fbaipublicfiles.com/detr/detr-r50-e632da11.pth",
+            "https://dl.fbaipublicfiles.com/detr/detr-r50-panoptic-00ce5173.pth",
+            "https://dl.fbaipublicfiles.com/detr/logs/detr-r101-dc5_log.txt",
+            "https://dl.fbaipublicfiles.com/detr/logs/detr-r101_log.txt",
+            "https://dl.fbaipublicfiles.com/detr/logs/detr-r50-dc5_log.txt",
+            "https://dl.fbaipublicfiles.com/detr/logs/detr-r50_log.txt"
+          ]
+        },
+        "redistribution": "permitted with license notice",
+        "release_assets": [],
+        "renamed": false,
+        "requested": "facebookresearch/detr",
+        "stars": 15349,
+        "status": "verified",
+        "url": "https://github.com/facebookresearch/detr"
+      },
+      "onnx_artifacts": [
+        {
+          "classification": "third_party",
+          "name": "onnx/model.onnx",
+          "relation": "same_architecture",
+          "repo": "TahaDouaji/detr-doc-table-detection",
+          "revision": "14ed1f62a7b71629c187634e565d7abe3273b2c6",
+          "sha256": "fe10a923bc0f87c5ba907f031f7b5d7348b11b57e601bbf263e2399a6ae6adec",
+          "size_bytes": 166716921,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50-panoptic",
+          "revision": "ea24b2d4e0bfae31f0a1299ba3fb892a2df064de",
+          "sha256": "f41a80cd659d1ae2e4981f2423955d983d28657d747e965ddc980b7768042de1",
+          "size_bytes": 172282717,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_fp16.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50-panoptic",
+          "revision": "ea24b2d4e0bfae31f0a1299ba3fb892a2df064de",
+          "sha256": "afd9f02d864302d690356fd4bfcb2feed2397a1190bf46a7306cb430464d734a",
+          "size_bytes": 86559030,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_quantized.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50-panoptic",
+          "revision": "ea24b2d4e0bfae31f0a1299ba3fb892a2df064de",
+          "sha256": "93abfec8b8abd77329f203726b231ee5e5d4c2d52c881a74ab1c1134d888c41d",
+          "size_bytes": 44483407,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50",
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e",
+          "sha256": "5dffb3205e68b0be1686eea283ecf87e7592d3dceed5dfc83249f7303e9e95e8",
+          "size_bytes": 166789212,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_bnb4.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50",
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e",
+          "sha256": "8d740c2650087028b10015ba22dda7f075f791056e4db3623804db52306f0201",
+          "size_bytes": 106776417,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_fp16.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50",
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e",
+          "sha256": "dd346adcf8a9aa59c15d4e4cb884227fa617ea509834229dc33195145bbc4e0e",
+          "size_bytes": 83812437,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_q4.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50",
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e",
+          "sha256": "b41bf93e86686e4247c2a5d684bdce1a88ce9ef5f299038c99677444f870e6a2",
+          "size_bytes": 107866715,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_q4f16.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50",
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e",
+          "sha256": "8f26dbd9c4485f160a0a4a93fe3238ad3c8797f9bd8f444e21cf8a6d704817ef",
+          "size_bytes": 58545965,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_quantized.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50",
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e",
+          "sha256": "cae09a307ed9247da7e2ce8bcf81522a6817f1ea2e82b9c4dde59f5964b62b4f",
+          "size_bytes": 43102531,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model_uint8.onnx",
+          "relation": "same_architecture",
+          "repo": "Xenova/detr-resnet-50",
+          "revision": "8be7ab59ff663484ee9ba2e8d8f267330d5ad03e",
+          "sha256": "5392e8cd0df04c8c33a87d96ca9ad0c9ef2dca9a14d7d75e853823e525261fb3",
+          "size_bytes": 42680347,
+          "source": "huggingface"
+        }
+      ],
+      "paper_key": "arxiv:2005.12872",
+      "title": "End-to-End Object Detection with Transformers"
+    },
+    {
+      "architecture_family": [
+        "deformable_detr"
+      ],
+      "arxiv_id": "2010.04159",
+      "huggingface": [
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DeformableDetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "deformable_detr",
+            "num_feature_levels": 4,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.16.0.dev0",
+            "two_stage": false,
+            "with_box_refine": false
+          },
+          "downloads": 14094,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "caf1e3e61283c6ce35cd2d9adaa7033cf40997d4dfe434003bcdb9085cc8cf9b",
+                "size_bytes": 160769532
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "3a89e8ef9b6435b6ea92934a69bd4daca6f26d408703eaa110efbeafad215324",
+                "size_bytes": 160919607
+              }
+            ]
+          },
+          "id": "SenseTime/deformable-detr",
+          "last_modified": "2024-05-08T07:47:14.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'SenseTime' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "83ecd26945199939cb82806f988debdb71e6f43e"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DeformableDetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "deformable_detr",
+            "num_feature_levels": 4,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.16.0.dev0",
+            "two_stage": true,
+            "with_box_refine": true
+          },
+          "downloads": 1071,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "411bb4238a834d40fff651b1b5b7d6dd80c2dd28be1747eec7b6918674e85de6",
+                "size_bytes": 165222724
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "99a060367d54572e8253150443e1f3f24370c12cb8da375886090f52de9db6ce",
+                "size_bytes": 165388813
+              }
+            ]
+          },
+          "id": "SenseTime/deformable-detr-with-box-refine-two-stage",
+          "last_modified": "2024-05-08T07:47:46.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'SenseTime' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "e74bff70d69f3e825f6cefaf179bfba707f92054"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DeformableDetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "deformable_detr",
+            "num_feature_levels": 4,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.16.0.dev0",
+            "two_stage": false,
+            "with_box_refine": true
+          },
+          "downloads": 231,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "4113700fe8aade398808424b7c5c1304cfbf886adc6450a6ca5d50a702be3373",
+                "size_bytes": 163893808
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "1b3eaee6b58ac8bbf4111d7303e472b75d7fb0e051dde90c32430d1f534dc0ce",
+                "size_bytes": 164053799
+              }
+            ]
+          },
+          "id": "SenseTime/deformable-detr-with-box-refine",
+          "last_modified": "2024-05-08T07:46:59.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'SenseTime' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "2e9e461623a8fdc296e19666c46c8a4389a3a6fe"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DeformableDetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "deformable_detr",
+            "num_feature_levels": 1,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.16.0.dev0",
+            "two_stage": false,
+            "with_box_refine": false
+          },
+          "downloads": 174,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "82eeb57bbcdd02408afc53d5f5c874e3a7f27b5034194ae2c4475d06fceaa59b",
+                "size_bytes": 136756012
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "43eea8cfd8dd269691e211423a850e117e4c5f311257f10b7069f1d3250d0ba4",
+                "size_bytes": 136903055
+              }
+            ]
+          },
+          "id": "SenseTime/deformable-detr-single-scale",
+          "last_modified": "2024-05-08T07:47:33.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'SenseTime' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "e880a4ca7bbe47b33d37ed90e2948efbbdad0d44"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "DeformableDetrForObjectDetection"
+            ],
+            "backbone": "resnet50",
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 6,
+            "model_type": "deformable_detr",
+            "num_feature_levels": 1,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.16.0.dev0",
+            "two_stage": false,
+            "with_box_refine": false
+          },
+          "downloads": 88,
+          "files": {
+            "count": 6,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "e71afa5f5900e2e769275156494195508efcadaab4275b0cd4c80f10369dc090",
+                "size_bytes": 136756012
+              },
+              {
+                "name": "pytorch_model.bin",
+                "sha256": "3a968821f0ad3a9a6cf704eafa5f3dd540be36b4ed596d2a23071fa84f102ea9",
+                "size_bytes": 136903055
+              }
+            ]
+          },
+          "id": "SenseTime/deformable-detr-single-scale-dc5",
+          "last_modified": "2024-05-08T07:48:05.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": "Hugging Face team (model card states the releasing team did not write it)",
+          "reason": "organisation 'SenseTime' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "c23332913d0ae1a8c98725e308eccba65a5933cc"
+        },
+        {
+          "classification": "third_party",
+          "config": null,
+          "downloads": 31,
+          "files": {
+            "count": 15,
+            "has_config": false,
+            "onnx": [
+              {
+                "name": "deformable-detr_graviton_onnx_optimized.onnx",
+                "sha256": "06a26eff88a78ee55ec5c81cd76154aee2ab599aaa46af33dc83c8d87d183764",
+                "size_bytes": 57671426
+              }
+            ],
+            "weights": []
+          },
+          "id": "Arm/deformable-detr-int8-mlas-onnxruntime-graviton-g4",
+          "last_modified": "2026-12-09T12:10:28.000Z",
+          "library": "onnxruntime",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'Arm' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "unknown_architecture",
+          "requires_remote_code": false,
+          "revision": "b5bc1a162a3c33b2925cc268faf668578f5f7da7"
+        },
+        {
+          "classification": "third_party",
+          "config": {
+            "_bytes": 0,
+            "_unparseable": true
+          },
+          "downloads": 3,
+          "files": {
+            "count": 11,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "onnx_model/deformable_detr_ax.onnx",
+                "sha256": "c3b70ed06a18a56de0eb158470ed66b23333d1d2547b3954cd4157b60650febc",
+                "size_bytes": 171033766
+              }
+            ],
+            "weights": []
+          },
+          "id": "AXERA-TECH/Deformable-Detr",
+          "last_modified": "2026-03-05T04:29:00.000Z",
+          "library": null,
+          "license": null,
+          "pipeline_tag": null,
+          "ported_by": null,
+          "reason": "organisation 'AXERA-TECH' is not linked from the paper or the official repository",
+          "redistribution": "unknown: check the license before redistributing",
+          "relation": "unknown_architecture",
+          "requires_remote_code": false,
+          "revision": "4c8ecf91689ce36126281c575b1087ba9d04bcc7"
+        }
+      ],
+      "huggingface_skipped": [
+        {
+          "classification": "third_party",
+          "id": "OpenGVLab/pvt_v2_b0",
+          "reason": "organisation 'OpenGVLab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Aryn/deformable-detr-DocLayNet",
+          "reason": "organisation 'Aryn' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenGVLab/pvt_v2_b3",
+          "reason": "organisation 'OpenGVLab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenGVLab/pvt_v2_b2",
+          "reason": "organisation 'OpenGVLab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "birder-project/deformable_detr_boxref_coco_convnext_v2_tiny_imagenet21k",
+          "reason": "organisation 'birder-project' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/deformable-detr",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/deformable-detr-with-box-refine-two-stage",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/deformable-detr-single-scale",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/deformable-detr-with-box-refine",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "facebook/deformable-detr-detic",
+          "reason": "organisation 'facebook' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenGVLab/pvt_v2_b1",
+          "reason": "organisation 'OpenGVLab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenGVLab/pvt_v2_b5",
+          "reason": "organisation 'OpenGVLab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenGVLab/pvt_v2_b2_linear",
+          "reason": "organisation 'OpenGVLab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "facebook/deformable-detr-box-supervised",
+          "reason": "organisation 'facebook' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "FoamoftheSea/pvt_v2_b0",
+          "reason": "organisation 'FoamoftheSea' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "pascalrai/Deformable-DETR-Document-Layout-Analysis",
+          "reason": "organisation 'pascalrai' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenGVLab/pvt_v2_b4",
+          "reason": "organisation 'OpenGVLab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "MTSAIR/PairDETR",
+          "reason": "organisation 'MTSAIR' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "qualcomm/DeformableDETR",
+          "reason": "organisation 'qualcomm' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "fcxfcx/owlv2",
+          "reason": "organisation 'fcxfcx' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenExplorer/deform_detr_resnet50",
+          "reason": "organisation 'OpenExplorer' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "TexasInstruments/Deformable-DETR-Detection",
+          "reason": "organisation 'TexasInstruments' is not linked from the paper or the official repository"
+        }
+      ],
+      "official_onnx_available": false,
+      "official_repository": {
+        "archived": false,
+        "canonical": "fundamentalvision/Deformable-DETR",
+        "commit": "11169a60c33333af00a4849f1808023eba96a931",
+        "commit_date": "2020-12-07T08:23:05Z",
+        "default_branch": "main",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "xtensive experiments on the COCO benchmark demonstrate the effectiveness of our approach. Code is released at https://github.com/fundamentalvision/Deformable-DETR. 1 INTRODU",
+            "source": "paper_text"
+          }
+        ],
+        "hf_papers_agrees": null,
+        "hf_papers_github": null,
+        "license_spdx": "Apache-2.0",
+        "paper_links": [
+          {
+            "code_cue": true,
+            "kind": "github",
+            "page": 1,
+            "quote": "xtensive experiments on the COCO benchmark demonstrate the effectiveness of our approach. Code is released at https://github.com/fundamentalvision/Deformable-DETR. 1 INTRODU",
+            "url": "https://github.com/fundamentalvision/Deformable-DETR"
+          }
+        ],
+        "readme": {
+          "huggingface_models": [],
+          "weights": [
+            "https://drive.google.com/file/d/1-UfTp2q4GIkJjsaMRIkQxa5k5vn8_n-B/view?usp=sharing",
+            "https://drive.google.com/file/d/15I03A7hNTpwuLNdfuEmW9_taZMNVssEp/view?usp=sharing",
+            "https://drive.google.com/file/d/18YSLshFjc_erOLfFC-hHu4MX4iyz1Dqr/view?usp=sharing",
+            "https://drive.google.com/file/d/1DFNloITi1SFBWjYzvVEAI75ndwmGM1Uj/view?usp=sharing",
+            "https://drive.google.com/file/d/1JYKyRYzUH7uo9eVfDaVCiaIGZb5YTCuI/view?usp=sharing",
+            "https://drive.google.com/file/d/1WEjQ9_FgfI5sw5OZZ4ix-OKk-IJ_-SDU/view?usp=sharing",
+            "https://drive.google.com/file/d/1m_TgMjzH7D44fbA-c_jiBZ-xf-odxGdk/view?usp=sharing",
+            "https://drive.google.com/file/d/1n3ZnZ-UAqmTUR4AZoM4qQntIDn6qCZx4/view?usp=sharing",
+            "https://drive.google.com/file/d/1nDWZWHuRwtwGden77NLM9JoWe-YisJnA/view?usp=sharing",
+            "https://drive.google.com/file/d/1ozi0wbv5-Sc5TbWt1jAuXco72vEfEtbY/view?usp=sharing"
+          ]
+        },
+        "redistribution": "permitted with license notice",
+        "release_assets": [],
+        "renamed": false,
+        "requested": "fundamentalvision/Deformable-DETR",
+        "stars": 4031,
+        "status": "verified",
+        "url": "https://github.com/fundamentalvision/Deformable-DETR"
+      },
+      "onnx_artifacts": [
+        {
+          "classification": "third_party",
+          "name": "deformable-detr_graviton_onnx_optimized.onnx",
+          "relation": "unknown_architecture",
+          "repo": "Arm/deformable-detr-int8-mlas-onnxruntime-graviton-g4",
+          "revision": "b5bc1a162a3c33b2925cc268faf668578f5f7da7",
+          "sha256": "06a26eff88a78ee55ec5c81cd76154aee2ab599aaa46af33dc83c8d87d183764",
+          "size_bytes": 57671426,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx_model/deformable_detr_ax.onnx",
+          "relation": "unknown_architecture",
+          "repo": "AXERA-TECH/Deformable-Detr",
+          "revision": "4c8ecf91689ce36126281c575b1087ba9d04bcc7",
+          "sha256": "c3b70ed06a18a56de0eb158470ed66b23333d1d2547b3954cd4157b60650febc",
+          "size_bytes": 171033766,
+          "source": "huggingface"
+        }
+      ],
+      "paper_key": "arxiv:2010.04159",
+      "title": "Deformable DETR: Deformable Transformers for End-to-End Object Detection"
+    },
+    {
+      "architecture_family": [],
+      "arxiv_id": "2203.03605",
+      "huggingface": [],
+      "huggingface_skipped": [
+        {
+          "classification": "third_party",
+          "id": "seglinglin/Historical-Diagram-Vectorization",
+          "reason": "organisation 'seglinglin' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "VCLab-PolyU/WorldGround3D-2B",
+          "reason": "organisation 'VCLab-PolyU' is not linked from the paper or the official repository"
+        }
+      ],
+      "official_onnx_available": false,
+      "official_repository": {
+        "archived": false,
+        "canonical": "IDEA-Research/DINO",
+        "commit": "d84a491d41898b3befd8294d1cf2614661fc0953",
+        "commit_date": "2024-07-31T13:56:20Z",
+        "default_branch": "main",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "duces its model size and pre-training data size while achieving better results. Our code will be available at https://github.com/IDEACVR/DINO. Keywords:",
+            "source": "paper_text"
+          }
+        ],
+        "hf_papers_agrees": false,
+        "hf_papers_github": "https://github.com/PaddlePaddle/PaddleDetection",
+        "license_spdx": "Apache-2.0",
+        "paper_links": [
+          {
+            "code_cue": true,
+            "kind": "github",
+            "page": 1,
+            "quote": "duces its model size and pre-training data size while achieving better results. Our code will be available at https://github.com/IDEACVR/DINO. Keywords:",
+            "url": "https://github.com/IDEACVR/DINO"
+          }
+        ],
+        "readme": {
+          "huggingface_models": [],
+          "weights": [
+            "https://drive.google.com/drive/folders/1LrH68UBI9taubHQzhDf3R8gjFP8IiqJO",
+            "https://drive.google.com/drive/folders/1qD5m1NmK0kjE5hh-G17XUX751WsEG-h_?usp=sharing",
+            "https://github.com/SwinTransformer/storage/releases/download/v1.0.0/swin_large_patch4_window12_384_22k.pth",
+            "https://pan.baidu.com/s/1St5rvfgfPwpnPuf_Oe6DpQ"
+          ]
+        },
+        "redistribution": "permitted with license notice",
+        "release_assets": [],
+        "renamed": true,
+        "requested": "IDEACVR/DINO",
+        "stars": 2871,
+        "status": "verified",
+        "url": "https://github.com/IDEA-Research/DINO"
+      },
+      "onnx_artifacts": [],
+      "paper_key": "arxiv:2203.03605",
+      "title": "DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection"
+    },
+    {
+      "architecture_family": [
+        "rt_detr"
+      ],
+      "arxiv_id": "2304.08069",
+      "huggingface": [
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "RTDetrForObjectDetection"
+            ],
+            "backbone": null,
+            "backbone_config": {
+              "depths": [
+                3,
+                4,
+                23,
+                3
+              ],
+              "layer_type": null,
+              "model_type": "rt_detr_resnet",
+              "out_features": [
+                "stage2",
+                "stage3",
+                "stage4"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 1,
+            "model_type": "rt_detr",
+            "num_feature_levels": 3,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.42.0.dev0",
+            "use_timm_backbone": false,
+            "with_box_refine": true
+          },
+          "downloads": 987707,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "48681f4087d220273d86b052001e19b738d1d1e54f02dfe98d71f4e7957458c5",
+                "size_bytes": 307331000
+              }
+            ]
+          },
+          "id": "PekingU/rtdetr_r101vd_coco_o365",
+          "last_modified": "2024-07-01T14:17:49.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'PekingU' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "ff44b69152a72cc752677665fb4539507d56a99d"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "RTDetrForObjectDetection"
+            ],
+            "backbone": null,
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rt_detr_resnet",
+              "out_features": [
+                "stage2",
+                "stage3",
+                "stage4"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 1,
+            "model_type": "rt_detr",
+            "num_feature_levels": 3,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.42.0.dev0",
+            "use_timm_backbone": false,
+            "with_box_refine": true
+          },
+          "downloads": 131131,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "5263d5521eff3e356f6cd8a371fd5dfb891725beda5f713674f79669115cdc64",
+                "size_bytes": 172175856
+              }
+            ]
+          },
+          "id": "PekingU/rtdetr_r50vd",
+          "last_modified": "2025-02-06T10:37:28.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'PekingU' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "df939e661d8c52e80608d1ec566561aabd25a4e7"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "RTDetrForObjectDetection"
+            ],
+            "backbone": null,
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rt_detr_resnet",
+              "out_features": [
+                "stage2",
+                "stage3",
+                "stage4"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 1,
+            "model_type": "rt_detr",
+            "num_feature_levels": 3,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.42.0.dev0",
+            "use_timm_backbone": false,
+            "with_box_refine": true
+          },
+          "downloads": 85047,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "59abc0b00bea0cc8f7e9ce053c29189a348605bb337123609a7fe02e4ea830a0",
+                "size_bytes": 172175856
+              }
+            ]
+          },
+          "id": "PekingU/rtdetr_r50vd_coco_o365",
+          "last_modified": "2024-07-01T14:17:52.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'PekingU' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "457857cec8ac28ddede40ecee9eed2beca321af8"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "RTDetrForObjectDetection"
+            ],
+            "backbone": null,
+            "backbone_config": {
+              "depths": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "layer_type": "basic",
+              "model_type": "rt_detr_resnet",
+              "out_features": [
+                "stage2",
+                "stage3",
+                "stage4"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 3,
+            "encoder_layers": 1,
+            "model_type": "rt_detr",
+            "num_feature_levels": 3,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.42.0.dev0",
+            "use_timm_backbone": false,
+            "with_box_refine": true
+          },
+          "downloads": 26828,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "fe87a5a30f5daf298d10794c7682a63b6107986f97d6a770ba948d89e4340093",
+                "size_bytes": 80904152
+              }
+            ]
+          },
+          "id": "PekingU/rtdetr_r18vd",
+          "last_modified": "2024-07-01T14:18:02.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'PekingU' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "ac77a11ff0170a41b771c03264987f8ce2b0d753"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "RTDetrForObjectDetection"
+            ],
+            "backbone": null,
+            "backbone_config": {
+              "depths": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "layer_type": "basic",
+              "model_type": "rt_detr_resnet",
+              "out_features": [
+                "stage2",
+                "stage3",
+                "stage4"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 3,
+            "encoder_layers": 1,
+            "model_type": "rt_detr",
+            "num_feature_levels": 3,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.42.0.dev0",
+            "use_timm_backbone": false,
+            "with_box_refine": true
+          },
+          "downloads": 7835,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "eadade7a507b87cabe5d6a75b935dbd9fc59b1b843f36f7e3b24eafc856c0774",
+                "size_bytes": 80904152
+              }
+            ]
+          },
+          "id": "PekingU/rtdetr_r18vd_coco_o365",
+          "last_modified": "2024-07-01T14:17:56.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'PekingU' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "386c43855d01bcd966e548f3296fbd2cd2a2a40b"
+        },
+        {
+          "classification": "author_affiliated",
+          "config": {
+            "architectures": [
+              "RTDetrForObjectDetection"
+            ],
+            "backbone": null,
+            "backbone_config": {
+              "depths": [
+                3,
+                4,
+                23,
+                3
+              ],
+              "layer_type": null,
+              "model_type": "rt_detr_resnet",
+              "out_features": [
+                "stage2",
+                "stage3",
+                "stage4"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 6,
+            "encoder_layers": 1,
+            "model_type": "rt_detr",
+            "num_feature_levels": 3,
+            "num_queries": 300,
+            "torch_dtype": "float32",
+            "transformers_version": "4.42.0.dev0",
+            "use_timm_backbone": false,
+            "with_box_refine": true
+          },
+          "downloads": 1933,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "6e84ee96c6e65b7de0f29980e5cf6c89c9e497a752d7a3dc53f84d5ea7224285",
+                "size_bytes": 307331000
+              }
+            ]
+          },
+          "id": "PekingU/rtdetr_r101vd",
+          "last_modified": "2024-07-01T14:17:58.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'PekingU' matches an affiliation on page 1 of the paper",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "666b771116612e6e54adfdcb31a1b326f7595fbf"
+        },
+        {
+          "classification": "third_party",
+          "config": {},
+          "downloads": 80,
+          "files": {
+            "count": 15,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "khmer_det_repvit_dbpp_latest.onnx",
+                "sha256": "9568bd2e1c410d86bd75b32a2c57ad5b4168650341e11d872c06b2b017e34c9c",
+                "size_bytes": 12967273
+              },
+              {
+                "name": "khmer_rec_svtrv2_latest.onnx",
+                "sha256": "afe130ebd442b35cff553efc91213219d33afc5f1c1883a0ddad402a8d1c96ec",
+                "size_bytes": 81802061
+              },
+              {
+                "name": "layout_pp_doclayout_plus_l_latest.onnx",
+                "sha256": "a15b0ebbf6e321a2cd5a3b9be0904d6f94bcc0754fca796d99335211e1f58791",
+                "size_bytes": 134268258
+              }
+            ],
+            "weights": [
+              {
+                "name": "khmer_det_repvit_dbpp_latest.pth",
+                "sha256": "edacbf7557a176ccc76fea28da07c7e473e21f0f4e5aab5f0063f19d52f839e8",
+                "size_bytes": 12859311
+              },
+              {
+                "name": "khmer_det_repvit_dbpp_latest.safetensors",
+                "sha256": "6720db50ed8756f1286653c8154493d0a5420c0d0636091645829fa80f0fbe11",
+                "size_bytes": 12741264
+              },
+              {
+                "name": "khmer_rec_svtrv2_latest.pth",
+                "sha256": "a249ddba2794a736e83e17282f9a6295bc183fbf50ea348c8c64e2ebe362396a",
+                "size_bytes": 100690263
+              },
+              {
+                "name": "khmer_rec_svtrv2_latest.safetensors",
+                "sha256": "2aead8175ed67ce8492363ae8664963643f1dc2108b74c663ed224b2b648f41d",
+                "size_bytes": 100600552
+              },
+              {
+                "name": "layout_pp_doclayout_plus_l_latest.safetensors",
+                "sha256": "fa00c2cf5285eeec58c47d5c91d0950f34d61af8a2a484137790278cca899b98",
+                "size_bytes": 131776256
+              }
+            ]
+          },
+          "id": "Sokheng/anaksor-ocr",
+          "last_modified": "2026-12-13T14:29:53.000Z",
+          "library": "pytorch",
+          "license": "apache-2.0",
+          "pipeline_tag": "image-to-text",
+          "ported_by": null,
+          "reason": "organisation 'Sokheng' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "unknown_architecture",
+          "requires_remote_code": false,
+          "revision": "76198a4912bfa4ab4c02aabe18afe8b29dd2c39e"
+        },
+        {
+          "classification": "third_party",
+          "config": {
+            "architectures": [
+              "DFineForObjectDetection"
+            ],
+            "backbone": null,
+            "backbone_config": {
+              "depths": [
+                3,
+                4,
+                6,
+                3
+              ],
+              "layer_type": "basic",
+              "model_type": "hgnet_v2",
+              "out_features": [
+                "stage3",
+                "stage4"
+              ]
+            },
+            "d_model": 128,
+            "decoder_layers": 3,
+            "encoder_layers": 1,
+            "model_type": "d_fine",
+            "num_feature_levels": 2,
+            "num_queries": 300,
+            "transformers_version": "5.27.0",
+            "with_box_refine": true
+          },
+          "downloads": 33,
+          "files": {
+            "count": 10,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "onnx/model.onnx",
+                "sha256": "2a13233f975c1e622c2622886c8f4ceced31ebb3724b9b7b11781d219c9607d8",
+                "size_bytes": 15353680
+              }
+            ],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "2126dd97771387320a7be4e83bd4b1e2b323407b419a38650ebd15e35ed257dc",
+                "size_bytes": 15083204
+              }
+            ]
+          },
+          "id": "chungryeung/korean-pii-dfine-n-vision-komask",
+          "last_modified": "2026-12-08T12:58:38.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'chungryeung' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "different_architecture",
+          "requires_remote_code": false,
+          "revision": "9a7869d103cd11cfae82730029e2afb0bc700517"
+        },
+        {
+          "classification": "third_party",
+          "config": null,
+          "downloads": 0,
+          "files": {
+            "count": 7,
+            "has_config": false,
+            "onnx": [
+              {
+                "name": "pp_doclayout_v3/model.onnx",
+                "sha256": "45bf71750b00739a41fc209f132eb104a4d6b5bb29483c9078164d8b87cf28ba",
+                "size_bytes": 130502049
+              },
+              {
+                "name": "rtdetr/model.onnx",
+                "sha256": "3bf2fb0ee6df87435b7ae47f0f3930ec3dc97ec56fd824acc6d57bc7a6b89ef2",
+                "size_bytes": 169089059
+              },
+              {
+                "name": "tatr/model.onnx",
+                "sha256": "c11f4033da75e9c4d41c403ef356e89caa0a37a7d111b55461e7d5ba856bb6b6",
+                "size_bytes": 30158413
+              }
+            ],
+            "weights": []
+          },
+          "id": "xberg-io/layout-models",
+          "last_modified": "2026-11-08T15:05:27.000Z",
+          "library": null,
+          "license": "apache-2.0",
+          "pipeline_tag": null,
+          "ported_by": null,
+          "reason": "organisation 'xberg-io' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "unknown_architecture",
+          "requires_remote_code": false,
+          "revision": "127e2b5effb43c3fdcae9e5764019b92f67c9c92"
+        }
+      ],
+      "huggingface_skipped": [
+        {
+          "classification": "author_affiliated",
+          "id": "PekingU/rtdetr_r34vd",
+          "reason": "organisation 'PekingU' matches an affiliation on page 1 of the paper"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rtdetr-r34vd",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rtdetr-r18vd",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rtdetr-r50vd",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rtdetr-r101vd",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rtdetr-r101vd-coco-o365",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rtdetr-r18vd-coco-o365",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rtdetr-r50vd-coco-o365",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "apolloparty/rtdetr_v2_r101vd",
+          "reason": "organisation 'apolloparty' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "CondadosAI/rtdetr_r50vd",
+          "reason": "organisation 'CondadosAI' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "aitf-komdigi/KomdigiUB-Gambling-Detection-RTDETR-R50",
+          "reason": "organisation 'aitf-komdigi' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "IBBI-bio/ibbi_rtdetrx_species_detector",
+          "reason": "organisation 'IBBI-bio' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "prd5/v3-rtdetr-r50-gambling-finetune",
+          "reason": "organisation 'prd5' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "ShantyCam/rtdetr-r101-coco-o365",
+          "reason": "organisation 'ShantyCam' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Raidenop/solar-panels-rtdetr",
+          "reason": "organisation 'Raidenop' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenRAL/rskill-rtdetr_coco_r18-any-coco",
+          "reason": "organisation 'OpenRAL' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "TexasInstruments/RT-DETRv2-Detection",
+          "reason": "organisation 'TexasInstruments' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "eebyp/RT-DETR",
+          "reason": "organisation 'eebyp' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "onnx-community/rtdetr_r50vd_coco_o365",
+          "reason": "organisation 'onnx-community' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "onnx-community/rtdetr_r101vd_coco_o365",
+          "reason": "organisation 'onnx-community' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "onnx-community/rtdetr_r50vd",
+          "reason": "organisation 'onnx-community' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "onnx-community/rtdetr_v2_r50vd-ONNX",
+          "reason": "organisation 'onnx-community' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "OpenRAL/rskill-rtdetr_v2_r50vd-any-coco",
+          "reason": "organisation 'OpenRAL' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "cfia-ai-lab/rtdetr_v2_r50vd-64spp-ft",
+          "reason": "organisation 'cfia-ai-lab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "cfia-ai-lab/rtdetr_v2_r50vd-101spp-ft",
+          "reason": "organisation 'cfia-ai-lab' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "XiaHan19/texteller_rtdetr_r50vd_6x_coco",
+          "reason": "organisation 'XiaHan19' is not linked from the paper or the official repository"
+        }
+      ],
+      "official_onnx_available": false,
+      "official_repository": {
+        "archived": false,
+        "canonical": "lyuwenyu/RT-DETR",
+        "commit": "0e359ab8821311d31108c3956111bf261a556056",
+        "commit_date": "2026-12-04T07:36:29Z",
+        "default_branch": "main",
+        "evidence": [
+          {
+            "github_links_on_page": [
+              "lyuwenyu/RT-DETR"
+            ],
+            "page": 1,
+            "project_page": "https://zhao-yian.github.io/RTDETR",
+            "quote": "s in FPS. After pre-training with Objects365, RT￾DETR-R50 / R101 achieves 55.3% / 56.2% AP. The project page: https://zhao-yian.github.io/RTDETR. 1. Introd",
+            "snapshot_sha256": "9a1e2d7cdf268a73013533d8fe8dddca0a34ee331bade5b8afb386e1437cfae1",
+            "source": "project_page"
+          }
+        ],
+        "hf_papers_agrees": null,
+        "hf_papers_github": null,
+        "license_spdx": "Apache-2.0",
+        "paper_links": [
+          {
+            "code_cue": true,
+            "kind": "project_page",
+            "page": 1,
+            "quote": "s in FPS. After pre-training with Objects365, RT￾DETR-R50 / R101 achieves 55.3% / 56.2% AP. The project page: https://zhao-yian.github.io/RTDETR. 1. Introd",
+            "url": "https://zhao-yian.github.io/RTDETR"
+          }
+        ],
+        "readme": {
+          "huggingface_models": [],
+          "weights": []
+        },
+        "redistribution": "permitted with license notice",
+        "release_assets": [],
+        "renamed": false,
+        "requested": "lyuwenyu/RT-DETR",
+        "stars": 5723,
+        "status": "verified",
+        "url": "https://github.com/lyuwenyu/RT-DETR"
+      },
+      "onnx_artifacts": [
+        {
+          "classification": "third_party",
+          "name": "khmer_det_repvit_dbpp_latest.onnx",
+          "relation": "unknown_architecture",
+          "repo": "Sokheng/anaksor-ocr",
+          "revision": "76198a4912bfa4ab4c02aabe18afe8b29dd2c39e",
+          "sha256": "9568bd2e1c410d86bd75b32a2c57ad5b4168650341e11d872c06b2b017e34c9c",
+          "size_bytes": 12967273,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "khmer_rec_svtrv2_latest.onnx",
+          "relation": "unknown_architecture",
+          "repo": "Sokheng/anaksor-ocr",
+          "revision": "76198a4912bfa4ab4c02aabe18afe8b29dd2c39e",
+          "sha256": "afe130ebd442b35cff553efc91213219d33afc5f1c1883a0ddad402a8d1c96ec",
+          "size_bytes": 81802061,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "layout_pp_doclayout_plus_l_latest.onnx",
+          "relation": "unknown_architecture",
+          "repo": "Sokheng/anaksor-ocr",
+          "revision": "76198a4912bfa4ab4c02aabe18afe8b29dd2c39e",
+          "sha256": "a15b0ebbf6e321a2cd5a3b9be0904d6f94bcc0754fca796d99335211e1f58791",
+          "size_bytes": 134268258,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "onnx/model.onnx",
+          "relation": "different_architecture",
+          "repo": "chungryeung/korean-pii-dfine-n-vision-komask",
+          "revision": "9a7869d103cd11cfae82730029e2afb0bc700517",
+          "sha256": "2a13233f975c1e622c2622886c8f4ceced31ebb3724b9b7b11781d219c9607d8",
+          "size_bytes": 15353680,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "pp_doclayout_v3/model.onnx",
+          "relation": "unknown_architecture",
+          "repo": "xberg-io/layout-models",
+          "revision": "127e2b5effb43c3fdcae9e5764019b92f67c9c92",
+          "sha256": "45bf71750b00739a41fc209f132eb104a4d6b5bb29483c9078164d8b87cf28ba",
+          "size_bytes": 130502049,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "rtdetr/model.onnx",
+          "relation": "unknown_architecture",
+          "repo": "xberg-io/layout-models",
+          "revision": "127e2b5effb43c3fdcae9e5764019b92f67c9c92",
+          "sha256": "3bf2fb0ee6df87435b7ae47f0f3930ec3dc97ec56fd824acc6d57bc7a6b89ef2",
+          "size_bytes": 169089059,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "tatr/model.onnx",
+          "relation": "unknown_architecture",
+          "repo": "xberg-io/layout-models",
+          "revision": "127e2b5effb43c3fdcae9e5764019b92f67c9c92",
+          "sha256": "c11f4033da75e9c4d41c403ef356e89caa0a37a7d111b55461e7d5ba856bb6b6",
+          "size_bytes": 30158413,
+          "source": "huggingface"
+        }
+      ],
+      "paper_key": "arxiv:2304.08069",
+      "title": "DETRs Beat YOLOs on Real-time Object Detection"
+    },
+    {
+      "architecture_family": [
+        "rf_detr"
+      ],
+      "arxiv_id": "2511.09554",
+      "huggingface": [
+        {
+          "classification": "official",
+          "config": {
+            "architectures": [
+              "RfDetrForObjectDetection"
+            ],
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rf_detr_dinov2",
+              "out_features": [
+                "stage2",
+                "stage5",
+                "stage8",
+                "stage11"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 3,
+            "model_type": "rf_detr",
+            "num_feature_levels": 1,
+            "num_queries": 300,
+            "transformers_version": "5.8.0.dev0"
+          },
+          "downloads": 3643,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "02ad73fd09f0c241db299eaa9ebb50c166516f18e8f2cb9730f09039172fde2d",
+                "size_bytes": 128757944
+              }
+            ]
+          },
+          "id": "Roboflow/rf-detr-base",
+          "last_modified": "2026-05-20T16:47:03.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "owned by the official repository owner 'roboflow'",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "7b95b089788e6c7db56d5ea9b0a07ca08ea6ac0a"
+        },
+        {
+          "classification": "official",
+          "config": {
+            "architectures": [
+              "RfDetrForObjectDetection"
+            ],
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rf_detr_dinov2",
+              "out_features": [
+                "stage3",
+                "stage6",
+                "stage9",
+                "stage12"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 4,
+            "model_type": "rf_detr",
+            "num_feature_levels": 1,
+            "num_queries": 300,
+            "transformers_version": "5.8.0.dev0"
+          },
+          "downloads": 2218,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "1ec604598aea748627eb5755a9989f3c80839fc7fb977a91bfba107ee76fcd7d",
+                "size_bytes": 135795376
+              }
+            ]
+          },
+          "id": "Roboflow/rf-detr-large",
+          "last_modified": "2026-05-20T16:47:07.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "owned by the official repository owner 'roboflow'",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "f62f7dd5252b61097cbace33886045816dadbde9"
+        },
+        {
+          "classification": "official",
+          "config": {
+            "architectures": [
+              "RfDetrForObjectDetection"
+            ],
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rf_detr_dinov2",
+              "out_features": [
+                "stage3",
+                "stage6",
+                "stage9",
+                "stage12"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 2,
+            "model_type": "rf_detr",
+            "num_feature_levels": 1,
+            "num_queries": 300,
+            "transformers_version": "5.8.0.dev0"
+          },
+          "downloads": 1643,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "497b1dbcc8f9d115b806fb82d140d7e22e5b5c3fba45abefef39dd4f99c1f737",
+                "size_bytes": 121926336
+              }
+            ]
+          },
+          "id": "Roboflow/rf-detr-nano",
+          "last_modified": "2026-05-20T16:47:04.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "owned by the official repository owner 'roboflow'",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "9f201577d9415f0378084748d27e68586e6b3600"
+        },
+        {
+          "classification": "official",
+          "config": {
+            "architectures": [
+              "RfDetrForObjectDetection"
+            ],
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rf_detr_dinov2",
+              "out_features": [
+                "stage3",
+                "stage6",
+                "stage9",
+                "stage12"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 4,
+            "model_type": "rf_detr",
+            "num_feature_levels": 1,
+            "num_queries": 300,
+            "transformers_version": "5.8.0.dev0"
+          },
+          "downloads": 1230,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "e52098adc46969794fbdd16e0548a62b81ba0c0f4b14392676edba50be9a69f6",
+                "size_bytes": 134812328
+              }
+            ]
+          },
+          "id": "Roboflow/rf-detr-medium",
+          "last_modified": "2026-05-20T16:47:06.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "owned by the official repository owner 'roboflow'",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "1b5b672408f86dd38e05dd3cf3f2e0834e545a59"
+        },
+        {
+          "classification": "official",
+          "config": {
+            "architectures": [
+              "RfDetrForObjectDetection"
+            ],
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rf_detr_dinov2",
+              "out_features": [
+                "stage3",
+                "stage6",
+                "stage9",
+                "stage12"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 3,
+            "model_type": "rf_detr",
+            "num_feature_levels": 1,
+            "num_queries": 300,
+            "transformers_version": "5.8.0.dev0"
+          },
+          "downloads": 1042,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "2bfab2fa5f5fcc4870e756c8dc8d2d5acca3a68ffcc0f7e84972661873eb5a1d",
+                "size_bytes": 128504496
+              }
+            ]
+          },
+          "id": "Roboflow/rf-detr-small",
+          "last_modified": "2026-05-20T16:47:05.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "owned by the official repository owner 'roboflow'",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "3bdc465063270f99769da5a1b4c00c68bd2d439d"
+        },
+        {
+          "classification": "official",
+          "config": {
+            "architectures": [
+              "RfDetrForInstanceSegmentation"
+            ],
+            "backbone_config": {
+              "depths": null,
+              "layer_type": null,
+              "model_type": "rf_detr_dinov2",
+              "out_features": [
+                "stage3",
+                "stage6",
+                "stage9",
+                "stage12"
+              ]
+            },
+            "d_model": 256,
+            "decoder_layers": 4,
+            "model_type": "rf_detr",
+            "num_feature_levels": 1,
+            "num_queries": 100,
+            "transformers_version": "5.8.0.dev0"
+          },
+          "downloads": 510,
+          "files": {
+            "count": 5,
+            "has_config": true,
+            "onnx": [],
+            "weights": [
+              {
+                "name": "model.safetensors",
+                "sha256": "769bf8c0d180f3a4d0dc7fedfbfe561023d1b00754e669b6aac16d713b8c4050",
+                "size_bytes": 134376252
+              }
+            ]
+          },
+          "id": "Roboflow/rf-detr-seg-nano",
+          "last_modified": "2026-05-20T16:47:08.000Z",
+          "library": "transformers",
+          "license": "apache-2.0",
+          "pipeline_tag": "image-segmentation",
+          "ported_by": null,
+          "reason": "owned by the official repository owner 'roboflow'",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "472badbc863609789ce1f69311244c670bdfd2b9"
+        },
+        {
+          "classification": "third_party",
+          "config": {},
+          "downloads": 208,
+          "files": {
+            "count": 21,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "ppe_head_cls_v1.onnx",
+                "sha256": "a741e51e698a02d1611cd86bf7cbc0badc1784e0ac607791f124c5d203048c38",
+                "size_bytes": 94689524
+              },
+              {
+                "name": "ppe_rfdetr_small_v1.onnx",
+                "sha256": "bda7b9bc61290d315ad37fb272e50b0c97d37cd678b6083a77fa662f3ab45670",
+                "size_bytes": 114291832
+              }
+            ],
+            "weights": [
+              {
+                "name": "ppe_rfdetr_small_v1.pth",
+                "sha256": "734499ba87ac86ebb85b598ceab604c9e6d75ec6af8d54ea1e3d20818474e881",
+                "size_bytes": 127395479
+              }
+            ]
+          },
+          "id": "infra-intelligence/ppe-rfdetr-small",
+          "last_modified": "2026-11-15T08:17:50.000Z",
+          "library": null,
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'infra-intelligence' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "unknown_architecture",
+          "requires_remote_code": false,
+          "revision": "9e01a6f2b8d434df6ca9c664711eb0d07e18c076"
+        },
+        {
+          "classification": "third_party",
+          "config": null,
+          "downloads": 75,
+          "files": {
+            "count": 8,
+            "has_config": false,
+            "onnx": [
+              {
+                "name": "manga-panel-rfdetr-med-576.onnx",
+                "sha256": "38d42cd9717359914aa40376ec554c7741e4abf37c989ce8a16e6c7c9bc37a29",
+                "size_bytes": 120592688
+              }
+            ],
+            "weights": [
+              {
+                "name": "manga-panel-rfdetr-med-576-fp16.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+                "sha256": "0010f88d285227b4f4523c00ab45e69bc506f52467aa6bbaf710fbd5980f514d",
+                "size_bytes": 60135424
+              }
+            ]
+          },
+          "id": "forkger/manga-panel-rfdetr",
+          "last_modified": "2026-11-15T06:55:16.000Z",
+          "library": "coreml",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'forkger' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "unknown_architecture",
+          "requires_remote_code": false,
+          "revision": "4affe8220ac7869e8b0ae9469364147ab9e7d7a5"
+        },
+        {
+          "classification": "third_party",
+          "config": {
+            "model_type": "rf_detr"
+          },
+          "downloads": 60,
+          "files": {
+            "count": 8,
+            "has_config": true,
+            "onnx": [
+              {
+                "name": "rfdetr_base_560_int8_kenosis.onnx",
+                "sha256": "cbd0830b1083fa30d6fbe48359665e59849c8933b92f0b949fe73c38053e2a37",
+                "size_bytes": 36320485
+              }
+            ],
+            "weights": []
+          },
+          "id": "CoreEpoch/rfdetr-base-int8-onnx",
+          "last_modified": "2026-11-25T11:44:13.000Z",
+          "library": "onnx",
+          "license": "apache-2.0",
+          "pipeline_tag": "object-detection",
+          "ported_by": null,
+          "reason": "organisation 'CoreEpoch' is not linked from the paper or the official repository",
+          "redistribution": "permitted with license notice",
+          "relation": "same_architecture",
+          "requires_remote_code": false,
+          "revision": "d0c797e115ecbebf050d33a7b86759ce56269e44"
+        }
+      ],
+      "huggingface_skipped": [
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-seg-medium",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-seg-small",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/bdd100k-rfdetr-nano",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-seg-large",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-seg-xxlarge",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/visdrone-rfdetr-nano",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-segmentation",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "third_party",
+          "id": "stevenbucaille/rf-detr-base",
+          "reason": "organisation 'stevenbucaille' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/visdrone-rfdetr-medium",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-seg-xlarge",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "third_party",
+          "id": "textnology-inc-aisle/coreml-vision",
+          "reason": "organisation 'textnology-inc-aisle' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "nie3e/rf-detr-large-doclay",
+          "reason": "organisation 'nie3e' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-base-2",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "third_party",
+          "id": "stevenbucaille/rf-detr-large",
+          "reason": "organisation 'stevenbucaille' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/visdrone-rfdetr-small",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/rdd2022-rfdetr-small",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "prithivMLmods/rf-detr-mobile-gui-detection",
+          "reason": "organisation 'prithivMLmods' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "official",
+          "id": "Roboflow/rf-detr-seg-preview",
+          "reason": "owned by the official repository owner 'roboflow'"
+        },
+        {
+          "classification": "third_party",
+          "id": "stevenbucaille/rf-detr-medium",
+          "reason": "organisation 'stevenbucaille' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/rdd2022-rfdetr-nano",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/exdark-rfdetr-small",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/rdd2022-rfdetr-medium",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "stevenbucaille/rf-detr-seg-medium",
+          "reason": "organisation 'stevenbucaille' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/hrp4k-rfdetr-small",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "zeromodels/rfdetr-base",
+          "reason": "organisation 'zeromodels' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/uavdt-rfdetr-medium",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/gwhd-rfdetr-small",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/uavdt-rfdetr-nano",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/gwhd-rfdetr-medium",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/lisa-rfdetr-nano",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "dronefreak/exdark-rfdetr-nano",
+          "reason": "organisation 'dronefreak' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "onnx-community/rfdetr_large-ONNX",
+          "reason": "organisation 'onnx-community' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "AXERA-TECH/rf-detr-large",
+          "reason": "organisation 'AXERA-TECH' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Younicorn/rf-detr-large-ONNX",
+          "reason": "organisation 'Younicorn' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "Younicorn/rf-detr-seg-large-ONNX",
+          "reason": "organisation 'Younicorn' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "MizukiChan/rfdetr_large-ONNX",
+          "reason": "organisation 'MizukiChan' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "ipsilondev/rfdetr_large_onnx",
+          "reason": "organisation 'ipsilondev' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "samOTOFA/rf-detr-seg-large-crack",
+          "reason": "organisation 'samOTOFA' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "BlurCue/rfdetr-large-704-face-plate-onnx",
+          "reason": "organisation 'BlurCue' is not linked from the paper or the official repository"
+        },
+        {
+          "classification": "third_party",
+          "id": "yehort/rfdetr-large-aerial-tank-v2",
+          "reason": "organisation 'yehort' is not linked from the paper or the official repository"
+        }
+      ],
+      "official_onnx_available": false,
+      "official_repository": {
+        "archived": false,
+        "canonical": "roboflow/rf-detr",
+        "commit": "32096a7e2bc5eee798fddb4043e8f8177c036403",
+        "commit_date": "2026-12-12T12:02:38Z",
+        "default_branch": "develop",
+        "evidence": [
+          {
+            "hf_papers_github": "https://github.com/roboflow/rf-detr",
+            "note": "owner 'roboflow' matches an affiliation on page 1",
+            "source": "hf_papers+affiliation"
+          }
+        ],
+        "hf_papers_agrees": true,
+        "hf_papers_github": "https://github.com/roboflow/rf-detr",
+        "license_spdx": "Apache-2.0",
+        "paper_links": [],
+        "readme": {
+          "huggingface_models": [],
+          "weights": []
+        },
+        "redistribution": "permitted with license notice",
+        "release_assets": [],
+        "renamed": false,
+        "requested": "roboflow/rf-detr",
+        "stars": 10316,
+        "status": "verified",
+        "url": "https://github.com/roboflow/rf-detr"
+      },
+      "onnx_artifacts": [
+        {
+          "classification": "third_party",
+          "name": "ppe_head_cls_v1.onnx",
+          "relation": "unknown_architecture",
+          "repo": "infra-intelligence/ppe-rfdetr-small",
+          "revision": "9e01a6f2b8d434df6ca9c664711eb0d07e18c076",
+          "sha256": "a741e51e698a02d1611cd86bf7cbc0badc1784e0ac607791f124c5d203048c38",
+          "size_bytes": 94689524,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "ppe_rfdetr_small_v1.onnx",
+          "relation": "unknown_architecture",
+          "repo": "infra-intelligence/ppe-rfdetr-small",
+          "revision": "9e01a6f2b8d434df6ca9c664711eb0d07e18c076",
+          "sha256": "bda7b9bc61290d315ad37fb272e50b0c97d37cd678b6083a77fa662f3ab45670",
+          "size_bytes": 114291832,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "manga-panel-rfdetr-med-576.onnx",
+          "relation": "unknown_architecture",
+          "repo": "forkger/manga-panel-rfdetr",
+          "revision": "4affe8220ac7869e8b0ae9469364147ab9e7d7a5",
+          "sha256": "38d42cd9717359914aa40376ec554c7741e4abf37c989ce8a16e6c7c9bc37a29",
+          "size_bytes": 120592688,
+          "source": "huggingface"
+        },
+        {
+          "classification": "third_party",
+          "name": "rfdetr_base_560_int8_kenosis.onnx",
+          "relation": "same_architecture",
+          "repo": "CoreEpoch/rfdetr-base-int8-onnx",
+          "revision": "d0c797e115ecbebf050d33a7b86759ce56269e44",
+          "sha256": "cbd0830b1083fa30d6fbe48359665e59849c8933b92f0b949fe73c38053e2a37",
+          "size_bytes": 36320485,
+          "source": "huggingface"
+        }
+      ],
+      "paper_key": "arxiv:2511.09554",
+      "title": "RF-DETR: Neural Architecture Search for Real-Time Detection Transformers"
+    }
+  ],
+  "problems": [],
+  "schema_version": "ris.model-artifacts/1",
+  "snapshots": 142
+}

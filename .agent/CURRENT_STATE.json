@@ -120,11 +120,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T16:18:15.580637Z",
+  "generated_utc": "2026-12-13T16:25:42.229248Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "1482a7aa925ac97b9c9f082328db355f1283ffa8",
+    "commit": "139fe99de5e1d40de12448e153bc39d980b9d2b0",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -132,12 +132,17 @@
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite"
+      ".agent/ledger/tasks.sqlite",
+      "pyproject.toml",
+      "src/ris/memory/task_graph_v1.py"
     ],
     "untracked": [
-      ".agent/evidence/probes/P3.10__probe__20261213T161815283214Z.log",
-      "docs/architecture/netron-audit.md",
-      "src/ris/qualify/netron_probe.py"
+      ".agent/evidence/probes/P3.11__probe__20261213T162433413856Z.log",
+      ".agent/evidence/tests/P3.11__test__20261213T162433056701Z.log",
+      "docs/qualification/model-artifacts-v1.json",
+      "src/ris/modelarch/__init__.py",
+      "src/ris/modelarch/discovery.py",
+      "tests/test_modelarch_discovery.py"
     ]
   },
   "in_flight": [
@@ -162,7 +167,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 426,
+  "ledger_event_seq": 434,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -173,7 +178,7 @@
     "P2.06",
     "P2.12",
     "P3.01",
-    "P3.11"
+    "P3.12"
   ],
   "open_failures": [],
   "open_issues": [
@@ -186,7 +191,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 16.8,
+    "implementation_completion_pct": 17.8,
     "phases": {
       "P0": {
         "gate": {
@@ -273,9 +278,9 @@
           "qualifies": false,
           "required": 8
         },
-        "passed": 1,
+        "passed": 2,
         "tasks": 17,
-        "verified_weighted_pct": 3.4
+        "verified_weighted_pct": 10.3
       },
       "P4": {
         "gate": {
@@ -375,13 +380,13 @@
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
-      "PASSED": 17,
-      "PENDING": 63,
+      "PASSED": 18,
+      "PENDING": 62,
       "READY": 15,
       "VALIDATING": 1
     },
     "total_weight": 185.0,
-    "verification_completion_pct": 15.7
+    "verification_completion_pct": 16.8
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }
