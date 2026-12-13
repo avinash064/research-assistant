@@ -1,87 +1,155 @@
 # Research Intelligence Studio (RIS)
 
-Research Intelligence Studio lets you read a detector paper, inspect its original figures and follow the
-model’s computation from input tensors to individual operators. The local Studio brings those views together
-for **DETR, Deformable DETR, DINO, RT-DETR and RF-DETR**.
+Research Intelligence Studio turns research papers and their code into evidence you can check, and into
+illustrated technical books. You read a paper's plain-language summary, open the authors' original figures,
+follow the model's computation from the input tensor to a single operator in its exported graph, and trace
+every operator back to the paper's equations and the source line that produced it.
 
-## What we achieved
+The first corpus is **modern transformer-based object detection**:
+**DETR, Deformable DETR, DINO, RT-DETR and RF-DETR**. Everything runs on one machine. Progress is recorded in an
+evidence-gated Task Ledger, so a step counts as done only when a check confirms it, not because the code
+for it was written.
 
-As of 14 December 2026, all five papers have illustrated explainers and inspectable computational graphs.
-Starting with DETR, you can open the authors’ architecture diagram, check its caption against the PDF, then
-inspect the encoder’s attention operators in Netron. The [Studio tour](#a-tour-of-the-studio) shows each step.
+> **Status (14 December 2026).** A working research prototype under the local Plan C profile. 29 tasks have passed
+> their evidence gates (22.8% of the weighted plan). The production release gate is still open. See
+> [What remains](#status-and-what-remains).
+
+## Contents
+
+- [What it does](#what-it-does)
+- [How it works](#how-it-works)
+- [Getting started](#getting-started)
+- [A tour of the Studio](#a-tour-of-the-studio)
+- [Original paper figures](#original-paper-figures)
+- [Model architecture intelligence](#model-architecture-intelligence)
+- [Books and editions](#books-and-editions)
+- [Personal research workspace](#personal-research-workspace)
+- [Engineering memory: the Task Ledger](#engineering-memory-the-task-ledger)
+- [Safety, privacy and reuse rights](#safety-privacy-and-reuse-rights)
+- [Testing](#testing)
+- [Repository layout](#repository-layout)
+- [Status and what remains](#status-and-what-remains)
+- [License and acknowledgements](#license-and-acknowledgements)
+
+## What it does
 
 | Capability | Verified result |
 |---|---|
-| Paper blog | Five posts with **44 original figures**, source pages, author attribution and six reading modes. [Browser checks](.agent/evidence/probes/P7.13__probe__20261213T193935334915Z.log) |
-| Figure explorer | Compare two models side by side, inspect tensor flow and see which exported stage classes they share. Eight figure-to-graph links await human review. |
-| Model inspection | **5 of 5 graphs** inspected in local Netron. All **7,143 tensor shapes** checked at runtime for the tested inputs. [Results and limits](#model-results-in-this-version) |
-| Architecture book | Quarto produced an illustrated HTML, EPUB and 68-page PDF reference draft alongside the original editions. [Book preview](#the-generated-architecture-book) |
-| Validation | **168 tests passed** with the local Studio running, including browser checks for images, reading modes and graph inspection. [Test log](.agent/evidence/tests/P7.15__test__20261213T201230648293Z.log) |
+| **Paper blog** | Five plain-language posts. Every number in a post is checked against the paper's PDF. The 44 original figures sit beside the matching section, each with the authors' caption, page link and attribution. Six reading modes. |
+| **Original figures** | All **44** printed figures of the five papers extracted from the authors' own LaTeX source files, the PDF region and a page render. **44/44** pass the qualification: caption re-found on its page, complete crop, resolution, recomputed hashes, shown in the blog and in the printed book. |
+| **Model graphs** | **5 of 5** detectors exported and opened in a self-hosted Netron. All **7,143** tensor shapes confirmed at runtime. ONNX matches PyTorch within 0.001 (DINO and RF-DETR with the top-k selection held fixed; see [results](#model-results)). |
+| **Paper-to-graph links** | Paper equations and concepts linked to graph modules, operators and source lines. Figure captions linked to the same graph components. Every link stays *proposed* until a named person reviews it. |
+| **Books** | Quarto books in HTML, EPUB and PDF, with vector diagrams generated from the graphs and the original figures printed verbatim. Edition `reference-07` passes the editorial check on all 44 figures. |
+| **Sandboxed paper code** | The official DINO and RF-DETR code ran only inside a qualified macOS Seatbelt sandbox: no network, no home-folder reads, writes to its run folder only. |
+| **Engineering memory** | A SQLite Task Ledger with sessions, leases, evidence (command, exit code, file hash) and generated hand-off files. **166 tests pass** (4 skipped) with the Studio running. |
 
-**Project status.** Under the local Plan C profile, 29 of 112 applicable tasks have passed, or 22.8% by task weight. Seven new tasks expanded the scope. Their tests and draft builds await acceptance.
-The production release gate is still pending. See [progress by phase](.agent/PROGRESS.md) and the [current handoff](.agent/HANDOFF.md).
+## How it works
 
-## Personal research workspace
-
-The [Research Workspace](http://127.0.0.1:8790/) runs separately from the read-only Engineering Console.
-Start the two services in separate terminals from the `research assistant/` directory.
-
-```bash
-../.venv-grounding/bin/ris studio --port 8786
-# In the second terminal
-../.venv-grounding/bin/python -m ris.living.workspace
+```mermaid
+flowchart LR
+  subgraph Sources
+    HF[Hugging Face papers] --> D[Discovery]
+    AX[arXiv PDF + LaTeX] --> D
+    GH[Official repositories<br/>and checkpoints] --> M
+  end
+  D --> CAS[(Content-addressed<br/>artifact store)]
+  CAS --> E[Evidence<br/>PDF text, equations, figures]
+  CAS --> M[Model architecture<br/>export, IR, alignment]
+  E --> K[Knowledge<br/>concepts and links]
+  M --> K
+  K --> S[RIS Studio<br/>read-only]
+  K --> B[Paper blog]
+  K --> Q[Quarto books<br/>HTML, EPUB, PDF]
+  L[(Task Ledger<br/>evidence-gated)] -. records every step .-> D & E & M & K & Q
 ```
 
-Unlock the workspace with the local key in `var/private/workspace.key`. On macOS,
-`pbcopy < var/private/workspace.key` copies it without printing it. Keep it private.
-The workspace authenticates API requests and restricts writes to preferences, public search requests and
-book jobs. Draft links are readable on this machine. Preferences live separately in `var/private/`.
+The code is one modular monolith, split into planes with typed interfaces:
 
-![Choosing research interests in the local workspace](docs/images/studio/18-research-fields.png)
+| Plane | Packages | Role |
+|---|---|---|
+| Control | `ris.workflow` | the durable job controller, the only workflow authority |
+| Execution | `ris.discovery`, `ris.sources`, `ris.providers` | Hugging Face and arXiv ingestion, polite HTTP, model providers behind adapters |
+| Evidence | `ris.extraction`, `ris.figures`, `ris.contracts` | PDF text with verified page locators, original figures, versioned contracts (Research Evidence Bus) |
+| Knowledge | `ris.modelarch`, `ris.living.knowledge` | architecture IR, paper-to-graph alignment, concept graph |
+| Persistence | `ris.artifacts` | immutable artifacts addressed by SHA-256 |
+| Publication | `ris.api`, `ris.blog`, `ris.modelarch.book`, `ris.living` | Studio, blog, books and editions |
+| Engineering memory | `ris.memory` | Task Ledger, sessions, evidence gate (`ris-mem`) |
 
-Choose multiple fields or subfields across ten disciplines. Add custom terms, exclusions, bookmarks and
-reading progress. The feed preserves original rank and votes. It scores title overlap, controlled concepts,
-methods, repository availability and observation date independently. A score describes personal relevance.
-Unclassified papers remain visible. The assistant returns source passages with page links and evidence IDs.
+Three provider **profiles** share one evidence schema and the same gates: **Plan A** (Google: Gemini API, Gemini
+Notebook MCP), **Plan B** (NVIDIA hosted models), **Plan C** (local and deterministic, the active profile). The
+17 rules every change must respect are in [`.agent/ARCHITECTURE_INVARIANTS.md`](.agent/ARCHITECTURE_INVARIANTS.md),
+for example: original artifacts are immutable, citations and equations are never fabricated, and a new book
+edition needs human approval before it is published.
 
-![The local weekly discovery feed](docs/images/studio/19-personal-feed.png)
+## Getting started
 
-## Modern Transformer-Based Object Detection
+### Requirements
 
-**Theory, Mathematics, Architecture and Implementation** is a separate scientific book draft.
-The [extended edition](http://127.0.0.1:8790/edition/J-56dae172ef344a83/source/_book/index.html)
-covers 14 shared concepts, five detector implementations and 25 related readings. It includes all 44 original
-figures from the five core papers. The [reading manifest](docs/qualification/detector-reading-v2.json)
-preserves the eight held-out papers separately. See the [build and qualification record](docs/qualification/living-books.md).
+| Need | Version used | For |
+|---|---|---|
+| macOS | 27 (Apple silicon) | everything; the sandbox uses macOS Seatbelt |
+| Python | 3.12 | everything |
+| [uv](https://docs.astral.sh/uv/) | any recent | installs |
+| PyTorch, torchvision, transformers, timm | 2.8.0, 0.23.0, 4.57.1, 1.0.22 | model export |
+| Docling | 2.158 | figure layout in PDFs |
+| [Quarto](https://quarto.org) | 1.11.9 | books; its `chrome-headless-shell` drives the Netron and screenshot checks |
+| TinyTeX (XeTeX) | via Quarto, installed under `$RIS_DATA_DIR/tex/TinyTeX` | PDF editions only |
 
-![Shared foundations in the extended detector book](docs/images/studio/20-living-book.png)
-
-In **Custom Book Generator**, select papers, repositories, depth, reading scope, content and output formats.
-Preview the contents before building. Only the detector corpus currently supports book synthesis.
-The **Book Edition History** lists drafts and their downloads. An update can be requested by public arXiv ID.
-For recurring checks, choose an interval and subscribe to the finished job ID under **My Research Fields**.
-While the workspace runs, it checks newly ingested local listings every 30 minutes and queues at most one
-matching public paper per subscription interval. Ingest fresh listings with `ris discover hf`.
-Review and reuse clearance remain manual. The [illustrated architecture reference](http://127.0.0.1:8790/edition/reference-04/_book/index.html)
-and the original book remain separate.
-
-## Start the Studio
+### Install
 
 ```bash
-cd "research assistant"
-../.venv-grounding/bin/ris studio --open      # http://127.0.0.1:8765, read-only, this machine only
+git clone git@github.com:avinash064/research-assistant.git
+cd research-assistant
+uv venv --python 3.12 && source .venv/bin/activate          # in the original workspace: reuse ../.venv-grounding
+uv pip install -e ".[pdf,studio,models]" pytest docling
+uv pip install torch torchvision transformers timm         # only for the model-export pipeline
+cp .env.example .env                                        # fill in only the providers you use
 ```
 
-Run the command from the parent workspace with the existing Python 3.12 environment. The examples use
-the populated local data directory (`var/` by default, configurable through `RIS_DATA_DIR`). A fresh checkout
-does not include downloaded papers, generated posts, models or exports.
+In the original workspace, RIS shares the Grounding DINO project's environment `../.venv-grounding`. There, installs
+must be additive: run `uv pip install --dry-run` first and never upgrade or downgrade a package that project uses.
 
-Open the [paper blog](http://127.0.0.1:8765/#/blog), [compare DETR and Deformable DETR](http://127.0.0.1:8765/#/figures/2005.12872/2010.04159)
-or browse the [model graphs](http://127.0.0.1:8765/#/arch). The screenshots below show the local Studio.
+### Configure
 
-Studio is read-only and listens on `127.0.0.1`. It serves allowlisted files and redacts credentials.
-The pinned Netron viewer runs locally, with browser connections restricted to Studio. Reading saved posts
-and inspecting models works locally. Generating new posts uses the configured provider.
+`.env` is gitignored and never read by the Studio, the sandbox or any log. Every key is optional; Plan C needs none.
+
+| Variable | Used by |
+|---|---|
+| `HF_TOKEN` | Hugging Face downloads (higher rate limits) |
+| `GEMINI_API_KEY` | paper blog (Plan A); every call is checked against a $2/day and $20/month budget |
+| `NVIDIA_API_KEY` | Plan B probes (generation stays disabled under the free-only constraint) |
+| `TAVILY_API_KEY` | optional web search provider |
+| `RIS_NOTEBOOK_PROJECT` | Gemini Notebook MCP (Plan A) |
+
+Runtime data lives in `$RIS_DATA_DIR` (default `var/`, gitignored): the artifact store, models, exports, figure
+records, editions and vendor clones. **A fresh clone has no data.** The frozen manifests in `docs/qualification/`
+pin every paper version and file hash, so the data can be rebuilt reproducibly.
+
+### Rebuild the local data
+
+```bash
+PY=python                                     # or ../.venv-grounding/bin/python in the original workspace
+$PY -m ris.qualify.corpus                     # the frozen development and held-out corpora (PDFs into the store)
+$PY -m ris.qualify.parser_baseline            # native PDF text with verified page locators (+ Docling)
+ris discover hf --kind weekly --period 2026-W49   # Hugging Face weekly listing for the discovery feed
+$PY -m ris.modelarch.discovery                # paper -> official repository, checkpoints, licenses
+$PY -m ris.modelarch.export                   # fetch with identity checks, export graphs, build the IR
+$PY -m ris.modelarch.align                    # paper equations and concepts -> graph modules and operators
+$PY -m ris.figures.engine                     # original figures (Plan A/B/C) and figure-to-graph links
+ris blog                                      # blog posts (Gemini; `--dry-run` shows the cost first)
+$PY -m ris.modelarch.book --render            # the architecture book
+```
+
+DINO and RF-DETR are exported from their official repositories, which run only inside the sandbox and only after
+the owner's approval is recorded (see [Sandboxed paper code](#sandboxed-paper-code)).
+
+### Start the Studio
+
+```bash
+ris studio --open        # http://127.0.0.1:8765 — read-only, this machine only
+```
+
+Links to `127.0.0.1` in this README work only while the Studio runs on your machine.
 
 ## A tour of the Studio
 
@@ -89,230 +157,350 @@ and inspecting models works locally. Generating new posts uses the configured pr
 
 ![Overview](docs/images/studio/01-overview.png)
 
-Progress counts tasks that passed their evidence gates. It shows each phase's mandatory
-tasks, the decisions waiting on you ("Needs you"), and the tasks whose dependencies are met ("Next ready").
+Progress counts only tasks whose evidence passed its gate. The page shows each phase's mandatory tasks, the
+decisions waiting on you ("Needs you") and the tasks whose dependencies are met ("Next ready").
 
-### Tasks & gates
+### Tasks and gates
 
 ![Tasks and gates](docs/images/studio/02-tasks.png)
 
-Every ledger task, with its state, owner role, dependencies and evidence. Click a task to see its acceptance
+Every ledger task with its state, owner role, dependencies and evidence. Open a task to see its acceptance
 criteria and the evidence records (commands, exit codes, file hashes) behind its state.
 
 ### Paper blog
 
 ![Paper blog](docs/images/studio/04-blog.png)
 
-Open a post to see its architecture figure near the top. Select an image to open it at full resolution,
-or follow its page link to the cited PDF version. The authors’ captions and attribution appear separately
-from the Gemini-written explanation. RIS checks numbers against the PDF. Interpretation still needs review.
+A post opens with its architecture figure near the top. Select an image for full resolution, or follow its page
+link to the cited PDF version. The authors' captions and attribution are kept apart from the Gemini-written
+explanation. RIS checks every number against the PDF; interpretation still needs a human reader.
 
 ![DETR reading modes, original diagram and author caption](docs/images/studio/05-blog-post.png)
 
-Choose **Quick**, **Visual architecture**, **Maths**, **Implementation**, **Experiments** or **Full**.
-The architecture view puts the original figure first. The exported graph shows stage connections and tensor
-shapes, with an embedded Netron viewer for inspecting individual operators. Equations appear where available.
+Reading modes: **Quick**, **Visual architecture**, **Maths**, **Implementation**, **Experiments** and **Full**.
+Visual architecture puts the original figure first, then the exported graph's stages and tensor shapes, then an
+embedded Netron viewer.
 
-### Figure explorer
+### Figure explorer and comparison
 
 ![Original DETR and Deformable DETR figures side by side](docs/images/studio/17-comparison.png)
 
-Zoom, pan or open a figure in fullscreen. Choose a second paper to compare the original diagrams, model
-variants, input dimensions and exported stages. The comparison uses exact stage class names. Different
-implementations can perform the same function under different names.
-
-| Paper | Original figures | Proposed figure-to-graph links |
-|---|---:|---:|
-| DETR | 12 | 2 |
-| Deformable DETR | 6 | 2 |
-| DINO | 8 | 0 |
-| RT-DETR | 10 | 3 |
-| RF-DETR | 8 | 1 |
-| **Total** | **44** | **8** |
-
-Each proposed link records a phrase from the authors’ caption and a matching graph module or operator.
-No DINO caption met both conditions. DINO’s figures and graph remain independently available.
-The [alignment code](src/ris/figures/align.py) keeps proposals separate from named reviews.
-Check each paper’s reuse terms before redistributing its figures.
+Zoom, pan, open a figure full screen, or choose a second paper to compare the published diagrams, model variants,
+input sizes and exported stages side by side. The comparison uses exact stage class names: different
+implementations can do the same job under different names.
 
 ### Discovery feed
 
 ![Discovery feed](docs/images/studio/03-discovery.png)
 
-Hugging Face weekly paper listings (398 papers for 2026-W49) and the qualification runs behind them.
+Hugging Face weekly listings (398 papers for 2026-W49) and the qualification runs behind them.
 
 ### Architectures
 
 ![Architectures](docs/images/studio/06-architectures.png)
 
-Each card shows the available sources for a model. These model-level labels are separate from the project’s provider profile.
+Each model card shows how far its sources go:
 
 | Plan | Meaning |
 |---|---|
 | **A** | an official or author-published artifact (weights or graph) opened in Netron |
-| **B** | a graph RIS exported itself, with outputs checked against PyTorch (parity) |
+| **B** | a graph RIS exported itself, with outputs checked against PyTorch |
 | **C** | a conceptual architecture from the paper only, with page and equation locators |
 
-Each model page has four tabs.
-
-**Netron.** The self-hosted Netron viewer with an artifact picker (official checkpoint, Hugging Face weights,
-ONNX, torch.export `.pt2`, TorchScript).
+Each model page has four tabs. **Netron**: the self-hosted viewer with an artifact picker (official checkpoint,
+Hugging Face weights, ONNX, torch.export `.pt2`, TorchScript).
 
 ![DETR in Netron](docs/images/studio/07-detr-netron.png)
 
-**Paper alignment.** Links run paper → equation → module → operator → source code. A link appears only when both
-the paper and the exported graph contain the component. Otherwise the reason is shown (for example "training only"
-for Hungarian matching). Every link stays *proposed* until a named person reviews it.
+**Paper alignment**: paper → equation → module → operator → source code. A link appears only when both the
+paper and the exported graph contain the component; otherwise the reason is shown (for example "training only"
+for Hungarian matching).
 
 ![Paper alignment](docs/images/studio/08-detr-alignment.png)
 
-**IR explorer.** A viewer that works without Netron, built from the Architecture IR. It shows the module tree,
-each operator with its input and output shapes, and the source line that produced it (taken from the exporter's
-own metadata, never guessed). Each item carries its provenance: *exported*, *static_inferred* or
-*runtime_verified*. For DETR, runtime execution confirmed all 897 tensor shapes.
+**IR explorer**: a viewer built from the Architecture IR that works without Netron. Module tree, every operator
+with its shapes, and the source line that produced it (from the exporter's own metadata, never guessed). Each
+item carries its provenance: *exported*, *static_inferred* or *runtime_verified*.
 
 ![IR explorer](docs/images/studio/09-detr-ir.png)
 
-**Artifacts and checks.** This tab lists export settings, comparisons against PyTorch and reasons for failed or unavailable exports.
+**Artifacts and checks**: export settings, comparisons against PyTorch, and the reason for every failed or
+unavailable exporter.
 
 ![Artifacts and checks](docs/images/studio/10-detr-checks.png)
 
 ### Netron up close
 
-The "open full window" link opens Netron on its own. These views show the computational graph in detail.
-
-DETR's encoder self-attention, zoomed out. The query/key MatMul (8×625×625) feeds the Softmax, which feeds the
-value MatMul:
+DETR's encoder self-attention: the query-key MatMul (8×625×625) feeds the Softmax, which feeds the value MatMul.
 
 ![DETR attention block](docs/images/studio/14-netron-attention.png)
 
-Operator inspection. Clicking the Softmax opens its properties: the axis attribute, inputs and outputs, and the
-export metadata, whose stack trace ends at `transformers@4.57.1 models/detr/modeling_detr.py:515`, the softmax line in
-`DetrAttention`:
+Clicking the Softmax shows its axis, inputs, outputs and export metadata. The stack trace ends at
+`transformers@4.57.1 models/detr/modeling_detr.py:515`, the softmax line in `DetrAttention`.
 
 ![Operator inspection](docs/images/studio/15-netron-operator.png)
 
-Deformable DETR's multi-scale deformable attention. There is one GridSample per feature level (100×100, 50×50,
-25×25 and 13×13), concatenated and weighted by the attention weights:
+Deformable DETR's multi-scale deformable attention: one GridSample per feature level (100×100, 50×50, 25×25 and
+13×13), concatenated and weighted by the attention weights.
 
 ![Deformable attention in Netron](docs/images/studio/16-netron-deformable.png)
 
-RT-DETR in the Studio's Netron tab:
-
 ![RT-DETR in Netron](docs/images/studio/11-rtdetr-netron.png)
-
-### The generated architecture book
-
-`python -m ris.modelarch.book --render` builds a Quarto book (HTML and EPUB) from the IR and the alignments. The
-Studio serves it at `/arch-book/`. Each model chapter has a stage diagram built from the IR, a module table,
-tensor-shape explanations, an operator-level view, the paper's equations (from the arXiv LaTeX source) and source
-references. Every edge label is a tensor shape from the graph.
-
-![Book chapter diagram](docs/images/studio/12-arch-book.png)
-
-![Book comparison chapter](docs/images/studio/12b-arch-book-comparison.png)
 
 ### Providers
 
 ![Providers](docs/images/studio/13-providers.png)
 
-Plans A, B and C side by side (Gemini, NVIDIA, local tools). Each provider shows the qualification evidence
-behind it. Keys are referred to by name only.
+Plans A, B and C side by side with the qualification evidence behind each provider. Keys are referred to by
+name only.
 
-## Model results in this version
+## Original paper figures
+
+RIS keeps every printed figure of a paper as an immutable artifact and never substitutes a web or generated
+image. `python -m ris.figures.engine` joins three acquisition plans into one versioned
+[`FigureRecord`](contracts/figure_record.schema.json) per figure:
+
+| Plan | Source | Keeps |
+|---|---|---|
+| **A** | the arXiv LaTeX source: figure environments, `\includegraphics`, captions, labels | the authors' own files, byte for byte (vector PDFs stay vector) |
+| **B** | the printed PDF region found by Docling's layout model | a one-page vector PDF of the region, all panels together |
+| **C** | the same region rendered with pypdfium2 | a PNG at ≥ 200 dpi and ≥ 1600 px wide; a page link if nothing else works |
+
+The figure number and caption come from the printed PDF, because that is what readers see. They are then
+re-found on the page by a second, independent text layer. Line-end hyphens are resolved from the authors' LaTeX
+spelling, so "dataset-specific" stays hyphenated and "architec-ture" does not. Unresolved fields are recorded as
+unknown, never guessed. Two consecutive runs produce identical records.
+
+**F10 qualification** ([report](docs/qualification/figures-v1.md)): `python -m ris.figures.qualify` checks all
+44 figures, including the rendered blog pages in headless Chrome and the printed book.
+
+| Check | Passed |
+|---|---|
+| caption re-found on its page by an independent text layer | 44/44 |
+| what is shown is the whole figure (the authors' single file, or a crop next to its caption) | 44/44 |
+| resolution (≥ 1000 px, or the authors' raster at native size) | 44/44 |
+| SHA-256 of every stored file recomputed | 44/44 |
+| image loaded in the blog with the authors' caption, page link and attribution | 44/44 |
+| caption verbatim, image and attribution on one page of the printed book | 44/44 |
+
+Captions also link figures to the exported graphs: 8 proposed figure-to-graph links (DETR 2, Deformable DETR 2,
+DINO 0, RT-DETR 3, RF-DETR 1). DINO has none because no DINO caption names a component that also appears in its
+inference graph; its denoising is training-only. One limitation: Docling found no printed region for RF-DETR's
+Figure 7, so only the authors' file and a page link exist for it.
+
+## Model architecture intelligence
+
+<a id="model-results"></a>
 
 | Model | Plan | What was verified |
 |---|---|---|
 | DETR (ResNet-50) | A + B | Official checkpoint and Hugging Face weights match their recorded hashes. ONNX, torch.export and TorchScript match PyTorch (largest difference 2.3e-5). 897/897 tensor shapes confirmed at runtime. Netron shows exactly the 896 operators in the IR. |
-| Deformable DETR | A + B | Exports match PyTorch. 1,793/1,793 shapes confirmed. 48 GridSample operators, which is 12 deformable-attention modules × 4 feature levels. |
-| RT-DETR (ResNet-50-vd) | A + B | Exports match PyTorch. 1,198/1,198 shapes confirmed. 8,400 decoder tokens, which is 80² + 40² + 20². |
-| RF-DETR (base) | A + B | Graph exported from the official Roboflow implementation. All 895 shapes confirmed. Four of five artifacts opened in Netron. |
-| DINO (4-scale, ResNet-50) | A + B | Graph exported from the official IDEA-Research implementation. All 2,360 shapes confirmed. Three of three artifacts opened in Netron. |
+| Deformable DETR | A + B | Exports match PyTorch. 1,793/1,793 shapes confirmed. 48 GridSample operators: 12 deformable-attention modules × 4 feature levels. |
+| DINO (4-scale, ResNet-50) | A + B | Official IDEA-Research code in the sandbox. The authors' checkpoint loads strictly (626 tensors, 0 missing, 0 unexpected). 2,360/2,360 shapes confirmed. |
+| RT-DETR (ResNet-50-vd) | A + B | Exports match PyTorch. 1,198/1,198 shapes confirmed. 8,400 decoder tokens: 80² + 40² + 20². |
+| RF-DETR (base) | A + B | Official Roboflow code in the sandbox; the weights' MD5 equals the package's own weight table. 895/895 shapes confirmed. |
 
-**What the checks establish.** Netron opened 20 of 21 artifacts across the five models. The pinned viewer
-could not parse `aten::promote_types` in RF-DETR’s `.pt2` file. That export passed its own output check.
+Netron opened 20 of 21 artifacts. The pinned viewer cannot parse `aten::promote_types` in RF-DETR's `.pt2` file,
+which passed its own output check.
 
-DINO and RF-DETR required a separate ONNX comparison. Near-tied scores changed proposal ordering between
-runtimes, so direct output comparisons failed. With PyTorch’s top-k selections held fixed, the maximum
-differences were 0.000070 for DINO and 0.00049 for RF-DETR, both within the 0.001 tolerance.
-These checks measure export behavior. They do not reproduce the papers’ detection accuracy.
-See the [architecture qualification report](docs/qualification/architecture-qualification-v1.md).
+**Why DINO and RF-DETR need a two-part parity check.** Both keep the top-k of thousands of proposals, and their
+lowest kept scores differ by about 3e-6. ONNX Runtime and PyTorch round slightly differently, so they keep a
+different proposal or order, and every later output moves. A plain comparison then fails even for a correct graph.
+[`ris.modelarch.parity`](src/ris/modelarch/parity.py) splits the graph at the TopK node. The proposal scores match
+PyTorch to 1.2e-5 (DINO) and 2.5e-5 (RF-DETR). With PyTorch's own selection fed in, the outputs match to 7e-5 and
+4.9e-4, within the 0.001 tolerance. These checks measure export fidelity; they do not reproduce the papers'
+detection accuracy. Details: [architecture qualification](docs/qualification/architecture-qualification-v1.md).
 
-## What remains
+### Sandboxed paper code
 
-- **Scientific review.** The model and figure links are proposed. The local drafts require review of the scientific interpretations and image reuse terms before publication.
-- **Reasoning providers.** Gemini passed a constrained public-sentence extraction probe. Broader reasoning needs qualification. NVIDIA generation remains disabled under the free-only constraint.
-- **Human review.** Blueprint sign-off and paper-to-graph review are pending. See the [handoff](.agent/HANDOFF.md)
-  and [blockers](.agent/BLOCKERS.md).
+Paper repositories' own code runs only after the owner's approval is recorded in
+[`docs/approvals/`](docs/approvals/), and only inside a qualified macOS Seatbelt sandbox
+([`ris.modelarch.sandbox`](src/ris/modelarch/sandbox.py)). The profile denies everything by default:
 
-## Running paper code in a sandbox
+- no network (internet, DNS, loopback or UDP);
+- no reads of the home folder or `.env`;
+- writes to its own run folder only;
+- no starting other programs;
+- no keychain, pasteboard or URL-session services.
 
-Paper repositories' own code runs only after the owner's approval (recorded in `docs/approvals/`) and only inside
-a qualified macOS Seatbelt sandbox (`ris.modelarch.sandbox`). The sandbox has no network (internet, DNS or
-loopback), cannot read the home folder or `.env`, writes only to its run folder, cannot start other programs, and
-cannot reach the keychain or pasteboard. `python -m ris.modelarch.sandbox qualify` proves each restriction: the
-action must succeed in a control run outside the sandbox and fail inside it. Packages that only the sandboxed code
-needs live in `var/sandbox/site`, so the shared venv stays unchanged.
+`python -m ris.modelarch.sandbox qualify` proves each restriction: the same action must succeed in a control run
+outside the sandbox and fail inside it. Packages only the sandboxed code needs live in a separate folder, so the
+shared environment stays unchanged.
 
-## Commands
+## Books and editions
 
-Run these from `research assistant/`. To repeat the local browser checks, start Studio in a separate terminal
-and use the populated corpus with headless Chrome available.
+- **Architecture book** (`python -m ris.modelarch.book --render`, sources in [`books/architectures/`](books/architectures/)):
+  one chapter per model with a stage diagram and an operator view generated from the IR, module and tensor-shape
+  tables, the paper's equations from its LaTeX source, source references and a comparison chapter. Netron links
+  appear in the HTML edition only, where the local Studio can serve them.
+- **Illustrated editions** (`python -m ris.modelarch.book --illustrated <name> --render`, then
+  `python -m ris.living.pdf $RIS_DATA_DIR/editions/<name>`): the same book plus every original figure in its
+  chapter, as HTML, EPUB and PDF. Editions are immutable; a correction becomes a new edition, and the previous one
+  is preserved.
+- **Editorial check** (`python -m ris.figures.bookcheck <edition>`): reads the printed PDF and requires, per figure,
+  the authors' caption letter for letter with their hyphens, the image, and the attribution with reuse policy on
+  the same page. It also requires vector IR diagrams in the PDF, SVG in the EPUB, and Netron links in HTML only.
+
+| Edition | Figures passing | Notes |
+|---|---|---|
+| `reference-04` | 18/44 | one caption lost the authors' hyphens; 26 attributions floated 1–3 pages from their figure; dead Netron links in the EPUB |
+| `reference-07` | **44/44** | source line inside each caption, captions verbatim, 10 vector diagrams (no raster), Netron links in HTML only ([report](docs/qualification/book-figures-reference-07.md)) |
+
+A separate scientific draft, **Modern Transformer-Based Object Detection: Theory, Mathematics, Architecture and
+Implementation**, covers 14 shared concepts, five detector implementations and 25 related readings, with all 44
+original figures ([build and qualification record](docs/qualification/living-books.md)).
+
+![Shared foundations in the extended detector book](docs/images/studio/20-living-book.png)
+
+## Personal research workspace
+
+A private workspace runs separately from the read-only Studio:
 
 ```bash
-PY=../.venv-grounding/bin/python             # shared venv (Python 3.12); do not create another
-RIS_TEST_STUDIO=http://127.0.0.1:8765 $PY -m pytest -q -m 'not network' -W ignore -p no:logging
-
-# Studio and blog
-../.venv-grounding/bin/ris studio --open
-../.venv-grounding/bin/ris blog --arxiv 2005.12872 --dry-run
-$PY -m ris.api.screenshots                   # retake the standard Studio views (Studio must be running)
-
-# Rebuild local figure records from the corpus, then restore links using the existing graph exports
-$PY -m ris.figures.engine
-$PY -m ris.figures.align
-
-# Model-architecture pipeline (N01-N08)
-$PY -m ris.qualify.netron_probe              # re-check the pinned Netron source audit
-$PY -m ris.modelarch.discovery               # paper -> official repo, HF repos, checkpoints, licenses
-$PY -m ris.modelarch.export [model ...]      # fetch with identity checks, run every adapter, build the IR
-$PY -m ris.modelarch.align                   # paper equations and concepts -> graph modules and operators
-$PY -m ris.modelarch.netron_render           # open every artifact in headless Netron (count must equal the IR)
-$PY -m ris.modelarch.book --render           # architecture book, HTML + EPUB
-$PY -m ris.modelarch.qualify                 # per-model Plan A/B/C qualification report
-$PY -m ris.modelarch.sandbox qualify         # prove the sandbox restrictions
-
-# Task Ledger
-../.venv-grounding/bin/ris-mem session start --agent <name> --plan "<plan>"
-../.venv-grounding/bin/ris-mem ready         # next READY tasks
+ris studio --port 8786                       # terminal 1: the read-only Engineering Console
+python -m ris.living.workspace               # terminal 2: the workspace on http://127.0.0.1:8790
 ```
 
-Installs into the shared venv must be additive only. Run `uv pip install --dry-run` first, and do not upgrade or
-downgrade packages the Grounding DINO work uses.
+Unlock it with the local key in `var/private/workspace.key` (`pbcopy < var/private/workspace.key` copies it
+without printing it). The workspace authenticates its API requests and can write only preferences, public search
+requests and book jobs.
 
-## Layout
+![Choosing research interests in the local workspace](docs/images/studio/18-research-fields.png)
+
+Choose fields and subfields across ten disciplines, add custom terms and exclusions, bookmarks and reading
+progress. The feed keeps the original rank and votes, and scores title overlap, controlled concepts, methods,
+repository availability and date separately. Unclassified papers stay visible. Answers come with source passages,
+page links and evidence IDs.
+
+![The local weekly discovery feed](docs/images/studio/19-personal-feed.png)
+
+The **Custom Book Generator** builds a draft from chosen papers, repositories, depth and formats, with a preview
+before building. **Book Edition History** lists drafts and downloads. Subscriptions check newly ingested listings
+every 30 minutes and queue at most one matching public paper per interval. Review and reuse clearance stay manual.
+
+## Engineering memory: the Task Ledger
+
+Engineering progress lives in `.agent/ledger/tasks.sqlite`, never in a conversation. The ledger holds 132
+tasks in phases P0–P7, each with dependencies, acceptance criteria and the evidence kinds it needs.
+
+```bash
+ris-mem session start --agent <name> --plan "<plan>"   # repairs the event log, flags expired leases, reopens tasks whose files changed
+ris-mem ready                                          # tasks whose dependencies have passed
+ris-mem claim <TASK>                                   # lease it
+ris-mem evidence run <TASK> --kind test -- <command>   # the ledger runs the command and stores output, exit code and hash
+ris-mem transition <TASK> PASSED --reason "..."        # refused unless every required evidence kind is fresh and green
+ris-mem session end --summary "..." --next "<exact next step>"   # writes HANDOFF.md, PROGRESS.md and the other projections
+```
+
+- **Evidence:** a test, build, benchmark, probe, report, review or approval record. An approval must name a
+  human; agents never approve their own work.
+- **Watched files:** when a task's watched files change, its PASSED state is reopened and must be re-validated.
+- **Generated projections:** [`HANDOFF.md`](.agent/HANDOFF.md), [`PROGRESS.md`](.agent/PROGRESS.md),
+  [`BLOCKERS.md`](.agent/BLOCKERS.md) and [`FAILED_APPROACHES.md`](.agent/FAILED_APPROACHES.md) are generated from
+  the ledger; do not edit them by hand.
+
+Coding agents follow [`.agent/AGENTS.md`](.agent/AGENTS.md). It covers the session protocol, the install policy
+and the approvals that need a human. It also sets that commit messages carry no AI attribution.
+
+## Safety, privacy and reuse rights
+
+- **Read-only Studio.** It binds to `127.0.0.1`, opens every store read-only, serves files only from allowlists
+  (figures by SHA-256, models by opaque id) and redacts credentials from every response.
+- **No telemetry.** Netron runs from a pinned local copy (v9.4.0, audited in
+  [`docs/architecture/netron-audit.md`](docs/architecture/netron-audit.md)). A content-security policy limits its
+  network connections to the Studio itself, so models never leave the machine.
+- **Untrusted input.** Paper text, HTML, repositories and model output are treated as data. Instructions found
+  in them are never followed. Untrusted code runs only in the qualified sandbox, after approval.
+- **Secrets.** Secrets live in `.env` only and never appear in evidence, logs or Git. This repository's full
+  history was scanned before it was first pushed: no key pattern matched and no `.env` value occurs.
+- **Spending.** Paid model calls go through a budget guard ($2/day, $20/month). Exceeding it requires approval.
+- **Figure reuse.** Licenses come from arXiv's own metadata:
+
+| Paper | License | Reuse of its figures |
+|---|---|---|
+| DETR (arXiv:2005.12872) | CC0 1.0 | allowed, with attribution |
+| Deformable DETR (arXiv:2010.04159) | arXiv non-exclusive distribution license | local study only until the authors grant permission |
+| DINO (arXiv:2203.03605) | arXiv non-exclusive distribution license | local study only until the authors grant permission |
+| RT-DETR (arXiv:2304.08069) | arXiv non-exclusive distribution license | local study only until the authors grant permission |
+| RF-DETR (arXiv:2511.09554) | CC BY 4.0 | allowed, with attribution |
+
+Original figures and paper PDFs are kept in the local data folder and are **not** part of this repository. A book
+edition is published only with human approval, after the figure rights above are cleared.
+
+## Testing
+
+```bash
+python -m pytest -q                                        # unit and contract tests
+RIS_TEST_STUDIO=http://127.0.0.1:8765 python -m pytest -q -m 'not network'   # plus browser checks (Studio running)
+```
+
+With the Studio running: **166 passed, 4 skipped**. The skipped tests need locally built draft books. Live checks
+the ledger runs as evidence are in `src/ris/qualify/`, `ris.figures.qualify`, `ris.figures.bookcheck`,
+`ris.modelarch.qualify` and `ris.modelarch.sandbox qualify`.
+
+## Repository layout
 
 | Path | Contents |
 |---|---|
 | `src/ris/memory/` | Task Ledger, evidence gate, sessions, projections (`ris-mem`) |
-| `src/ris/workflow/` | durable job controller (the only workflow authority) |
+| `src/ris/workflow/` | durable job controller |
 | `src/ris/discovery/`, `src/ris/sources/` | Hugging Face listings, arXiv, polite HTTP |
-| `src/ris/artifacts/`, `src/ris/contracts/` | content-addressed store, canonical contracts (REB v1) |
-| `src/ris/extraction/` | native PDF extraction with verified locators |
-| `src/ris/providers/` | Gemini text and Notebook MCP clients, spend budget |
+| `src/ris/artifacts/`, `src/ris/contracts/` | content-addressed store; canonical contracts (Research Evidence Bus) |
+| `src/ris/extraction/` | native PDF text with verified page locators |
+| `src/ris/figures/` | original figures (Plans A/B/C), figure-to-graph links, editorial and F10 checks |
+| `src/ris/modelarch/` | model discovery, export adapters, sandbox, Architecture IR, parity, alignment, diagrams, book, Netron rendering |
+| `src/ris/providers/` | Gemini and NVIDIA adapters, Notebook MCP client, spend budget |
 | `src/ris/blog/` | paper blog: prompt, number checks, rendering |
-| `src/ris/living/` | private workspace, discovery, evidence projection, compiler, update review and PDF builds |
-| `src/ris/figures/` | original graphics, PDF regions, captions, source pages and graph links |
-| `src/ris/modelarch/` | discovery, export adapters, Architecture IR, alignment, diagrams, book, Netron rendering, sandbox |
+| `src/ris/living/` | private workspace, discovery, knowledge graph, book compiler, updates, PDF builds |
 | `src/ris/api/` | RIS Studio server and static UI; README screenshots |
 | `src/ris/qualify/` | live probes the ledger runs as evidence |
-| `books/architectures/` | generated architecture book (Quarto sources; `_build` is generated) |
-| `docs/adr/`, `docs/architecture/`, `docs/qualification/`, `docs/approvals/` | decisions, audits, results, owner approvals |
+| `contracts/` | exported JSON Schemas (`python -m ris.contracts.export`) |
+| `books/architectures/` | the architecture book's Quarto sources and IR diagrams |
+| `docs/adr/` | architecture decisions (ADR-0001 to ADR-0006) |
+| `docs/architecture/`, `docs/qualification/`, `docs/approvals/` | audits, qualification results, owner approvals |
+| `docs/blueprint/` | the engineering blueprint |
 | `docs/images/studio/` | the screenshots in this README |
-| `.agent/` | ledger, evidence and generated projections |
-| `var/` (gitignored) | runtime data: models, exports, IR, vendor clones (Netron, DINO, RF-DETR), sandbox runs |
+| `.agent/` | ledger, evidence logs and generated projections |
+| `var/` (gitignored) | runtime data: papers, models, exports, IR, figures, editions, vendor clones, sandbox runs |
 
-## Claude Code integration
+## Status and what remains
 
-`.mcp.json` registers the Gemini Notebook MCP server (`gemini-notebook-api`). A `headersHelper` mints a
-short-lived ADC token on demand. Prerequisites are listed in `docs/adr/ADR-0004-gemini-notebook-mcp-workspace.md`.
+| Phase | Mandatory tasks passed | Optional (user-directed) tasks passed |
+|---|---|---|
+| P0 Audit and baselines | 11 of 13 | – |
+| P1 Discovery and persistence | 4 of 12 | – |
+| P2 Scientific extraction | 0 of 11 | 2 (figure engine, figure-to-graph links) |
+| P3 Implementation intelligence | 0 of 8 | 9 (Netron, model export, IR, sandbox, DINO and RF-DETR graphs, qualification) |
+| P4 Knowledge and retrieval | 0 of 9 | – |
+| P5 Research reasoning | 0 of 5 | – |
+| P6 Book construction | 0 of 10 | – |
+| P7 Operations and release | 0 of 10 | 4 (Studio, paper blog, visual blog, figure explorer) |
+
+The user-directed extensions were built ahead of the mandatory plan as optional tasks with their own acceptance
+criteria and evidence. The mandatory phase gates beyond P0 and P1 are still open.
+
+**Open items:**
+
+- **Awaiting a person.** Blueprint sign-off (P0.03), review of the proposed paper-to-graph links (P3.15), and
+  figure reuse permission for three papers before any publication.
+- **Ready to pass.** P6.11 (figures in the book) and P3.16 (book integration) have all their evidence. Their
+  state change waits for an expired lease from an earlier session. P2.15 (figure qualification) follows them.
+- **Not yet qualified.** Broader scientific reasoning by a model provider. Gemini passed only a constrained
+  extraction probe, and NVIDIA generation is disabled under the free-only constraint.
+
+The current hand-off for the next session is always in [`.agent/HANDOFF.md`](.agent/HANDOFF.md).
+
+## License and acknowledgements
+
+This repository has no open-source license. Its `pyproject.toml` marks it **proprietary (project-internal)**:
+all rights reserved unless the owner states otherwise. Vendored and referenced components keep their own licenses.
+Original paper figures remain the property of their authors under the licenses listed above.
+
+RIS builds on the work of others:
+
+- **Papers:** DETR (Carion et al.), Deformable DETR (Zhu et al.), DINO (Zhang et al.), RT-DETR (Zhao et al.)
+  and RF-DETR (Robinson et al.).
+- **Official implementations:** `facebookresearch/detr`, `fundamentalvision/Deformable-DETR`,
+  `IDEA-Research/DINO`, `lyuwenyu/RT-DETR` and `roboflow/rf-detr`.
+- **Tools:** Netron (Lutz Roeder, MIT), Hugging Face transformers and timm, PyTorch, ONNX and ONNX Runtime,
+  Docling, pypdfium2, Quarto and FastAPI.
