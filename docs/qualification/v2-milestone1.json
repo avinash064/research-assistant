@@ -1,0 +1,83 @@
+{
+  "checks": {
+    "1 unseen topic answered by real providers": true,
+    "2 paper parsed locally, blog generated and stored": true,
+    "3 B reused the artifact: cache hit, no new job, no generation": true,
+    "4 twenty concurrent identical requests -> one job": true,
+    "5a C retrieved passages of A's paper from shared memory": true,
+    "5b C discovered papers new to shared memory": true,
+    "6 a request without a token is refused": true
+  },
+  "generated_utc": "2026-12-13T21:58:33.428622Z",
+  "passed": true,
+  "schema": "ris.v2-milestone1/1",
+  "steps": {
+    "analysis_by_a": {
+      "figures_with_images": 10,
+      "first_request": "miss",
+      "generation_calls": 0,
+      "input_tokens": 0,
+      "job_seconds": 21.0,
+      "job_state": "SUCCEEDED",
+      "license": "CC BY 4.0",
+      "original_figures": 10,
+      "output_tokens": 0,
+      "paper_id": "arxiv:2505.20355",
+      "sections": 12,
+      "text_retained": true,
+      "title": "GraLoRA: Granular Low-Rank Adaptation for Parameter-Efficient Fine-Tuning"
+    },
+    "measurements": {
+      "cache_hits_during_run": 3,
+      "generation_calls_total": 0,
+      "papers_in_shared_memory": 50,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      }
+    },
+    "retrieval_by_c": {
+      "new_papers_discovered": 15,
+      "papers_in_memory_matched": 8,
+      "passages": 8,
+      "passages_from_a_paper": 3,
+      "providers": {
+        "arxiv": "ok",
+        "crossref": "ok",
+        "huggingface": "ok",
+        "openalex": "ok",
+        "semantic_scholar": "throttled"
+      },
+      "related_search": "low-rank adapters for vision transformers"
+    },
+    "reuse_by_b": {
+      "cache": "hit",
+      "generation_calls": 0,
+      "new_jobs": 0,
+      "same_artifact": true
+    },
+    "search": {
+      "new_to_memory": 15,
+      "providers": {
+        "arxiv": "ok",
+        "crossref": "ok",
+        "huggingface": "ok",
+        "openalex": "ok",
+        "semantic_scholar": "throttled"
+      },
+      "query": "parameter-efficient fine-tuning with low-rank adaptation",
+      "results": 15
+    },
+    "single_flight": {
+      "cache_hits": 0,
+      "distinct_jobs": 1,
+      "job_state": "SUCCEEDED",
+      "paper_id": "arxiv:2501.08008",
+      "requesters": 3,
+      "requests": 20
+    },
+    "unauthenticated_refused": {
+      "status": 401
+    }
+  }
+}

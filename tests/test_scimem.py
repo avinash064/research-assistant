@@ -93,9 +93,10 @@ def test_full_text_and_vector_search_respect_scope(conn):
                 ("Sparse gating routes each token to two experts.", "global", [1, 0] + [0] * 382),
                 ("Private note on expert load balancing.", "user:alice", [0.9, 0.1] + [0] * 382),
                 ("Unrelated text about protein folding.", "global", [0, 1] + [0] * 382)]):
+            # since migration 0003 the application writes the full-text vector (sections.store does the same)
             conn.execute("INSERT INTO sections(section_id, paper_id, revision, parser, ord, kind, title, body, locator, "
-                         "scope, embedding) VALUES (%s,'arxiv:1','v1','t',%s,'method','s',%s,'{}',%s,%s::vector)",
-                         (f"s{i}", i, body, scope, str(vec)))
+                         "scope, embedding, tsv) VALUES (%s,'arxiv:1','v1','t',%s,'method','s',%s,'{}',%s,%s::vector, "
+                         "to_tsvector('english', %s))", (f"s{i}", i, body, scope, str(vec), body))
     q = "SELECT section_id FROM sections WHERE scope = ANY(%s) AND tsv @@ websearch_to_tsquery('english', %s)"
     assert {r["section_id"] for r in conn.execute(q, (db.visible_scopes(conn, "carol"), "expert"))} == {"s0"}
     assert {r["section_id"] for r in conn.execute(q, (db.visible_scopes(conn, "alice"), "expert"))} == {"s0", "s1"}

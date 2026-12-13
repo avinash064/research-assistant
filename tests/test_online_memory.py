@@ -1,0 +1,186 @@
+"""V2 shared memory: sections (P2.16), representation (P2.17), exact cache (P4.14), single-flight jobs (P7.17),
+authentication and access isolation (P7.16, P7.18). No network; temporary database per test."""
+from __future__ import annotations
+
+import io
+import os
+import tarfile
+import threading
+import uuid
+
+import pytest
+
+psycopg = pytest.importorskip("psycopg")
+
+from ris.online import auth, cache, representation  # noqa: E402
+from ris.online import sections as sec  # noqa: E402
+from ris.scimem import db, server  # noqa: E402
+
+
+@pytest.fixture()
+def dsn():
+    try:
+        admin = db.connect(autocommit=True)
+    except Exception:  # noqa: BLE001
+        pytest.skip("shared-memory PostgreSQL is not running")
+    name = f"ris_test_{os.getpid()}_{uuid.uuid4().hex[:6]}"
+    admin.execute(f'CREATE DATABASE "{name}"')
+    d = server.dsn().replace(f"dbname={server.DB_NAME}", f"dbname={name}")
+    c = db.connect(d)
+    db.migrate(c)
+    c.close()
+    try:
+        yield d
+    finally:
+        admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
+        admin.close()
+
+
+@pytest.fixture()
+def conn(dsn):
+    c = db.connect(dsn, autocommit=True)
+    with c.transaction():
+        for u in ("alice", "bob", "carol"):
+            c.execute("INSERT INTO users(user_id, display_name, password_hash) VALUES (%s,%s,%s)",
+                      (u, u, auth.hash_password(f"{u}-password-123")))
+        c.execute("INSERT INTO papers(paper_id, title, abstract) VALUES ('arxiv:2401.00001', 'Sparse Experts', 'x')")
+    yield c
+    c.close()
+
+
+TEX = rb"""\documentclass{article}\begin{document}
+\begin{abstract}Sparse models are costly to route. We propose a router that balances experts.\end{abstract}
+\section{Introduction} However, existing routers fail to balance load across experts in practice today.
+In this paper, we propose Balanced Routing, a method that equalises expert load during training.
+\section{Method} Our router computes a softmax over experts and keeps the top two per token in every layer.
+\begin{equation} g(x) = \mathrm{softmax}(W x) \end{equation}
+\section{Experiments} Balanced Routing improves accuracy by 2.1 points on the benchmark over the baseline router.
+\section{Limitations} A limitation is that we do not handle more than 64 experts in a single layer yet.
+\end{document}"""
+
+
+def _tar(files):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as t:
+        for n, d in files.items():
+            info = tarfile.TarInfo(n)
+            info.size = len(d)
+            t.addfile(info, io.BytesIO(d))
+    return buf.getvalue()
+
+
+def test_latex_sections_kinds_and_representation_quotes():
+    sections, eqs, figs = sec.from_latex(_tar({"main.tex": TEX}))
+    assert [s.kind for s in sections] == ["abstract", "introduction", "method", "experiments", "limitations"]
+    assert any("softmax" in e["latex"] for e in eqs)
+    parsed = sec.Parsed("arxiv:2401.00001", "v1", "latex", "a" * 64, False, None, sections, eqs, figs, [])
+    rep = representation.build(parsed, title="Sparse Experts")
+    assert rep["contributions"][0]["text"].startswith("We propose a router")      # quoted, not paraphrased
+    assert any("2.1 points" in r["text"] for r in rep["results"])
+    assert rep["limitations"] and rep["problem"]
+    assert all(c["status"] == "author_reported" for c in rep["claims"])
+    assert sec.kind_of("4.2 Ablation Studies") == "ablation" and sec.kind_of("Related Work") == "related_work"
+    assert not sec.permissive("http://arxiv.org/licenses/nonexclusive-distrib/1.0/")
+    assert sec.permissive("http://creativecommons.org/licenses/by/4.0/")
+
+
+def test_non_retained_sections_keep_index_but_not_text(conn):
+    sections, eqs, figs = sec.from_latex(_tar({"main.tex": TEX}))
+    parsed = sec.Parsed("arxiv:2401.00001", "v1", "latex", "b" * 64, False, None, sections, eqs, figs, [])
+    with conn.transaction():
+        sec.store(conn, parsed)
+    rows = conn.execute("SELECT body, excerpt, retained, tsv IS NOT NULL AS indexed FROM sections").fetchall()
+    assert all(r["body"] == "" and r["excerpt"] and r["retained"] is False and r["indexed"] for r in rows)
+    found = conn.execute("SELECT count(*) n FROM sections WHERE tsv @@ websearch_to_tsquery('english', 'balanced load')")
+    assert found.fetchone()["n"] >= 1  # searchable although the text itself is not kept
+
+
+def test_cache_publish_race_scope_and_invalidation(conn):
+    ident = {"kind": "summary.quick", "paper_id": "arxiv:2401.00001", "revision": "v1", "pipeline": "p"}
+    with conn.transaction():
+        rep, created = cache.publish(conn, {**ident, "kind": "representation"}, {"r": 1}, scope="global",
+                                     paper_id="arxiv:2401.00001", created_by="alice", deps=[("paper_revision", "arxiv:2401.00001v1")])
+        a, c1 = cache.publish(conn, ident, {"s": 1}, scope="global", paper_id="arxiv:2401.00001", created_by="alice",
+                              deps=[("artifact", rep["artifact_id"])])
+        b, c2 = cache.publish(conn, ident, {"s": 2}, scope="global", paper_id="arxiv:2401.00001", created_by="bob")
+        private, _ = cache.publish(conn, {**ident, "kind": "blog"}, {"b": 1}, scope="user:alice",
+                                   paper_id="arxiv:2401.00001", created_by="alice")
+    assert created and c1 and not c2 and b["artifact_id"] == a["artifact_id"]   # first writer wins
+    with conn.transaction():
+        assert cache.lookup(conn, ident, db.visible_scopes(conn, "bob"), user_id="bob")["artifact_id"] == a["artifact_id"]
+        assert cache.lookup(conn, {**ident, "kind": "blog"}, db.visible_scopes(conn, "bob"), user_id="bob") is None
+        assert cache.lookup(conn, {**ident, "kind": "blog"}, db.visible_scopes(conn, "alice"), user_id="alice")
+        gone = cache.invalidate(conn, "paper_revision", "arxiv:2401.00001v1")
+    assert set(gone) == {rep["artifact_id"], a["artifact_id"]}              # transitive, private blog untouched
+    with conn.transaction():
+        assert cache.lookup(conn, ident, ["global"]) is None
+    assert conn.execute("SELECT count(*) n FROM artifacts").fetchone()["n"] == 3   # history kept
+    assert cache.reuse_stats(conn) == {"hits": 2, "misses": 2}
+
+
+def test_twenty_concurrent_requests_create_one_job(dsn, conn, tmp_path):
+    from ris.online.jobs import AnalysisService
+
+    svc = AnalysisService(data=tmp_path, dsn=dsn)
+    svc._revisions["arxiv:2401.00001"] = "v1"
+    outs, errors = [], []
+
+    def ask(user):
+        try:
+            c = db.connect(dsn, autocommit=True)
+            outs.append(svc.request(c, user, "arxiv:2401.00001", "blog"))
+            c.close()
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=ask, args=(("alice", "bob", "carol")[i % 3],)) for i in range(20)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors and len(outs) == 20
+    assert len({o["job_id"] for o in outs}) == 1
+    assert conn.execute("SELECT count(DISTINCT user_id) n FROM job_requests").fetchone()["n"] == 3
+    with pytest.raises(RuntimeError, match="autocommit"):
+        svc.request(db.connect(dsn), "alice", "arxiv:2401.00001", "blog")
+
+
+def test_passwords_tokens_and_rate_limit(conn):
+    assert auth.check_password("alice-password-123", auth.hash_password("alice-password-123"))
+    assert not auth.check_password("wrong-password!!", auth.hash_password("alice-password-123"))
+    with pytest.raises(ValueError):
+        auth.hash_password("short")
+    assert auth.login(conn, "alice", "nope-nope-nope") is None and auth.login(conn, "nobody", "x" * 12) is None
+    tok = auth.login(conn, "alice", "alice-password-123")
+    assert auth.authenticate(conn, tok) == "alice"
+    assert conn.execute("SELECT count(*) n FROM api_tokens WHERE token_sha256=%s", (tok,)).fetchone()["n"] == 0  # hashed
+    with conn.transaction():
+        conn.execute("UPDATE api_tokens SET expires_utc = now() - interval '1 minute'")
+    assert auth.authenticate(conn, tok) is None
+    rl = auth.RateLimiter(per_minute=3)
+    assert [rl.allow("u") for _ in range(4)] == [True, True, True, False]
+
+
+def test_app_requires_auth_csrf_and_isolates_users(dsn, conn):
+    from fastapi.testclient import TestClient
+
+    from ris.online.app import create_app
+
+    with conn.transaction():
+        cache.publish(conn, {"kind": "blog", "paper_id": "arxiv:2401.00001", "revision": "v1"},
+                      {"blocks": [{"heading": "Original figures", "figures": [{"image": "f" * 64}]}]},
+                      scope="user:alice", paper_id="arxiv:2401.00001", created_by="alice")
+    aid = conn.execute("SELECT artifact_id FROM artifacts").fetchone()["artifact_id"]
+    with TestClient(create_app(worker=False, dsn=dsn)) as client:
+        assert client.get("/api/me").status_code == 401
+        r = client.post("/api/login", json={"user": "alice", "password": "alice-password-123"})
+        assert r.status_code == 200 and "ris_session" in r.cookies
+        assert client.get("/api/me").json()["user"] == "alice"
+        assert client.post("/api/logout").status_code == 403          # cookie write without X-RIS-Request
+        assert client.get(f"/api/artifacts/{aid}").status_code == 200
+        bob = TestClient(create_app(worker=False, dsn=dsn))
+        tok = bob.post("/api/login", json={"user": "bob", "password": "bob-password-123"}).json()["token"]
+        h = {"Authorization": f"Bearer {tok}"}
+        assert bob.get(f"/api/artifacts/{aid}", headers=h).status_code == 404   # alice's private artifact
+        assert bob.get("/fig/" + "f" * 64, headers=h).status_code == 404
+        assert client.get("/").headers["content-security-policy"].startswith("default-src 'self'")

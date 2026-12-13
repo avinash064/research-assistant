@@ -21,6 +21,9 @@ SCOPE_RE = re.compile(r"^(global|user:[a-z0-9][a-z0-9_.-]{1,62}|team:[a-z0-9][a-
 
 
 def connect(dsn: str | None = None, *, autocommit: bool = False) -> psycopg.Connection:
+    """Online services use ``autocommit=True`` and explicit ``with conn.transaction()`` blocks. In psycopg's default
+    mode any read opens an implicit transaction, and a later transaction block is only a savepoint inside it, which
+    is lost when the connection closes."""
     return psycopg.connect(dsn or server.dsn(), row_factory=dict_row, autocommit=autocommit)
 
 

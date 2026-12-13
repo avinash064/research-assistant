@@ -1,0 +1,23 @@
+:root { --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --bg:#f7f8fa; --blue:#1f5fd6; --green:#18794e; --amber:#b25e09; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+.top { display:flex; justify-content:space-between; align-items:center; padding:12px 24px; background:#fff; border-bottom:1px solid var(--line); }
+.brand { font-weight:600; } .mark { background:var(--blue); color:#fff; border-radius:6px; padding:2px 8px; margin-right:6px; }
+.muted { color: var(--muted); font-weight: 400; font-size: 13px; }
+main { max-width: 1040px; margin: 24px auto; padding: 0 20px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
+input, select, button { font: inherit; } input[type=text], input[type=password], input[type=date] { padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+.searchrow { display:flex; gap:8px; flex-wrap:wrap; } .searchrow input[type=text] { flex:1; min-width:280px; }
+button { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; }
+button.ghost { background:#fff; color:var(--blue); border:1px solid var(--line); }
+.hit { border-top:1px solid var(--line); padding:12px 0; } .hit:first-child { border-top:0; }
+.hit a.title { font-weight:600; color:var(--ink); text-decoration:none; } .hit a.title:hover { color:var(--blue); }
+.chips { margin-top:4px; } .chip { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px; padding:1px 8px; margin:2px 4px 0 0; color:var(--muted); }
+.chip.ok { color:var(--green); border-color:#b7e4c7; } .chip.run { color:var(--amber); border-color:#f6d3a5; } .chip.new { color:var(--blue); border-color:#c7d7fe; }
+.providers span { margin-right:10px; font-size:12px; }
+blockquote { margin:8px 0; padding:6px 12px; border-left:3px solid #c7d7fe; background:#f8faff; }
+.loc { font-size:12px; color:var(--muted); } .kind { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.notice { background:#fff8e6; border:1px solid #f6d3a5; border-radius:8px; padding:8px 12px; font-size:13px; }
+figure { margin:12px 0; } figure img { max-width:100%; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figcaption { font-size:13px; color:var(--muted); } pre { white-space:pre-wrap; background:#f4f5f7; padding:8px; border-radius:6px; font-size:12px; }
+.err { color:#b42318; }
