@@ -17,6 +17,7 @@ for it was written.
 ## Contents
 
 - [What it does](#what-it-does)
+- [Progress and architecture maturity](#progress-and-architecture-maturity)
 - [How it works](#how-it-works)
 - [Getting started](#getting-started)
 - [A tour of the Studio](#a-tour-of-the-studio)
@@ -42,6 +43,52 @@ for it was written.
 | **Books** | Quarto books in HTML, EPUB and PDF, with vector diagrams generated from the graphs and the original figures printed verbatim. Edition `reference-07` passes the editorial check on all 44 figures. |
 | **Sandboxed paper code** | The official DINO and RF-DETR code ran only inside a qualified macOS Seatbelt sandbox: no network, no home-folder reads, writes to its run folder only. |
 | **Engineering memory** | A SQLite Task Ledger with sessions, leases, evidence (command, exit code, file hash) and generated hand-off files. **166 tests pass** (4 skipped) with the Studio running. |
+
+## Progress and architecture maturity
+
+*From the [progress and architecture maturity report](docs/reports/2026-12-14-progress-and-architecture-maturity.md),
+14 December 2026. Every figure can be re-run from the ledger, the qualification reports or the test suite.*
+
+RIS is **a qualified vertical slice on a foundation that is not yet qualified**.
+
+- **The vertical slice is qualified.** On the five detector papers, the path from paper to original figures to
+  model graph to book passes its checks end to end.
+- **The foundation is not.** The broader platform the blueprint calls for has none of its mandatory phase gates
+  passed: evidence-store persistence, extraction accuracy targets, code intelligence, a knowledge graph, model
+  reasoning and release operations.
+
+| Measure | Start (12 Dec) | Now (14 Dec) |
+|---|---|---|
+| Tasks passed (of 132) | 0 | 33 (18 mandatory, 15 optional extensions) |
+| Verified completion, weighted | 0% | 22.8% |
+| Phase gates passed | 0 of 8 | 0 of 8 (closest: P0, 11 of 13 mandatory tasks) |
+| Evidence records | 0 | 159 |
+| Failures recorded and resolved | 0 | 15 of 15 |
+| Tests | 0 | 166 passed, 4 skipped |
+| Python code | 0 | 13,900 lines in 90 modules |
+
+Maturity of each plane, from **L0** (not started) to **L4** (production: phase gate passed):
+
+| Plane | Capability | Level |
+|---|---|---|
+| Engineering memory | Task Ledger, sessions, leases, evidence gate | **L3** qualified |
+| Persistence | content-addressed artifact store | **L3** qualified |
+| Evidence | original figures (44/44) | **L3** qualified |
+| Implementation intelligence | model graphs, IR, parity, Netron (5/5 models) | **L3** qualified |
+| Interface | RIS Studio and research workspace (local) | **L3** qualified |
+| Security | sandbox, secrets, budgets, content-security policy | **L2–L3** |
+| Control | durable job controller | **L2** prototype |
+| Discovery | Hugging Face listings, paper identity | **L2** prototype |
+| Evidence | PDF text with locators, contracts | **L2** prototype |
+| Publication | books and editions | **L2** prototype |
+| Knowledge | concept graph, retrieval, ranking | **L1–L2** |
+| Implementation intelligence | code intelligence (AST index, paper-to-code engine) | **L1** designed |
+| Reasoning | provider router, citation verification | **L1** designed |
+| Operations | scheduling, backups, failure injection, release | **L1** designed |
+
+**Biggest gap:** no accuracy has been measured against ground truth yet, because the gold annotation set (P0.18,
+P2.06) does not exist. **Next:** close P0, build the gold set, finish P1, then mandatory code intelligence. The full
+report explains every rating, the strengths and weaknesses, and the order of the next steps.
 
 ## How it works
 
