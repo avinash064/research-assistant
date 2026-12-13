@@ -4,10 +4,9 @@
 
 Generated 2026-12-13 19:39 UTC. Phase **P0**, profile **Plan C**, verified 23.6% / implemented 23.6% (weighted).
 
-- Git: `main` @ `659cc541a1f5`; dirty files: 20
-- Active session: `S-20261213T193654Z-be3bcf` (codex) — not yet ended
-- Last session `S-20261213T193025Z-a2960f` summary: Resumed figure work from uncommitted alignment and API. P2.14 and P7.14 passed, 44 figures across five papers, 8 proposed links (none for DINO), 152 tests and 20 Netron renders. P0.03 report verified and P3.15 pending human review. Local Studio tested on 8786. Prior qualification timestamp edits left alone.
-- **Recorded next action:** Continue the figure workflow with ris-mem claim P7.13 for blog figures and reading modes, then P6.11 book integration and P2.15 qualification.
+- Git: `main` @ `4447a21dc931`; dirty files: 5
+- Last session `S-20261213T193654Z-be3bcf` summary: P7.13 passed. Five covers, 44 original figures, six reading modes, graph flow, inline Netron. 153 tests passed. Checked 390px layout for index and all posts. Existing qualification timestamp changes left untouched.
+- **Recorded next action:** Resume figure workflow with ris-mem claim P6.11 for book integration, then P2.15 qualification.
 
 ## In flight (reconcile before resuming)
 

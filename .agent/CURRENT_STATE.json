@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "codex",
-    "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "659cc541a1f57247cfe18bd133ddd155b3675599",
-    "next_action": "",
-    "plan": "P7.13 original paper images in blog with attribution and reading modes",
-    "session_id": "S-20261213T193654Z-be3bcf",
-    "started_utc": "2026-12-13T19:36:54.873177Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready",
@@ -125,35 +112,20 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T19:39:37.137929Z",
+  "generated_utc": "2026-12-13T19:39:37.330976Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "659cc541a1f57247cfe18bd133ddd155b3675599",
+    "commit": "4447a21dc931f2ab8c0dc974493dafe4f6258b20",
     "dirty": true,
     "modified": [
-      "agent/CURRENT_STATE.json",
-      ".agent/HANDOFF.md",
-      ".agent/PROGRESS.md",
-      ".agent/TASK_GRAPH.json",
-      ".agent/ledger/events.jsonl",
+      "agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
-      "docs/qualification/architecture-qualification-v1.md",
-      "src/ris/api/static/app.js",
-      "src/ris/api/static/style.css"
+      "docs/qualification/architecture-qualification-v1.md"
     ],
     "untracked": [
-      ".agent/evidence/probes/P3.13__probe__20261213T193849347165Z.log",
-      ".agent/evidence/probes/P7.13__probe__20261213T193856700666Z.log",
-      ".agent/evidence/probes/P7.13__probe__20261213T193935334915Z.log",
-      ".agent/evidence/tests/P3.13__test__20261213T193904768963Z.log",
-      ".agent/evidence/tests/P7.11__test__20261213T193858129124Z.log",
-      ".agent/evidence/tests/P7.13__test__20261213T193908238518Z.log",
-      ".agent/evidence/tests/P7.14__test__20261213T193901453831Z.log",
-      ".agent/sessions/S-20261213T193654Z-be3bcf.json",
-      "src/ris/api/static/blog-images.js",
-      "tests/test_blog_images_live.py"
+      ".agent/checkpoints/20261213T193937Z_S-20261213T193654Z-be3bcf.json"
     ]
   },
   "in_flight": [
@@ -172,19 +144,19 @@
   ],
   "last_session": {
     "agent": "codex",
-    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\"docs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\",\"src/ris/api/studio.py\",\".agent/evidence/probes/P2.13__probe__20261213T192133474318Z.log\",\".agent/evidence/tests/P2.13__test__20261213T192133131142Z.log\",\"src/ris/figures/align.py\"]",
-    "ended_utc": "2026-12-13T19:35:22.146943Z",
+    "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
+    "ended_utc": "2026-12-13T19:39:37.272136Z",
     "git_branch": "main",
-    "git_commit_end": "16ba64a2e8571c8bc35c21047bb4ad25a7bbb4d5",
-    "git_commit_start": "858b9facaed3a96d567af9eec9f09da75e38ac3a",
-    "next_action": "Continue the figure workflow with ris-mem claim P7.13 for blog figures and reading modes, then P6.11 book integration and P2.15 qualification.",
-    "plan": "Reconcile interrupted P3.15 paper-to-graph alignment and verify it against local evidence",
-    "session_id": "S-20261213T193025Z-a2960f",
-    "started_utc": "2026-12-13T19:30:25.895668Z",
+    "git_commit_end": "4447a21dc931f2ab8c0dc974493dafe4f6258b20",
+    "git_commit_start": "659cc541a1f57247cfe18bd133ddd155b3675599",
+    "next_action": "Resume figure workflow with ris-mem claim P6.11 for book integration, then P2.15 qualification.",
+    "plan": "P7.13 original paper images in blog with attribution and reading modes",
+    "session_id": "S-20261213T193654Z-be3bcf",
+    "started_utc": "2026-12-13T19:36:54.873177Z",
     "status": "ended",
-    "summary": "Resumed figure work from uncommitted alignment and API. P2.14 and P7.14 passed, 44 figures across five papers, 8 proposed links (none for DINO), 152 tests and 20 Netron renders. P0.03 report verified and P3.15 pending human review. Local Studio tested on 8786. Prior qualification timestamp edits left alone."
+    "summary": "P7.13 passed. Five covers, 44 original figures, six reading modes, graph flow, inline Netron. 153 tests passed. Checked 390px layout for index and all posts. Existing qualification timestamp changes left untouched."
   },
-  "ledger_event_seq": 674,
+  "ledger_event_seq": 675,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",

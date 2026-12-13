@@ -51,5 +51,38 @@
       "P3.15"
     ],
     "session_id": "S-20261213T193654Z-be3bcf"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261213T193937Z_S-20261213T193654Z-be3bcf.json",
+    "ended_utc": "2026-12-13T19:39:37.359462Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "4447a21dc931f2ab8c0dc974493dafe4f6258b20",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261213T193937Z_S-20261213T193654Z-be3bcf.json"
+      ]
+    },
+    "integrity": {
+      "events": 674,
+      "evidence": 103,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "next_action": "Resume figure workflow with ris-mem claim P6.11 for book integration, then P2.15 qualification.",
+    "summary": "P7.13 passed. Five covers, 44 original figures, six reading modes, graph flow, inline Netron. 153 tests passed. Checked 390px layout for index and all posts. Existing qualification timestamp changes left untouched."
   }
 }
