@@ -2,12 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-13 21:09 UTC. Phase **P0**, profile **Plan C**, verified 22.8% / implemented 26.7% (weighted).
+Generated 2026-12-13 21:11 UTC. Phase **P0**, profile **Plan C**, verified 22.8% / implemented 26.7% (weighted).
 
-- Git: `main` @ `89c36ebc59a7`; dirty files: 12
-- Active session: `S-20261213T205604Z-b540c5` (claude-code) — not yet ended
-- Last session `S-20261213T194623Z-19599b` summary: Baseline 153, final 168 tests. Workspace 8790, engineering 8786. Reference-04 builds HTML/EPUB/68p PDF. J-56dae172ef344a83 is a 73-page 5+25 detector review draft. Mask DINO candidate changes foundations and synthesis only. New tasks remain unapproved, P6.12 and P6.13 carry evidence pending predecessor review. Gemini extractive probe only, no NVIDIA generation. Two pre-existing qualification timestamp edits untouched.
-- **Recorded next action:** P6.11 and P3.16 editorial acceptance review. Run ris-mem show P6.11 && ../.venv-grounding/bin/python -m ris.living.qualify J-56dae172ef344a83 and inspect var/editions/reference-04/_build/pdf/book.pdf against original captions before any gate change. P2.15 depends on P6.11.
+- Git: `main` @ `0b6e97d7dca4`; dirty files: 13
+- Last session `S-20261213T205604Z-b540c5` summary: Editorial review of reference-04 against original captions (new ris.figures.bookcheck): found RF-DETR Fig. 7 lost the authors' hyphens (F-965cf338), 26/44 attributions floated 1-3 pages from their figure, 5 dead Netron links in EPUB. Fixed at source (hyphen resolution from LaTeX; source line inside each caption; html:js), plus deterministic vector crops (F-edc95cfe) and engine re-running alignment (links were lost on engine-only runs). New edition reference-07 (reference-04 preserved): 44/44 figures, 10 vector IR diagrams, Netron HTML-only. P2.13 re-validated PASSED. P2.15 qualification 44/44 (blog rendered, book, hashes, licenses; model graphs 5/5) recorded; P2.15 waits on P6.11. P6.11 and P3.16 gates green but leased by S-20261213T194623Z-19599b (until 23:46Z / 00:05Z). Tests 163 passed, 7 skipped. No paid API calls; nothing published.
+- **Recorded next action:** After 2026-12-14T00:06Z: ris-mem session start (releases expired leases on P6.11, P3.16 as REVIEW_REQUIRED); reconcile with docs/qualification/book-figures-reference-07.md and docs/qualification/figures-v1.md; transition P6.11 and P3.16 REVIEW_REQUIRED->VALIDATING->PASSED; then claim P2.15 -> IMPLEMENTED -> VALIDATING -> PASSED (re-run ../.venv-grounding/bin/python -m ris.figures.qualify --edition reference-07 as evidence if the gate asks). Human items: P3.15 alignment review, P0.03 sign-off, figure reuse permission for 3 arXiv non-exclusive papers before any publication; reference-07 is a candidate edition needing human approval to publish.
 
 ## In flight (reconcile before resuming)
 
