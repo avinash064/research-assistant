@@ -5,55 +5,98 @@
 - **Paper:** *RF-DETR: Neural Architecture Search for Real-Time Detection Transformers*, Isaac Robinson et al., arXiv:2511.09554v2.
 - **Official code:** roboflow/rf-detr at commit `32096a7e2bc5` (Apache-2.0).
 - **Weights:** Roboflow/rf-detr-base at revision `7b95b089788e`, official.
-- **Plan:** A (weights only). LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')
+- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; output parity with PyTorch: logits 1.8e+00, pred_boxes 5.3e-01; 895/895 tensor shapes verified at runtime. IR `rf-detr-base:61a07a01c138d7c8`.
+- **Plan:** A+B (graph exported).
 :::
 
-::: {.callout-warning}
-## Conceptual architecture (Plan C)
-No computational graph of this model could be opened, so this chapter states the architecture as the paper describes it. Every item cites the paper; nothing here comes from running or exporting the model.
+## Architecture at a glance
+
+![RF-DETR (base): main modules. An edge means operators in the target consume a tensor produced in the source in the exported graph; each label is the shape of the tensor leaving the source module, verified at runtime. IR `rf-detr-base:61a07a01c138d7c8`.](figures/rf-detr-base-stages.svg){#fig-rf-detr-base-stages}
+
+::: {.content-visible when-format="html"}
+[Open the exported graph in Netron](/netron/index.html?url=%2Fmodels%2F61a07a01c138d7c8%2Frf-detr-base.onnx&identifier=rf-detr-base.onnx){target="_blank"}: every operator, attribute and tensor shape, served locally by RIS Studio.
 :::
 
-## Published weights (Plan A)
+## Modules
 
-The official weights open in Netron as a list of 487 tensors with 32.2 M parameters. Largest top-level groups:
+| Module | Class | Parameters | Operators |
+|---|---|---:|---:|
+| `backbone` | `Joiner` | 21.8 M | 527 |
+| `bbox_embed` | `MLP` | 132.6 K | 8 |
+| `class_embed` | `Linear` | 23.4 K | 2 |
+| `query_feat` | – | 998.4 K | 0 |
+| `refpoint_embed` | – | 15.6 K | 0 |
+| `transformer` | `Transformer` | 4.8 M | 325 |
 
-| Group | Parameters |
-|---|---:|
-| `backbone.0` | 23.5 M |
-| `bbox_embed.layers` | 132.6 K |
-| `class_embed.bias` | 91 |
-| `class_embed.weight` | 23.3 K |
-| `query_feat.weight` | 998.4 K |
-| `refpoint_embed.weight` | 15.6 K |
-| `transformer.decoder` | 4.6 M |
-| `transformer.enc_out_bbox_embed` | 1.7 M |
+Whole graph: 880 operators, 27.8 M floating-point initialisers, 295 modules.
 
-## Components named in the paper
+## Tensor shapes
+
+| From | To | Shape | Tensor |
+|---|---|---|---|
+| input | `backbone` | 1×3×560×560 | `pixel_values` |
+| `backbone` | `transformer` | 1×256×40×40 | `permute_94` |
+| `transformer` | `bbox_embed` | 1×300×256 | `layer_norm_51` |
+| `transformer` | `class_embed` | 1×300×256 | `layer_norm_51` |
+| `refpoint_embed` | `transformer` | 3900×4 | `model.refpoint_embed.weight` |
+| `query_feat` | `transformer` | 3900×256 | `model.query_feat.weight` |
+| `class_embed` | output | 1×300×91 | `logits` |
+| `bbox_embed` | output | 1×300×4 | `pred_boxes` |
+
+Shapes for a single image at the export resolution (1×3×560×560); each one was observed while the graph ran.
+
+## Operator-level view: `transformer.decoder.layers.0.self_attn`
+
+![Operators of `transformer.decoder.layers.0.self_attn` (MultiheadAttention), with output shapes. Blue outlines mark matrix products, convolutions, softmax and sampling.](figures/rf-detr-base-focus.svg){#fig-rf-detr-base-focus}
+
+## From the paper to the graph
+
+Each concept below links the paper (equations from its LaTeX source, passages from the PDF) to modules, operators and source lines of the exported graph. Links are **proposed** until a named reviewer accepts them; concepts that cannot be linked say why.
 
 ### CNN or ViT backbone
 
+*proposed, awaiting review.* both sides present; awaits human review
+
 > Published as a conference paper at ICLR 2026 Decoder Group x N Decoder Group 13 ViT Backbone Block 3 Block 4 Block 2 Block 1 Non-Windowed Encoder Layer Windowed Encoder Layer x 2 Positional Embeddings Image Patches Projector Detecti (p. 4)
 
+Implemented by `backbone.0`: 527 operators (Add 100, Conv 9, Div 11, Erf 11, LayerNormalization 35).
+
+Source: `rfdetr@32096a7e2bc5 src/rfdetr/models/backbone/dinov2_with_windowed_attn.py:512` (forward); `rfdetr@32096a7e2bc5 src/rfdetr/models/backbone/dinov2_with_windowed_attn.py:638` (forward); `rfdetr@32096a7e2bc5 src/rfdetr/models/backbone/dinov2_with_windowed_attn.py:641` (forward).
+
 ### Positional encoding
+
+*not linked: not in graph.* no module of this kind in the exported implementation
 
 > 2026 Decoder Group x N Decoder Group 13 ViT Backbone Block 3 Block 4 Block 2 Block 1 Non-Windowed Encoder Layer Windowed Encoder Layer x 2 Positional Embeddings Image Patches Projector Detection Head Box Head Class Head Decoder Group 1 Layer 6 Layer x N Layer 1 Query Embeddings Query Selection Self (p. 4)
 
 ### Box prediction FFN with sigmoid
 
+*proposed, awaiting review.* both sides present; awaits human review
+
 > egmentation branch, allowing for greater control over segmentation latency. • Number of Query Tokens. Query tokens learn spatial priors for bounding box regression and segmentation. We drop query tokens (ordered by the maximum sigmoid of the corresponding class logit per token at the output of the enco (p. 5)
+
+Implemented by `bbox_embed`: 3 operators (Add 3, MatMul 3, Relu 2).
+
+Source: `rfdetr@32096a7e2bc5 src/rfdetr/models/math.py:93` (forward).
 
 ### (Contrastive) denoising training
 
-*Training only.*
+*not linked: training only.* runs during training only; an inference export contains no operators for it
 
 > aper at ICLR 2026 Hao Zhang, Feng Li, Shilong Liu, Lei Zhang, Hang Su, Jun Zhu, Lionel M Ni, and Heung-Yeung Shum. Dino: Detr with improved denoising anchor boxes for end-to-end object detection. arXiv preprint arXiv:2203.03605, 2022a. Xinyu Zhang, Jiahui Chen, Junkun Yuan, Qiang Chen, (p. 14)
 
 ### Weight-sharing neural architecture search
 
-*Training only.*
+*not linked: training only.* runs during training only; an inference export contains no operators for it
 
 > Published as a conference paper at ICLR 2026 RF-DETR: NEURAL ARCHITECTURE SEARCH FOR REAL-TIME DETECTION TRANSFORMERS Isaac Robinson1 , Peter Robicheaux1 , Matvei Popov1 , Deva Ramanan2 , Neehar Peri2 1Roboflow, 2Carnegi (p. 1)
 
 ### DINOv2 backbone
 
+*proposed, awaiting review.* both sides present; awaits human review
+
 > aining procedure to improve generalization to diverse target domains. First, we replace LW-DETR’s CAEv2 (Zhang et al., 2022b) backbone with DINOv2 (Oquab et al., 2023). We find that initializing our backbone with DINOv2’s pre-trained weights significantly improves detection accuracy on (p. 4)
+
+Implemented by `backbone.0.encoder`: 472 operators (Add 100, Div 11, Erf 11, LayerNormalization 26, MatMul 88).
+
+Source: `rfdetr@32096a7e2bc5 src/rfdetr/models/backbone/dinov2_with_windowed_attn.py:512` (forward); `rfdetr@32096a7e2bc5 src/rfdetr/models/backbone/dinov2_with_windowed_attn.py:638` (forward); `rfdetr@32096a7e2bc5 src/rfdetr/models/backbone/dinov2_with_windowed_attn.py:641` (forward).

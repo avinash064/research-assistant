@@ -1,59 +1,142 @@
-# DINO (4-scale) {#sec-dino-4scale}
+# DINO (4-scale, ResNet-50) {#sec-dino-4scale}
 
 ::: {.callout-note}
 ## Provenance
 - **Paper:** *DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection*, Hao Zhang et al., arXiv:2203.03605v4.
 - **Official code:** IDEA-Research/DINO at commit `d84a491d4189` (Apache-2.0).
-- **Plan:** C (blocked). No library implementation in the installed transformers 4.57.1 and no Hugging Face artifact from the authors. A graph needs the official IDEA-Research/DINO code (custom CUDA ops), which may only run after approval in a qualified sandbox.
+- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; output parity with PyTorch: logits 1.9e+00, pred_boxes 5.1e-01; 2360/2360 tensor shapes verified at runtime. IR `dino-4scale:e22dc70e5dcec4bc`.
+- **Plan:** A+B (graph exported).
 :::
 
-::: {.callout-warning}
-## Conceptual architecture (Plan C)
-No computational graph of this model could be opened, so this chapter states the architecture as the paper describes it. Every item cites the paper; nothing here comes from running or exporting the model.
+## Architecture at a glance
+
+![DINO (4-scale, ResNet-50): main modules. An edge means operators in the target consume a tensor produced in the source in the exported graph; each label is the shape of the tensor leaving the source module, verified at runtime. IR `dino-4scale:e22dc70e5dcec4bc`.](figures/dino-4scale-stages.svg){#fig-dino-4scale-stages}
+
+::: {.content-visible when-format="html"}
+[Open the exported graph in Netron](/netron/index.html?url=%2Fmodels%2Fe22dc70e5dcec4bc%2Fdino-4scale.onnx&identifier=dino-4scale.onnx){target="_blank"}: every operator, attribute and tensor shape, served locally by RIS Studio.
 :::
 
-## Components named in the paper
+## Modules
+
+| Module | Class | Parameters | Operators |
+|---|---|---:|---:|
+| `backbone` | `Joiner` | 23.5 M | 372 |
+| `bbox_embed` | – | 131.6 K | 48 |
+| `class_embed` | – | 23.4 K | 13 |
+| `input_proj` | – | 5.6 M | 24 |
+| `label_enc` | – | 23.6 K | 0 |
+| `transformer.decoder` | `TransformerDecoder` | 9.5 M | 1066 |
+| `transformer.enc_out_bbox_embed` | `MLP` | 132.6 K | 8 |
+| `transformer.enc_out_class_embed` | `Linear` | 23.4 K | 2 |
+| `transformer.enc_output` | `Linear` | 65.8 K | 2 |
+| `transformer.enc_output_norm` | `LayerNorm` | 512 | 1 |
+| `transformer.encoder` | `TransformerEncoder` | 7.7 M | 459 |
+| `transformer.tgt_embed` | – | 230.4 K | 0 |
+
+Whole graph: 2298 operators, 47.0 M floating-point initialisers, 388 modules.
+
+## Tensor shapes
+
+| From | To | Shape | Tensor |
+|---|---|---|---|
+| input | `backbone` | 1×3×800×800 | `pixel_values` |
+| `backbone` | `input_proj` | 1×512×100×100 | `relu_21` |
+| `backbone` | `transformer.encoder` | 1×256×100×100 | `permute` |
+| `backbone` | `transformer.decoder` | 1×1×800×800 | `_to_copy` |
+| `backbone` | `transformer.enc_output` | 1×1×800×800 | `_to_copy` |
+| `input_proj` | `transformer.encoder` | 1×256×100×100 | `group_norm` |
+| `transformer.encoder` | `transformer.decoder` | 1×13294×256 | `layer_norm_11` |
+| `transformer.encoder` | `transformer.enc_output` | 1×13294×256 | `layer_norm_11` |
+| `transformer.enc_output` | `transformer.enc_output_norm` | 1×13294×256 | `linear_36` |
+| `transformer.enc_output_norm` | `transformer.enc_out_class_embed` | 1×13294×256 | `layer_norm_12` |
+| `transformer.enc_output_norm` | `transformer.enc_out_bbox_embed` | 1×13294×256 | `layer_norm_12` |
+| `transformer.enc_out_class_embed` | `transformer.decoder` | 1×13294×91 | `linear_37` |
+| `transformer.enc_out_bbox_embed` | `transformer.decoder` | 1×13294×4 | `linear_40` |
+| `transformer.decoder` | `bbox_embed` | 1×900×256 | `transpose_187` |
+| `transformer.decoder` | `class_embed` | 1×900×256 | `transpose_187` |
+| `transformer.tgt_embed` | `transformer.decoder` | 900×256 | `model.transformer.tgt_embed.weight` |
+| `label_enc` | `class_embed` | 92×256 | `model.label_enc.weight` |
+| `label_enc` | `bbox_embed` | 92×256 | `model.label_enc.weight` |
+| `bbox_embed` | `transformer.decoder` | 256×256 | `model.bbox_embed.5.layers.0.weight` |
+| `class_embed` | output | 1×900×91 | `logits` |
+| `bbox_embed` | output | 1×900×4 | `pred_boxes` |
+
+Shapes for a single image at the export resolution (1×3×800×800); each one was observed while the graph ran.
+
+## Operator-level view: `transformer.decoder.layers.0.self_attn`
+
+![Operators of `transformer.decoder.layers.0.self_attn` (MultiheadAttention), with output shapes. Blue outlines mark matrix products, convolutions, softmax and sampling.](figures/dino-4scale-focus.svg){#fig-dino-4scale-focus}
+
+## From the paper to the graph
+
+Each concept below links the paper (equations from its LaTeX source, passages from the PDF) to modules, operators and source lines of the exported graph. Links are **proposed** until a named reviewer accepts them; concepts that cannot be linked say why.
 
 ### CNN or ViT backbone
 
+*proposed, awaiting review.* both sides present; awaits human review
+
 > ion, and a look forward twice scheme for box prediction. DINO achieves 49.4AP in 12 epochs and 51.3AP in 24 epochs on COCO with a ResNet-50 backbone and multi-scale features, yielding a significant improvement of +6.0AP and +2.7AP, respectively, compared to DN-DETR, the previous best DET (p. 1)
+
+Implemented by `backbone.0`: 236 operators (Add 69, Cast 4, Conv 53, Gather 3, MaxPool 1).
+
+Source: `torchvision@v0.23.0 models/_utils.py:69` (forward); `dino@d84a491d4189 models/dino/backbone.py:72` (forward); `torchvision@v0.23.0 models/resnet.py:146` (forward).
 
 ### Positional encoding
 
+*proposed, awaiting review.* both sides present; awaits human review
+
 > 6 H. Zhang, F. Li, S. Liu, et al. Encoder Layers x N Decoder Layers x M Query Selection Matching CDN Multi-Scale Features Positional Embeddings Init Anchors Pos Neg GT+Noise Learnable Content Queries Flatten Key& Value Fig. 2. The framework of our proposed DINO model. Our improvemen (p. 6)
+
+Implemented by `backbone.1`: 136 operators (Add 8, Concat 12, Cos 8, CumSum 8, Div 16).
+
+Source: `dino@d84a491d4189 models/dino/position_encoding.py:83` (forward); `dino@d84a491d4189 models/dino/position_encoding.py:84` (forward); `dino@d84a491d4189 models/dino/position_encoding.py:85` (forward).
 
 ### Multi-scale deformable attention
 
+*proposed, awaiting review.* both sides present; awaits human review
+
 > gence of DETR is slow and the meaning of queries is unclear. To address such problems, many methods have been proposed, such as introducing deformable attention [41], decoupling positional and content information [25], providing spatial priors [11,39,37], etc. Recently, DAB-DETR [21] proposes to for (p. 2)
+
+Implemented by `transformer.decoder.layers.0.cross_attn`, `transformer.decoder.layers.1.cross_attn`, `transformer.decoder.layers.2.cross_attn`, `transformer.decoder.layers.3.cross_attn` and 8 more: 60 operators (Add 60, Gather 48, GridSample 48, MatMul 48, Mul 36).
+
+Source: `dino@d84a491d4189 models/dino/ops/modules/ms_deform_attn.py:100` (forward); `dino@d84a491d4189 models/dino/ops/modules/ms_deform_attn.py:123` (forward).
 
 ### Box prediction FFN with sigmoid
 
+*proposed, awaiting review.* both sides present; awaits human review
+
 > se normalized forms of boxes in our model, hence each value of a box is a float between 0 and 1. Given two boxes, we sum them after inverse sigmoid and then transform the summation by sigmoid. Refer to Deformable DETR [41] Sec. A.3 for more details. (p. 11)
+
+Implemented by `bbox_embed.0`, `bbox_embed.1`, `bbox_embed.2`, `bbox_embed.3` and 8 more: 36 operators (Add 36, MatMul 36, Relu 24, Transpose 2).
+
+Source: `dino@d84a491d4189 models/dino/utils.py:118` (forward).
 
 ### Bipartite (Hungarian) matching
 
-*Training only.*
+*not linked: training only.* runs during training only; an inference export contains no operators for it
 
 > es (DAB), which bridges the gap between classical anchor-based detectors and DETR-like ones. DN-DETR [17] further solves the instability of bipartite matching by introducing a denoising (DN) technique. The combination of DAB and DN makes DETR-like models competitive with classical detectors on bot (p. 2)
 
 ### Set prediction loss (classification, L1, GIoU)
 
-*Training only.*
+*not linked: training only.* runs during training only; an inference export contains no operators for it
 
 > eries. Similar to DN-DETR, we also use multiple CDN groups to improve the effectiveness of our method. The reconstruction losses are l1 and GIOU losses for box regression and focal loss [19] for classification. The loss to classify negative samples as background is also focal loss. A (p. 8)
 
 ### (Contrastive) denoising training
 
-*Training only.*
+*not linked: training only.* runs during training only; an inference export contains no operators for it
 
 > DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection Hao Zhang1,3∗†, Feng Li1,3∗†, Shilong Liu2,3∗†, Lei Zhang3‡ , Hang Su2 , Jun Zhu2 , Lionel (p. 1)
 
 ### Mixed query selection
 
+*not linked: no naming evidence.* the implementation does not name this component; a reviewer may map it
+
 > t detector. DINO improves over previous DETR-like models in performance and efficiency by using a contrastive way for denoising training, a mixed query selection method for anchor initialization, and a look forward twice scheme for box prediction. DINO achieves 49.4AP in 12 epochs and 51.3AP in 24 ep (p. 1)
 
 ### Look forward twice
 
-*Training only.*
+*not linked: training only.* runs during training only; an inference export contains no operators for it
 
 > rformance and efficiency by using a contrastive way for denoising training, a mixed query selection method for anchor initialization, and a look forward twice scheme for box prediction. DINO achieves 49.4AP in 12 epochs and 51.3AP in 24 epochs on COCO with a ResNet-50 backbone and multi-scale feat (p. 1)

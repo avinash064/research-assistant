@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 662 4530" width="662" height="4530" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" data-ir-id="dino-4scale:e22dc70e5dcec4bc">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker></defs>
+<path d="M331,220 C331,248 331,248 331,274" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="relu_21"/>
+<text x="337" y="252" font-size="10.5" fill="#666666" text-anchor="start">1×512×100×100</text>
+<path d="M331,220 C331,313 331,313 331,404" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="permute"/>
+<text x="337" y="317" font-size="10.5" fill="#666666" text-anchor="start">1×256×100×100</text>
+<path d="M331,220 C331,2328 223,2328 223,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="_to_copy"/>
+<text x="283" y="2332" font-size="10.5" fill="#666666" text-anchor="start">1×1×800×800</text>
+<path d="M331,220 C331,378 331,378 331,534" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="_to_copy"/>
+<text x="337" y="382" font-size="10.5" fill="#666666" text-anchor="start">1×1×800×800</text>
+<path d="M331,350 C331,378 331,378 331,404" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="group_norm"/>
+<text x="337" y="382" font-size="10.5" fill="#666666" text-anchor="start">1×256×100×100</text>
+<path d="M331,480 C331,2458 223,2458 223,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="layer_norm_11"/>
+<text x="283" y="2462" font-size="10.5" fill="#666666" text-anchor="start">1×13294×256</text>
+<path d="M331,480 C331,508 331,508 331,534" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="layer_norm_11"/>
+<text x="337" y="512" font-size="10.5" fill="#666666" text-anchor="start">1×13294×256</text>
+<path d="M331,610 C331,638 331,638 331,664" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="linear_36"/>
+<text x="337" y="642" font-size="10.5" fill="#666666" text-anchor="start">1×13294×256</text>
+<path d="M331,740 C331,768 439,768 439,794" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="layer_norm_12"/>
+<text x="391" y="772" font-size="10.5" fill="#666666" text-anchor="start">1×13294×256</text>
+<path d="M331,740 C331,768 223,768 223,794" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="layer_norm_12"/>
+<text x="283" y="772" font-size="10.5" fill="#666666" text-anchor="start">1×13294×256</text>
+<path d="M439,870 C439,2653 223,2653 223,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="linear_37"/>
+<text x="337" y="2657" font-size="10.5" fill="#666666" text-anchor="start">1×13294×91</text>
+<path d="M223,870 C223,2653 223,2653 223,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="linear_40"/>
+<text x="229" y="2657" font-size="10.5" fill="#666666" text-anchor="start">1×13294×4</text>
+<path d="M223,4510 C223,4408 223,4408 223,4304" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="transpose_187"/>
+<text x="229" y="4412" font-size="10.5" fill="#666666" text-anchor="start">1×900×256</text>
+<path d="M223,4510 C223,4408 439,4408 439,4304" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="transpose_187"/>
+<text x="337" y="4412" font-size="10.5" fill="#666666" text-anchor="start">1×900×256</text>
+<path d="M547,90 C547,2263 223,2263 223,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="model.transformer.tgt_embed.weight"/>
+<text x="391" y="2267" font-size="10.5" fill="#666666" text-anchor="start">900×256</text>
+<path d="M331,90 C331,2198 439,2198 439,4304" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="model.label_enc.weight"/>
+<text x="391" y="2202" font-size="10.5" fill="#666666" text-anchor="start">92×256</text>
+<path d="M331,90 C331,2198 223,2198 223,4304" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="model.label_enc.weight"/>
+<text x="283" y="2202" font-size="10.5" fill="#666666" text-anchor="start">92×256</text>
+<path d="M223,4380 C223,4408 223,4408 223,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="model.bbox_embed.5.layers.0.weight"/>
+<text x="229" y="4412" font-size="10.5" fill="#666666" text-anchor="start">256×256</text>
+<path d="M115,90 C115,118 331,118 331,144" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="pixel_values"/>
+<text x="229" y="122" font-size="10.5" fill="#666666" text-anchor="start">1×3×800×800</text>
+<path d="M439,4380 C439,4408 439,4408 439,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="logits"/>
+<text x="445" y="4412" font-size="10.5" fill="#666666" text-anchor="start">1×900×91</text>
+<path d="M223,4380 C223,4408 439,4408 439,4434" fill="none" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#arr)" data-ir-tensor="pred_boxes"/>
+<text x="337" y="4412" font-size="10.5" fill="#666666" text-anchor="start">1×900×4</text>
+<rect x="20.0" y="26" width="190" height="54" rx="18" fill="#f3f3f3" stroke="#9a9a9a"/><text x="115.0" y="50.0" font-size="11" fill="#666666" text-anchor="middle">input</text><text x="115.0" y="66.0" font-size="12" fill="#191919" text-anchor="middle">pixel_values</text>
+<g data-ir-module="label_enc"><rect x="236.0" y="16" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="246.0" y="37" font-size="13" font-weight="600" fill="#191919">label_enc</text><text x="246.0" y="55" font-size="11" fill="#666666"></text><text x="246.0" y="76" font-size="11" fill="#191919">23.6K params · 0 ops</text></g>
+<g data-ir-module="transformer.tgt_embed"><rect x="452.0" y="16" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="462.0" y="37" font-size="13" font-weight="600" fill="#191919">tgt_embed</text><text x="462.0" y="55" font-size="11" fill="#666666"></text><text x="462.0" y="76" font-size="11" fill="#191919">230.4K params · 0 ops</text></g>
+<g data-ir-module="backbone"><rect x="236.0" y="146" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="246.0" y="167" font-size="13" font-weight="600" fill="#191919">backbone</text><text x="246.0" y="185" font-size="11" fill="#666666">Joiner</text><text x="246.0" y="206" font-size="11" fill="#191919">23.5M params · 372 ops</text></g>
+<g data-ir-module="input_proj"><rect x="236.0" y="276" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="246.0" y="297" font-size="13" font-weight="600" fill="#191919">input_proj</text><text x="246.0" y="315" font-size="11" fill="#666666"></text><text x="246.0" y="336" font-size="11" fill="#191919">5.6M params · 24 ops</text></g>
+<g data-ir-module="transformer.encoder"><rect x="236.0" y="406" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="246.0" y="427" font-size="13" font-weight="600" fill="#191919">encoder</text><text x="246.0" y="445" font-size="11" fill="#666666">TransformerEncoder</text><text x="246.0" y="466" font-size="11" fill="#191919">7.7M params · 459 ops</text></g>
+<g data-ir-module="transformer.enc_output"><rect x="236.0" y="536" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="246.0" y="557" font-size="13" font-weight="600" fill="#191919">enc_output</text><text x="246.0" y="575" font-size="11" fill="#666666">Linear</text><text x="246.0" y="596" font-size="11" fill="#191919">65.8K params · 2 ops</text></g>
+<g data-ir-module="transformer.enc_output_norm"><rect x="236.0" y="666" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="246.0" y="687" font-size="13" font-weight="600" fill="#191919">enc_output_norm</text><text x="246.0" y="705" font-size="11" fill="#666666">LayerNorm</text><text x="246.0" y="726" font-size="11" fill="#191919">512 params · 1 ops</text></g>
+<g data-ir-module="transformer.enc_out_bbox_embed"><rect x="128.0" y="796" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="138.0" y="817" font-size="13" font-weight="600" fill="#191919">enc_out_bbox_embed</text><text x="138.0" y="835" font-size="11" fill="#666666">MLP</text><text x="138.0" y="856" font-size="11" fill="#191919">132.6K params · 8 ops</text></g>
+<g data-ir-module="transformer.enc_out_class_embed"><rect x="344.0" y="796" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="354.0" y="817" font-size="13" font-weight="600" fill="#191919">enc_out_class_embed</text><text x="354.0" y="835" font-size="11" fill="#666666">Linear</text><text x="354.0" y="856" font-size="11" fill="#191919">23.4K params · 2 ops</text></g>
+<g data-ir-module="bbox_embed"><rect x="128.0" y="4306" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="138.0" y="4327" font-size="13" font-weight="600" fill="#191919">bbox_embed</text><text x="138.0" y="4345" font-size="11" fill="#666666"></text><text x="138.0" y="4366" font-size="11" fill="#191919">131.6K params · 48 ops</text></g>
+<g data-ir-module="class_embed"><rect x="344.0" y="4306" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="354.0" y="4327" font-size="13" font-weight="600" fill="#191919">class_embed</text><text x="354.0" y="4345" font-size="11" fill="#666666"></text><text x="354.0" y="4366" font-size="11" fill="#191919">23.4K params · 13 ops</text></g>
+<g data-ir-module="transformer.decoder"><rect x="128.0" y="4436" width="190" height="74" rx="8" fill="#ffffff" stroke="#2370cd" stroke-width="1.3"/><text x="138.0" y="4457" font-size="13" font-weight="600" fill="#191919">decoder</text><text x="138.0" y="4475" font-size="11" fill="#666666">TransformerDecoder</text><text x="138.0" y="4496" font-size="11" fill="#191919">9.5M params · 1066 ops</text></g>
+<rect x="344.0" y="4446" width="190" height="54" rx="18" fill="#f3f3f3" stroke="#9a9a9a"/><text x="439.0" y="4470.0" font-size="11" fill="#666666" text-anchor="middle">outputs</text><text x="439.0" y="4486.0" font-size="12" fill="#191919" text-anchor="middle">logits, pred_boxes</text>
+</svg>

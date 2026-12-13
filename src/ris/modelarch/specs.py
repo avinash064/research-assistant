@@ -5,8 +5,9 @@ never written here: they come from the discovery record (docs/qualification/mode
 cannot drift from what was verified.
 
 ``library_class`` is a class in the installed transformers package (a vetted dependency of the shared venv,
-pinned by version). Paper repositories' own code and ``trust_remote_code`` are never executed without approval and
-a qualified sandbox.
+pinned by version). ``sandboxed`` specs run a paper repository's own code at the discovery commit, only inside the
+qualified sandbox (``ris.modelarch.sandbox``, P3.18) and only with the owner's approval
+(docs/approvals/2026-12-14-sandboxed-model-code.md). ``trust_remote_code`` is never used.
 """
 from __future__ import annotations
 
@@ -26,11 +27,19 @@ SPECS: dict[str, dict] = {
         "input_shape": [1, 3, 800, 800], "outputs": ["logits", "pred_boxes"],
     },
     "dino-4scale": {
-        "arxiv_id": "2203.03605", "label": "DINO (4-scale)",
+        "arxiv_id": "2203.03605", "label": "DINO (4-scale, ResNet-50)",
         "hf_repo": None, "library_class": None,
-        "blocked": ("No library implementation in the installed transformers 4.57.1 and no Hugging Face artifact from "
-                    "the authors. A graph needs the official IDEA-Research/DINO code (custom CUDA ops), which may "
-                    "only run after approval in a qualified sandbox."),
+        "input_shape": [1, 3, 800, 800], "outputs": ["logits", "pred_boxes"],
+        # Official code, run only in the qualified sandbox (P3.18) with the owner's approval.
+        "sandboxed": {
+            "builder": "dino", "clone": "dino", "label": "dino", "config": "config/DINO/DINO_4scale.py",
+            # The README links one Google Drive folder for all checkpoints; this is the file it names for the
+            # 4-scale 12-epoch model (49.0 AP). The file id is read from the folder listing at fetch time.
+            "weights": {"kind": "readme_drive_folder", "file": "checkpoint0011_4scale.pth"},
+            # The official backbone constructor asks torchvision for ImageNet weights (pretrained=True); they are
+            # fetched outside the sandbox and then fully overwritten by the checkpoint.
+            "torch_hub": ["ResNet50_Weights.IMAGENET1K_V1"],
+        },
     },
     "rt-detr-r50vd": {
         "arxiv_id": "2304.08069", "label": "RT-DETR (ResNet-50-vd)",
@@ -42,5 +51,12 @@ SPECS: dict[str, dict] = {
         "arxiv_id": "2511.09554", "label": "RF-DETR (base)",
         "hf_repo": "Roboflow/rf-detr-base", "library_class": "RfDetrForObjectDetection",
         "input_shape": [1, 3, 560, 560], "outputs": ["logits", "pred_boxes"],
+        # The graph comes from the official package code in the sandbox; the HF safetensors stay the Plan A artifact.
+        "sandboxed": {
+            "builder": "rfdetr", "clone": "rf-detr", "label": "rfdetr", "variant": "RFDETRBase",
+            # URL and MD5 are read from the package's own weight table at the pinned commit.
+            "weights": {"kind": "package_table", "table": "src/rfdetr/assets/model_weights.py",
+                        "member": "RF_DETR_BASE"},
+        },
     },
 }

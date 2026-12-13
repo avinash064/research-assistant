@@ -87,10 +87,17 @@ def versions() -> dict:
 # ------------------------------------------------------------------------------------------- path sanitising
 _FRAME = re.compile(r'File "([^"]+)", line (\d+), in (\S+)')
 
+# Pinned clones of paper repositories (set by the sandbox worker): absolute root -> (label, commit).
+# Frames inside them become ``label@commit:relative/path``, e.g. ``dino@d84a491d…:models/dino/dino.py``.
+VENDOR_ROOTS: dict[str, tuple[str, str]] = {}
+
 
 def portable_path(path: str, ris_root: Path | None = None) -> str:
     """``/…/site-packages/transformers/models/x.py`` -> ``transformers@4.57.1:models/x.py``; RIS -> ``ris:…``."""
-    m = re.search(r"/site-packages/([^/]+)/(.*)$", path)
+    for root, (label, commit) in VENDOR_ROOTS.items():
+        if path.startswith(root.rstrip("/") + "/"):
+            return f"{label}@{commit}:{path[len(root.rstrip('/')) + 1:]}"
+    m = re.search(r"/(?:site-packages|sandbox/site)/([^/]+)/(.*)$", path)
     if m:
         pkg = m.group(1)
         try:

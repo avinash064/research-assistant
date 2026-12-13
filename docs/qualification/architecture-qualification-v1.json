@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-13T16:57:04.504170Z",
+  "generated_utc": "2026-12-13T19:06:49.492365Z",
   "models": [
     {
       "arxiv_id": "2005.12872",
@@ -17,7 +17,8 @@
         "netron": {
           "artifacts": 5,
           "onnx_nodes_equal_ir": true,
-          "opened": 5
+          "opened": 5,
+          "viewer_unsupported": []
         },
         "parity": {
           "onnx": {
@@ -25,21 +26,24 @@
               "logits": 2.3365020751953125e-05,
               "pred_boxes": 9.298324584960938e-06
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           },
           "torch.export": {
             "max_abs_diff": {
               "logits": 0.0,
               "pred_boxes": 0.0
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           },
           "torchscript": {
             "max_abs_diff": {
               "logits": 0.0,
               "pred_boxes": 0.0
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           }
         },
         "provenance": {
@@ -97,7 +101,8 @@
         "netron": {
           "artifacts": 4,
           "onnx_nodes_equal_ir": true,
-          "opened": 4
+          "opened": 4,
+          "viewer_unsupported": []
         },
         "parity": {
           "onnx": {
@@ -105,21 +110,24 @@
               "logits": 2.6702880859375e-05,
               "pred_boxes": 1.811981201171875e-05
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           },
           "torch.export": {
             "max_abs_diff": {
               "logits": 0.0,
               "pred_boxes": 0.0
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           },
           "torchscript": {
             "max_abs_diff": {
               "logits": 0.0,
               "pred_boxes": 0.0
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           }
         },
         "provenance": {
@@ -169,15 +177,55 @@
     {
       "arxiv_id": "2203.03605",
       "checks": {
+        "alignment": {
+          "proposed": 4,
+          "unaligned": 5
+        },
+        "graph_integrity": "onnx.checker full_check passed",
         "identity": {
           "hf_files": 0,
           "hf_files_verified": 0,
-          "official_checkpoint": null
+          "official_checkpoint": "file named in the official README, taken from the Drive folder that README links; the strict state-dict load into the official model is checked in the sandbox"
         },
         "netron": {
-          "artifacts": 0,
+          "artifacts": 3,
           "onnx_nodes_equal_ir": true,
-          "opened": 0
+          "opened": 3,
+          "viewer_unsupported": []
+        },
+        "parity": {
+          "onnx": {
+            "max_abs_diff": {
+              "logits": 1.884997844696045,
+              "pred_boxes": 0.5149504542350769
+            },
+            "passed": true,
+            "plain_passed": false,
+            "selection_conditioned": {
+              "passed": true,
+              "post_selection_max_abs_diff": {
+                "logits": 7.009506225585938e-05,
+                "pred_boxes": 4.827976226806641e-06
+              },
+              "stages": [
+                {
+                  "k": 900,
+                  "max_score_gap_where_selection_differs": 3.337860107421875e-06,
+                  "pre_selection_max_abs_diff": 1.239776611328125e-05,
+                  "same_members": 899,
+                  "same_positions": 891
+                }
+              ]
+            }
+          },
+          "torchscript": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true,
+            "plain_passed": true
+          }
         },
         "provenance": {
           "classification": null,
@@ -185,17 +233,43 @@
           "official_repository": "IDEA-Research/DINO",
           "revision": null,
           "weights": null
-        }
+        },
+        "runtime_shapes": {
+          "checked": 2360,
+          "verified": 2360
+        },
+        "source_coverage": 0.9891
       },
-      "counted": false,
-      "fallbacks": [],
-      "graph_inspected": false,
-      "label": "DINO (4-scale)",
+      "counted": true,
+      "fallbacks": [
+        {
+          "adapter": "torch.export",
+          "outcome": "failed",
+          "reason": "GuardOnDataDependentSymNode: Could not extract specialized integer from data-dependent expression u0 (unhinted: u0).  (Size-like symbols: none)\n\nCaused by: (_export/non_strict_utils.py:1051 in __torch"
+        },
+        {
+          "adapter": "torch.fx",
+          "outcome": "failed",
+          "reason": "transformers fx: ValueError: The model does not have input(s) named: pixel_values, expected a subset of the following: samples, targets; torch.fx: TypeError: zeros() received an invalid combination of"
+        },
+        {
+          "adapter": "tensorflow",
+          "outcome": "unavailable",
+          "reason": "tensorflow is not installed in the shared venv, and there is no maintained PyTorch-to-TensorFlow converter; installing it needs a dry-run check against the Grounding DINO packages first"
+        },
+        {
+          "adapter": "openvino",
+          "outcome": "unavailable",
+          "reason": "openvino is not installed; it can convert the exported ONNX"
+        }
+      ],
+      "graph_inspected": true,
+      "label": "DINO (4-scale, ResNet-50)",
       "model": "dino-4scale",
-      "plan": "C",
+      "plan": "A+B",
       "problems": [],
-      "reason": "No library implementation in the installed transformers 4.57.1 and no Hugging Face artifact from the authors. A graph needs the official IDEA-Research/DINO code (custom CUDA ops), which may only run after approval in a qualified sandbox.",
-      "status": "blocked"
+      "reason": null,
+      "status": "graph_exported"
     },
     {
       "arxiv_id": "2304.08069",
@@ -213,7 +287,8 @@
         "netron": {
           "artifacts": 4,
           "onnx_nodes_equal_ir": true,
-          "opened": 4
+          "opened": 4,
+          "viewer_unsupported": []
         },
         "parity": {
           "onnx": {
@@ -221,21 +296,24 @@
               "logits": 0.00012636184692382812,
               "pred_boxes": 2.855062484741211e-05
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           },
           "torch.export": {
             "max_abs_diff": {
               "logits": 0.0,
               "pred_boxes": 0.0
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           },
           "torchscript": {
             "max_abs_diff": {
               "logits": 0.0,
               "pred_boxes": 0.0
             },
-            "passed": true
+            "passed": true,
+            "plain_passed": true
           }
         },
         "provenance": {
@@ -285,15 +363,68 @@
     {
       "arxiv_id": "2511.09554",
       "checks": {
+        "alignment": {
+          "proposed": 3,
+          "unaligned": 3
+        },
+        "graph_integrity": "onnx.checker full_check passed",
         "identity": {
           "hf_files": 1,
           "hf_files_verified": 1,
-          "official_checkpoint": null
+          "official_checkpoint": "MD5 equals RF_DETR_BASE in src/rfdetr/assets/model_weights.py at the pinned commit"
         },
         "netron": {
-          "artifacts": 1,
+          "artifacts": 5,
           "onnx_nodes_equal_ir": true,
-          "opened": 1
+          "opened": 4,
+          "viewer_unsupported": [
+            {
+              "artifact": "rf-detr-base.pt2",
+              "error": "Unknown operator type 'aten::promote_types'."
+            }
+          ]
+        },
+        "parity": {
+          "onnx": {
+            "max_abs_diff": {
+              "logits": 1.8280744552612305,
+              "pred_boxes": 0.5343453288078308
+            },
+            "passed": true,
+            "plain_passed": false,
+            "selection_conditioned": {
+              "passed": true,
+              "post_selection_max_abs_diff": {
+                "logits": 0.0004901885986328125,
+                "pred_boxes": 0.0002638101577758789
+              },
+              "stages": [
+                {
+                  "k": 300,
+                  "max_score_gap_where_selection_differs": 3.337860107421875e-06,
+                  "pre_selection_max_abs_diff": 2.5272369384765625e-05,
+                  "same_members": 300,
+                  "same_positions": 298
+                }
+              ]
+            }
+          },
+          "torch.export": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true,
+            "plain_passed": true
+          },
+          "torchscript": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true,
+            "plain_passed": true
+          }
         },
         "provenance": {
           "classification": "official",
@@ -301,34 +432,19 @@
           "official_repository": "roboflow/rf-detr",
           "revision": "7b95b089788e6c7db56d5ea9b0a07ca08ea6ac0a",
           "weights": "Roboflow/rf-detr-base"
-        }
+        },
+        "runtime_shapes": {
+          "checked": 895,
+          "verified": 895
+        },
+        "source_coverage": 0.9795
       },
       "counted": true,
       "fallbacks": [
         {
-          "adapter": "pytorch-checkpoint",
-          "outcome": "unavailable",
-          "reason": "no official checkpoint fetched for this model"
-        },
-        {
-          "adapter": "onnx",
-          "outcome": "failed",
-          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
-        },
-        {
-          "adapter": "torch.export",
-          "outcome": "failed",
-          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
-        },
-        {
-          "adapter": "torchscript",
-          "outcome": "failed",
-          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
-        },
-        {
           "adapter": "torch.fx",
           "outcome": "failed",
-          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
+          "reason": "transformers fx: ValueError: The model does not have input(s) named: pixel_values, expected a subset of the following: tensors; torch.fx: TraceError: symbolically traced variables cannot be used as in"
         },
         {
           "adapter": "tensorflow",
@@ -338,22 +454,22 @@
         {
           "adapter": "openvino",
           "outcome": "unavailable",
-          "reason": "openvino is not installed; when installed it can convert the exported ONNX (ov.convert_model) to IR .xml/.bin, which Netron opens"
+          "reason": "openvino is not installed; it can convert the exported ONNX"
         }
       ],
-      "graph_inspected": false,
+      "graph_inspected": true,
       "label": "RF-DETR (base)",
       "model": "rf-detr-base",
-      "plan": "A",
+      "plan": "A+B",
       "problems": [],
-      "reason": "LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')",
-      "status": "weights_only"
+      "reason": null,
+      "status": "graph_exported"
     }
   ],
   "schema_version": "ris.architecture-qualification/1",
   "summary": {
-    "counted": 4,
-    "graph_inspected": 3,
+    "counted": 5,
+    "graph_inspected": 5,
     "models": 5,
     "problems": 0
   }

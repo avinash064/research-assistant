@@ -5,6 +5,8 @@ Run: python -m ris.modelarch.export [model_id ...] [--random-init]
 * Identity: Hugging Face files are fetched at the discovery revision and their sha256 must equal the LFS hash
   recorded by discovery. An official checkpoint must match the sha256 prefix in its torch.hub file name.
 * Existing official or author artifacts are opened first (weight inventories); graph exports come second.
+* ``sandboxed`` specs (DINO, RF-DETR) run the paper repository's own code at the discovery commit inside the
+  qualified sandbox; see ``ris.modelarch.sandboxed``.
 * ``--random-init`` builds the graph from the configuration with seeded random weights when pretrained weights
   are unavailable. Every artifact and the registry entry are then labelled ``random_init``.
 * Outputs live under ``$RIS_DATA_DIR/models`` (never committed). The registry is what RIS Studio serves.
@@ -20,6 +22,7 @@ from pathlib import Path
 from ris.common.io import atomic_write_json, utc_now
 from ris.common.paths import data_dir, repo_root
 from ris.modelarch.adapters import ADAPTERS, Outcome, Result, file_record, sha256_file, versions
+from ris.modelarch.parity import parity_ok
 from ris.modelarch.specs import SPECS
 
 
@@ -197,6 +200,10 @@ def export_model(model_id: str, *, init: str = "pretrained") -> dict:
     if spec.get("blocked"):
         manifest.update(status="blocked", status_reason=spec["blocked"])
         return _finish(model_id, spec, paper, manifest, [], data)
+    if spec.get("sandboxed") and init == "pretrained":
+        from ris.modelarch.sandboxed import export_sandboxed
+
+        return export_sandboxed(model_id, spec, paper, manifest, data, root)
     ctx = ExportContext(model_id, spec, paper, data, root, init=init)
     artifacts = []
     if ctx.hf:
@@ -241,7 +248,7 @@ def export_model(model_id: str, *, init: str = "pretrained") -> dict:
                                            origin=manifest["official_checkpoint"]["url"], graph=False,
                                            label="Official checkpoint (linked from the official README)",
                                            init="pretrained"))
-            elif r["graph"] and r["format"] != "fx-text":
+            elif r["graph"] and r["format"] != "fx-text" and parity_ok(r):
                 artifacts.append(_artifact(f, role="graph", provenance="exported",
                                            classification="exported_by_ris", graph=True, init=init,
                                            origin=f"{r['config'].get('exporter', r['adapter'])} from {src_label} with "
@@ -265,7 +272,8 @@ def _finish(model_id, spec, paper, manifest, artifacts, data: Path, ctx: ExportC
     out_dir = data / "models" / "exports" / model_id
     out_dir.mkdir(parents=True, exist_ok=True)
     ir_rel, ir_summary = None, None
-    if ctx is not None and ctx.onnx_path is not None:
+    onnx_res = next((r for r in manifest.get("results", []) if r.get("adapter") == "onnx"), {})
+    if ctx is not None and ctx.onnx_path is not None and parity_ok(onnx_res):
         from ris.modelarch.ir import build_ir_from_onnx, verify_runtime_shapes
 
         ir = build_ir_from_onnx(ctx.onnx_path, model_id=model_id, manifest=manifest, data=data)

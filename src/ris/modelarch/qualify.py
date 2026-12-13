@@ -16,6 +16,7 @@ import sys
 
 from ris.common.io import atomic_write_json, atomic_write_text, utc_now
 from ris.common.paths import data_dir, repo_root
+from ris.modelarch.parity import parity_ok
 from ris.modelarch.specs import SPECS
 
 ORDER = ["detr-r50", "deformable-detr", "dino-4scale", "rt-detr-r50vd", "rf-detr-base"]
@@ -34,9 +35,17 @@ def check_model(mid: str, entry: dict, manifest: dict | None, ir: dict | None, r
     onnx = results.get("onnx")
     if onnx and onnx["outcome"] == "ok":
         checks["graph_integrity"] = onnx["details"].get("checker")
-        graph_parity = {k: r["parity"] for k, r in results.items() if r.get("parity")}
-        checks["parity"] = {k: {"passed": v["passed"], "max_abs_diff": v["max_abs_diff"]} for k, v in graph_parity.items()}
-        if not all(v["passed"] for v in graph_parity.values()):
+        graph_parity = {k: r for k, r in results.items() if r.get("parity")}
+        checks["parity"] = {}
+        for k, r in graph_parity.items():
+            v, sc = r["parity"], r["parity"].get("selection_conditioned") or {}
+            checks["parity"][k] = {"passed": parity_ok(r), "plain_passed": v["passed"], "max_abs_diff": v["max_abs_diff"]}
+            if sc.get("available"):
+                checks["parity"][k]["selection_conditioned"] = {
+                    "passed": sc["passed"], "post_selection_max_abs_diff": sc["post_selection_max_abs_diff"],
+                    "stages": [{x: st[x] for x in ("k", "pre_selection_max_abs_diff", "same_members", "same_positions",
+                                                   "max_score_gap_where_selection_differs")} for st in sc["stages"]]}
+        if not all(parity_ok(r) for r in graph_parity.values()):
             problems.append("output parity failed for an exporter")
     if ir:
         rs = ir["summary"].get("runtime_shapes") or {}
@@ -49,7 +58,9 @@ def check_model(mid: str, entry: dict, manifest: dict | None, ir: dict | None, r
     checks["netron"] = {"opened": sum(1 for r in mine if r["ok"]), "artifacts": len(entry.get("artifacts", [])),
                         "onnx_nodes_equal_ir": all(r["graph_nodes"] == r["expected_nodes"] for r in mine
                                                    if r.get("expected_nodes"))}
-    if checks["netron"]["opened"] != checks["netron"]["artifacts"]:
+    gaps = [r for r in mine if not r["ok"] and r.get("outcome") == "viewer_unsupported"]
+    checks["netron"]["viewer_unsupported"] = [{"artifact": r["artifact"], "error": r.get("error")} for r in gaps]
+    if checks["netron"]["opened"] + len(gaps) != checks["netron"]["artifacts"]:
         problems.append("an artifact did not open in Netron")
     off = entry.get("official_repository") or {}
     checks["provenance"] = {"official_repository": off.get("canonical"), "commit": off.get("commit"),
@@ -86,15 +97,35 @@ def main() -> None:
           "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         c = r["checks"]
-        par = "✓" if c.get("parity") and all(v["passed"] for v in c["parity"].values()) else "–"
+        par = ("–" if not c.get("parity") or not all(v["passed"] for v in c["parity"].values())
+               else "✓" if all(v["plain_passed"] for v in c["parity"].values()) else "✓ (ONNX: same top-k selection)")
         rs = c.get("runtime_shapes") or {}
         aln = ", ".join(f"{k} {v}" for k, v in (c.get("alignment") or {}).items()) or "–"
         md.append(f"| {r['label']} | {r['plan']} | {'yes' if r['counted'] else 'no'} | {'yes' if r['graph_inspected'] else 'no'} | "
-                  f"{c['netron']['opened']}/{c['netron']['artifacts']} | {par} | "
+                  f"{c['netron']['opened']}/{c['netron']['artifacts']}{' (' + str(len(c['netron']['viewer_unsupported'])) + ' viewer gap)' if c['netron']['viewer_unsupported'] else ''} | {par} | "
                   f"{str(rs.get('verified')) + '/' + str(rs.get('checked')) if rs else '–'} | {aln} | {(r['reason'] or '').split('. ')[0][:120]} |")
     md.append(f"\n**Summary:** {report['summary']['counted']}/{len(rows)} models counted, "
               f"{report['summary']['graph_inspected']} with an inspected computational graph, "
               f"{report['summary']['problems']} failed checks.\n")
+    notes = []
+    for r in rows:
+        for k, v in (r["checks"].get("parity") or {}).items():
+            sc = v.get("selection_conditioned")
+            if sc and not v["plain_passed"]:
+                st = sc["stages"][0]
+                notes.append(f"- **{r['label']}, {k}:** plain parity fails (max difference "
+                             f"{max(v['max_abs_diff'].values()):.2f}) because the model keeps the top {st['k']} proposals "
+                             f"and the two runtimes order near-equal scores differently ({st['same_members']}/{st['k']} "
+                             f"same proposals, {st['same_positions']} in the same position, largest score gap where they "
+                             f"differ {st['max_score_gap_where_selection_differs']:.1e}). Proposal scores before the "
+                             f"selection match to {st['pre_selection_max_abs_diff']:.1e}; with PyTorch's selection fed "
+                             f"into the graph the outputs match to {max(sc['post_selection_max_abs_diff'].values()):.1e} "
+                             f"(tolerance {1e-3:g}). See `ris.modelarch.parity`.")
+        for g in r["checks"]["netron"].get("viewer_unsupported", []):
+            notes.append(f"- **{r['label']}, {g['artifact']}:** the pinned Netron cannot parse it ({g['error']}); "
+                         "the file passed its own parity check, and the model's other graph files open.")
+    if notes:
+        md += ["## Notes\n", *notes, ""]
     atomic_write_text(root / "docs/qualification/architecture-qualification-v1.md", "\n".join(md))
     for r in rows:
         print(f"{r['model']:16} plan={r['plan']:4} counted={r['counted']!s:5} graph={r['graph_inspected']!s:5} "

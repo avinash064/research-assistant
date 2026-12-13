@@ -315,7 +315,7 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
     def architectures() -> dict:
         reg = registry()
         keep = ("id", "name", "format", "role", "provenance", "classification", "origin", "graph", "sha256",
-                "size_bytes", "netron_ok", "label")
+                "size_bytes", "netron_ok", "netron", "label")
         models = []
         for mid, m in reg["models"].items():
             models.append({**{k: m.get(k) for k in ("paper", "arxiv_id", "label", "plan", "status", "status_reason",

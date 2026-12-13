@@ -431,7 +431,8 @@ async function archModel(id, tab, pick) {
   if (tab === "netron") {
     if (!all.netron) { body.innerHTML = `<div class="card"><p class="empty">Netron is not installed locally. Use the IR explorer.</p></div>`; return; }
     if (!chosen) { body.innerHTML = `<div class="card"><p class="empty">No artifact can be opened for this model. ${esc(m.status_reason || "")}</p></div>`; return; }
-    body.innerHTML = `<div class="card"><div class="artifact-pick">${arts.map((a) => `<button class="btn${a.id === chosen.id ? " primary" : ""}" data-art="${esc(a.id)}">${esc(a.label)}</button>`).join("")}</div>
+    body.innerHTML = `<div class="card"><div class="artifact-pick">${arts.map((a) => `<button class="btn${a.id === chosen.id ? " primary" : ""}" data-art="${esc(a.id)}">${esc(a.label)}${a.netron_ok === false ? " · Netron cannot open" : ""}</button>`).join("")}</div>
+      ${chosen.netron_ok === false ? `<div class="notice">The pinned Netron cannot open this file: ${esc(((chosen.netron || {}).error || (chosen.netron || {}).message || "").slice(0, 200))}. The file itself passed its checks; pick another format to see the graph.</div>` : ""}
       <p class="muted" style="font-size:12px;margin:8px 0">${esc(chosen.name)} · ${esc(chosen.provenance)} · sha256 <span class="mono">${esc(chosen.sha256.slice(0, 16))}</span> ·
         ${chosen.graph ? "computational graph" : "weights only (Netron lists tensors; there is no graph in this file)"} ·
         <a href="${esc(netronUrl(chosen))}" target="_blank" rel="noopener">open full window</a></p>
@@ -491,7 +492,7 @@ async function alignmentView(body, m) {
           ${(r.paper.passages || []).slice(0, 2).map((p) => `<blockquote><span class="tag">p. ${esc(p.page)}</span> ${esc(p.quote)}</blockquote>`).join("")}</div>
         <div><h3>Graph</h3>${(r.modules || []).length ? `<p>${r.modules.slice(0, 8).map((x) => `<button class="tag linkish" data-goto-mod="${esc(x.path)}">${esc(x.path || "(root)")}</button>`).join(" ")}${r.modules.length > 8 ? ` <span class="muted">+${r.modules.length - 8} more</span>` : ""}</p>
             <p class="muted" style="font-size:12.5px">${esc(r.operator_count)} operators: ${Object.entries(r.op_types || {}).slice(0, 6).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ")}</p>` : `<p class="muted">–</p>`}
-          ${(r.source || []).length ? `<h3>Source</h3><ul class="src">${r.source.slice(0, 5).map((s) => `<li class="mono">${esc(s.package)}@${esc(s.revision)} ${esc(s.file)}:${esc(s.line)} <span class="muted">${esc(s.symbol)}</span></li>`).join("")}</ul>` : ""}</div>
+          ${(r.source || []).length ? `<h3>Source</h3><ul class="src">${r.source.slice(0, 5).map((s) => `<li class="mono">${esc(s.package)}@${esc(String(s.revision).slice(0, 12))} ${esc(s.file)}:${esc(s.line)} <span class="muted">${esc(s.symbol)}</span></li>`).join("")}</ul>` : ""}</div>
       </div></article>`).join("")}</div>`;
   body.querySelectorAll("[data-goto-mod]").forEach((b) => b.addEventListener("click", () => archModel(m.id, "ir", `mod:${b.dataset.gotoMod}`)));
 }
@@ -524,7 +525,7 @@ async function irExplorer(body, m, pick) {
       ${direct.slice(0, 400).map((n) => `<tr><td><b>${esc(n.op_type)}</b><div class="muted mono" style="font-size:11px">${esc(n.aten_op || "")}</div></td>
         <td class="mono" style="font-size:11.5px">${esc((n.module_path || "").slice(path ? path.length + 1 : 0) || "·")}</td>
         <td class="mono" style="font-size:11.5px">${n.inputs.filter(Boolean).map((i) => esc(shape(i))).join(" ")} → ${n.outputs.map((o) => esc(shape(o))).join(" ")}</td>
-        <td class="mono" style="font-size:11.5px">${n.source ? `${esc(n.source.package)}@${esc(n.source.revision)}<br>${esc(n.source.file)}:${esc(n.source.line)}` : "–"}</td>
+        <td class="mono" style="font-size:11.5px">${n.source ? `${esc(n.source.package)}@${esc(String(n.source.revision).slice(0, 12))}<br>${esc(n.source.file)}:${esc(n.source.line)}` : "–"}</td>
         <td>${prov(n.provenance)} ${n.outputs.some((o) => (tensors.get(o) || {}).provenance === "runtime_verified") ? prov("runtime_verified") : ""}
           ${(n.alignments || []).map((a) => `<button class="tag linkish" data-goto-aln="${esc(a)}">↔ ${esc(a.split(":").pop().replace(/_/g, " "))}</button>`).join("")}</td></tr>`).join("")}
       </tbody></table></div>${direct.length > 400 ? `<p class="muted">Showing 400 of ${direct.length} operators; choose a smaller module.</p>` : ""}`;

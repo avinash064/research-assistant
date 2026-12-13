@@ -23,7 +23,7 @@ import re
 import tarfile
 from collections import Counter
 
-RULESET = "detr-family-concepts/1"
+RULESET = "detr-family-concepts/2"
 MAX_MEMBER, MAX_TOTAL = 5 * 2**20, 40 * 2**20
 
 CONCEPTS: list[dict] = [
@@ -82,6 +82,33 @@ EXTRA: dict[str, list[dict]] = {
     ],
 }
 
+
+# How paper repositories name a concept's component, per model. Each entry cites the pinned code that is its
+# evidence. module_path narrows a generic class (e.g. DINO's MLP is used for both boxes and query positions).
+NAMING: dict[str, dict[str, dict]] = {
+    "dino-4scale": {
+        "deformable_attention": {
+            "module_class": r"\.MSDeformAttn$",
+            "class_evidence": "IDEA-Research/DINO models/dino/ops/modules/ms_deform_attn.py defines MSDeformAttn"},
+        "box_prediction": {
+            "module_class": r"\.MLP$", "module_path": r"(^|\.)(bbox_embed\.\d+|enc_out_bbox_embed)$",
+            "class_evidence": "IDEA-Research/DINO models/dino/dino.py builds bbox_embed from MLP(hidden_dim, "
+                              "hidden_dim, 4, 3) and applies .sigmoid() to its output"},
+    },
+    "rf-detr-base": {
+        "deformable_attention": {
+            "module_class": r"\.MSDeformAttn$",
+            "class_evidence": "roboflow/rf-detr src/rfdetr/models/ops/modules/ms_deform_attn.py defines MSDeformAttn"},
+        "box_prediction": {
+            "module_class": r"\.MLP$", "module_path": r"(^|\.)bbox_embed$",
+            "class_evidence": "roboflow/rf-detr src/rfdetr/models/lwdetr.py: self.bbox_embed = MLP(hidden_dim, "
+                              "hidden_dim, 4, 3)"},
+        "dinov2_backbone": {
+            "module_class": r"\.DinoV2$",
+            "class_evidence": "roboflow/rf-detr src/rfdetr/models/backbone/dinov2.py defines DinoV2, the windowed "
+                              "DINOv2 encoder"},
+    },
+}
 
 # ------------------------------------------------------------------------------------------- LaTeX equations
 def tex_files(blob: bytes) -> dict[str, str]:
@@ -167,6 +194,7 @@ def align(ir: dict, eqs: list[dict], pages: list[tuple[int, str]], *, model_id: 
     records = []
     config = config or {}
     for c in CONCEPTS + EXTRA.get(model_id, []):
+        c = {**c, **NAMING.get(model_id, {}).get(c["id"], {})}
         rx = re.compile(c["paper_cue"], re.I)
         eq_hits = [e["id"] for e in eqs if rx.search(e["latex"]) or rx.search(e["context_before"])][:6]
         pas = passages(pages, c["paper_cue"])
@@ -193,7 +221,9 @@ def align(ir: dict, eqs: list[dict], pages: list[tuple[int, str]], *, model_id: 
         if c.get("class_evidence"):
             rec["class_evidence"] = c["class_evidence"]
         mrx = re.compile(c["module_class"])
-        mods = [m for m in g["modules"] if m.get("class") and mrx.search(m["class"])]
+        prx = re.compile(c["module_path"]) if c.get("module_path") else None
+        mods = [m for m in g["modules"] if m.get("class") and mrx.search(m["class"])
+                and (prx is None or prx.search(m["path"]))]
         # keep the outermost matches (a nested match would double count)
         paths = sorted(m["path"] for m in mods)
         outer = [p for p in paths if not any(p != q and p.startswith(q + ".") for q in paths)]

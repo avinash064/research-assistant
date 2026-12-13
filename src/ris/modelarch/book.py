@@ -187,7 +187,7 @@ def graph_chapter(mid: str, entry: dict, ir: dict, paper: dict, figs: Path, defs
             out.append(f"Implemented by {ms}: {r['operator_count']} operators ("
                        + ", ".join(f"{k} {v}" for k, v in list(r["op_types"].items())[:5]) + ").\n")
         if r["source"]:
-            out.append("Source: " + "; ".join(f"`{s['package']}@{s['revision']} {s['file']}:{s['line']}` ({s['symbol']})"
+            out.append("Source: " + "; ".join(f"`{s['package']}@{str(s['revision'])[:12]} {s['file']}:{s['line']}` ({s['symbol']})"
                                               for s in r["source"][:3]) + ".\n")
     return "\n".join(out)
 
@@ -215,13 +215,19 @@ def concept_chapter(mid: str, entry: dict, doc: dict, paper: dict, defs, with_ar
     return "\n".join(out)
 
 
+def _join(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def comparison(entries: dict, irs: dict, discovery: dict) -> str:
     out = ["# Comparing the architectures {#sec-comparison}\n",
            "Numbers come from the exported graphs (IR) and the published configurations (discovery record). Tokens "
            "into the decoder is the longest token sequence the decoder receives (memory), as observed at runtime for "
-           "one image at the export resolution.\n",
+           "one image at the export resolution. Queries is the second dimension of the graph's box output.\n",
            "| Model | Plan | Input | Operators | Initialisers | Tokens into decoder | Queries | Softmax | GridSample |",
            "|---|---|---|---:|---:|---:|---:|---:|---:|"]
+    sampled: list[str] = []
+    dense: list[str] = []
     for mid in ORDER:
         e, ir = entries[mid], irs.get(mid)
         cfg = next((m.get("config") or {} for p in discovery["papers"] for m in p["huggingface"]
@@ -234,14 +240,24 @@ def comparison(entries: dict, irs: dict, discovery: dict) -> str:
             toks = [int(label.split("×")[1]) for a, b, label, _ in edges
                     if b.endswith("decoder") and len(label.split("×")) == 3]
             tok = max(toks) if toks else "–"
+            # queries: the box output's second dimension in the graph (the config value only without a graph)
+            queries = next((t["shape"][1] for t in ir["graph"]["tensors"]
+                            if t["name"] == "pred_boxes" and t.get("shape") and len(t["shape"]) == 3),
+                           cfg.get("num_queries", "–"))
+            sampled.extend([e["label"]] if ops.get("GridSample") else [])
+            dense.extend([e["label"]] if not ops.get("GridSample") else [])
             out.append(f"| {e['label']} | {e['plan']} | {'×'.join(map(str, SPECS[mid]['input_shape'][2:]))} | "
                        f"{ir['summary']['nodes']} | {_fmt(ir['summary']['parameter_count'])} | {tok} | "
-                       f"{cfg.get('num_queries', '–')} | {ops.get('Softmax', 0)} | {ops.get('GridSample', 0)} |")
+                       f"{queries} | {ops.get('Softmax', 0)} | {ops.get('GridSample', 0)} |")
         else:
             out.append(f"| {e['label']} | {e['plan']} | – | – | – | – | {cfg.get('num_queries', '–')} | – | – |")
-    out.append("\nDETR attends densely, so its attention cost grows with the square of the token count. Deformable "
-               "DETR and RT-DETR replace cross-attention with sampling at learned offsets (GridSample operators). "
-               "This is visible in the operator counts above, not inferred.\n")
+    if dense:
+        out.append(f"\n{_join(dense)} {'has' if len(dense) == 1 else 'have'} no GridSample operators: all of "
+                   f"{'its' if len(dense) == 1 else 'their'} attention is dense, so its cost grows with the square of "
+                   "the token count.")
+    if sampled:
+        out.append(f"{_join(sampled)} sample features at learned offsets (GridSample operators) for at least part "
+                   "of their attention. Both statements are read from the operator counts above.\n")
     return "\n".join(out)
 
 

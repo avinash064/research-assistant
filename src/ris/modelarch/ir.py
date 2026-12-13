@@ -25,6 +25,8 @@ SCHEMA_VERSION = "ris.architecture-ir/1"
 LEVELS = ("conceptual", "static_inferred", "exported", "runtime_verified")
 LIBRARY_REPOS = {"transformers": "huggingface/transformers", "timm": "huggingface/pytorch-image-models",
                  "torch": "pytorch/pytorch", "torchvision": "pytorch/vision"}
+# Paper repositories run in the sandbox: the revision in a frame is the pinned commit, not a package version.
+VENDOR_REPOS = {"dino": "IDEA-Research/DINO", "rfdetr": "roboflow/rf-detr"}
 _ATEN = re.compile(r"target=(torch\.ops\.[\w.]+)")
 _OP_LEVEL = ("aten.", "prims.", "_operator.", "builtins.", "<built-in")
 
@@ -45,7 +47,9 @@ def _module_path(scope: str) -> str:
     return ".".join(parts[1:])
 
 
-MODEL_LIBRARIES = ("transformers", "timm")  # packages that define model architectures (torch is the runtime)
+# Code that defines model architectures (torch is the runtime). torchvision defines the ResNet backbones that paper
+# repositories build on; the paper repositories define everything else.
+MODEL_LIBRARIES = ("transformers", "timm", "torchvision", *VENDOR_REPOS)
 
 
 def _source(frames: list[dict], prefer: tuple[str, ...] = MODEL_LIBRARIES) -> dict | None:
@@ -56,6 +60,9 @@ def _source(frames: list[dict], prefer: tuple[str, ...] = MODEL_LIBRARIES) -> di
         if m and m.group(1) in LIBRARY_REPOS:
             parsed.append({"file": m.group(3), "line": f["line"], "symbol": f["symbol"], "package": m.group(1),
                            "repository": LIBRARY_REPOS[m.group(1)], "revision": f"v{m.group(2)}"})
+        elif m and m.group(1) in VENDOR_REPOS:
+            parsed.append({"file": m.group(3), "line": f["line"], "symbol": f["symbol"], "package": m.group(1),
+                           "repository": VENDOR_REPOS[m.group(1)], "revision": m.group(2)})
     preferred = [x for x in parsed if x["package"] in prefer]
     return (preferred or parsed or [None])[-1]
 

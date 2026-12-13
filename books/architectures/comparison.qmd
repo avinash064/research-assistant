@@ -1,13 +1,14 @@
 # Comparing the architectures {#sec-comparison}
 
-Numbers come from the exported graphs (IR) and the published configurations (discovery record). Tokens into the decoder is the longest token sequence the decoder receives (memory), as observed at runtime for one image at the export resolution.
+Numbers come from the exported graphs (IR) and the published configurations (discovery record). Tokens into the decoder is the longest token sequence the decoder receives (memory), as observed at runtime for one image at the export resolution. Queries is the second dimension of the graph's box output.
 
 | Model | Plan | Input | Operators | Initialisers | Tokens into decoder | Queries | Softmax | GridSample |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | DETR (ResNet-50) | A+B | 800×800 | 896 | 41.6 M | 625 | 100 | 18 | 0 |
 | Deformable DETR | A+B | 800×800 | 1755 | 40.1 M | 13294 | 300 | 18 | 48 |
-| DINO (4-scale) | C | – | – | – | – | – | – | – |
+| DINO (4-scale, ResNet-50) | A+B | 800×800 | 2298 | 47.0 M | 13294 | 900 | 18 | 48 |
 | RT-DETR (ResNet-50-vd) | A+B | 640×640 | 1184 | 43.0 M | 8400 | 300 | 13 | 18 |
-| RF-DETR (base) | A | – | – | – | – | 300 | – | – |
+| RF-DETR (base) | A+B | 560×560 | 880 | 27.8 M | – | 300 | 17 | 3 |
 
-DETR attends densely, so its attention cost grows with the square of the token count. Deformable DETR and RT-DETR replace cross-attention with sampling at learned offsets (GridSample operators). This is visible in the operator counts above, not inferred.
+DETR (ResNet-50) has no GridSample operators: all of its attention is dense, so its cost grows with the square of the token count.
+Deformable DETR, DINO (4-scale, ResNet-50), RT-DETR (ResNet-50-vd) and RF-DETR (base) sample features at learned offsets (GridSample operators) for at least part of their attention. Both statements are read from the operator counts above.

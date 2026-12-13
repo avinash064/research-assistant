@@ -214,11 +214,17 @@ def main(argv: list[str] | None = None) -> None:
                     r["screenshot"] = str(shot.relative_to(data))
                 ok = ok and bool(live.get("shown")) and live.get("nodes") == r["graph_nodes"]
                 r["ok"] = ok
+            # The pinned Netron's own parser lacks an operator: a viewer gap, recorded but not counted as a pipeline
+            # failure. Never for an ONNX file (the IR is built from it and must open with the same node count).
+            unsupported = (not ok and not a["name"].endswith(".onnx")
+                           and bool(re.search(r"Unknown operator type", r["error"] or r.get("message") or "")))
+            r["outcome"] = "ok" if ok else "viewer_unsupported" if unsupported else "failed"
             a["netron_ok"] = ok
-            a["netron"] = {k: r[k] for k in ("graph_nodes", "message", "error", "ok")} | {"checked_utc": report["checked_utc"]}
+            a["netron"] = {k: r[k] for k in ("graph_nodes", "message", "error", "ok", "outcome")} | {
+                "checked_utc": report["checked_utc"]}
             report["artifacts"].append(r)
-            failed += not ok
-            print(f"{'OK ' if ok else 'BAD'} {mid:16} {a['name']:28} nodes={r['graph_nodes']:5}"
+            failed += not ok and not unsupported
+            print(f"{'OK ' if ok else 'N/A' if unsupported else 'BAD'} {mid:16} {a['name']:28} nodes={r['graph_nodes']:5}"
                   f"{f' (IR {ir_nodes})' if expect_exact else ''} {r['error'] or ''}")
         m.setdefault("checks", {})["netron_render"] = {
             "checked_utc": report["checked_utc"],

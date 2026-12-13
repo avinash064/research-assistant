@@ -125,6 +125,9 @@ def clean_env(run_dir: Path, pythonpath: list[Path] = ()) -> dict:
         "PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1", "PYTHONHASHSEED": "0",
         "OMP_NUM_THREADS": str(max(1, (os.cpu_count() or 2) // 2)), "KMP_DUPLICATE_LIB_OK": "FALSE",
         "PYTORCH_ENABLE_MPS_FALLBACK": "0",
+        # getpass.getuser() reads these before asking the directory service, whose mach lookup the profile denies;
+        # torch's compiler cache names its folder after the user.
+        "USER": "ris-sandbox", "LOGNAME": "ris-sandbox", "TORCHINDUCTOR_CACHE_DIR": str(tmp / "torchinductor"),
     })
     if pythonpath:
         env["PYTHONPATH"] = os.pathsep.join(str(p) for p in pythonpath)
