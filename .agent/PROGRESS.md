@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **16.8%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **17.8%**
+- Verification completion (weighted PASSED): **19.5%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **20.5%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -16,7 +16,7 @@
 | P0 | 15 | 11 | 69.2% | no | PENDING |
 | P1 | 13 | 4 | 33.3% | no | PENDING |
 | P2 | 12 | 0 | 0.0% | no | PENDING |
-| P3 | 17 | 2 | 10.3% | no | PENDING |
+| P3 | 17 | 5 | 27.6% | no | PENDING |
 | P4 | 10 | 0 | 0.0% | no | PENDING |
 | P5 | 6 | 0 | 0.0% | no | PENDING |
 | P6 | 11 | 0 | 0.0% | no | PENDING |
@@ -81,12 +81,12 @@
 | P3.08 | Approved sandboxed implementation tests | PENDING | 1 | ABC | P3.06 |
 | P3.10 | N01 Netron source audit: pinned clone, parsers, server, formats, license, integration mechanism | PASSED | 1 | ABC | P0.05 |
 | P3.11 | N02 Paper-to-model discovery (official repo, HF repos, configs, checkpoints, ONNX, licenses, revisions) | PASSED | 2 | ABC | P0.09 |
-| P3.12 | N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO) | READY | 2 | ABC | P3.11 |
-| P3.13 | N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer | READY | 1 | ABC | P3.10, P7.11 |
-| P3.14 | N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels) | PENDING | 2 | ABC | P0.13, P3.12 |
-| P3.15 | N06 Paper-to-graph alignment (paper, equation, module, operator, source) | PENDING | 2 | ABC | P3.14 |
-| P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | PENDING | 1 | ABC | P3.14, P0.11 |
-| P3.17 | N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR | PENDING | 2 | ABC | P3.12, P3.13, P3.14 |
+| P3.12 | N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO) | PASSED | 2 | ABC | P3.11 |
+| P3.13 | N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer | PASSED | 1 | ABC | P3.10, P7.11 |
+| P3.14 | N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels) | PASSED | 2 | ABC | P0.13, P3.12 |
+| P3.15 | N06 Paper-to-graph alignment (paper, equation, module, operator, source) | REVIEW_REQUIRED | 2 | ABC | P3.14 |
+| P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | BLOCKED | 1 | ABC | P3.14, P0.11 |
+| P3.17 | N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR | BLOCKED | 2 | ABC | P3.12, P3.13, P3.14 |
 | P3.G | P3 qualification gate | PENDING | 1 | ABC | P3.01, P3.02, P3.03, P3.04, P3.05, P3.06, P3.07, P3.08, P2.G |
 | P4.01 | Hierarchical multi-label topic taxonomy | PENDING | 2 | ABC | P2.01 |
 | P4.02 | Scientific method representation and identity resolution | PENDING | 2 | ABC | P2.01 |

@@ -949,7 +949,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T16:25:42.229518Z",
+  "generated_utc": "2026-12-13T16:57:04.746495Z",
   "nodes": [
     {
       "acceptance": [
@@ -2295,7 +2295,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P3.12",
       "title": "N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO)",
       "weight": 2.0
@@ -2322,7 +2322,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P3.13",
       "title": "N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer",
       "weight": 1.0
@@ -2347,7 +2347,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P3.14",
       "title": "N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels)",
       "weight": 2.0
@@ -2373,7 +2373,7 @@
         "test",
         "review"
       ],
-      "state": "PENDING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P3.15",
       "title": "N06 Paper-to-graph alignment (paper, equation, module, operator, source)",
       "weight": 2.0
@@ -2398,7 +2398,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "PENDING",
+      "state": "BLOCKED",
       "task_id": "P3.16",
       "title": "N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references",
       "weight": 1.0
@@ -2425,7 +2425,7 @@
       "required_evidence": [
         "qualification"
       ],
-      "state": "PENDING",
+      "state": "BLOCKED",
       "task_id": "P3.17",
       "title": "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
       "weight": 2.0

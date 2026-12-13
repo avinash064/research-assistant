@@ -1,0 +1,25 @@
+project:
+  type: book
+
+book:
+  title: "Transformer detectors, from paper to graph"
+  subtitle: "RIS qualification build: DETR, Deformable DETR, DINO, RT-DETR, RF-DETR"
+  author: "Research Intelligence Studio (generated; not reviewed)"
+  chapters:
+    - index.qmd
+    - detr-r50.qmd
+    - deformable-detr.qmd
+    - dino-4scale.qmd
+    - rt-detr-r50vd.qmd
+    - rf-detr-base.qmd
+    - comparison.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+  epub:
+    toc: true
+
+execute:
+  enabled: false

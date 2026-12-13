@@ -1,0 +1,360 @@
+{
+  "generated_utc": "2026-12-13T16:57:04.504170Z",
+  "models": [
+    {
+      "arxiv_id": "2005.12872",
+      "checks": {
+        "alignment": {
+          "proposed": 4,
+          "unaligned": 2
+        },
+        "graph_integrity": "onnx.checker full_check passed",
+        "identity": {
+          "hf_files": 1,
+          "hf_files_verified": 1,
+          "official_checkpoint": "sha256 starts with the torch.hub file-name prefix e632da11"
+        },
+        "netron": {
+          "artifacts": 5,
+          "onnx_nodes_equal_ir": true,
+          "opened": 5
+        },
+        "parity": {
+          "onnx": {
+            "max_abs_diff": {
+              "logits": 2.3365020751953125e-05,
+              "pred_boxes": 9.298324584960938e-06
+            },
+            "passed": true
+          },
+          "torch.export": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true
+          },
+          "torchscript": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true
+          }
+        },
+        "provenance": {
+          "classification": "author_affiliated",
+          "commit": "29901c51d7fe8712168b8d0d64351170bc0f83e0",
+          "official_repository": "facebookresearch/detr",
+          "revision": "1d5f47bd3bdd2c4bbfa585418ffe6da5028b4c0b",
+          "weights": "facebook/detr-resnet-50"
+        },
+        "runtime_shapes": {
+          "checked": 897,
+          "verified": 897
+        },
+        "source_coverage": 1.0
+      },
+      "counted": true,
+      "fallbacks": [
+        {
+          "adapter": "torch.fx",
+          "outcome": "failed",
+          "reason": "transformers fx: NotImplementedError: Model DetrForObjectDetection is not supported yet, supported models: AlbertForMaskedLM, AlbertForMultipleChoice, AlbertForPreTraining, AlbertForQuestionAnswering,"
+        },
+        {
+          "adapter": "tensorflow",
+          "outcome": "unavailable",
+          "reason": "tensorflow is not installed in the shared venv, and there is no maintained PyTorch-to-TensorFlow converter; installing it needs a dry-run check against the Grounding DINO packages first"
+        },
+        {
+          "adapter": "openvino",
+          "outcome": "unavailable",
+          "reason": "openvino is not installed; when installed it can convert the exported ONNX (ov.convert_model) to IR .xml/.bin, which Netron opens"
+        }
+      ],
+      "graph_inspected": true,
+      "label": "DETR (ResNet-50)",
+      "model": "detr-r50",
+      "plan": "A+B",
+      "problems": [],
+      "reason": null,
+      "status": "graph_exported"
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "checks": {
+        "alignment": {
+          "proposed": 5,
+          "unaligned": 3
+        },
+        "graph_integrity": "onnx.checker full_check passed",
+        "identity": {
+          "hf_files": 1,
+          "hf_files_verified": 1,
+          "official_checkpoint": null
+        },
+        "netron": {
+          "artifacts": 4,
+          "onnx_nodes_equal_ir": true,
+          "opened": 4
+        },
+        "parity": {
+          "onnx": {
+            "max_abs_diff": {
+              "logits": 2.6702880859375e-05,
+              "pred_boxes": 1.811981201171875e-05
+            },
+            "passed": true
+          },
+          "torch.export": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true
+          },
+          "torchscript": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true
+          }
+        },
+        "provenance": {
+          "classification": "author_affiliated",
+          "commit": "11169a60c33333af00a4849f1808023eba96a931",
+          "official_repository": "fundamentalvision/Deformable-DETR",
+          "revision": "83ecd26945199939cb82806f988debdb71e6f43e",
+          "weights": "SenseTime/deformable-detr"
+        },
+        "runtime_shapes": {
+          "checked": 1793,
+          "verified": 1793
+        },
+        "source_coverage": 0.9926
+      },
+      "counted": true,
+      "fallbacks": [
+        {
+          "adapter": "pytorch-checkpoint",
+          "outcome": "unavailable",
+          "reason": "no official checkpoint fetched for this model"
+        },
+        {
+          "adapter": "torch.fx",
+          "outcome": "failed",
+          "reason": "transformers fx: NotImplementedError: Model DeformableDetrForObjectDetection is not supported yet, supported models: AlbertForMaskedLM, AlbertForMultipleChoice, AlbertForPreTraining, AlbertForQuestion"
+        },
+        {
+          "adapter": "tensorflow",
+          "outcome": "unavailable",
+          "reason": "tensorflow is not installed in the shared venv, and there is no maintained PyTorch-to-TensorFlow converter; installing it needs a dry-run check against the Grounding DINO packages first"
+        },
+        {
+          "adapter": "openvino",
+          "outcome": "unavailable",
+          "reason": "openvino is not installed; when installed it can convert the exported ONNX (ov.convert_model) to IR .xml/.bin, which Netron opens"
+        }
+      ],
+      "graph_inspected": true,
+      "label": "Deformable DETR",
+      "model": "deformable-detr",
+      "plan": "A+B",
+      "problems": [],
+      "reason": null,
+      "status": "graph_exported"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "checks": {
+        "identity": {
+          "hf_files": 0,
+          "hf_files_verified": 0,
+          "official_checkpoint": null
+        },
+        "netron": {
+          "artifacts": 0,
+          "onnx_nodes_equal_ir": true,
+          "opened": 0
+        },
+        "provenance": {
+          "classification": null,
+          "commit": "d84a491d41898b3befd8294d1cf2614661fc0953",
+          "official_repository": "IDEA-Research/DINO",
+          "revision": null,
+          "weights": null
+        }
+      },
+      "counted": false,
+      "fallbacks": [],
+      "graph_inspected": false,
+      "label": "DINO (4-scale)",
+      "model": "dino-4scale",
+      "plan": "C",
+      "problems": [],
+      "reason": "No library implementation in the installed transformers 4.57.1 and no Hugging Face artifact from the authors. A graph needs the official IDEA-Research/DINO code (custom CUDA ops), which may only run after approval in a qualified sandbox.",
+      "status": "blocked"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "checks": {
+        "alignment": {
+          "proposed": 3,
+          "unaligned": 6
+        },
+        "graph_integrity": "onnx.checker full_check passed",
+        "identity": {
+          "hf_files": 1,
+          "hf_files_verified": 1,
+          "official_checkpoint": null
+        },
+        "netron": {
+          "artifacts": 4,
+          "onnx_nodes_equal_ir": true,
+          "opened": 4
+        },
+        "parity": {
+          "onnx": {
+            "max_abs_diff": {
+              "logits": 0.00012636184692382812,
+              "pred_boxes": 2.855062484741211e-05
+            },
+            "passed": true
+          },
+          "torch.export": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true
+          },
+          "torchscript": {
+            "max_abs_diff": {
+              "logits": 0.0,
+              "pred_boxes": 0.0
+            },
+            "passed": true
+          }
+        },
+        "provenance": {
+          "classification": "author_affiliated",
+          "commit": "0e359ab8821311d31108c3956111bf261a556056",
+          "official_repository": "lyuwenyu/RT-DETR",
+          "revision": "df939e661d8c52e80608d1ec566561aabd25a4e7",
+          "weights": "PekingU/rtdetr_r50vd"
+        },
+        "runtime_shapes": {
+          "checked": 1198,
+          "verified": 1198
+        },
+        "source_coverage": 0.9949
+      },
+      "counted": true,
+      "fallbacks": [
+        {
+          "adapter": "pytorch-checkpoint",
+          "outcome": "unavailable",
+          "reason": "no official checkpoint fetched for this model"
+        },
+        {
+          "adapter": "torch.fx",
+          "outcome": "failed",
+          "reason": "transformers fx: NotImplementedError: Model RTDetrForObjectDetection is not supported yet, supported models: AlbertForMaskedLM, AlbertForMultipleChoice, AlbertForPreTraining, AlbertForQuestionAnswerin"
+        },
+        {
+          "adapter": "tensorflow",
+          "outcome": "unavailable",
+          "reason": "tensorflow is not installed in the shared venv, and there is no maintained PyTorch-to-TensorFlow converter; installing it needs a dry-run check against the Grounding DINO packages first"
+        },
+        {
+          "adapter": "openvino",
+          "outcome": "unavailable",
+          "reason": "openvino is not installed; when installed it can convert the exported ONNX (ov.convert_model) to IR .xml/.bin, which Netron opens"
+        }
+      ],
+      "graph_inspected": true,
+      "label": "RT-DETR (ResNet-50-vd)",
+      "model": "rt-detr-r50vd",
+      "plan": "A+B",
+      "problems": [],
+      "reason": null,
+      "status": "graph_exported"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "checks": {
+        "identity": {
+          "hf_files": 1,
+          "hf_files_verified": 1,
+          "official_checkpoint": null
+        },
+        "netron": {
+          "artifacts": 1,
+          "onnx_nodes_equal_ir": true,
+          "opened": 1
+        },
+        "provenance": {
+          "classification": "official",
+          "commit": "32096a7e2bc5eee798fddb4043e8f8177c036403",
+          "official_repository": "roboflow/rf-detr",
+          "revision": "7b95b089788e6c7db56d5ea9b0a07ca08ea6ac0a",
+          "weights": "Roboflow/rf-detr-base"
+        }
+      },
+      "counted": true,
+      "fallbacks": [
+        {
+          "adapter": "pytorch-checkpoint",
+          "outcome": "unavailable",
+          "reason": "no official checkpoint fetched for this model"
+        },
+        {
+          "adapter": "onnx",
+          "outcome": "failed",
+          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
+        },
+        {
+          "adapter": "torch.export",
+          "outcome": "failed",
+          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
+        },
+        {
+          "adapter": "torchscript",
+          "outcome": "failed",
+          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
+        },
+        {
+          "adapter": "torch.fx",
+          "outcome": "failed",
+          "reason": "model could not be built: LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')"
+        },
+        {
+          "adapter": "tensorflow",
+          "outcome": "unavailable",
+          "reason": "tensorflow is not installed in the shared venv, and there is no maintained PyTorch-to-TensorFlow converter; installing it needs a dry-run check against the Grounding DINO packages first"
+        },
+        {
+          "adapter": "openvino",
+          "outcome": "unavailable",
+          "reason": "openvino is not installed; when installed it can convert the exported ONNX (ov.convert_model) to IR .xml/.bin, which Netron opens"
+        }
+      ],
+      "graph_inspected": false,
+      "label": "RF-DETR (base)",
+      "model": "rf-detr-base",
+      "plan": "A",
+      "problems": [],
+      "reason": "LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')",
+      "status": "weights_only"
+    }
+  ],
+  "schema_version": "ris.architecture-qualification/1",
+  "summary": {
+    "counted": 4,
+    "graph_inspected": 3,
+    "models": 5,
+    "problems": 0
+  }
+}

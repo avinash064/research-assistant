@@ -1,0 +1,154 @@
+# DETR (ResNet-50) {#sec-detr-r50}
+
+::: {.callout-note}
+## Provenance
+- **Paper:** *End-to-End Object Detection with Transformers*, Nicolas Carion et al., arXiv:2005.12872v3.
+- **Official code:** facebookresearch/detr at commit `29901c51d7fe` (Apache-2.0).
+- **Weights:** facebook/detr-resnet-50 at revision `1d5f47bd3bdd`, author affiliated; ported by Hugging Face team.
+- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; output parity with PyTorch: logits 2.3e-05, pred_boxes 9.3e-06; 897/897 tensor shapes verified at runtime. IR `detr-r50:cdd4bc8b6834b145`.
+- **Plan:** A+B (graph exported).
+:::
+
+## Architecture at a glance
+
+![DETR (ResNet-50): main modules. An edge means operators in the target consume a tensor produced in the source in the exported graph; each label is the shape of the tensor leaving the source module, verified at runtime. IR `detr-r50:cdd4bc8b6834b145`.](figures/detr-r50-stages.svg){#fig-detr-r50-stages}
+
+::: {.content-visible when-format="html"}
+[Open the exported graph in Netron](/netron/index.html?url=%2Fmodels%2Fcdd4bc8b6834b145%2Fdetr-r50.onnx&identifier=detr-r50.onnx){target="_blank"}: every operator, attribute and tensor shape, served locally by RIS Studio.
+:::
+
+## Modules
+
+| Module | Class | Parameters | Operators |
+|---|---|---:|---:|
+| `bbox_predictor` | `DetrMLPPredictionHead` | 132.6 K | 8 |
+| `class_labels_classifier` | `Linear` | 23.6 K | 2 |
+| `model.backbone` | `DetrConvModel` | 23.5 M | 262 |
+| `model.decoder` | `DetrDecoder` | 9.5 M | 391 |
+| `model.encoder` | `DetrEncoder` | 7.9 M | 222 |
+| `model.input_projection` | `Conv2d` | 524.5 K | 1 |
+| `model.query_position_embeddings` | – | 25.6 K | 0 |
+
+Whole graph: 896 operators, 41.6 M floating-point initialisers, 367 modules.
+
+## Tensor shapes
+
+| From | To | Shape | Tensor |
+|---|---|---|---|
+| input | `model.backbone` | 1×3×800×800 | `pixel_values` |
+| `model.backbone` | `model.input_projection` | 1×2048×25×25 | `relu_48` |
+| `model.backbone` | `model.encoder` | 1×256×25×25 | `permute_3` |
+| `model.backbone` | `model.decoder` | 1×256×25×25 | `permute_3` |
+| `model.input_projection` | `model.encoder` | 1×256×25×25 | `conv2d_53` |
+| `model.encoder` | `model.decoder` | 1×625×256 | `layer_norm_11` |
+| `model.decoder` | `class_labels_classifier` | 1×100×256 | `layer_norm_30` |
+| `model.decoder` | `bbox_predictor` | 1×100×256 | `layer_norm_30` |
+| `model.query_position_embeddings` | `model.decoder` | 100×256 | `model.model.query_position_embeddings.weight` |
+| `class_labels_classifier` | output | 1×100×92 | `logits` |
+| `bbox_predictor` | output | 1×100×4 | `pred_boxes` |
+
+Shapes for a single image at the export resolution (1×3×800×800); each one was observed while the graph ran.
+
+## Operator-level view: `model.encoder.layers.0.self_attn`
+
+![Operators of `model.encoder.layers.0.self_attn` (DetrAttention), with output shapes. Blue outlines mark matrix products, convolutions, softmax and sampling.](figures/detr-r50-focus.svg){#fig-detr-r50-focus}
+
+## From the paper to the graph
+
+Each concept below links the paper (equations from its LaTeX source, passages from the PDF) to modules, operators and source lines of the exported graph. Links are **proposed** until a named reviewer accepts them; concepts that cannot be linked say why.
+
+### CNN or ViT backbone
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+> verall DETR architecture is surprisingly simple and depicted in Figure 2. It contains three main components, which we describe below: a CNN backbone to extract a compact feature representation, an encoder-decoder transformer, and a simple feed forward network (FFN) that makes the final d (p. 6)
+
+Implemented by `model.backbone`: 262 operators (Add 71, Cast 2, Concat 3, Conv 53, CumSum 2).
+
+Source: `timm@v1.0.22 models/_features.py:345` (forward); `transformers@v4.57.1 models/detr/modeling_detr.py:220` (forward); `timm@v1.0.22 models/resnet.py:247` (forward).
+
+### Positional encoding
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+From the paper's LaTeX, `preliminaries.tex:7`:
+
+$$
+{\text{\rm mh-attn}}:\underbrace{{X_{\rm q}}}_{{d}\times {N_{\rm q}}}, \underbrace{{X_{\rm kv}}}_{{d}\times {N_{\rm kv}}}, \underbrace{{T}}_{M\times 3\times {d'} \times {d}}, \underbrace{{L}}_{{d}\times {d}} \mapsto \underbrace{{\tilde{X}_{\rm q}}}_{{d}\times {N_{\rm q}}}
+$$
+
+From the paper's LaTeX, `preliminaries.tex:24`:
+
+$$
+[{Q}; {K}; {V}] = [{T}'_1 ({X_{\rm q}}+{P_{\rm q}});{T}'_2 ({X_{\rm kv}}+{P_{\rm kv}}); {T}'_3 {X_{\rm kv}}]
+$$
+
+> attention module and a feed forward network (FFN). Since the transformer architecture is permutation-invariant, we supplement it with fixed positional encodings [31,3] that are added to the input of each attention layer. We defer to the supplementary material the detailed definition of the architect (p. 6)
+
+Implemented by `model.backbone.position_embedding`: 33 operators (Add 2, Concat 3, Cos 2, CumSum 2, Div 4).
+
+Source: `transformers@v4.57.1 models/detr/modeling_detr.py:360` (forward); `transformers@v4.57.1 models/detr/modeling_detr.py:361` (forward); `transformers@v4.57.1 models/detr/modeling_detr.py:363` (forward).
+
+### Multi-head attention (self and cross)
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+From the paper's LaTeX, `background.tex:10`:
+
+$$
+\text{Attention}({{\boldsymbol{Q}}}, {{\boldsymbol{K}}}, {{\boldsymbol{V}}}) = \text{softmax}(\frac{{{\boldsymbol{Q}}}{{\boldsymbol{K}}}^T}{\sqrt{d}}){{\boldsymbol{V}}}
+$$
+
+From the paper's LaTeX, `background.tex:33` (eq:mha):
+
+$$
+\begin{aligned}{{\boldsymbol{Q}}}_\text{MHA} &= \text{layernorm}\Big({{\boldsymbol{Q}}} + \text{dropout}\big(\text{Attention}({{\boldsymbol{Q}}}, {{\boldsymbol{K}}}, {{\boldsymbol{V}}})
+        \big)\Big),\\
+    {{\boldsymbol{Q}}} &= \text{layernorm}({{\boldsymbol{Q}}}_\text{MHA} + \text{dropout}({{\boldsymbol{W}}}_2\text{relu}({{\boldsymbol{W}}}_1{{\boldsymbol{Q}}}_\text{MHA}))),\end{aligned}
+$$
+
+> tial dimensions of z0 into one dimension, resulting in a d×HW feature map. Each encoder layer has a standard architecture and consists of a multi-head self-attention module and a feed forward network (FFN). Since the transformer architecture is permutation-invariant, we supplement it with fixed positiona (p. 6)
+
+Implemented by `model.decoder.layers.0.encoder_attn`, `model.decoder.layers.0.self_attn`, `model.decoder.layers.1.encoder_attn`, `model.decoder.layers.1.self_attn` and 14 more: 126 operators (Add 103, MatMul 108, Mul 18, Reshape 144, Softmax 18).
+
+Source: `transformers@v4.57.1 models/detr/modeling_detr.py:512` (forward); `transformers@v4.57.1 models/detr/modeling_detr.py:515` (forward); `transformers@v4.57.1 models/detr/modeling_detr.py:529` (forward).
+
+### Box prediction FFN with sigmoid
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+> computed by a 3-layer perceptron with ReLU activation function and hidden dimension d, and a linear projection layer. The FFN predicts the normalized center coordinates, height and width of the box w.r.t. the input image, and the linear layer predicts the class label using a softmax function. Since we predi (p. 7)
+
+Implemented by `bbox_predictor`: 4 operators (Add 3, MatMul 3, Relu 2).
+
+Source: `transformers@v4.57.1 models/detr/modeling_detr.py:1221` (forward); `transformers@v4.57.1 models/detr/modeling_detr.py:1332` (forward).
+
+### Bipartite (Hungarian) matching
+
+*not linked: training only.* runs during training only; an inference export contains no operators for it
+
+From the paper's LaTeX, `method.tex:19` (eq:matching), verbatim (it uses macros with arguments):
+
+```latex
+\hat{\sigma} = \argmin_{\sigma\in\Sigma_N} \sum_{i}^{N} \lmatch{y_i, \hy_{\sigma(i)}},
+```
+
+From the paper's LaTeX, `method.tex:32`, verbatim (it uses macros with arguments):
+
+```latex
+\hloss{y, \hy} = \sum_{i=1}^N \left[-\log  \hp_{\hat{\sigma}(i)}(c_{i}) + \indic{c_i\neq\noobject} \bloss{b_{i}, \hb_{\hat{\sigma}}(i)}\right]\,,
+```
+
+> main ingredients of the new framework, called DEtection TRansformer or DETR, are a set-based global loss that forces unique predictions via bipartite matching, and a transformer encoder-decoder architecture. Given a fixed small set of learned object queries, DETR reasons about the relations of the (p. 1)
+
+### Set prediction loss (classification, L1, GIoU)
+
+*not linked: training only.* runs during training only; an inference export contains no operators for it
+
+From the paper's LaTeX, `preliminaries.tex:52`, verbatim (it uses macros with arguments):
+
+```latex
+\iouloss{b_{\sigma(i)}, \hb_i} = 1 - \bigg(\frac{ | b_{\sigma(i)}\cap \hb_i|}{|b_{\sigma(i)}\cup \hb_i|} - \frac{|B(b_{\sigma(i)},\hb_i)  \setminus b_{\sigma(i)} \cup \hb_i|}{|B(b_{\sigma(i)},\hb_i)|}\bigg)\,.
+```
+
+> small and large boxes even if their relative errors are similar. To mitigate this issue we use a linear combination of the `1 loss and the generalized IoU loss [38] Liou(·, ·) that is scale-invariant. Overall, our box loss is Lbox(bi , ˆbσ(i)) defined as λiouLiou(bi , ˆbσ(i)) + λL1||bi − ˆbσ(i (p. 6)

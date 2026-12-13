@@ -1,0 +1,59 @@
+# RF-DETR (base) {#sec-rf-detr-base}
+
+::: {.callout-note}
+## Provenance
+- **Paper:** *RF-DETR: Neural Architecture Search for Real-Time Detection Transformers*, Isaac Robinson et al., arXiv:2511.09554v2.
+- **Official code:** roboflow/rf-detr at commit `32096a7e2bc5` (Apache-2.0).
+- **Weights:** Roboflow/rf-detr-base at revision `7b95b089788e`, official.
+- **Plan:** A (weights only). LoadError: transformers 4.57.1 has no class 'RfDetrForObjectDetection' (model_type 'rf_detr')
+:::
+
+::: {.callout-warning}
+## Conceptual architecture (Plan C)
+No computational graph of this model could be opened, so this chapter states the architecture as the paper describes it. Every item cites the paper; nothing here comes from running or exporting the model.
+:::
+
+## Published weights (Plan A)
+
+The official weights open in Netron as a list of 487 tensors with 32.2 M parameters. Largest top-level groups:
+
+| Group | Parameters |
+|---|---:|
+| `backbone.0` | 23.5 M |
+| `bbox_embed.layers` | 132.6 K |
+| `class_embed.bias` | 91 |
+| `class_embed.weight` | 23.3 K |
+| `query_feat.weight` | 998.4 K |
+| `refpoint_embed.weight` | 15.6 K |
+| `transformer.decoder` | 4.6 M |
+| `transformer.enc_out_bbox_embed` | 1.7 M |
+
+## Components named in the paper
+
+### CNN or ViT backbone
+
+> Published as a conference paper at ICLR 2026 Decoder Group x N Decoder Group 13 ViT Backbone Block 3 Block 4 Block 2 Block 1 Non-Windowed Encoder Layer Windowed Encoder Layer x 2 Positional Embeddings Image Patches Projector Detecti (p. 4)
+
+### Positional encoding
+
+> 2026 Decoder Group x N Decoder Group 13 ViT Backbone Block 3 Block 4 Block 2 Block 1 Non-Windowed Encoder Layer Windowed Encoder Layer x 2 Positional Embeddings Image Patches Projector Detection Head Box Head Class Head Decoder Group 1 Layer 6 Layer x N Layer 1 Query Embeddings Query Selection Self (p. 4)
+
+### Box prediction FFN with sigmoid
+
+> egmentation branch, allowing for greater control over segmentation latency. • Number of Query Tokens. Query tokens learn spatial priors for bounding box regression and segmentation. We drop query tokens (ordered by the maximum sigmoid of the corresponding class logit per token at the output of the enco (p. 5)
+
+### (Contrastive) denoising training
+
+*Training only.*
+
+> aper at ICLR 2026 Hao Zhang, Feng Li, Shilong Liu, Lei Zhang, Hang Su, Jun Zhu, Lionel M Ni, and Heung-Yeung Shum. Dino: Detr with improved denoising anchor boxes for end-to-end object detection. arXiv preprint arXiv:2203.03605, 2022a. Xinyu Zhang, Jiahui Chen, Junkun Yuan, Qiang Chen, (p. 14)
+
+### Weight-sharing neural architecture search
+
+*Training only.*
+
+> Published as a conference paper at ICLR 2026 RF-DETR: NEURAL ARCHITECTURE SEARCH FOR REAL-TIME DETECTION TRANSFORMERS Isaac Robinson1 , Peter Robicheaux1 , Matvei Popov1 , Deva Ramanan2 , Neehar Peri2 1Roboflow, 2Carnegi (p. 1)
+
+### DINOv2 backbone
+
+> aining procedure to improve generalization to diverse target domains. First, we replace LW-DETR’s CAEv2 (Zhang et al., 2022b) backbone with DINOv2 (Oquab et al., 2023). We find that initializing our backbone with DINOv2’s pre-trained weights significantly improves detection accuracy on (p. 4)

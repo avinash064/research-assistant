@@ -35,6 +35,7 @@ BLUEPRINT = Path("docs/blueprint/RIS_Engineering_Blueprint_Illustrated.pdf")
 DOC_DIRS = {"adr": "docs/adr", "architecture": "docs/architecture", "experiments": "docs/experiments",
             "qualification": "docs/qualification"}
 SAMPLE_BOOK = Path("books/sample/_book")
+ARCH_BOOK = Path("books/architectures/_book")
 NETRON_SOURCE = Path("vendor/src/netron/source")  # pinned clone (ris.qualify.netron_probe), under the data dir
 NETRON_CSP = ("default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; "
               "style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; "
@@ -322,7 +323,8 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
                                                      "updated_utc", "alignment", "concepts_summary")},
                            "id": mid, "artifacts": [{k: a.get(k) for k in keep} for a in m.get("artifacts", [])]})
         return {"models": models, "generated_utc": reg.get("generated_utc"),
-                "netron": (data / NETRON_SOURCE / "index.html").exists()}
+                "netron": (data / NETRON_SOURCE / "index.html").exists(),
+                "book": (root / ARCH_BOOK / "index.html").exists()}
 
     @app.get("/api/architectures/{model_id}/ir")
     def architecture_ir(model_id: str) -> dict:
@@ -363,6 +365,7 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
 
     app.mount("/netron", StaticFiles(directory=data / NETRON_SOURCE, html=True, check_dir=False), name="netron")
     app.mount("/book", StaticFiles(directory=root / SAMPLE_BOOK, html=True, check_dir=False), name="book")
+    app.mount("/arch-book", StaticFiles(directory=root / ARCH_BOOK, html=True, check_dir=False), name="arch-book")
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     @app.get("/", response_class=HTMLResponse)

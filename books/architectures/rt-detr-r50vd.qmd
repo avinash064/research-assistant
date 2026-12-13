@@ -1,0 +1,179 @@
+# RT-DETR (ResNet-50-vd) {#sec-rt-detr-r50vd}
+
+::: {.callout-note}
+## Provenance
+- **Paper:** *DETRs Beat YOLOs on Real-time Object Detection*, Yian Zhao et al., arXiv:2304.08069v3.
+- **Official code:** lyuwenyu/RT-DETR at commit `0e359ab88213` (Apache-2.0).
+- **Weights:** PekingU/rtdetr_r50vd at revision `df939e661d8c`, author affiliated.
+- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; output parity with PyTorch: logits 1.3e-04, pred_boxes 2.9e-05; 1198/1198 tensor shapes verified at runtime. IR `rt-detr-r50vd:c687b20d2c22c9f1`.
+- **Plan:** A+B (graph exported).
+:::
+
+## Architecture at a glance
+
+![RT-DETR (ResNet-50-vd): main modules. An edge means operators in the target consume a tensor produced in the source in the exported graph; each label is the shape of the tensor leaving the source module, verified at runtime. IR `rt-detr-r50vd:c687b20d2c22c9f1`.](figures/rt-detr-r50vd-stages.svg){#fig-rt-detr-r50vd-stages}
+
+::: {.content-visible when-format="html"}
+[Open the exported graph in Netron](/netron/index.html?url=%2Fmodels%2Fc687b20d2c22c9f1%2Frt-detr-r50vd.onnx&identifier=rt-detr-r50vd.onnx){target="_blank"}: every operator, attribute and tensor shape, served locally by RIS Studio.
+:::
+
+## Modules
+
+| Module | Class | Parameters | Operators |
+|---|---|---:|---:|
+| `bbox_embed` | – | 3.1 K | 0 |
+| `class_embed` | – | 480 | 0 |
+| `model.backbone` | `RTDetrConvEncoder` | 23.5 M | 236 |
+| `model.decoder` | `RTDetrDecoder` | 7.0 M | 718 |
+| `model.decoder_input_proj` | – | 197.4 K | 3 |
+| `model.enc_bbox_head` | `RTDetrMLPPredictionHead` | 132.6 K | 8 |
+| `model.enc_output` | `Sequential` | 66.3 K | 3 |
+| `model.enc_score_head` | `Linear` | 20.6 K | 2 |
+| `model.encoder` | `RTDetrHybridEncoder` | 11.1 M | 155 |
+| `model.encoder_input_proj` | – | 918.3 K | 3 |
+
+Whole graph: 1184 operators, 43.0 M floating-point initialisers, 661 modules.
+
+## Tensor shapes
+
+| From | To | Shape | Tensor |
+|---|---|---|---|
+| input | `model.backbone` | 1×3×640×640 | `pixel_values` |
+| `model.backbone` | `model.encoder_input_proj` | 1×512×80×80 | `relu_23` |
+| `model.encoder_input_proj` | `model.encoder` | 1×256×80×80 | `getitem` |
+| `model.encoder` | `model.decoder_input_proj` | 1×256×80×80 | `add_136` |
+| `model.decoder_input_proj` | `model.decoder` | 1×256×80×80 | `getitem_117` |
+| `model.decoder_input_proj` | `model.enc_output` | 1×256×80×80 | `getitem_117` |
+| `model.enc_output` | `model.enc_score_head` | 1×8400×256 | `layer_norm_2` |
+| `model.enc_output` | `model.enc_bbox_head` | 1×8400×256 | `layer_norm_2` |
+| `model.enc_output` | `model.decoder` | 1×8400×256 | `layer_norm_2` |
+| `model.enc_score_head` | `model.decoder` | 1×8400×80 | `linear_7` |
+| `model.enc_bbox_head` | `model.decoder` | 1×8400×4 | `linear_10` |
+| `class_embed` | `model.decoder` | 80 | `model.class_embed.0.bias` |
+| `bbox_embed` | `model.decoder` | 256 | `model.bbox_embed.0.layers.0.bias` |
+| `model.decoder` | output | 1×300×80 | `logits` |
+| `model.decoder` | output | 1×300×4 | `pred_boxes` |
+
+Shapes for a single image at the export resolution (1×3×640×640); each one was observed while the graph ran.
+
+## Operator-level view: `model.encoder.encoder.0.layers.0.self_attn`
+
+![Operators of `model.encoder.encoder.0.layers.0.self_attn` (RTDetrMultiheadAttention), with output shapes. Blue outlines mark matrix products, convolutions, softmax and sampling.](figures/rt-detr-r50vd-focus.svg){#fig-rt-detr-r50vd-focus}
+
+## From the paper to the graph
+
+Each concept below links the paper (equations from its LaTeX source, passages from the PDF) to modules, operators and source lines of the exported graph. Links are **proposed** until a named reviewer accepts them; concepts that cannot be linked say why.
+
+### CNN or ViT backbone
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+> oxes than anchor-free detectors (three times more in our tested detectors). 4. The Real-time DETR 4.1. Model Overview RT-DETR consists of a backbone, an efficient hybrid encoder, and a Transformer decoder with auxiliary prediction heads. The overview of RT-DETR is illustrated in Figure 4 (p. 4)
+
+Implemented by `model.backbone`: 236 operators (Add 71, AveragePool 3, Conv 55, MaxPool 1, Mul 55).
+
+Source: `transformers@v4.57.1 models/rt_detr/modeling_rt_detr_resnet.py:49` (forward); `transformers@v4.57.1 models/rt_detr/modeling_rt_detr.py:328` (forward); `transformers@v4.57.1 models/rt_detr/modeling_rt_detr_resnet.py:51` (forward).
+
+### Multi-scale deformable attention
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+> ck analysis. The introduction of multi-scale features accelerates training convergence and improves performance [45]. However, although the deformable attention reduces the computational cost, the sharply increased sequence length still causes the encoder to become the computational bottleneck. As r (p. 4)
+
+Implemented by `model.decoder.layers.0.encoder_attn`, `model.decoder.layers.1.encoder_attn`, `model.decoder.layers.2.encoder_attn`, `model.decoder.layers.3.encoder_attn` and 2 more: 24 operators (Add 36, Gather 18, GridSample 18, MatMul 24, Mul 24).
+
+Source: `transformers@v4.57.1 models/rt_detr/modeling_rt_detr.py:740` (forward); `transformers@v4.57.1 models/rt_detr/modeling_rt_detr.py:83` (forward).
+
+### Bipartite (Hungarian) matching
+
+*not linked: training only.* runs during training only; an inference export contains no operators for it
+
+> ve attention due to its distinctive features. Particularly, DETR eliminates the hand-crafted anchor and NMS components. Instead, it employs bipartite matching and directly predicts the one-to-one object set. Despite its obvious advantages, DETR suffers from several problems: slow training converge (p. 2)
+
+### Set prediction loss (classification, L1, GIoU)
+
+*not linked: training only.* runs during training only; an inference export contains no operators for it
+
+From the paper's LaTeX, `sec/method.tex:188` (equ:loss):
+
+$$
+\begin{split}
+
+
+
+
+\mathcal{L}(\hat{\mathbfcal{X}}, \hat{\mathbfcal{Y}}, \mathbfcal{Y}) = \mathcal{L}_{box}(\hat{\mathbf{b}}, \mathbf{b}) + \mathcal{L}_{cls}(\mathcal{U}(\hat{\mathbfcal{X}}), \hat{\mathbf{c}}, \mathbf{c})
+\end{split}
+$$
+
+> ecoder layers 6 number of queries 300 decoder npoints 4 class cost weight 2.0 α in class cost 0.25 γ in class cost 2.0 bbox cost weight 5.0 GIoU cost weight 2.0 class loss weight 1.0 α in class loss 0.75 γ in class loss 2.0 bbox loss weight 5.0 GIoU loss weight 2.0 denoising number 2 (p. 11)
+
+### (Contrastive) denoising training
+
+*not linked: training only.* runs during training only; an inference export contains no operators for it
+
+> y of the attention mechanism. DAB-DETR [23] and DN-DETR [17] further improve performance by introducing the iterative refinement scheme and denoising training. Group-DETR [5] introduces group-wise one-to-many assignment. Reducing computational cost. Efficient DETR [42] and Sparse DETR (p. 2)
+
+### Efficient hybrid encoder
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+From the paper's LaTeX, `sec/method.tex:103` (equ:encoder):
+
+$$
+\begin{split}
+
+    \mathbfcal{Q} & = \mathbfcal{K} = \mathbfcal{V} = \texttt{Flatten}(\mathbfcal{S}_5), \\
+     
+    \mathbfcal{F}_5&=\texttt{Reshape}(\texttt{AIFI}(\mathbfcal{Q},\mathbfcal{K},\mathbfcal{V})), \\
+    \mathbfcal{O} & = \texttt{CCFF}(\{\mathbfcal{S}_3,\mathbfcal{S}_4,\mathbfcal{F}_5\}),
+\end{split}
+$$
+
+> on maintaining accuracy while improving speed, followed by maintaining speed while improving accuracy. Specifically, we design an efficient hybrid encoder to expeditiously process multi-scale features by decoupling intra-scale interaction and cross-scale fusion to improve speed. Then, we propo (p. 1)
+
+Implemented by `model.encoder`: 155 operators (Add 26, Concat 5, Conv 36, Cos 2, MatMul 8).
+
+Source: `transformers@v4.57.1 models/rt_detr/modeling_rt_detr.py:1222` (forward); `transformers@v4.57.1 models/rt_detr/modeling_rt_detr.py:1224` (forward); `transformers@v4.57.1 models/rt_detr/modeling_rt_detr.py:1241` (forward).
+
+### Attention-based intra-scale feature interaction (AIFI)
+
+*not linked: no naming evidence.* the implementation does not name this component; a reviewer may map it
+
+From the paper's LaTeX, `sec/method.tex:103` (equ:encoder):
+
+$$
+\begin{split}
+
+    \mathbfcal{Q} & = \mathbfcal{K} = \mathbfcal{V} = \texttt{Flatten}(\mathbfcal{S}_5), \\
+     
+    \mathbfcal{F}_5&=\texttt{Reshape}(\texttt{AIFI}(\mathbfcal{Q},\mathbfcal{K},\mathbfcal{V})), \\
+    \mathbfcal{O} & = \texttt{CCFF}(\{\mathbfcal{S}_3,\mathbfcal{S}_4,\mathbfcal{F}_5\}),
+\end{split}
+$$
+
+> Concat MSE C Concat SSE B CSF D SSE AIFI CCFF A E Concat Intra-scale Cross-scale Decoupled Enhanced Figure 3. The encoder structure for each variant. SSE represents the single-scal (p. 4)
+
+### CNN-based cross-scale feature fusion (CCFF)
+
+*not linked: no naming evidence.* the implementation does not name this component; a reviewer may map it
+
+From the paper's LaTeX, `sec/method.tex:103` (equ:encoder):
+
+$$
+\begin{split}
+
+    \mathbfcal{Q} & = \mathbfcal{K} = \mathbfcal{V} = \texttt{Flatten}(\mathbfcal{S}_5), \\
+     
+    \mathbfcal{F}_5&=\texttt{Reshape}(\texttt{AIFI}(\mathbfcal{Q},\mathbfcal{K},\mathbfcal{V})), \\
+    \mathbfcal{O} & = \texttt{CCFF}(\{\mathbfcal{S}_3,\mathbfcal{S}_4,\mathbfcal{F}_5\}),
+\end{split}
+$$
+
+> Concat MSE C Concat SSE B CSF D SSE AIFI CCFF A E Concat Intra-scale Cross-scale Decoupled Enhanced Figure 3. The encoder structure for each variant. SSE represents the single-scale Tra (p. 4)
+
+### Uncertainty-minimal query selection
+
+*not linked: no naming evidence.* the implementation does not name this component; a reviewer may map it
+
+> editiously process multi-scale features by decoupling intra-scale interaction and cross-scale fusion to improve speed. Then, we propose the uncertainty-minimal query selection to provide high-quality initial queries to the decoder, thereby improving accuracy. In addition, RT-DETR supports flexible speed tuning by (p. 1)

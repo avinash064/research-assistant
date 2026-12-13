@@ -1,0 +1,59 @@
+# DINO (4-scale) {#sec-dino-4scale}
+
+::: {.callout-note}
+## Provenance
+- **Paper:** *DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection*, Hao Zhang et al., arXiv:2203.03605v4.
+- **Official code:** IDEA-Research/DINO at commit `d84a491d4189` (Apache-2.0).
+- **Plan:** C (blocked). No library implementation in the installed transformers 4.57.1 and no Hugging Face artifact from the authors. A graph needs the official IDEA-Research/DINO code (custom CUDA ops), which may only run after approval in a qualified sandbox.
+:::
+
+::: {.callout-warning}
+## Conceptual architecture (Plan C)
+No computational graph of this model could be opened, so this chapter states the architecture as the paper describes it. Every item cites the paper; nothing here comes from running or exporting the model.
+:::
+
+## Components named in the paper
+
+### CNN or ViT backbone
+
+> ion, and a look forward twice scheme for box prediction. DINO achieves 49.4AP in 12 epochs and 51.3AP in 24 epochs on COCO with a ResNet-50 backbone and multi-scale features, yielding a significant improvement of +6.0AP and +2.7AP, respectively, compared to DN-DETR, the previous best DET (p. 1)
+
+### Positional encoding
+
+> 6 H. Zhang, F. Li, S. Liu, et al. Encoder Layers x N Decoder Layers x M Query Selection Matching CDN Multi-Scale Features Positional Embeddings Init Anchors Pos Neg GT+Noise Learnable Content Queries Flatten Key& Value Fig. 2. The framework of our proposed DINO model. Our improvemen (p. 6)
+
+### Multi-scale deformable attention
+
+> gence of DETR is slow and the meaning of queries is unclear. To address such problems, many methods have been proposed, such as introducing deformable attention [41], decoupling positional and content information [25], providing spatial priors [11,39,37], etc. Recently, DAB-DETR [21] proposes to for (p. 2)
+
+### Box prediction FFN with sigmoid
+
+> se normalized forms of boxes in our model, hence each value of a box is a float between 0 and 1. Given two boxes, we sum them after inverse sigmoid and then transform the summation by sigmoid. Refer to Deformable DETR [41] Sec. A.3 for more details. (p. 11)
+
+### Bipartite (Hungarian) matching
+
+*Training only.*
+
+> es (DAB), which bridges the gap between classical anchor-based detectors and DETR-like ones. DN-DETR [17] further solves the instability of bipartite matching by introducing a denoising (DN) technique. The combination of DAB and DN makes DETR-like models competitive with classical detectors on bot (p. 2)
+
+### Set prediction loss (classification, L1, GIoU)
+
+*Training only.*
+
+> eries. Similar to DN-DETR, we also use multiple CDN groups to improve the effectiveness of our method. The reconstruction losses are l1 and GIOU losses for box regression and focal loss [19] for classification. The loss to classify negative samples as background is also focal loss. A (p. 8)
+
+### (Contrastive) denoising training
+
+*Training only.*
+
+> DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection Hao Zhang1,3∗†, Feng Li1,3∗†, Shilong Liu2,3∗†, Lei Zhang3‡ , Hang Su2 , Jun Zhu2 , Lionel (p. 1)
+
+### Mixed query selection
+
+> t detector. DINO improves over previous DETR-like models in performance and efficiency by using a contrastive way for denoising training, a mixed query selection method for anchor initialization, and a look forward twice scheme for box prediction. DINO achieves 49.4AP in 12 epochs and 51.3AP in 24 ep (p. 1)
+
+### Look forward twice
+
+*Training only.*
+
+> rformance and efficiency by using a contrastive way for denoising training, a mixed query selection method for anchor initialization, and a look forward twice scheme for box prediction. DINO achieves 49.4AP in 12 epochs and 51.3AP in 24 epochs on COCO with a ResNet-50 backbone and multi-scale feat (p. 1)

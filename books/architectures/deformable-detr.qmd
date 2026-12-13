@@ -1,0 +1,158 @@
+# Deformable DETR {#sec-deformable-detr}
+
+::: {.callout-note}
+## Provenance
+- **Paper:** *Deformable DETR: Deformable Transformers for End-to-End Object Detection*, Xizhou Zhu et al., arXiv:2010.04159v4.
+- **Official code:** fundamentalvision/Deformable-DETR at commit `11169a60c333` (Apache-2.0).
+- **Weights:** SenseTime/deformable-detr at revision `83ecd2694519`, author affiliated; ported by Hugging Face team.
+- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; output parity with PyTorch: logits 2.7e-05, pred_boxes 1.8e-05; 1793/1793 tensor shapes verified at runtime. IR `deformable-detr:b46ff0140d902c93`.
+- **Plan:** A+B (graph exported).
+:::
+
+## Architecture at a glance
+
+![Deformable DETR: main modules. An edge means operators in the target consume a tensor produced in the source in the exported graph; each label is the shape of the tensor leaving the source module, verified at runtime. IR `deformable-detr:b46ff0140d902c93`.](figures/deformable-detr-stages.svg){#fig-deformable-detr-stages}
+
+::: {.content-visible when-format="html"}
+[Open the exported graph in Netron](/netron/index.html?url=%2Fmodels%2Fb46ff0140d902c93%2Fdeformable-detr.onnx&identifier=deformable-detr.onnx){target="_blank"}: every operator, attribute and tensor shape, served locally by RIS Studio.
+:::
+
+## Modules
+
+| Module | Class | Parameters | Operators |
+|---|---|---:|---:|
+| `bbox_embed` | – | 131.6 K | 50 |
+| `class_embed` | – | 23.4 K | 13 |
+| `model.backbone` | `DeformableDetrConvModel` | 23.5 M | 376 |
+| `model.decoder` | `DeformableDetrDecoder` | 6.1 M | 589 |
+| `model.encoder` | `DeformableDetrEncoder` | 4.6 M | 460 |
+| `model.input_proj` | – | 5.6 M | 24 |
+| `model.query_position_embeddings` | – | 153.6 K | 0 |
+| `model.reference_points` | `Linear` | 514 | 2 |
+
+Whole graph: 1755 operators, 40.1 M floating-point initialisers, 423 modules.
+
+## Tensor shapes
+
+| From | To | Shape | Tensor |
+|---|---|---|---|
+| input | `model.backbone` | 1×3×800×800 | `pixel_values` |
+| `model.backbone` | `model.input_proj` | 1×512×100×100 | `relu_21` |
+| `model.backbone` | `model.encoder` | 1×256×100×100 | `permute` |
+| `model.input_proj` | `model.encoder` | 1×256×100×100 | `group_norm` |
+| `model.encoder` | `model.decoder` | 1×13294×256 | `layer_norm_11` |
+| `model.reference_points` | `model.decoder` | 1×300×2 | `linear_36` |
+| `model.decoder` | `class_embed` | 1×6×300×256 | `stack_41` |
+| `model.decoder` | `bbox_embed` | 1×6×300×256 | `stack_41` |
+| `model.query_position_embeddings` | `model.decoder` | 300×512 | `model.model.query_position_embeddings.weight` |
+| `model.query_position_embeddings` | `model.reference_points` | 300×512 | `model.model.query_position_embeddings.weight` |
+| `class_embed` | output | 1×300×91 | `logits` |
+| `bbox_embed` | output | 1×300×4 | `pred_boxes` |
+
+Shapes for a single image at the export resolution (1×3×800×800); each one was observed while the graph ran.
+
+## Operator-level view: `model.encoder.layers.0.self_attn`
+
+![Operators of `model.encoder.layers.0.self_attn` (DeformableDetrMultiscaleDeformableAttention), with output shapes. Blue outlines mark matrix products, convolutions, softmax and sampling.](figures/deformable-detr-focus.svg){#fig-deformable-detr-focus}
+
+## From the paper to the graph
+
+Each concept below links the paper (equations from its LaTeX source, passages from the PDF) to modules, operators and source lines of the exported graph. Links are **proposed** until a named reviewer accepts them; concepts that cannot be linked say why.
+
+### CNN or ViT backbone
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+> via bipartite matching. We briefly review the network architecture as follows. Given the input feature maps x ∈ R C×H×W extracted by a CNN backbone (e.g., ResNet (He et al., 2016)), DETR exploits a standard Transformer encoder-decoder architecture to transform the input feature maps to (p. 4)
+
+Implemented by `model.backbone`: 376 operators (Add 77, Cast 8, Concat 12, Conv 53, CumSum 8).
+
+Source: `timm@v1.0.22 models/_features.py:345` (forward); `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:285` (forward); `timm@v1.0.22 models/resnet.py:247` (forward).
+
+### Positional encoding
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+> guate different spatial positions, the representation features zq and xk are usually of the concatenation/summation of element contents and positional embeddings. There are two known issues with Transformers. One is Transformers need long training schedules before convergence. Suppose the number of q (p. 4)
+
+Implemented by `model.backbone.position_embedding`: 140 operators (Add 8, Concat 12, Cos 8, CumSum 8, Div 16).
+
+Source: `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:428` (forward); `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:429` (forward); `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:432` (forward).
+
+### Multi-head attention (self and cross)
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+From the paper's LaTeX, `src/3-method.tex:6` (eq:trans_attn_fun):
+
+$$
+\text{MultiHeadAttn}({{\boldsymbol{z}}}_q, {{\boldsymbol{x}}}) = \sum_{m=1}^{M} {{\boldsymbol{W}}}_m \big[\sum_{k\in\Omega_k} {{A}}_{mqk} \cdot {{\boldsymbol{W}}}'_m {{\boldsymbol{x}}}_k \big]
+$$
+
+> te multi-scale feature maps via attention mechanism, without the help of these feature pyramid networks. 3 REVISITING TRANSFORMERS AND DETR Multi-Head Attention in Transformers. Transformers (Vaswani et al., 2017) are of a network architecture based on attention mechanisms for machine translation. G (p. 3)
+
+Implemented by `model.decoder.layers.0.self_attn`, `model.decoder.layers.1.self_attn`, `model.decoder.layers.2.self_attn`, `model.decoder.layers.3.self_attn` and 2 more: 42 operators (Add 30, MatMul 36, Mul 6, Reshape 48, Softmax 6).
+
+Source: `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:658` (forward); `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:684` (forward); `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:698` (forward).
+
+### Multi-scale deformable attention
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+From the paper's LaTeX, `src/3-method.tex:65` (eq:single_deform_attn_fun):
+
+$$
+\text{DeformAttn}({{\boldsymbol{z}}}_q, {{\boldsymbol{p}}}_q, {{\boldsymbol{x}}}) = \sum_{m=1}^{M} {{\boldsymbol{W}}}_m \big[\sum_{k=1}^{K} {{A}}_{mqk} \cdot {{\boldsymbol{W}}}'_m {{\boldsymbol{x}}}({{\boldsymbol{p}}}_q + \Delta{{\boldsymbol{p}}}_{mqk})\big]
+$$
+
+From the paper's LaTeX, `src/3-method.tex:81` (eq:deform_attn_fun):
+
+$$
+\text{MSDeformAttn}({{\boldsymbol{z}}}_q, \hat{{{\boldsymbol{p}}}}_q, \{{{\boldsymbol{x}}}^l\}_{l=1}^{L}) = \sum_{m=1}^{M} {{\boldsymbol{W}}}_m \big[\sum_{l=1}^{L} \sum_{k=1}^{K} {{A}}_{mlqk} \cdot {{\boldsymbol{W}}}'_m {{\boldsymbol{x}}}^l(\phi_{l}(\hat{{{\boldsymbol{p}}}}_q) + \Delta{{\boldsymbol{p}}}_{mlqk})\big]
+$$
+
+> nes the best of the sparse spatial sampling of deformable convolution, and the relation modeling capability of Transformers. We propose the deformable attention module, which attends to a small set of sampling locations as a pre-filter for prominent key elements out of all the feature map pixels. Th (p. 2)
+
+Implemented by `model.decoder.layers.0.encoder_attn`, `model.decoder.layers.1.encoder_attn`, `model.decoder.layers.2.encoder_attn`, `model.decoder.layers.3.encoder_attn` and 8 more: 60 operators (Add 72, Gather 48, GridSample 48, MatMul 48, Mul 24).
+
+Source: `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:560` (forward); `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:88` (forward).
+
+### Box prediction FFN with sigmoid
+
+*proposed, awaiting review.* both sides present; awaits human review
+
+From the paper's LaTeX, `src/3-method.tex:81` (eq:deform_attn_fun):
+
+$$
+\text{MSDeformAttn}({{\boldsymbol{z}}}_q, \hat{{{\boldsymbol{p}}}}_q, \{{{\boldsymbol{x}}}^l\}_{l=1}^{L}) = \sum_{m=1}^{M} {{\boldsymbol{W}}}_m \big[\sum_{l=1}^{L} \sum_{k=1}^{K} {{A}}_{mlqk} \cdot {{\boldsymbol{W}}}'_m {{\boldsymbol{x}}}^l(\phi_{l}(\hat{{{\boldsymbol{p}}}}_q) + \Delta{{\boldsymbol{p}}}_{mlqk})\big]
+$$
+
+From the paper's LaTeX, `src/6-appendix.tex:34`:
+
+$$
+\hat{{{\boldsymbol{b}}}}^d_q = \{{\sigma}(\Delta b^d_{qx} + {\sigma}^{-1}(\hat{b}^{d-1}_{qx})), {\sigma}(\Delta b^d_{qy} + {\sigma}^{-1}(\hat{b}^{d-1}_{qy})), {\sigma}(\Delta b^d_{qw} + {\sigma}^{-1}(\hat{b}^{d-1}_{qw})), {\sigma}(\Delta b^d_{qh} + {\sigma}^{-1}(\hat{b}^{d-1}_{qh}))\}
+$$
+
+> Published as a conference paper at ICLR 2021 Decoder Object Queries Bounding Box Predictions × 4 Multi-scale Feature Maps Encoder Multi-scale Deformable Self-Attention in Encoder Multi-scale Deformable Cross-Attention in Decoder Tr (p. 2)
+
+Implemented by `bbox_embed.0`, `bbox_embed.1`, `bbox_embed.2`, `bbox_embed.3` and 2 more: 18 operators (Add 18, MatMul 18, Relu 12, Transpose 2).
+
+Source: `transformers@v4.57.1 models/deformable_detr/modeling_deformable_detr.py:1695` (forward).
+
+### Bipartite (Hungarian) matching
+
+*not linked: training only.* runs during training only; an inference export contains no operators for it
+
+> he feature map size. DETR. DETR (Carion et al., 2020) is built upon the Transformer encoder-decoder architecture, combined with a set-based Hungarian loss that forces unique predictions for each ground-truth bounding box via bipartite matching. We briefly review the network architecture a (p. 4)
+
+### Two-stage proposal generation
+
+*not linked: disabled in checkpoint.* the checkpoint's config sets two_stage=false
+
+> ficiency. We explore a simple and effective iterative bounding box refinement mechanism to improve the detection performance. We also try a two-stage Deformable DETR, where the region proposals are also generated by a vaiant of Deformable DETR, which are further fed into the decoder for i (p. 2)
+
+### Iterative bounding box refinement
+
+*not linked: disabled in checkpoint.* the checkpoint's config sets with_box_refine=false
+
+> of end-to-end object detectors, thanks to its fast convergence, and computational and memory efficiency. We explore a simple and effective iterative bounding box refinement mechanism to improve the detection performance. We also try a two-stage Deformable DETR, where the region proposals are also generated by a (p. 2)

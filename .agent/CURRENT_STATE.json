@@ -14,7 +14,16 @@
     "status": "active",
     "summary": ""
   },
-  "blocked": [],
+  "blocked": [
+    {
+      "reason": "PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready",
+      "task_id": "P3.16"
+    },
+    {
+      "reason": "DINO: approval to run official IDEA-Research/DINO code in a qualified sandbox, or a manually supplied official checkpoint (Google Drive/Baidu folders); RF-DETR graph: transformers>=5.8 (shared venv is 4.57.1) or approval to run the official rfdetr package",
+      "task_id": "P3.17"
+    }
+  ],
   "current_phase": "P0",
   "facts": {
     "active_profile": "C",
@@ -120,29 +129,53 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T16:25:42.229248Z",
+  "generated_utc": "2026-12-13T16:57:04.746227Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "139fe99de5e1d40de12448e153bc39d980b9d2b0",
+    "commit": "771634618734ff77b5f386230dac71df17da960c",
     "dirty": true,
     "modified": [
-      "agent/CURRENT_STATE.json",
+      "agent/BLOCKERS.md",
+      ".agent/CURRENT_STATE.json",
       ".agent/HANDOFF.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      "pyproject.toml",
-      "src/ris/memory/task_graph_v1.py"
+      "src/ris/api/static/app.js",
+      "src/ris/api/studio.py"
     ],
     "untracked": [
-      ".agent/evidence/probes/P3.11__probe__20261213T162433413856Z.log",
-      ".agent/evidence/tests/P3.11__test__20261213T162433056701Z.log",
-      "docs/qualification/model-artifacts-v1.json",
-      "src/ris/modelarch/__init__.py",
-      "src/ris/modelarch/discovery.py",
-      "tests/test_modelarch_discovery.py"
+      ".agent/evidence/probes/P3.12__probe__20261213T164856768722Z.log",
+      ".agent/evidence/probes/P3.13__probe__20261213T164923027187Z.log",
+      ".agent/evidence/qualification/P3.16__build__20261213T165701350733Z.log",
+      ".agent/evidence/qualification/P3.17__qualification__20261213T165704470699Z.log",
+      ".agent/evidence/tests/P3.12__test__20261213T164854404151Z.log",
+      ".agent/evidence/tests/P3.13__test__20261213T164922485088Z.log",
+      ".agent/evidence/tests/P3.14__test__20261213T164938266104Z.log",
+      ".agent/evidence/tests/P3.15__test__20261213T164946862872Z.log",
+      "books/architectures/.gitignore",
+      "books/architectures/_quarto.yml",
+      "books/architectures/comparison.qmd",
+      "books/architectures/deformable-detr.qmd",
+      "books/architectures/detr-r50.qmd",
+      "books/architectures/dino-4scale.qmd",
+      "books/architectures/figures/deformable-detr-focus.svg",
+      "books/architectures/figures/deformable-detr-stages.svg",
+      "books/architectures/figures/detr-r50-focus.svg",
+      "books/architectures/figures/detr-r50-stages.svg",
+      "books/architectures/figures/rt-detr-r50vd-focus.svg",
+      "books/architectures/figures/rt-detr-r50vd-stages.svg",
+      "books/architectures/index.qmd",
+      "books/architectures/rf-detr-base.qmd",
+      "books/architectures/rt-detr-r50vd.qmd",
+      "docs/qualification/architecture-qualification-v1.json",
+      "docs/qualification/architecture-qualification-v1.md",
+      "src/ris/modelarch/book.py",
+      "src/ris/modelarch/diagram.py",
+      "src/ris/modelarch/qualify.py",
+      "tests/test_modelarch_book.py"
     ]
   },
   "in_flight": [
@@ -151,6 +184,12 @@
       "lease_owner": "S-20261212T230205Z-74a3ee",
       "state": "VALIDATING",
       "task_id": "P0.03"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
+      "task_id": "P3.15"
     }
   ],
   "last_session": {
@@ -167,7 +206,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 434,
+  "ledger_event_seq": 478,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -178,7 +217,7 @@
     "P2.06",
     "P2.12",
     "P3.01",
-    "P3.12"
+    "P5.01"
   ],
   "open_failures": [],
   "open_issues": [
@@ -191,7 +230,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 17.8,
+    "implementation_completion_pct": 20.5,
     "phases": {
       "P0": {
         "gate": {
@@ -278,9 +317,9 @@
           "qualifies": false,
           "required": 8
         },
-        "passed": 2,
+        "passed": 5,
         "tasks": 17,
-        "verified_weighted_pct": 10.3
+        "verified_weighted_pct": 27.6
       },
       "P4": {
         "gate": {
@@ -380,13 +419,15 @@
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
-      "PASSED": 18,
-      "PENDING": 62,
-      "READY": 15,
+      "BLOCKED": 2,
+      "PASSED": 21,
+      "PENDING": 58,
+      "READY": 13,
+      "REVIEW_REQUIRED": 1,
       "VALIDATING": 1
     },
     "total_weight": 185.0,
-    "verification_completion_pct": 16.8
+    "verification_completion_pct": 19.5
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }
