@@ -35,6 +35,10 @@ BLUEPRINT = Path("docs/blueprint/RIS_Engineering_Blueprint_Illustrated.pdf")
 DOC_DIRS = {"adr": "docs/adr", "architecture": "docs/architecture", "experiments": "docs/experiments",
             "qualification": "docs/qualification"}
 SAMPLE_BOOK = Path("books/sample/_book")
+NETRON_SOURCE = Path("vendor/src/netron/source")  # pinned clone (ris.qualify.netron_probe), under the data dir
+NETRON_CSP = ("default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; "
+              "style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; "
+              "form-action 'none'")
 PLAN_TASKS = {
     "A": [("Gemini API", "P0.07", "gemini_api"), ("Gemini Notebook MCP", "P0.14", "notebook_mcp"),
           ("Google Cloud CLI / ADC", None, "gcloud"), ("Gemini docs MCP + skill", None, "gemini_dev_tooling")],
@@ -80,6 +84,15 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
         resp.headers.setdefault("Cache-Control", "no-store")
+        path = request.url.path
+        if path.startswith("/netron/"):
+            # docs/architecture/netron-audit.md §4: the browser may fetch only from this origin (no telemetry,
+            # ipinfo, GitHub or Hugging Face), and the page may be framed only by RIS Studio.
+            resp.headers["Content-Security-Policy"] = NETRON_CSP
+            resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+            if path in ("/netron/", "/netron/index.html"):
+                # A pre-set consent cookie skips the ipinfo.io lookup and the blocking cookie dialog.
+                resp.headers.append("Set-Cookie", "consent=ris-local; Path=/netron; SameSite=Strict")
         return resp
 
     # ------------------------------------------------------------------ ledger
@@ -281,6 +294,74 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
             raise HTTPException(404, "blueprint not stored")
         return FileResponse(p, media_type="application/pdf")
 
+    # ------------------------------------------------------------------ model architectures (N04)
+    def registry() -> dict:
+        reg = _json(data / "models" / "registry.json") or {"models": {}}
+        return reg if isinstance(reg.get("models"), dict) else {"models": {}}
+
+    def artifact_index() -> dict[str, tuple[dict, Path]]:
+        """Opaque artifact id -> (record, path). Only files listed in the registry and inside the data dir."""
+        out = {}
+        models_dir = (data / "models").resolve()
+        for m in registry()["models"].values():
+            for a in m.get("artifacts", []):
+                p = (data / a["path"]).resolve() if not Path(a["path"]).is_absolute() else Path(a["path"]).resolve()
+                if p.is_file() and p.is_relative_to(models_dir):
+                    out[a["id"]] = (a, p)
+        return out
+
+    @app.get("/api/architectures")
+    def architectures() -> dict:
+        reg = registry()
+        keep = ("id", "name", "format", "role", "provenance", "classification", "origin", "graph", "sha256",
+                "size_bytes", "netron_ok", "label")
+        models = []
+        for mid, m in reg["models"].items():
+            models.append({**{k: m.get(k) for k in ("paper", "arxiv_id", "label", "plan", "status", "status_reason",
+                                                     "source", "ir_summary", "checks", "official_repository", "init",
+                                                     "updated_utc", "alignment", "concepts_summary")},
+                           "id": mid, "artifacts": [{k: a.get(k) for k in keep} for a in m.get("artifacts", [])]})
+        return {"models": models, "generated_utc": reg.get("generated_utc"),
+                "netron": (data / NETRON_SOURCE / "index.html").exists()}
+
+    @app.get("/api/architectures/{model_id}/ir")
+    def architecture_ir(model_id: str) -> dict:
+        m = registry()["models"].get(model_id)
+        if not m or not m.get("ir"):
+            raise HTTPException(404, "unknown model or no IR")
+        p = (data / m["ir"]).resolve()
+        if not p.is_file() or not p.is_relative_to((data / "models").resolve()):
+            raise HTTPException(404, "IR not stored")
+        return json.loads(p.read_text())
+
+    @app.get("/api/architectures/{model_id}/concepts")
+    def architecture_concepts(model_id: str) -> dict:
+        m = registry()["models"].get(model_id)
+        if not m or not m.get("concepts"):
+            raise HTTPException(404, "no conceptual architecture")
+        p = (data / m["concepts"]).resolve()
+        if not p.is_file() or not p.is_relative_to((data / "models").resolve()):
+            raise HTTPException(404, "concepts not stored")
+        return json.loads(p.read_text())
+
+    @app.get("/api/architectures/{model_id}/manifest")
+    def architecture_manifest(model_id: str) -> dict:
+        m = registry()["models"].get(model_id)
+        if not m or not m.get("manifest"):
+            raise HTTPException(404, "unknown model")
+        p = (data / m["manifest"]).resolve()
+        if not p.is_file() or not p.is_relative_to((data / "models").resolve()):
+            raise HTTPException(404, "manifest not stored")
+        return redact_obj(json.loads(p.read_text()))
+
+    @app.get("/models/{artifact_id}/{filename}")
+    def model_file(artifact_id: str, filename: str):
+        hit = artifact_index().get(artifact_id)
+        if hit is None or hit[0]["name"] != filename:
+            raise HTTPException(404, "unknown artifact")
+        return FileResponse(hit[1], media_type="application/octet-stream")
+
+    app.mount("/netron", StaticFiles(directory=data / NETRON_SOURCE, html=True, check_dir=False), name="netron")
     app.mount("/book", StaticFiles(directory=root / SAMPLE_BOOK, html=True, check_dir=False), name="book")
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 

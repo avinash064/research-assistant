@@ -163,6 +163,46 @@ iframe.viewer { width: 100%; height: calc(100vh - 150px); border: 1px solid var(
 .notice { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px;
   background: var(--surface); font-size: 13px; margin-bottom: var(--gap); }
 
+/* ---------------------------------------------------------------- architectures */
+.arch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--gap); }
+.arch-card h2 { font-size: 20px; }
+.arch-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.arch-stats div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
+.arch-stats b { font-size: 17px; } .arch-stats span { font-size: 11.5px; color: var(--ink-2); line-height: 1.3; }
+.arch-head { margin-bottom: var(--gap); } .arch-head .kv { margin: 10px 0 4px; font-size: 13px; }
+.arch-head .kv th { text-align: left; color: var(--ink-2); font-weight: 600; padding: 3px 16px 3px 0; white-space: nowrap; position: static; }
+.arch-head .kv td { white-space: normal; max-width: 980px; }
+.tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid var(--grid); }
+.tab { font: inherit; font-size: 13px; background: none; border: 0; padding: 8px 12px; color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; }
+.tab.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.artifact-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+iframe.viewer.netron { height: calc(100vh - 300px); min-height: 520px; background: #fff; }
+.ir { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.ir-tree { position: sticky; top: 16px; max-height: calc(100vh - 40px); overflow: auto; }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree .mod { display: flex; gap: 6px; align-items: baseline; width: 100%; text-align: left; font: inherit; font-size: 12.5px; background: none;
+  border: 0; border-radius: 6px; padding: 4px 6px; cursor: pointer; color: var(--ink); }
+.tree .mod:hover, .tree .mod.active { background: var(--accent-wash); }
+.tree .mod .muted { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree .mod .n { margin-left: auto; font-size: 11.5px; color: var(--ink-2); }
+.submods { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 12px; }
+.linkish { cursor: pointer; border: 0; font: inherit; font-size: 11.5px; }
+.linkish:hover { background: var(--accent-wash); color: var(--accent-ink); }
+.prov { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; margin: 1px 0; }
+.prov.p-runtime_verified { background: #e3f6e6; color: var(--good-ink); }
+.prov.p-conceptual { background: #fff4d6; color: #7a5600; }
+@media (prefers-color-scheme: dark) { .prov.p-runtime_verified { background: #0f2e14; } .prov.p-conceptual { background: #3a2c05; color: #f4d27a; } }
+@media (max-width: 1100px) { .ir { grid-template-columns: 1fr; } .ir-tree { position: static; max-height: 360px; } .arch-stats { grid-template-columns: repeat(2, 1fr); } }
+
+.aln-list { display: grid; gap: var(--gap); }
+.aln-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+.aln h3 { margin: 4px 0 6px; }
+.eq { margin-bottom: 8px; } .eq-meta { font-size: 11px; color: var(--ink-2); margin-bottom: 2px; }
+.eq pre { margin: 0; background: var(--surface-2); padding: 8px 10px; border-radius: 7px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+.aln blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--grid); font-size: 13px; line-height: 1.5; color: var(--ink); }
+.src { margin: 0; padding-left: 16px; font-size: 12px; } .src li { margin-bottom: 3px; }
+@media (max-width: 1100px) { .aln-cols { grid-template-columns: 1fr; } }
+
 /* ---------------------------------------------------------------- paper blog */
 .blog-index { display: grid; gap: var(--gap); max-width: 1180px; }
 .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }

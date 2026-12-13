@@ -342,6 +342,19 @@ const routes = {
     view.innerHTML = `<div class="blog-index">${postCard(hero, true)}<div class="post-grid">${rest.map((p) => postCard(p)).join("")}</div></div>`;
   },
 
+  async arch(arg) {
+    if (arg) return archModel(decodeURIComponent(arg));
+    setHead("Architectures", "Model graphs for the corpus papers: official artifacts first, verified exports second, paper concepts last");
+    const a = await api("/api/architectures");
+    const order = ["detr-r50", "deformable-detr", "dino-4scale", "rt-detr-r50vd", "rf-detr-base"];
+    const models = a.models.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
+    if (!models.length) { view.innerHTML = `<div class="card"><p class="empty">No models yet. Run <code>ris arch export</code>.</p></div>`; return; }
+    view.innerHTML = `<div class="notice">Plan A opens an official or author-published artifact in Netron. Plan B is a graph exported by RIS
+      with output parity checked against PyTorch. Plan C is a conceptual architecture from the paper only. Netron runs from a pinned local copy;
+      nothing is sent to external services.</div>
+      <div class="arch-grid">${models.map(archCard).join("")}</div>`;
+  },
+
   async documents(arg) {
     setHead("Blueprint and docs", "The design baseline, architecture decisions and qualification records");
     const d = await api("/api/docs");
@@ -369,6 +382,161 @@ const routes = {
     }
   },
 };
+
+// ---------------------------------------------------------------- architectures
+const PLAN = { "A+B": ["s-good", "✓", "Plan A + B"], B: ["s-good", "✓", "Plan B"], A: ["s-accent", "◐", "Plan A only"],
+  C: ["s-warning", "!", "Plan C"], blocked: ["s-critical", "⊘", "Blocked"] };
+const planChip = (m) => { const [c, i, l] = PLAN[m.status === "blocked" ? "blocked" : m.plan] || ["s-neutral", "·", m.plan || "none"];
+  return `<span class="chip ${c}"><span class="ic" aria-hidden="true">${i}</span>${esc(l)}</span>`; };
+const fmtNum = (n) => (n == null ? "–" : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`);
+const shortCls = (c) => (c ? String(c).split(".").pop() : "");
+const netronUrl = (a) => `/netron/index.html?url=${encodeURIComponent(`/models/${a.id}/${a.name}`)}&identifier=${encodeURIComponent(a.name)}`;
+
+function archCard(m) {
+  const s = m.ir_summary || {}, rs = s.runtime_shapes || {};
+  const graph = (m.artifacts || []).find((a) => a.graph && a.name.endsWith(".onnx")) || (m.artifacts || []).find((a) => a.graph);
+  return `<a class="post-card arch-card" href="#/arch/${encodeURIComponent(m.id)}">
+    <div class="kicker">${esc(m.arxiv_id)}</div><h2>${esc(m.label)}</h2>
+    <div class="post-meta" style="margin-top:0">${planChip(m)}<span>${esc((m.status || "").replace(/_/g, " "))}</span></div>
+    ${m.status_reason ? `<p class="dek" style="font-family:inherit;font-size:13px">${esc(m.status_reason.length > 200 ? `${m.status_reason.slice(0, 200).replace(/\s+\S*$/, "")}…` : m.status_reason)}</p>` : ""}
+    ${s.nodes ? `<div class="arch-stats"><div><b>${fmtNum(s.nodes)}</b><span>operators</span></div><div><b>${fmtNum(s.parameter_count)}</b><span>parameters</span></div>
+      <div><b>${fmtNum(s.modules)}</b><span>modules</span></div><div><b>${rs.checked ? Math.round(100 * rs.verified / rs.checked) : 0}%</b><span>shapes verified at runtime</span></div></div>` : ""}
+    <div class="post-meta">${(m.artifacts || []).map((a) => `<span class="tag">${esc(a.name.split(".").slice(1).join(".") || a.name)}</span>`).join("")}
+      ${graph ? `<span>Open in Netron →</span>` : ""}</div></a>`;
+}
+
+async function archModel(id, tab, pick) {
+  const all = await api("/api/architectures");
+  const m = all.models.find((x) => x.id === id);
+  if (!m) { view.innerHTML = `<div class="card"><p class="empty">Unknown model.</p></div>`; return; }
+  tab = tab || ((m.artifacts || []).length ? "netron" : "align");
+  setHead(m.label, m.paper || "");
+  const arts = m.artifacts || [];
+  const chosen = arts.find((a) => a.id === pick) || arts.find((a) => a.graph && a.name.endsWith(".onnx")) || arts[0];
+  const src = m.source || {}, off = m.official_repository || {};
+  view.innerHTML = `<div class="arch-head card">
+      <div><a class="back" href="#/arch">← All models</a></div>
+      <div class="post-meta" style="margin:6px 0 0">${planChip(m)}<span>${esc((m.status || "").replace(/_/g, " "))}</span>
+        ${m.init === "random_init" ? `<span class="chip s-warning"><span class="ic">!</span>random weights</span>` : ""}</div>
+      <table class="kv"><tbody>
+        <tr><th>Official code</th><td>${off.canonical ? `${esc(off.canonical)} <span class="mono muted">@${esc((off.commit || "").slice(0, 12))}</span> · ${esc(off.license_spdx || "")}` : "–"}</td></tr>
+        <tr><th>Weights source</th><td>${src.hf_repo ? `${esc(src.hf_repo)} <span class="mono muted">@${esc((src.revision || "").slice(0, 12))}</span> · ${esc((src.classification || "").replace(/_/g, " "))}${src.ported_by ? ` · ported by ${esc(src.ported_by.split(" (")[0])}` : ""}` : "–"}</td></tr>
+        ${m.status_reason ? `<tr><th>Note</th><td>${esc(m.status_reason)}</td></tr>` : ""}
+      </tbody></table>
+      <div class="tabs" role="tablist">${[["netron", "Netron"], ["align", "Paper alignment"], ["ir", "IR explorer"], ["checks", "Artifacts and checks"]].map(([k, l]) =>
+        `<button class="tab${k === tab ? " active" : ""}" data-tab="${k}" role="tab">${l}</button>`).join("")}</div></div>
+    <div id="arch-body"></div>`;
+  view.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => archModel(id, b.dataset.tab, chosen && chosen.id)));
+  const body = $("#arch-body");
+  if (tab === "netron") {
+    if (!all.netron) { body.innerHTML = `<div class="card"><p class="empty">Netron is not installed locally. Use the IR explorer.</p></div>`; return; }
+    if (!chosen) { body.innerHTML = `<div class="card"><p class="empty">No artifact can be opened for this model. ${esc(m.status_reason || "")}</p></div>`; return; }
+    body.innerHTML = `<div class="card"><div class="artifact-pick">${arts.map((a) => `<button class="btn${a.id === chosen.id ? " primary" : ""}" data-art="${esc(a.id)}">${esc(a.label)}</button>`).join("")}</div>
+      <p class="muted" style="font-size:12px;margin:8px 0">${esc(chosen.name)} · ${esc(chosen.provenance)} · sha256 <span class="mono">${esc(chosen.sha256.slice(0, 16))}</span> ·
+        ${chosen.graph ? "computational graph" : "weights only (Netron lists tensors; there is no graph in this file)"} ·
+        <a href="${esc(netronUrl(chosen))}" target="_blank" rel="noopener">open full window</a></p>
+      <iframe class="viewer netron" src="${esc(netronUrl(chosen))}" title="Netron: ${esc(chosen.name)}"></iframe></div>`;
+    body.querySelectorAll("[data-art]").forEach((b) => b.addEventListener("click", () => archModel(id, "netron", b.dataset.art)));
+    body.querySelector("iframe").addEventListener("load", () => setTimeout(() => window.scrollTo(0, 0), 300)); // Netron focuses itself
+  } else if (tab === "ir") {
+    await irExplorer(body, m, pick);
+  } else if (tab === "align") {
+    await alignmentView(body, m);
+  } else {
+    const man = await api(`/api/architectures/${encodeURIComponent(id)}/manifest`).catch(() => null);
+    body.innerHTML = man ? checksView(man) : `<div class="card"><p class="empty">No manifest.</p></div>`;
+  }
+}
+
+const OUTCOME = { ok: ["s-good", "✓", "OK"], failed: ["s-critical", "✕", "Failed"], unavailable: ["s-neutral", "○", "Unavailable"] };
+function checksView(man) {
+  const rows = (man.results || []).map((r) => { const [c, i, l] = OUTCOME[r.outcome] || ["s-neutral", "·", r.outcome];
+    const par = r.parity ? Object.entries(r.parity.max_abs_diff).map(([k, v]) => `${esc(k)} ${Number(v).toExponential(1)}`).join(", ") : "";
+    return `<tr><td><b>${esc(r.adapter)}</b></td><td><span class="chip ${c}"><span class="ic">${i}</span>${l}</span></td><td>${esc(r.format || "")}</td>
+      <td>${r.parity ? `${r.parity.passed ? "✓" : "✕"} ${par}` : ""}</td><td>${r.files.map((f) => `<span class="mono">${esc(f.name)}</span>`).join("<br>")}</td>
+      <td class="why">${esc(r.reason || Object.entries(r.config || {}).filter(([k]) => k !== "failed_attempts").map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join("; ")).slice(0, 260)}</td></tr>`; }).join("");
+  const ck = man.official_checkpoint || {}, files = (man.source || {}).files || [];
+  return `<div class="card"><header><h2>Adapters</h2><span class="muted">${esc(man.generated_utc || "")}</span></header>
+    <div class="table-wrap"><table><thead><tr><th>Adapter</th><th>Outcome</th><th>Format</th><th>Parity vs PyTorch</th><th>Files</th><th>Configuration or reason</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    <div class="card" style="margin-top:var(--gap)"><header><h2>Identity</h2></header><table class="kv"><tbody>
+      ${files.map((f) => `<tr><th>${esc(f.name)}</th><td class="mono">${esc(f.sha256)}${f.identity ? `<br><span class="muted">${esc(f.identity)}</span>` : ""}</td></tr>`).join("")}
+      ${ck.sha256 ? `<tr><th>${esc(ck.name)}</th><td class="mono">${esc(ck.sha256)}<br><span class="muted">${esc(ck.identity)}</span></td></tr>` : ""}
+      <tr><th>Versions</th><td class="mono">${Object.entries(man.versions || {}).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ")}</td></tr>
+    </tbody></table></div>`;
+}
+
+const ALN = { proposed: ["s-accent", "◐", "Proposed: awaits review"], training_only: ["s-neutral", "○", "Training only"],
+  not_in_graph: ["s-neutral", "○", "Not in this graph"], folded_at_export: ["s-warning", "!", "Folded at export"],
+  disabled_in_checkpoint: ["s-neutral", "○", "Disabled in checkpoint"], no_naming_evidence: ["s-warning", "!", "Not named in code"],
+  conceptual: ["s-warning", "!", "Conceptual (paper only)"] };
+const alnChip = (k) => { const [c, i, l] = ALN[k] || ["s-neutral", "·", k]; return `<span class="chip ${c}"><span class="ic" aria-hidden="true">${i}</span>${esc(l)}</span>`; };
+
+async function alignmentView(body, m) {
+  body.innerHTML = `<div class="card"><p class="empty">Loading…</p></div>`;
+  const ir = m.ir_summary ? await api(`/api/architectures/${encodeURIComponent(m.id)}/ir`).catch(() => null) : null;
+  const doc = ir || await api(`/api/architectures/${encodeURIComponent(m.id)}/concepts`).catch(() => null);
+  if (!doc) { body.innerHTML = `<div class="card"><p class="empty">No alignment yet. Run <code>python -m ris.modelarch.align</code>.</p></div>`; return; }
+  const eqs = new Map((doc.equations || []).map((e) => [e.id, e]));
+  const items = ir ? (ir.alignments || []) : (doc.concepts || []).map((c) => ({ ...c, status: "conceptual", paper: { equations: c.equations, passages: c.passages } }));
+  const eqHtml = (id) => { const e = eqs.get(id); if (!e) return ""; const l = e.locator;
+    return `<div class="eq"><div class="eq-meta mono">${esc(l.file)}:${esc(l.line_start)}${e.label ? ` · ${esc(e.label)}` : ""}${e.section ? ` · §${esc(e.section)}` : ""}</div><pre><code>${esc(e.latex)}</code></pre></div>`; };
+  body.innerHTML = `<div class="notice">${ir ? `Paper → equation → module → operator → source. A link appears only when both the paper and the exported graph contain it;
+      otherwise the reason is shown. Every link is <b>proposed</b> until a named reviewer accepts it.`
+      : `This model has no inspectable graph (${esc(m.status_reason || m.status)}). Below is the architecture as the paper states it, with page and LaTeX locators (Plan C).`}</div>
+    <div class="aln-list">${items.map((r) => `<article class="card aln" id="${esc(r.id)}">
+      <header><h2>${esc(r.name)}</h2>${alnChip(r.status === "unaligned" ? r.reason : r.status)}</header>
+      ${r.note ? `<p class="muted" style="margin:-4px 0 10px;font-size:12.5px">${esc(r.note)}${r.class_evidence ? ` · ${esc(r.class_evidence)}` : ""}</p>` : ""}
+      <div class="aln-cols">
+        <div><h3>Paper</h3>${(r.paper.equations || []).slice(0, 3).map(eqHtml).join("")}
+          ${(r.paper.passages || []).slice(0, 2).map((p) => `<blockquote><span class="tag">p. ${esc(p.page)}</span> ${esc(p.quote)}</blockquote>`).join("")}</div>
+        <div><h3>Graph</h3>${(r.modules || []).length ? `<p>${r.modules.slice(0, 8).map((x) => `<button class="tag linkish" data-goto-mod="${esc(x.path)}">${esc(x.path || "(root)")}</button>`).join(" ")}${r.modules.length > 8 ? ` <span class="muted">+${r.modules.length - 8} more</span>` : ""}</p>
+            <p class="muted" style="font-size:12.5px">${esc(r.operator_count)} operators: ${Object.entries(r.op_types || {}).slice(0, 6).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ")}</p>` : `<p class="muted">–</p>`}
+          ${(r.source || []).length ? `<h3>Source</h3><ul class="src">${r.source.slice(0, 5).map((s) => `<li class="mono">${esc(s.package)}@${esc(s.revision)} ${esc(s.file)}:${esc(s.line)} <span class="muted">${esc(s.symbol)}</span></li>`).join("")}</ul>` : ""}</div>
+      </div></article>`).join("")}</div>`;
+  body.querySelectorAll("[data-goto-mod]").forEach((b) => b.addEventListener("click", () => archModel(m.id, "ir", `mod:${b.dataset.gotoMod}`)));
+}
+
+async function irExplorer(body, m, pick) {
+  if (!m.ir_summary) { body.innerHTML = `<div class="card"><p class="empty">No Architecture IR for this model. ${esc(m.status_reason || "")}</p></div>`; return; }
+  body.innerHTML = `<div class="card"><p class="empty">Loading the IR…</p></div>`;
+  const ir = await api(`/api/architectures/${encodeURIComponent(m.id)}/ir`);
+  const g = ir.graph, mods = new Map(g.modules.map((x) => [x.path, x]));
+  const kids = new Map(); g.modules.forEach((x) => { if (x.parent != null) { if (!kids.has(x.parent)) kids.set(x.parent, []); kids.get(x.parent).push(x.path); } });
+  const tensors = new Map(g.tensors.map((t) => [t.name, t])), params = new Map(g.parameters.map((p) => [p.name, p]));
+  const shape = (n) => { const t = tensors.get(n) || params.get(n); return t ? `[${(t.runtime_shape || t.shape || []).join("×")}]` : ""; };
+  const prov = (p) => `<span class="prov p-${esc(p)}">${esc((p || "").replace("_", " "))}</span>`;
+  const tree = (path, depth) => { const x = mods.get(path); const ch = (kids.get(path) || []).filter((c) => (mods.get(c) || {}).ops > 0);
+    return `<li><button class="mod" data-mod="${esc(path)}" style="padding-left:${6 + depth * 12}px">${ch.length ? "▸ " : "· "}<b>${esc(path.split(".").pop() || "(root)")}</b>
+      <span class="muted">${esc(shortCls(x.class))}</span><span class="n">${fmtNum(x.ops)}</span></button>${depth < 1 && ch.length ? `<ul>${ch.map((c) => tree(c, depth + 1)).join("")}</ul>` : ""}</li>`; };
+  const s = ir.summary, rs = s.runtime_shapes || {};
+  body.innerHTML = `<div class="ir">
+    <div class="card ir-tree"><header><h2>Modules</h2><span class="muted">${fmtNum(s.modules)}</span></header><ul class="tree">${tree("", 0)}</ul></div>
+    <div class="card ir-detail" id="ir-detail"></div></div>`;
+  const show = (path) => {
+    const x = mods.get(path) || {}; const direct = g.nodes.filter((n) => n.module_path === path || (n.module_path || "").startsWith(path ? `${path}.` : ""));
+    const ch = (kids.get(path) || []).filter((c) => (mods.get(c) || {}).ops > 0);
+    $("#ir-detail").innerHTML = `<header><h2 class="mono" style="font-size:14px">${esc(path || "(root)")}</h2><span class="muted">${esc(x.class || "")}</span></header>
+      <div class="arch-stats"><div><b>${fmtNum(x.ops)}</b><span>operators</span></div><div><b>${fmtNum(x.parameters)}</b><span>parameters</span></div>
+        <div><b>${s.source_coverage != null ? Math.round(100 * s.source_coverage) : 0}%</b><span>operators with source (model)</span></div>
+        <div><b>${rs.checked ? `${rs.verified}/${rs.checked}` : "–"}</b><span>tensor shapes verified at runtime (model)</span></div></div>
+      ${ch.length ? `<p class="submods">${ch.map((c) => `<button class="tag linkish" data-mod="${esc(c)}">${esc(c.split(".").pop())} · ${fmtNum((mods.get(c) || {}).ops)}</button>`).join(" ")}</p>` : ""}
+      <div class="table-wrap"><table><thead><tr><th>Operator</th><th>Module</th><th>Inputs → outputs</th><th>Source</th><th>Provenance</th></tr></thead><tbody>
+      ${direct.slice(0, 400).map((n) => `<tr><td><b>${esc(n.op_type)}</b><div class="muted mono" style="font-size:11px">${esc(n.aten_op || "")}</div></td>
+        <td class="mono" style="font-size:11.5px">${esc((n.module_path || "").slice(path ? path.length + 1 : 0) || "·")}</td>
+        <td class="mono" style="font-size:11.5px">${n.inputs.filter(Boolean).map((i) => esc(shape(i))).join(" ")} → ${n.outputs.map((o) => esc(shape(o))).join(" ")}</td>
+        <td class="mono" style="font-size:11.5px">${n.source ? `${esc(n.source.package)}@${esc(n.source.revision)}<br>${esc(n.source.file)}:${esc(n.source.line)}` : "–"}</td>
+        <td>${prov(n.provenance)} ${n.outputs.some((o) => (tensors.get(o) || {}).provenance === "runtime_verified") ? prov("runtime_verified") : ""}
+          ${(n.alignments || []).map((a) => `<button class="tag linkish" data-goto-aln="${esc(a)}">↔ ${esc(a.split(":").pop().replace(/_/g, " "))}</button>`).join("")}</td></tr>`).join("")}
+      </tbody></table></div>${direct.length > 400 ? `<p class="muted">Showing 400 of ${direct.length} operators; choose a smaller module.</p>` : ""}`;
+    body.querySelectorAll(".ir [data-mod]").forEach((b) => b.classList.toggle("active", b.dataset.mod === path));
+    $("#ir-detail").querySelectorAll("[data-mod]").forEach((b) => b.addEventListener("click", () => show(b.dataset.mod)));
+    $("#ir-detail").querySelectorAll("[data-goto-aln]").forEach((b) => b.addEventListener("click", async () => {
+      await archModel(m.id, "align"); document.getElementById(b.dataset.gotoAln)?.scrollIntoView({ behavior: "smooth" }); }));
+  };
+  body.querySelectorAll(".ir-tree [data-mod]").forEach((b) => b.addEventListener("click", () => show(b.dataset.mod)));
+  const start = pick && pick.startsWith("mod:") ? pick.slice(4) : "model.encoder.layers.0.self_attn";
+  show(mods.has(start) ? start : "");
+}
 
 // ---------------------------------------------------------------- paper blog
 const checkBadge = (status) => (status === "numbers_checked"
