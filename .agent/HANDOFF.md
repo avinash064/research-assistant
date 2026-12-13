@@ -2,9 +2,9 @@
 
 # Handoff
 
-Generated 2026-12-13 20:12 UTC. Phase **P0**, profile **Plan C**, verified 22.8% / implemented 26.7% (weighted).
+Generated 2026-12-13 20:14 UTC. Phase **P0**, profile **Plan C**, verified 22.8% / implemented 26.7% (weighted).
 
-- Git: `main` @ `04de749deb5d`; dirty files: 69
+- Git: `main` @ `378cb35af20d`; dirty files: 15
 - Active session: `S-20261213T194623Z-19599b` (codex) — not yet ended
 - Last session `S-20261213T194120Z-eaf153` summary: Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched.
 - **Recorded next action:** Resume figure workflow with ris-mem claim P6.11 for original figures in the book, followed by P2.15 qualification.
@@ -18,7 +18,6 @@ Generated 2026-12-13 20:12 UTC. Phase **P0**, profile **Plan C**, verified 22.8%
 - P3.16 VALIDATING — N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references
 - P3.21 VALIDATING — Conditional parity diagnostics and alignment audit
 - P4.12 VALIDATING — Evidence-linked detector graph and consolidation
-- P5.02L IN_PROGRESS — Structured Gemini, Nemotron and local evidence fallback
 - P6.11 VALIDATING — F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)
 - P7.15 VALIDATING — Living books research workspace and authenticated preferences
 
@@ -35,7 +34,7 @@ Generated 2026-12-13 20:12 UTC. Phase **P0**, profile **Plan C**, verified 22.8%
 
 ## Blocked
 
-- none
+- P5.02L: NVIDIA account not confirmed free-only. Do not send completion requests until free inference is established. Broader scientific reasoning also remains unqualified.
 
 ## Open failures
 

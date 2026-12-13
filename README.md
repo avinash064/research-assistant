@@ -15,11 +15,55 @@ inspect the encoder’s attention operators in Netron. The [Studio tour](#a-tour
 | Paper blog | Five posts with **44 original figures**, source pages, author attribution and six reading modes. [Browser checks](.agent/evidence/probes/P7.13__probe__20261213T193935334915Z.log) |
 | Figure explorer | Compare two models side by side, inspect tensor flow and see which exported stage classes they share. Eight figure-to-graph links await human review. |
 | Model inspection | **5 of 5 graphs** inspected in local Netron. All **7,143 tensor shapes** checked at runtime for the tested inputs. [Results and limits](#model-results-in-this-version) |
-| Architecture book | Quarto generated HTML and EPUB chapters with diagrams, equations, source references and model comparisons. [Book preview](#the-generated-architecture-book) |
-| Validation | **153 tests passed** with the local Studio running, including browser checks for images, reading modes and graph inspection. [Test log](.agent/evidence/tests/P7.13__test__20261213T193908238518Z.log) |
+| Architecture book | Quarto produced an illustrated HTML, EPUB and 68-page PDF reference draft alongside the original editions. [Book preview](#the-generated-architecture-book) |
+| Validation | **168 tests passed** with the local Studio running, including browser checks for images, reading modes and graph inspection. [Test log](.agent/evidence/tests/P7.15__test__20261213T201230648293Z.log) |
 
-**Project status.** Under the local Plan C profile, 29 of 105 applicable tasks have passed, or 23.6% by task weight.
+**Project status.** Under the local Plan C profile, 29 of 112 applicable tasks have passed, or 22.8% by task weight. Seven new tasks expanded the scope. Their tests and draft builds await acceptance.
 The production release gate is still pending. See [progress by phase](.agent/PROGRESS.md) and the [current handoff](.agent/HANDOFF.md).
+
+## Personal research workspace
+
+The [Research Workspace](http://127.0.0.1:8790/) runs separately from the read-only Engineering Console.
+Start the two services in separate terminals from the `research assistant/` directory.
+
+```bash
+../.venv-grounding/bin/ris studio --port 8786
+# In the second terminal
+../.venv-grounding/bin/python -m ris.living.workspace
+```
+
+Unlock the workspace with the local key in `var/private/workspace.key`. On macOS,
+`pbcopy < var/private/workspace.key` copies it without printing it. Keep it private.
+The workspace authenticates API requests and restricts writes to preferences, public search requests and
+book jobs. Draft links are readable on this machine. Preferences live separately in `var/private/`.
+
+![Choosing research interests in the local workspace](docs/images/studio/18-research-fields.png)
+
+Choose multiple fields or subfields across ten disciplines. Add custom terms, exclusions, bookmarks and
+reading progress. The feed preserves original rank and votes. It scores title overlap, controlled concepts,
+methods, repository availability and observation date independently. A score describes personal relevance.
+Unclassified papers remain visible. The assistant returns source passages with page links and evidence IDs.
+
+![The local weekly discovery feed](docs/images/studio/19-personal-feed.png)
+
+## Modern Transformer-Based Object Detection
+
+**Theory, Mathematics, Architecture and Implementation** is a separate scientific book draft.
+The [extended edition](http://127.0.0.1:8790/edition/J-56dae172ef344a83/source/_book/index.html)
+covers 14 shared concepts, five detector implementations and 25 related readings. It includes all 44 original
+figures from the five core papers. The [reading manifest](docs/qualification/detector-reading-v2.json)
+preserves the eight held-out papers separately. See the [build and qualification record](docs/qualification/living-books.md).
+
+![Shared foundations in the extended detector book](docs/images/studio/20-living-book.png)
+
+In **Custom Book Generator**, select papers, repositories, depth, reading scope, content and output formats.
+Preview the contents before building. Only the detector corpus currently supports book synthesis.
+The **Book Edition History** lists drafts and their downloads. An update can be requested by public arXiv ID.
+For recurring checks, choose an interval and subscribe to the finished job ID under **My Research Fields**.
+While the workspace runs, it checks newly ingested local listings every 30 minutes and queues at most one
+matching public paper per subscription interval. Ingest fresh listings with `ris discover hf`.
+Review and reuse clearance remain manual. The [illustrated architecture reference](http://127.0.0.1:8790/edition/reference-04/_book/index.html)
+and the original book remain separate.
 
 ## Start the Studio
 
@@ -196,9 +240,8 @@ See the [architecture qualification report](docs/qualification/architecture-qual
 
 ## What remains
 
-- **Book figures.** Add the original paper figures and cross-references to the book, then qualify the complete
-  five-paper workflow. The existing book diagrams are generated from the graphs.
-- **PDF edition.** The PDF build needs a TeX installation. HTML and EPUB are available.
+- **Scientific review.** The model and figure links are proposed. The local drafts require review of the scientific interpretations and image reuse terms before publication.
+- **Reasoning providers.** Gemini passed a constrained public-sentence extraction probe. Broader reasoning needs qualification. NVIDIA generation remains disabled under the free-only constraint.
 - **Human review.** Blueprint sign-off and paper-to-graph review are pending. See the [handoff](.agent/HANDOFF.md)
   and [blockers](.agent/BLOCKERS.md).
 
@@ -258,6 +301,7 @@ downgrade packages the Grounding DINO work uses.
 | `src/ris/extraction/` | native PDF extraction with verified locators |
 | `src/ris/providers/` | Gemini text and Notebook MCP clients, spend budget |
 | `src/ris/blog/` | paper blog: prompt, number checks, rendering |
+| `src/ris/living/` | private workspace, discovery, evidence projection, compiler, update review and PDF builds |
 | `src/ris/figures/` | original graphics, PDF regions, captions, source pages and graph links |
 | `src/ris/modelarch/` | discovery, export adapters, Architecture IR, alignment, diagrams, book, Netron rendering, sandbox |
 | `src/ris/api/` | RIS Studio server and static UI; README screenshots |

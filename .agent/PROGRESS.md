@@ -111,7 +111,7 @@
 | P4.G | P4 qualification gate | PENDING | 1 | ABC | P4.01, P4.02, P4.03, P4.05, P4.06, P4.08, P4.09, P4.10, P3.G |
 | P5.01 | Reasoning provider interface, router, budgets, circuit breakers | READY | 3 | ABC | P0.13 |
 | P5.02 | Gemini adapter | PENDING | 2 | A | P5.01, P0.07 |
-| P5.02L | Structured Gemini, Nemotron and local evidence fallback | IN_PROGRESS | 1 | ABC | P0.13 |
+| P5.02L | Structured Gemini, Nemotron and local evidence fallback | BLOCKED | 1 | ABC | P0.13 |
 | P5.03 | Nemotron adapter | PENDING | 2 | B | P5.01, P0.08 |
 | P5.04 | Local quantized model adapter | PENDING | 2 | C | P5.01 |
 | P5.05 | Google ADK bounded workflow integration | PENDING | 2 | A | P5.02 |
