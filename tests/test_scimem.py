@@ -30,7 +30,7 @@ def conn():
     admin.execute(f'CREATE DATABASE "{name}"')
     c = db.connect(server.dsn().replace(f"dbname={server.DB_NAME}", f"dbname={name}"))
     try:
-        assert db.migrate(c) == ["0001_shared_memory"]
+        assert db.migrate(c) == sorted(p.stem for p in db.MIGRATIONS.glob("[0-9][0-9][0-9][0-9]_*.sql"))
         yield c
     finally:
         c.close()
