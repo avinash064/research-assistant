@@ -120,11 +120,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-12T23:21:30.520615Z",
+  "generated_utc": "2026-12-13T15:56:27.622053Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "faa24287c758982caea2d0bbf70daf0624cbcb51",
+    "commit": "f9f4452c893471012591cc756d3e66d038e5a684",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -135,7 +135,9 @@
       ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/evidence/tests/P7.11__test__20261212T232129935659Z.log"
+      ".agent/evidence/probes/P7.12__probe__20261213T155626260330Z.log",
+      ".agent/evidence/tests/P7.11__test__20261213T155626983406Z.log",
+      ".agent/evidence/tests/P7.12__test__20261213T155625819197Z.log"
     ]
   },
   "in_flight": [
@@ -160,7 +162,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 395,
+  "ledger_event_seq": 408,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",

@@ -125,6 +125,7 @@
 | P7.09 | Security audit | PENDING | 2 | ABC | P7.02, P7.03 |
 | P7.10 | Release qualification | PENDING | 2 | ABC | P7.08, P7.09 |
 | P7.11 | RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04) | PASSED | 1 | ABC | P0.01 |
+| P7.12 | Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02) | PASSED | 1 | A | P0.07, P0.09, P7.11 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

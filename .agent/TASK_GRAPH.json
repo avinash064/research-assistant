@@ -841,6 +841,18 @@
       "to": "P7.11"
     },
     {
+      "from": "P0.07",
+      "to": "P7.12"
+    },
+    {
+      "from": "P0.09",
+      "to": "P7.12"
+    },
+    {
+      "from": "P7.11",
+      "to": "P7.12"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -885,7 +897,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-12T23:21:30.520880Z",
+  "generated_utc": "2026-12-13T15:56:27.622339Z",
   "nodes": [
     {
       "acceptance": [
@@ -3189,6 +3201,34 @@
       "state": "PASSED",
       "task_id": "P7.11",
       "title": "RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "paper text fenced as untrusted data; injection-like phrases flagged; HTML, links and URLs stripped",
+        "every multi-digit or decimal number in a post occurs in the PDF; key numbers co-occur on a page or are dropped; unmatched prose numbers get one repair pass, then the post is flagged",
+        "budget reserved before every call ($2/day, $20/month; <= 50k+repair input, <= 12k output per paper); usage log holds token counts only",
+        "held-out evaluation papers refused by default; posts skipped when PDF, prompt and model are unchanged",
+        "posts labelled AI-written and kept out of the evidence store; studio serves them read-only by opaque id"
+      ],
+      "depends_on": [
+        "P0.07",
+        "P0.09",
+        "P7.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Scientific Reasoning Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P7.12",
+      "title": "Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02)",
       "weight": 1.0
     },
     {
