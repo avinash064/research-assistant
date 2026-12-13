@@ -108,9 +108,15 @@ def provenance_callout(entry: dict, ir: dict | None, paper: dict) -> str:
         a = ir["artifact"]
         par = (a.get("parity") or {}).get("max_abs_diff", {})
         rs = ir["summary"].get("runtime_shapes") or {}
+        result = a.get("parity") or {}
+        if result.get("selection_conditioned", {}).get("passed"):
+            mode = "Conditional parity with frozen PyTorch top-k proposals. Direct comparison failed"
+            par = result["selection_conditioned"]["post_selection_max_abs_diff"]
+        else:
+            mode = "Unconditional output parity" if result.get("passed") else "Parity unconfirmed"
         lines.append(f"- **Graph:** ONNX exported by RIS ({(a.get('export_config') or {}).get('exporter')}, opset "
                      f"{(a.get('export_config') or {}).get('opset')}) with transformers "
-                     f"{(a.get('versions') or {}).get('transformers')}; output parity with PyTorch: "
+                     f"{(a.get('versions') or {}).get('transformers')}; {mode}. Maximum absolute differences against PyTorch "
                      + ", ".join(f"{k} {v:.1e}" for k, v in par.items())
                      + f"; {rs.get('verified')}/{rs.get('checked')} tensor shapes verified at runtime. "
                        f"IR `{ir['ir_id']}`.")
@@ -251,13 +257,8 @@ def comparison(entries: dict, irs: dict, discovery: dict) -> str:
                        f"{queries} | {ops.get('Softmax', 0)} | {ops.get('GridSample', 0)} |")
         else:
             out.append(f"| {e['label']} | {e['plan']} | – | – | – | – | {cfg.get('num_queries', '–')} | – | – |")
-    if dense:
-        out.append(f"\n{_join(dense)} {'has' if len(dense) == 1 else 'have'} no GridSample operators: all of "
-                   f"{'its' if len(dense) == 1 else 'their'} attention is dense, so its cost grows with the square of "
-                   "the token count.")
-    if sampled:
-        out.append(f"{_join(sampled)} sample features at learned offsets (GridSample operators) for at least part "
-                   "of their attention. Both statements are read from the operator counts above.\n")
+    out.append("\nGridSample counts describe the export. Absence of this operator alone cannot establish "
+               "dense attention. Export checks do not reproduce paper-reported detection accuracy.\n")
     return "\n".join(out)
 
 
@@ -269,6 +270,11 @@ def main(argv: list[str] | None = None) -> None:
     corpus = {p["arxiv_id"]: p for p in json.loads((root / "docs/qualification/corpus-v1.json").read_text())["development"]}
     discovery = json.loads((root / "docs/qualification/model-artifacts-v1.json").read_text())
     book, figs = root / BOOK, root / BOOK / "figures"
+    if "--illustrated" in argv:
+        book = data / "editions" / argv[argv.index("--illustrated") + 1]
+        if book.parent.resolve() != (data / "editions").resolve() or book.exists():
+            raise ValueError("Choose a fresh local edition name")
+        figs = book / "figures"
     figs.mkdir(parents=True, exist_ok=True)
     irs, chapters = {}, []
     for mid in ORDER:
@@ -285,6 +291,9 @@ def main(argv: list[str] | None = None) -> None:
             inv = next((r["details"] for r in man.get("results", []) if r["adapter"] == "safetensors"
                         and r["outcome"] == "ok"), None)
             text = concept_chapter(mid, entry, doc, paper, defs, with_args, inv)
+        if "--illustrated" in argv:
+            from ris.living.illustrate import originals
+            text += "\n\n" + originals(data, store, paper, figs)
         atomic_write_text(book / f"{mid}.qmd", text)
         chapters.append(f"{mid}.qmd")
     atomic_write_text(book / "comparison.qmd", comparison(reg, irs, discovery))
@@ -301,7 +310,7 @@ def main(argv: list[str] | None = None) -> None:
         "  author: \"Research Intelligence Studio (generated; not reviewed)\"\n"
         "  chapters:\n    - index.qmd\n" + "".join(f"    - {c}\n" for c in chapters) + "    - comparison.qmd\n\n"
         "format:\n  html:\n    theme: cosmo\n    toc: true\n  epub:\n    toc: true\n\nexecute:\n  enabled: false\n"))
-    print(f"wrote {len(chapters) + 2} chapters and {len(list(figs.glob('*.svg')))} figures to {BOOK}")
+    print(f"wrote {len(chapters) + 2} chapters and {len(list(figs.glob('*.svg')))} figures to {book}")
     if "--render" in argv:
         from ris.qualify.quarto_probe import quarto_path
 
@@ -314,6 +323,9 @@ def main(argv: list[str] | None = None) -> None:
             print(f"render {fmt}: exit {r.returncode}" + (f"\n{r.stderr[-1500:]}" if r.returncode else ""))
             if r.returncode:
                 raise SystemExit(1)
+        if "--illustrated" in argv:
+            from ris.living.illustrate import verify
+            verify(book, list(figs.glob("fig-paper-*")))
 
 
 if __name__ == "__main__":

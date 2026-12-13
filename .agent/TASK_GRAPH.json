@@ -233,6 +233,10 @@
       "to": "P1.12"
     },
     {
+      "from": "P1.04",
+      "to": "P1.13"
+    },
+    {
       "from": "P1.01",
       "to": "P1.G"
     },
@@ -541,6 +545,10 @@
       "to": "P3.20"
     },
     {
+      "from": "P3.14",
+      "to": "P3.21"
+    },
+    {
       "from": "P3.01",
       "to": "P3.G"
     },
@@ -629,6 +637,14 @@
       "to": "P4.11"
     },
     {
+      "from": "P2.14",
+      "to": "P4.12"
+    },
+    {
+      "from": "P3.14",
+      "to": "P4.12"
+    },
+    {
       "from": "P4.01",
       "to": "P4.G"
     },
@@ -675,6 +691,10 @@
     {
       "from": "P0.07",
       "to": "P5.02"
+    },
+    {
+      "from": "P0.13",
+      "to": "P5.02L"
     },
     {
       "from": "P5.01",
@@ -833,6 +853,18 @@
       "to": "P6.11"
     },
     {
+      "from": "P4.12",
+      "to": "P6.12"
+    },
+    {
+      "from": "P6.11",
+      "to": "P6.12"
+    },
+    {
+      "from": "P6.12",
+      "to": "P6.13"
+    },
+    {
       "from": "P6.01",
       "to": "P6.G"
     },
@@ -969,6 +1001,10 @@
       "to": "P7.14"
     },
     {
+      "from": "P7.11",
+      "to": "P7.15"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -1013,7 +1049,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T19:42:51.677038Z",
+  "generated_utc": "2026-12-13T19:50:31.523833Z",
   "nodes": [
     {
       "acceptance": [
@@ -1776,6 +1812,29 @@
       "state": "READY",
       "task_id": "P1.12",
       "title": "Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "Personalized discovery on frozen snapshot and historical search"
+      ],
+      "depends_on": [
+        "P1.04"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P1",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "IN_PROGRESS",
+      "task_id": "P1.13",
+      "title": "Personalized discovery on frozen snapshot and historical search",
       "weight": 1.0
     },
     {
@@ -2651,6 +2710,29 @@
     },
     {
       "acceptance": [
+        "Conditional parity diagnostics and alignment audit"
+      ],
+      "depends_on": [
+        "P3.14"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "IN_PROGRESS",
+      "task_id": "P3.21",
+      "title": "Conditional parity diagnostics and alignment audit",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -2919,6 +3001,30 @@
     },
     {
       "acceptance": [
+        "Evidence-linked detector graph and consolidation"
+      ],
+      "depends_on": [
+        "P2.14",
+        "P3.14"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "IN_PROGRESS",
+      "task_id": "P4.12",
+      "title": "Evidence-linked detector graph and consolidation",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -2989,6 +3095,29 @@
       "task_id": "P5.02",
       "title": "Gemini adapter",
       "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "Structured Gemini, Nemotron and local evidence fallback"
+      ],
+      "depends_on": [
+        "P0.13"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "IN_PROGRESS",
+      "task_id": "P5.02L",
+      "title": "Structured Gemini, Nemotron and local evidence fallback",
+      "weight": 1.0
     },
     {
       "acceptance": [],
@@ -3427,9 +3556,56 @@
       "required_evidence": [
         "build"
       ],
-      "state": "READY",
+      "state": "VALIDATING",
       "task_id": "P6.11",
       "title": "F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "Personalized detector book and edition checks"
+      ],
+      "depends_on": [
+        "P4.12",
+        "P6.11"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.12",
+      "title": "Personalized detector book and edition checks",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "Scoped reviewed updates and rollback"
+      ],
+      "depends_on": [
+        "P6.12"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PENDING",
+      "task_id": "P6.13",
+      "title": "Scoped reviewed updates and rollback",
       "weight": 1.0
     },
     {
@@ -3789,6 +3965,29 @@
     },
     {
       "acceptance": [
+        "Living books research workspace and authenticated preferences"
+      ],
+      "depends_on": [
+        "P7.11"
+      ],
+      "mandatory": false,
+      "owner_role": "",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "IN_PROGRESS",
+      "task_id": "P7.15",
+      "title": "Living books research workspace and authenticated preferences",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -3954,5 +4153,5 @@
       "weight": 1.0
     }
   ],
-  "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
+  "task_graph_id": "living-books-1"
 }

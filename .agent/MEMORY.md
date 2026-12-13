@@ -15,6 +15,7 @@ Policy: `.agent/AGENTS.md`, `.agent/ARCHITECTURE_INVARIANTS.md`. Resume: `.agent
 - **ADR-0003** [Proposed-needs-approval] Plan B orchestration after NeMo Agent Toolkit end of life — `docs/adr/ADR-0003-plan-b-nemo-agent-toolkit-eol.md`. drop NAT from Plan B; RIS controller + hosted Nemotron; Fabric/Relay/Helix candidates
 - **ADR-0004** [Accepted-user-directed] Gemini Notebook remote MCP as Plan A research workspace — `docs/adr/ADR-0004-gemini-notebook-mcp-workspace.md`. .mcp.json headersHelper mints ADC token; write tools approval-gated; P0.14 blocked on gcloud
 - **ADR-0005** [accepted-for-engineering; D2 open; P0.03 sign-off pending] Adopt RIS Engineering Blueprint 1.0 as the design baseline — `docs/adr/ADR-0005-blueprint-1.0-design-baseline.md`. Blueprint 1.0 supersedes ADR-0001; HF window listings without trending sort; gaps added as P0.16-P0.18, P1.10-P1.12, P2.12, P4.11
+- **ADR-0006** [Accepted for development] Local workspace and isolated draft editions — `docs/adr/ADR-0006-living-books.md`. Separate preference data, derived graph, shared controller, no automatic publication.
 
 ## Recorded facts
 

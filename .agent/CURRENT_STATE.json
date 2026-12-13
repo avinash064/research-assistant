@@ -1,6 +1,19 @@
 {
   "active_profile": "C",
-  "active_session": null,
+  "active_session": {
+    "agent": "codex",
+    "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
+    "ended_utc": null,
+    "git_branch": "main",
+    "git_commit_end": null,
+    "git_commit_start": "39203337b216aa3f3fae008f0e121c0832b82587",
+    "next_action": "",
+    "plan": "Audit, preserve baseline, integrate original book figures, personalized workspace and scientific book pipeline",
+    "session_id": "S-20261213T194623Z-19599b",
+    "started_utc": "2026-12-13T19:46:23.474290Z",
+    "status": "active",
+    "summary": ""
+  },
   "blocked": [
     {
       "reason": "PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready",
@@ -112,24 +125,35 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T19:42:51.676738Z",
+  "generated_utc": "2026-12-13T19:50:31.523541Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "54818a67dfb8c3e2fefe1f0a2dc56fe526c80c63",
+    "commit": "39203337b216aa3f3fae008f0e121c0832b82587",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
+      ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
+      ".agent/MEMORY.md",
+      ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
-      "docs/qualification/architecture-qualification-v1.md"
+      "docs/qualification/architecture-qualification-v1.md",
+      "src/ris/modelarch/book.py"
     ],
     "untracked": [
-      ".agent/checkpoints/20261213T194251Z_S-20261213T194120Z-eaf153.json",
-      ".agent/sessions/S-20261213T194120Z-eaf153.json"
+      ".agent/evidence/qualification/P6.11__build__20261213T194929704643Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T194955347296Z.log",
+      ".agent/evidence/tests/P6.11__test__20261213T194634933977Z.log",
+      ".agent/sessions/S-20261213T194623Z-19599b.json",
+      "docs/adr/ADR-0006-living-books.md",
+      "docs/qualification/living-baseline.md",
+      "src/ris/living/__init__.py",
+      "src/ris/living/illustrate.py",
+      "src/ris/living/pdf.py"
     ]
   },
   "in_flight": [
@@ -141,9 +165,45 @@
     },
     {
       "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "IN_PROGRESS",
+      "task_id": "P1.13"
+    },
+    {
+      "execution_uncertain": false,
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
       "task_id": "P3.15"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "IN_PROGRESS",
+      "task_id": "P3.21"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "IN_PROGRESS",
+      "task_id": "P4.12"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "IN_PROGRESS",
+      "task_id": "P5.02L"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "VALIDATING",
+      "task_id": "P6.11"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261213T194623Z-19599b",
+      "state": "IN_PROGRESS",
+      "task_id": "P7.15"
     }
   ],
   "last_session": {
@@ -160,7 +220,7 @@
     "status": "ended",
     "summary": "Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched."
   },
-  "ledger_event_seq": 677,
+  "ledger_event_seq": 710,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -183,7 +243,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 23.6,
+    "implementation_completion_pct": 23.3,
     "phases": {
       "P0": {
         "gate": {
@@ -222,8 +282,8 @@
           "required": 12
         },
         "passed": 4,
-        "tasks": 13,
-        "verified_weighted_pct": 33.3
+        "tasks": 14,
+        "verified_weighted_pct": 32.1
       },
       "P2": {
         "gate": {
@@ -271,8 +331,8 @@
           "required": 8
         },
         "passed": 9,
-        "tasks": 20,
-        "verified_weighted_pct": 40.6
+        "tasks": 21,
+        "verified_weighted_pct": 39.4
       },
       "P4": {
         "gate": {
@@ -295,7 +355,7 @@
           "required": 9
         },
         "passed": 0,
-        "tasks": 10,
+        "tasks": 11,
         "verified_weighted_pct": 0.0
       },
       "P5": {
@@ -315,7 +375,7 @@
           "required": 5
         },
         "passed": 0,
-        "tasks": 6,
+        "tasks": 7,
         "verified_weighted_pct": 0.0
       },
       "P6": {
@@ -340,7 +400,7 @@
           "required": 10
         },
         "passed": 0,
-        "tasks": 12,
+        "tasks": 14,
         "verified_weighted_pct": 0.0
       },
       "P7": {
@@ -365,21 +425,23 @@
           "required": 10
         },
         "passed": 3,
-        "tasks": 14,
-        "verified_weighted_pct": 12.5
+        "tasks": 15,
+        "verified_weighted_pct": 12.0
       }
     },
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 1,
+      "IN_PROGRESS": 5,
       "PASSED": 29,
-      "PENDING": 59,
-      "READY": 14,
-      "REVIEW_REQUIRED": 2
+      "PENDING": 61,
+      "READY": 13,
+      "REVIEW_REQUIRED": 2,
+      "VALIDATING": 1
     },
-    "total_weight": 195.0,
-    "verification_completion_pct": 23.6
+    "total_weight": 202.0,
+    "verification_completion_pct": 22.8
   },
-  "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
+  "task_graph_id": "living-books-1"
 }

@@ -2,16 +2,23 @@
 
 # Handoff
 
-Generated 2026-12-13 19:42 UTC. Phase **P0**, profile **Plan C**, verified 23.6% / implemented 23.6% (weighted).
+Generated 2026-12-13 19:50 UTC. Phase **P0**, profile **Plan C**, verified 22.8% / implemented 23.3% (weighted).
 
-- Git: `main` @ `54818a67dfb8`; dirty files: 9
+- Git: `main` @ `39203337b216`; dirty files: 20
+- Active session: `S-20261213T194623Z-19599b` (codex) — not yet ended
 - Last session `S-20261213T194120Z-eaf153` summary: Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched.
 - **Recorded next action:** Resume figure workflow with ris-mem claim P6.11 for original figures in the book, followed by P2.15 qualification.
 
 ## In flight (reconcile before resuming)
 
 - P0.03 REVIEW_REQUIRED — Reconcile implementation with blueprint contracts and config
+- P1.13 IN_PROGRESS — Personalized discovery on frozen snapshot and historical search
 - P3.15 REVIEW_REQUIRED — N06 Paper-to-graph alignment (paper, equation, module, operator, source)
+- P3.21 IN_PROGRESS — Conditional parity diagnostics and alignment audit
+- P4.12 IN_PROGRESS — Evidence-linked detector graph and consolidation
+- P5.02L IN_PROGRESS — Structured Gemini, Nemotron and local evidence fallback
+- P6.11 VALIDATING — F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)
+- P7.15 IN_PROGRESS — Living books research workspace and authenticated preferences
 
 ## Next READY tasks
 
