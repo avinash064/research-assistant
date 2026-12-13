@@ -81,6 +81,14 @@ class ArtifactStore:
     def has(self, sha256: str) -> bool:
         return self.path(sha256).exists()
 
+    def find_source(self, source_uri: str) -> str | None:
+        """SHA-256 of a previously stored, still intact object fetched from ``source_uri`` (resumable downloads)."""
+        row = self.db.execute("SELECT sha256 FROM artifact_sources WHERE source_uri=? ORDER BY retrieved_utc DESC",
+                              (source_uri,)).fetchone()
+        if row and self.has(row["sha256"]) and self.path(row["sha256"]).stat().st_size > 0:
+            return row["sha256"]
+        return None
+
     def sources(self, sha256: str) -> list[str]:
         return [r["source_uri"] for r in self.db.execute(
             "SELECT source_uri FROM artifact_sources WHERE sha256=? ORDER BY retrieved_utc", (sha256,))]

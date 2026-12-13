@@ -77,6 +77,39 @@ def parse_feed(xml: bytes) -> list[ArxivEntry]:
     return entries
 
 
+STOPWORDS = set("a an and are as at be but by for from has have in into is it its of on or such than that the their "
+                "then there these this to was were which with via".split())
+
+
+def _quote(term: str) -> str:
+    term = re.sub(r'["\\]', " ", term).strip()
+    return f'"{term}"' if " " in term else term
+
+
+def build_query(text: str, *, author: str | None = None, category: str | None = None, date_from: str | None = None,
+                date_to: str | None = None) -> str:
+    """arXiv ``search_query``: free text over all fields, AND-ed with author, category and submission-date filters."""
+    # arXiv's index drops English stop words: requiring one (all:of) makes the whole AND query match nothing
+    words = [w for w in re.findall(r"[\w.+-]+", text or "")
+             if w.upper() not in ("AND", "OR", "ANDNOT") and w.lower() not in STOPWORDS]
+    parts = [" AND ".join(f"all:{w}" for w in words)] if words else []
+    if author:
+        parts.append(f"au:{_quote(author)}")
+    if category:
+        if not re.fullmatch(r"[a-z-]+(\.[A-Za-z-]+)?", category):
+            raise ValueError(f"invalid arXiv category {category!r}")
+        parts.append(f"cat:{category}")
+    if date_from or date_to:
+        lo = (date_from or "1991-01-01").replace("-", "") + "0000"
+        hi = (date_to or "2999-12-31").replace("-", "") + "2359"
+        if not re.fullmatch(r"\d{12}", lo) or not re.fullmatch(r"\d{12}", hi):
+            raise ValueError("dates must be YYYY-MM-DD")
+        parts.append(f"submittedDate:[{lo} TO {hi}]")
+    if not parts:
+        raise ValueError("empty arXiv query")
+    return " AND ".join(f"({p})" if " " in p and not p.startswith("submittedDate") else p for p in parts)
+
+
 class ArxivClient:
     def __init__(self, http: PoliteClient | None = None, store: ArtifactStore | None = None):
         self.http = http or PoliteClient()
@@ -100,13 +133,33 @@ class ArxivClient:
             raise FetchError(f"arXiv returned no entry for: {', '.join(missing)}")
         return entries, ref
 
-    def search(self, query: str, max_results: int = 10) -> list[ArxivEntry]:
-        resp = self.http.get(API, params={"search_query": query, "max_results": max_results})
+    def search(self, query: str, max_results: int = 10, *, start: int = 0, author: str | None = None,
+               category: str | None = None, date_from: str | None = None, date_to: str | None = None,
+               sort_by: str = "relevance") -> list[ArxivEntry]:
+        """Search with optional filters (``YYYY-MM-DD`` dates). The query text is searched in all fields."""
+        resp = self.http.get(API, params={"search_query": build_query(query, author=author, category=category,
+                                                                      date_from=date_from, date_to=date_to),
+                                          "start": start, "max_results": min(max_results, 2000),
+                                          "sortBy": sort_by, "sortOrder": "descending"})
         return parse_feed(resp.content)
+
+    def fetch(self, url: str, default_type: str) -> tuple[bytes, str]:
+        """Bytes and media type without storing them (transient parsing for papers whose license forbids keeping
+        e-prints; see docs/architecture/v2-scholarly-api-audit.md)."""
+        resp = self.http.get(url)
+        media = next((t for magic, t in SOURCE_TYPES.items() if resp.content.startswith(magic)), default_type)
+        if default_type == "application/pdf" and media != "application/pdf":
+            raise FetchError(f"expected a PDF from {url}, got {resp.content_type or 'unknown'}")
+        return resp.content, media
 
     def _download(self, url: str, default_type: str) -> ArtifactRef:
         if not self.store:
             raise RuntimeError("an ArtifactStore is required for downloads")
+        known = self.store.find_source(url)
+        if known:  # resumable: an interrupted or repeated run never downloads a stored version again
+            meta = self.store.db.execute("SELECT * FROM artifacts WHERE sha256=?", (known,)).fetchone()
+            return ArtifactRef(sha256=known, size_bytes=meta["size_bytes"], media_type=meta["media_type"],
+                               source_uri=url)
         resp = self.http.get(url)
         media = next((t for magic, t in SOURCE_TYPES.items() if resp.content.startswith(magic)), default_type)
         if default_type == "application/pdf" and media != "application/pdf":
@@ -121,3 +174,32 @@ class ArxivClient:
         """LaTeX e-print. Usually gzip (tar or single file); some papers are PDF-only."""
         base = parse_arxiv(arxiv_id).base
         return self._download(f"https://arxiv.org/e-print/{base}v{version}", "application/x-eprint")
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Live probe (P1.05): metadata, a versioned PDF into the store, hash check, and a resumed second call."""
+    import hashlib
+    import sys
+    import time
+
+    from ris.common.paths import data_dir
+
+    argv = sys.argv[1:] if argv is None else argv
+    aid = argv[0] if argv else "1706.03762"
+    client = ArxivClient(store=ArtifactStore(data_dir() / "artifacts"))
+    (entry,), _ = client.metadata([aid], snapshot=True)
+    v = entry.latest_version
+    t0 = time.monotonic()
+    ref = client.pdf(aid, v)
+    first = time.monotonic() - t0
+    ok = hashlib.sha256(client.store.get(ref.sha256)).hexdigest() == ref.sha256
+    t0 = time.monotonic()
+    again = client.pdf(aid, v)
+    second = time.monotonic() - t0
+    print(f"{aid}v{v} '{entry.title[:60]}' sha256 {ref.sha256[:16]} hash_ok={ok} first={first:.1f}s "
+          f"resumed={second:.2f}s same={again.sha256 == ref.sha256}")
+    sys.exit(0 if ok and again.sha256 == ref.sha256 and second < 1.0 else 1)
+
+
+if __name__ == "__main__":
+    main()
