@@ -198,6 +198,25 @@ T("P3.17", "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deforma
               "a model counts only after its actual artifact was opened and inspected",
               "failures recorded with the plan that was used instead"],
   watch=["src/ris/modelarch/*"])
+T("P3.18", "Qualified sandbox for untrusted model code (macOS Seatbelt, deny by default)",
+  deps=["P3.12"], ev=["approval", "qualification"], w=1, **_N,
+  acceptance=["owner approval recorded with a named approver before any external repository code runs",
+              "network (internet, DNS, loopback), home-folder and .env reads, writes outside the run folder, process "
+              "exec and keychain/pasteboard/URL-session mach lookups are denied inside, each shown to succeed in a "
+              "control run outside",
+              "extra packages live in a sandbox-only folder; the shared venv is unchanged"],
+  watch=["src/ris/modelarch/sandbox.py"])
+T("P3.19", "DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox",
+  deps=["P3.18"], ev=["probe"], w=1, **_N,
+  acceptance=["official repository at the discovery commit; the authors' checkpoint loads strictly",
+              "any replaced component is the repository's own reference implementation and is recorded in the manifest",
+              "exported graph has output parity with the PyTorch model and opens in Netron"],
+  watch=["src/ris/modelarch/sandbox_worker.py", "src/ris/modelarch/sandboxed.py"])
+T("P3.20", "RF-DETR graph from the official roboflow/rf-detr code, run in the qualified sandbox",
+  deps=["P3.18"], ev=["probe"], w=1, **_N,
+  acceptance=["official repository at the discovery commit; weights match the MD5 in the package's weight table",
+              "exported graph has output parity with the PyTorch model and opens in Netron"],
+  watch=["src/ris/modelarch/sandbox_worker.py", "src/ris/modelarch/sandboxed.py"])
 
 # --------------------------------------------------------------------------- P4
 T("P4.01", "Hierarchical multi-label topic taxonomy", deps=["P2.01"], w=2, role="Taxonomy Agent")

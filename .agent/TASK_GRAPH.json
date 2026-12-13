@@ -501,6 +501,18 @@
       "to": "P3.17"
     },
     {
+      "from": "P3.12",
+      "to": "P3.18"
+    },
+    {
+      "from": "P3.18",
+      "to": "P3.19"
+    },
+    {
+      "from": "P3.18",
+      "to": "P3.20"
+    },
+    {
       "from": "P3.01",
       "to": "P3.G"
     },
@@ -949,7 +961,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T16:57:57.812329Z",
+  "generated_utc": "2026-12-13T18:41:47.422569Z",
   "nodes": [
     {
       "acceptance": [
@@ -2429,6 +2441,81 @@
       "task_id": "P3.17",
       "title": "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
       "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "owner approval recorded with a named approver before any external repository code runs",
+        "network (internet, DNS, loopback), home-folder and .env reads, writes outside the run folder, process exec and keychain/pasteboard/URL-session mach lookups are denied inside, each shown to succeed in a control run outside",
+        "extra packages live in a sandbox-only folder; the shared venv is unchanged"
+      ],
+      "depends_on": [
+        "P3.12"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "approval",
+        "qualification"
+      ],
+      "state": "IN_PROGRESS",
+      "task_id": "P3.18",
+      "title": "Qualified sandbox for untrusted model code (macOS Seatbelt, deny by default)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "official repository at the discovery commit; the authors' checkpoint loads strictly",
+        "any replaced component is the repository's own reference implementation and is recorded in the manifest",
+        "exported graph has output parity with the PyTorch model and opens in Netron"
+      ],
+      "depends_on": [
+        "P3.18"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.19",
+      "title": "DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "official repository at the discovery commit; weights match the MD5 in the package's weight table",
+        "exported graph has output parity with the PyTorch model and opens in Netron"
+      ],
+      "depends_on": [
+        "P3.18"
+      ],
+      "mandatory": false,
+      "owner_role": "Model Architecture Engineer",
+      "phase_id": "P3",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P3.20",
+      "title": "RF-DETR graph from the official roboflow/rf-detr code, run in the qualified sandbox",
+      "weight": 1.0
     },
     {
       "acceptance": [

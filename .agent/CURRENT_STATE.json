@@ -129,11 +129,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T16:57:57.812061Z",
+  "generated_utc": "2026-12-13T18:41:47.422296Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "1b821999e2e5293b845e37114285c682ce2fd13c",
+    "commit": "e4b702f179a01cd26965d87588f79037d048b8ec",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -141,12 +141,12 @@
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite"
+      ".agent/ledger/tasks.sqlite",
+      "src/ris/memory/task_graph_v1.py"
     ],
     "untracked": [
-      ".agent/evidence/probes/P3.13__probe__20261213T165742279376Z.log",
-      ".agent/evidence/tests/P3.13__test__20261213T165741738583Z.log",
-      ".agent/evidence/tests/P7.11__test__20261213T165741149777Z.log"
+      "docs/approvals/2026-12-14-sandboxed-model-code.md",
+      "src/ris/modelarch/sandbox.py"
     ]
   },
   "in_flight": [
@@ -161,6 +161,12 @@
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
       "task_id": "P3.15"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261212T230205Z-74a3ee",
+      "state": "IN_PROGRESS",
+      "task_id": "P3.18"
     }
   ],
   "last_session": {
@@ -177,7 +183,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 487,
+  "ledger_event_seq": 494,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -201,7 +207,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 20.5,
+    "implementation_completion_pct": 20.2,
     "phases": {
       "P0": {
         "gate": {
@@ -289,8 +295,8 @@
           "required": 8
         },
         "passed": 5,
-        "tasks": 17,
-        "verified_weighted_pct": 27.6
+        "tasks": 20,
+        "verified_weighted_pct": 25.0
       },
       "P4": {
         "gate": {
@@ -391,14 +397,15 @@
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 2,
+      "IN_PROGRESS": 1,
       "PASSED": 21,
-      "PENDING": 58,
+      "PENDING": 60,
       "READY": 13,
       "REVIEW_REQUIRED": 1,
       "VALIDATING": 1
     },
-    "total_weight": 185.0,
-    "verification_completion_pct": 19.5
+    "total_weight": 188.0,
+    "verification_completion_pct": 19.1
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }
