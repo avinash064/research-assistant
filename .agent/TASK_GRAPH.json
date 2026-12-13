@@ -1013,7 +1013,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T19:35:22.202023Z",
+  "generated_utc": "2026-12-13T19:39:37.138223Z",
   "nodes": [
     {
       "acceptance": [
@@ -3757,7 +3757,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P7.13",
       "title": "F04/F09 Visual paper blog with original figures beside the explanation, and reading modes",
       "weight": 1.0

@@ -1,3 +1,4 @@
+import { cover, illustrate } from "./blog-images.js";
 // RIS Studio client. Read-only views over /api. Every value from the API is escaped before it reaches the DOM:
 // paper titles and repository links come from external sources and are untrusted.
 
@@ -333,13 +334,13 @@ const routes = {
   async blog(arg) {
     if (arg) return blogPost(decodeURIComponent(arg));
     setHead("Paper blog", "Plain-language explainers of the corpus papers. AI-written; every number checked against the PDF");
-    const b = await api("/api/blog");
+    const [b, images] = await Promise.all([api("/api/blog"), api("/api/figures").catch(() => null)]);
     if (!b.posts.length) {
       view.innerHTML = `<div class="card"><p class="empty">No posts yet. Run <code>ris blog</code> to write them.</p></div>`;
       return;
     }
     const [hero, ...rest] = b.posts;
-    view.innerHTML = `<div class="blog-index">${postCard(hero, true)}<div class="post-grid">${rest.map((p) => postCard(p)).join("")}</div></div>`;
+    view.innerHTML = `<div class="blog-index">${postCard(hero, images, true)}<div class="post-grid">${rest.map((p) => postCard(p, images)).join("")}</div></div>`;
   },
 
   async figures(arg) {
@@ -553,9 +554,10 @@ const checkBadge = (status) => (status === "numbers_checked"
   : `<span class="chip s-warning"><span class="ic" aria-hidden="true">!</span>Needs review</span>`);
 const authorYear = (p) => `${p.first_author ? `${esc(p.first_author.split(" ").slice(-1)[0])} et al.` : "Unknown authors"}, ${esc((p.published || "").slice(0, 4))}`;
 
-function postCard(p, hero = false) {
+function postCard(p, images, hero = false) {
   return `<a class="post-card${hero ? " hero" : ""}" href="#/blog/${encodeURIComponent(p.id)}">
     <div class="kicker">${esc(p.paper.chapter_hint || "Paper")}</div>
+    ${cover(images, p.paper, esc)}
     <h2>${esc(p.headline)}</h2>
     <p class="dek">${esc(p.dek)}</p>
     ${hero ? `<ul class="tldr-mini">${(p.tldr || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -622,6 +624,7 @@ async function blogPost(id) {
     document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }));
   window.scrollTo(0, 0);
+  await illustrate({ view, p, api, esc, netronUrl });
 }
 
 function tile(label, value, sub) {

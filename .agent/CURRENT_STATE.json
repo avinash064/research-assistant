@@ -1,6 +1,19 @@
 {
   "active_profile": "C",
-  "active_session": null,
+  "active_session": {
+    "agent": "codex",
+    "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
+    "ended_utc": null,
+    "git_branch": "main",
+    "git_commit_end": null,
+    "git_commit_start": "659cc541a1f57247cfe18bd133ddd155b3675599",
+    "next_action": "",
+    "plan": "P7.13 original paper images in blog with attribution and reading modes",
+    "session_id": "S-20261213T193654Z-be3bcf",
+    "started_utc": "2026-12-13T19:36:54.873177Z",
+    "status": "active",
+    "summary": ""
+  },
   "blocked": [
     {
       "reason": "PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready",
@@ -112,20 +125,35 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T19:35:22.201701Z",
+  "generated_utc": "2026-12-13T19:39:37.137929Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "16ba64a2e8571c8bc35c21047bb4ad25a7bbb4d5",
+    "commit": "659cc541a1f57247cfe18bd133ddd155b3675599",
     "dirty": true,
     "modified": [
-      "agent/ledger/events.jsonl",
+      "agent/CURRENT_STATE.json",
+      ".agent/HANDOFF.md",
+      ".agent/PROGRESS.md",
+      ".agent/TASK_GRAPH.json",
+      ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
-      "docs/qualification/architecture-qualification-v1.md"
+      "docs/qualification/architecture-qualification-v1.md",
+      "src/ris/api/static/app.js",
+      "src/ris/api/static/style.css"
     ],
     "untracked": [
-      ".agent/checkpoints/20261213T193522Z_S-20261213T193025Z-a2960f.json"
+      ".agent/evidence/probes/P3.13__probe__20261213T193849347165Z.log",
+      ".agent/evidence/probes/P7.13__probe__20261213T193856700666Z.log",
+      ".agent/evidence/probes/P7.13__probe__20261213T193935334915Z.log",
+      ".agent/evidence/tests/P3.13__test__20261213T193904768963Z.log",
+      ".agent/evidence/tests/P7.11__test__20261213T193858129124Z.log",
+      ".agent/evidence/tests/P7.13__test__20261213T193908238518Z.log",
+      ".agent/evidence/tests/P7.14__test__20261213T193901453831Z.log",
+      ".agent/sessions/S-20261213T193654Z-be3bcf.json",
+      "src/ris/api/static/blog-images.js",
+      "tests/test_blog_images_live.py"
     ]
   },
   "in_flight": [
@@ -156,7 +184,7 @@
     "status": "ended",
     "summary": "Resumed figure work from uncommitted alignment and API. P2.14 and P7.14 passed, 44 figures across five papers, 8 proposed links (none for DINO), 152 tests and 20 Netron renders. P0.03 report verified and P3.15 pending human review. Local Studio tested on 8786. Prior qualification timestamp edits left alone."
   },
-  "ledger_event_seq": 652,
+  "ledger_event_seq": 674,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -179,7 +207,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 23.1,
+    "implementation_completion_pct": 23.6,
     "phases": {
       "P0": {
         "gate": {
@@ -360,22 +388,22 @@
           "qualifies": false,
           "required": 10
         },
-        "passed": 2,
+        "passed": 3,
         "tasks": 14,
-        "verified_weighted_pct": 8.3
+        "verified_weighted_pct": 12.5
       }
     },
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 1,
-      "PASSED": 28,
+      "PASSED": 29,
       "PENDING": 59,
-      "READY": 15,
+      "READY": 14,
       "REVIEW_REQUIRED": 2
     },
     "total_weight": 195.0,
-    "verification_completion_pct": 23.1
+    "verification_completion_pct": 23.6
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

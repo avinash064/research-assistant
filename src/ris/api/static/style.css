@@ -279,3 +279,26 @@ iframe.viewer.netron { height: calc(100vh - 300px); min-height: 520px; backgroun
 .fig-edge span { background:var(--accent-wash); color:var(--accent-ink); border-radius:5px; padding:5px }
 .fig-diff { margin-bottom:16px }
 .fig-diff details,.fig-col details { cursor:pointer; margin:6px 0 }
+
+/* Paper figures and original captions */
+.paper-cover { width:100%; height:168px; object-fit:contain; background:white; border-radius:6px }
+.hero .paper-cover { height:230px }
+.blog-modes { flex-wrap:wrap }
+.article .paper-figure { margin:24px 0; border:1px solid var(--grid); border-radius:10px; overflow:hidden }
+.paper-figure img { display:block; width:100%; height:auto; background:white; cursor:zoom-in }
+.paper-figure figcaption { padding:14px 16px; font-size:14px; line-height:1.55; background:var(--surface-2); overflow-wrap:anywhere }
+.paper-credit { font-weight:600; margin-bottom:6px }
+.paper-figure small { display:block; margin-top:8px; color:var(--ink-2) }
+.article details { margin:10px 0; overflow-wrap:anywhere }
+.article details pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.article details summary { cursor:pointer }
+.article [hidden], .toc [hidden] { display:none }
+@media (max-width:760px) {
+  .article,.blog-index,.page-head { overflow-wrap:anywhere }
+  .article .glossary { grid-template-columns:minmax(0,1fr); gap:4px }
+  .article .glossary dd { margin-bottom:10px }
+  .article .headline { font-size:26px }
+  .article .howmade { overflow-x:auto }
+  .article .stats { grid-template-columns:minmax(0,1fr) }
+  .page-head { flex-wrap:wrap }
+}
