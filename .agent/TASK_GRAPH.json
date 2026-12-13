@@ -949,7 +949,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T16:15:50.588410Z",
+  "generated_utc": "2026-12-13T16:18:15.580906Z",
   "nodes": [
     {
       "acceptance": [
@@ -2243,7 +2243,7 @@
         "report",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P3.10",
       "title": "N01 Netron source audit: pinned clone, parsers, server, formats, license, integration mechanism",
       "weight": 1.0
@@ -2322,7 +2322,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P3.13",
       "title": "N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer",
       "weight": 1.0

@@ -120,18 +120,25 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T16:15:50.588145Z",
+  "generated_utc": "2026-12-13T16:18:15.580637Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "78d5229e6856887084c2ba3ccaa4a9179822e729",
+    "commit": "1482a7aa925ac97b9c9f082328db355f1283ffa8",
     "dirty": true,
     "modified": [
-      "agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite",
-      "src/ris/memory/task_graph_v1.py"
+      "agent/CURRENT_STATE.json",
+      ".agent/HANDOFF.md",
+      ".agent/PROGRESS.md",
+      ".agent/TASK_GRAPH.json",
+      ".agent/ledger/events.jsonl",
+      ".agent/ledger/tasks.sqlite"
     ],
-    "untracked": []
+    "untracked": [
+      ".agent/evidence/probes/P3.10__probe__20261213T161815283214Z.log",
+      "docs/architecture/netron-audit.md",
+      "src/ris/qualify/netron_probe.py"
+    ]
   },
   "in_flight": [
     {
@@ -155,7 +162,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 418,
+  "ledger_event_seq": 426,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -179,7 +186,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 16.2,
+    "implementation_completion_pct": 16.8,
     "phases": {
       "P0": {
         "gate": {
@@ -266,9 +273,9 @@
           "qualifies": false,
           "required": 8
         },
-        "passed": 0,
+        "passed": 1,
         "tasks": 17,
-        "verified_weighted_pct": 0.0
+        "verified_weighted_pct": 3.4
       },
       "P4": {
         "gate": {
@@ -368,13 +375,13 @@
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
-      "PASSED": 16,
-      "PENDING": 64,
+      "PASSED": 17,
+      "PENDING": 63,
       "READY": 15,
       "VALIDATING": 1
     },
     "total_weight": 185.0,
-    "verification_completion_pct": 15.1
+    "verification_completion_pct": 15.7
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }
