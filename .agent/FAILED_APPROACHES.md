@@ -160,3 +160,12 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Root-cause hypothesis: Generated reports carry a timestamp and are rewritten by every run
 - Fallback: Register file evidence only after the last run; re-registered the current file (supersedes EV-257e930af25e)
 
+## F-712702ff [resolved] Committed 4c13049 with 4 failing tests
+
+- Task: P4.13; categories: workflow_consistency
+- Reproduce: pytest -q at 4c13049: tests/test_scimem.py fixture asserted a single migration after 0002 was added
+- Expected: Commit only when pytest exits 0
+- Actual: The command chain tested the exit status of tail, not pytest
+- Root-cause hypothesis: Pipe to tail masks pytest's exit code
+- Fallback: Run pytest to a log and test its own exit code before git commit; fixed the test
+

@@ -1221,7 +1221,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T21:37:42.344457Z",
+  "generated_utc": "2026-12-13T22:04:53.742231Z",
   "nodes": [
     {
       "acceptance": [
@@ -1809,7 +1809,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P1.05",
       "title": "arXiv metadata, PDF and LaTeX source retrieval",
       "weight": 3.0
@@ -1856,7 +1856,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P1.07",
       "title": "Deduplication of logical records",
       "weight": 2.0
@@ -2028,7 +2028,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P1.14",
       "title": "V2 Canonical paper registry: identity across arXiv, DOI, OpenAlex and Semantic Scholar ids, revisions",
       "weight": 2.0
@@ -2053,7 +2053,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P1.15",
       "title": "V2 Federated online scientific search (arXiv, OpenAlex, Semantic Scholar, Crossref, Hugging Face Papers)",
       "weight": 2.0
@@ -2077,7 +2077,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P1.16",
       "title": "V2 Further providers after owner decisions (OpenReview, PubMed, GitHub, Hugging Face Models)",
       "weight": 1.0
@@ -2102,7 +2102,7 @@
         "test",
         "benchmark"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P1.17",
       "title": "V2 Hybrid search ranking (BM25, embeddings, RRF, topic, citations, recency; relevance vs popularity vs quality)",
       "weight": 1.0
@@ -2508,7 +2508,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P2.16",
       "title": "V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention",
       "weight": 2.0
@@ -2532,7 +2532,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P2.17",
       "title": "V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids)",
       "weight": 2.0
@@ -2556,7 +2556,7 @@
         "test",
         "benchmark"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P2.18",
       "title": "V2 Research Context Optimization Engine (section priority, task budgets, redundancy reduction)",
       "weight": 1.0
@@ -3386,7 +3386,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P4.13",
       "title": "V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early)",
       "weight": 2.0
@@ -3410,7 +3410,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P4.14",
       "title": "V2 Exact shared artifact cache with dependency-aware invalidation and immutable versions",
       "weight": 1.0
@@ -3434,7 +3434,7 @@
         "test",
         "benchmark"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P4.15",
       "title": "V2 Hybrid lexical and vector retrieval in PostgreSQL (full-text search + pgvector, local embeddings)",
       "weight": 2.0
@@ -3459,7 +3459,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P4.16",
       "title": "V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing",
       "weight": 2.0
@@ -3796,7 +3796,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P5.11",
       "title": "V2 Paper Summary Engine (quick and extended; Plan C extractive, Plan A cached Gemini)",
       "weight": 2.0
@@ -3821,7 +3821,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P5.12",
       "title": "V2 Technical paper blog for arbitrary papers (figures by license, IR and Netron when available)",
       "weight": 2.0
@@ -3844,7 +3844,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P5.13",
       "title": "V2 Scientific observation extraction (benchmark observations with conditions and provenance)",
       "weight": 2.0
@@ -4656,7 +4656,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P7.16",
       "title": "V2 Multi-user authentication and scopes (global, team, personal) enforced on every query path",
       "weight": 2.0
@@ -4680,7 +4680,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P7.17",
       "title": "V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress)",
       "weight": 2.0
@@ -4704,7 +4704,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "VALIDATING",
       "task_id": "P7.18",
       "title": "V2 RIS Online: search-first research workspace with shared-knowledge indicators",
       "weight": 2.0
@@ -4725,7 +4725,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P7.19",
       "title": "V2 Docker Compose deployment (prepared for LAN and Tailscale; no public exposure without approval)",
       "weight": 1.0

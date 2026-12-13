@@ -1,7 +1,7 @@
 {
   "caveat": "Known-item queries drawn from the target section itself: an upper bound on lexical matching, not human relevance.",
   "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
-  "generated_utc": "2026-12-13T22:02:53.098249Z",
+  "generated_utc": "2026-12-13T22:04:00.874078Z",
   "metrics": {
     "fused": {
       "mrr": 0.919,

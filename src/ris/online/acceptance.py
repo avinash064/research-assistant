@@ -12,7 +12,7 @@ RIS Online server started on a free loopback port. Steps and measurements:
 3. B requests the same blog: it must be an exact cache hit with no new job and no generation call.
 4. Twenty concurrent identical requests (A, B and C mixed) for a second unseen paper must create exactly one job.
 5. C asks shared memory (hybrid full-text + vector) and must get passages from the paper A analysed, then searches
-   a related topic and must discover papers new to shared memory.
+   for literature related to that paper (by default its title) and must discover papers new to shared memory.
 6. A request without a token is refused.
 Every number comes from the database or the API at run time. Results go to docs/qualification/v2-milestone1.{json,md}.
 """
@@ -86,7 +86,7 @@ def _wait(client: httpx.Client, job_id: str, limit_s: float = 900) -> dict:
     raise TimeoutError(job_id)
 
 
-def run(topic: str, related_topic: str) -> dict:
+def run(topic: str, related_topic: str | None = None) -> dict:
     from ris.figures.engine import license_for
     from ris.artifacts.store import ArtifactStore
     from ris.common.paths import data_dir
@@ -147,6 +147,9 @@ def run(topic: str, related_topic: str) -> dict:
         # 5. C: shared memory first, then discover new literature
         q = C.get("/api/retrieve", params={"q": topic}).json()
         from_a = [p for p in q["passages"] if p["paper_id"] == pick["paper_id"]]
+        # C follows up on the paper A just analysed (picked fresh each run): a fixed query would find nothing new
+        # on a re-run, by definition, and random query words would only game the check.
+        related_topic = related_topic or pick["title"]
         s3 = C.post("/api/search", json={"query": related_topic, "limit": 15}).json()
         steps["retrieval_by_c"] = {"passages": len(q["passages"]), "passages_from_a_paper": len(from_a),
                                    "papers_in_memory_matched": len(q["papers"]), "related_search": related_topic,
@@ -178,7 +181,7 @@ def run(topic: str, related_topic: str) -> dict:
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     topic = argv[0] if argv else "parameter-efficient fine-tuning with low-rank adaptation"
-    related = argv[1] if len(argv) > 1 else "low-rank adapters for vision transformers"
+    related = argv[1] if len(argv) > 1 else None
     rep = run(topic, related)
     out = repo_root() / "docs" / "qualification" / "v2-milestone1"
     atomic_write_json(out.with_suffix(".json"), rep)

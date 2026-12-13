@@ -1,6 +1,6 @@
 # Known-item retrieval benchmark (P4.15, synthetic)
 
-Generated 2026-12-13T22:02:53.098249Z. 57 queries over 57 retained sections of 5 papers. Known-item queries drawn from the target section itself: an upper bound on lexical matching, not human relevance.
+Generated 2026-12-13T22:04:00.874078Z. 57 queries over 57 retained sections of 5 papers. Known-item queries drawn from the target section itself: an upper bound on lexical matching, not human relevance.
 
 | Method | Recall@1 | Recall@5 | MRR |
 |---|---|---|---|

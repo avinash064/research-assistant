@@ -8,29 +8,29 @@
     "5b C discovered papers new to shared memory": true,
     "6 a request without a token is refused": true
   },
-  "generated_utc": "2026-12-13T21:58:33.428622Z",
+  "generated_utc": "2026-12-13T22:04:53.486153Z",
   "passed": true,
   "schema": "ris.v2-milestone1/1",
   "steps": {
     "analysis_by_a": {
-      "figures_with_images": 10,
+      "figures_with_images": 0,
       "first_request": "miss",
       "generation_calls": 0,
       "input_tokens": 0,
-      "job_seconds": 21.0,
+      "job_seconds": 1.6,
       "job_state": "SUCCEEDED",
-      "license": "CC BY 4.0",
-      "original_figures": 10,
+      "license": "arXiv non-exclusive distribution license",
+      "original_figures": 3,
       "output_tokens": 0,
-      "paper_id": "arxiv:2505.20355",
+      "paper_id": "arxiv:2012.02089",
       "sections": 12,
-      "text_retained": true,
-      "title": "GraLoRA: Granular Low-Rank Adaptation for Parameter-Efficient Fine-Tuning"
+      "text_retained": false,
+      "title": "Bayesian Graph Neural Networks for Molecular Property Prediction"
     },
     "measurements": {
       "cache_hits_during_run": 3,
       "generation_calls_total": 0,
-      "papers_in_shared_memory": 50,
+      "papers_in_shared_memory": 75,
       "tokens": {
         "input": 0,
         "output": 0
@@ -40,7 +40,7 @@
       "new_papers_discovered": 15,
       "papers_in_memory_matched": 8,
       "passages": 8,
-      "passages_from_a_paper": 3,
+      "passages_from_a_paper": 1,
       "providers": {
         "arxiv": "ok",
         "crossref": "ok",
@@ -48,7 +48,7 @@
         "openalex": "ok",
         "semantic_scholar": "throttled"
       },
-      "related_search": "low-rank adapters for vision transformers"
+      "related_search": "equivariant message passing for molecules"
     },
     "reuse_by_b": {
       "cache": "hit",
@@ -57,7 +57,7 @@
       "same_artifact": true
     },
     "search": {
-      "new_to_memory": 15,
+      "new_to_memory": 10,
       "providers": {
         "arxiv": "ok",
         "crossref": "ok",
@@ -65,14 +65,14 @@
         "openalex": "ok",
         "semantic_scholar": "throttled"
       },
-      "query": "parameter-efficient fine-tuning with low-rank adaptation",
+      "query": "graph neural networks for molecular property prediction",
       "results": 15
     },
     "single_flight": {
       "cache_hits": 0,
       "distinct_jobs": 1,
       "job_state": "SUCCEEDED",
-      "paper_id": "arxiv:2501.08008",
+      "paper_id": "arxiv:2410.11323",
       "requesters": 3,
       "requests": 20
     },
