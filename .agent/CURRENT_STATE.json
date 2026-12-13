@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "codex",
-    "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "39203337b216aa3f3fae008f0e121c0832b82587",
-    "next_action": "",
-    "plan": "Audit, preserve baseline, integrate original book figures, personalized workspace and scientific book pipeline",
-    "session_id": "S-20261213T194623Z-19599b",
-    "started_utc": "2026-12-13T19:46:23.474290Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "NVIDIA account not confirmed free-only. Do not send completion requests until free inference is established. Broader scientific reasoning also remains unqualified.",
@@ -125,30 +112,20 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T20:14:47.581601Z",
+  "generated_utc": "2026-12-13T20:14:47.761934Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "378cb35af20dda63593b42c45ef622ddd940071d",
+    "commit": "7322c094f15ded0f2e9af433e0664b14de7ae4dc",
     "dirty": true,
     "modified": [
-      "agent/BLOCKERS.md",
-      ".agent/CURRENT_STATE.json",
-      ".agent/HANDOFF.md",
-      ".agent/PROGRESS.md",
-      ".agent/TASK_GRAPH.json",
-      ".agent/ledger/events.jsonl",
+      "agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      "README.md",
       "docs/qualification/architecture-qualification-v1.json",
       "docs/qualification/architecture-qualification-v1.md"
     ],
     "untracked": [
-      ".agent/evidence/qualification/P3.17__qualification__20261213T201316007412Z.log",
-      "docs/images/studio/18-research-fields.png",
-      "docs/images/studio/19-personal-feed.png",
-      "docs/images/studio/20-living-book.png",
-      "docs/qualification/living-books.md"
+      ".agent/checkpoints/20261213T201447Z_S-20261213T194623Z-19599b.json"
     ]
   },
   "in_flight": [
@@ -210,18 +187,18 @@
   "last_session": {
     "agent": "codex",
     "dirty_files": "[\"ocs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\"]",
-    "ended_utc": "2026-12-13T19:42:51.614279Z",
+    "ended_utc": "2026-12-13T20:14:47.705182Z",
     "git_branch": "main",
-    "git_commit_end": "54818a67dfb8c3e2fefe1f0a2dc56fe526c80c63",
-    "git_commit_start": "42038f0eec523a7173fb818a6efd2a302bfbde12",
-    "next_action": "Resume figure workflow with ris-mem claim P6.11 for original figures in the book, followed by P2.15 qualification.",
-    "plan": "Document verified RIS achievements and limits in README",
-    "session_id": "S-20261213T194120Z-eaf153",
-    "started_utc": "2026-12-13T19:41:20.890057Z",
+    "git_commit_end": "7322c094f15ded0f2e9af433e0664b14de7ae4dc",
+    "git_commit_start": "39203337b216aa3f3fae008f0e121c0832b82587",
+    "next_action": "P6.11 and P3.16 editorial acceptance review. Run ris-mem show P6.11 && ../.venv-grounding/bin/python -m ris.living.qualify J-56dae172ef344a83 and inspect var/editions/reference-04/_build/pdf/book.pdf against original captions before any gate change. P2.15 depends on P6.11.",
+    "plan": "Audit, preserve baseline, integrate original book figures, personalized workspace and scientific book pipeline",
+    "session_id": "S-20261213T194623Z-19599b",
+    "started_utc": "2026-12-13T19:46:23.474290Z",
     "status": "ended",
-    "summary": "Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched."
+    "summary": "Baseline 153, final 168 tests. Workspace 8790, engineering 8786. Reference-04 builds HTML/EPUB/68p PDF. J-56dae172ef344a83 is a 73-page 5+25 detector review draft. Mask DINO candidate changes foundations and synthesis only. New tasks remain unapproved, P6.12 and P6.13 carry evidence pending predecessor review. Gemini extractive probe only, no NVIDIA generation. Two pre-existing qualification timestamp edits untouched."
   },
-  "ledger_event_seq": 785,
+  "ledger_event_seq": 786,
   "next_ready_tasks": [
     "P1.05",
     "P1.10",

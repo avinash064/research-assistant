@@ -4,10 +4,9 @@
 
 Generated 2026-12-13 20:14 UTC. Phase **P0**, profile **Plan C**, verified 22.8% / implemented 26.7% (weighted).
 
-- Git: `main` @ `378cb35af20d`; dirty files: 15
-- Active session: `S-20261213T194623Z-19599b` (codex) — not yet ended
-- Last session `S-20261213T194120Z-eaf153` summary: Updated README with verified results, six fresh Studio captures, usage and remaining work. 153 tests passed against local Studio, 18 screenshot files verified. Left unrelated qualification timestamps untouched.
-- **Recorded next action:** Resume figure workflow with ris-mem claim P6.11 for original figures in the book, followed by P2.15 qualification.
+- Git: `main` @ `7322c094f15d`; dirty files: 5
+- Last session `S-20261213T194623Z-19599b` summary: Baseline 153, final 168 tests. Workspace 8790, engineering 8786. Reference-04 builds HTML/EPUB/68p PDF. J-56dae172ef344a83 is a 73-page 5+25 detector review draft. Mask DINO candidate changes foundations and synthesis only. New tasks remain unapproved, P6.12 and P6.13 carry evidence pending predecessor review. Gemini extractive probe only, no NVIDIA generation. Two pre-existing qualification timestamp edits untouched.
+- **Recorded next action:** P6.11 and P3.16 editorial acceptance review. Run ris-mem show P6.11 && ../.venv-grounding/bin/python -m ris.living.qualify J-56dae172ef344a83 and inspect var/editions/reference-04/_build/pdf/book.pdf against original captions before any gate change. P2.15 depends on P6.11.
 
 ## In flight (reconcile before resuming)
 
