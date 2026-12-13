@@ -1,6 +1,6 @@
 # Original figures in edition reference-07
 
-Generated 2026-12-13T21:06:55.319891Z by `python -m ris.figures.bookcheck reference-07` from `$RIS_DATA_DIR/editions/reference-07/_build/pdf/book.pdf` (67 pages).
+Generated 2026-12-13T21:07:38.640042Z by `python -m ris.figures.bookcheck reference-07` from `$RIS_DATA_DIR/editions/reference-07/_build/pdf/book.pdf` (67 pages).
 
 **44 of 44 figures pass every check.**
 
