@@ -961,7 +961,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T18:41:47.422569Z",
+  "generated_utc": "2026-12-13T18:49:57.956631Z",
   "nodes": [
     {
       "acceptance": [
@@ -2463,7 +2463,7 @@
         "approval",
         "qualification"
       ],
-      "state": "IN_PROGRESS",
+      "state": "PASSED",
       "task_id": "P3.18",
       "title": "Qualified sandbox for untrusted model code (macOS Seatbelt, deny by default)",
       "weight": 1.0
@@ -2488,7 +2488,7 @@
       "required_evidence": [
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P3.19",
       "title": "DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox",
       "weight": 1.0
@@ -2512,7 +2512,7 @@
       "required_evidence": [
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P3.20",
       "title": "RF-DETR graph from the official roboflow/rf-detr code, run in the qualified sandbox",
       "weight": 1.0
