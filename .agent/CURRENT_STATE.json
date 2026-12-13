@@ -18,10 +18,6 @@
     {
       "reason": "PDF edition needs a TeX installation (TinyTeX decision pending since P0.11); HTML and EPUB are built and the SVG figures are PDF-ready",
       "task_id": "P3.16"
-    },
-    {
-      "reason": "DINO: approval to run official IDEA-Research/DINO code in a qualified sandbox, or a manually supplied official checkpoint (Google Drive/Baidu folders); RF-DETR graph: transformers>=5.8 (shared venv is 4.57.1) or approval to run the official rfdetr package",
-      "task_id": "P3.17"
     }
   ],
   "current_phase": "P0",
@@ -129,23 +125,39 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T18:49:57.956360Z",
+  "generated_utc": "2026-12-13T19:08:57.766307Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "5048edc651adb4da13bc31c3baceb45da477cc45",
+    "commit": "5fcede57a49ae2747d14f20bd673499e7284a06a",
     "dirty": true,
     "modified": [
-      "agent/CURRENT_STATE.json",
+      "agent/BLOCKERS.md",
+      ".agent/CURRENT_STATE.json",
       ".agent/HANDOFF.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite"
+      ".agent/ledger/tasks.sqlite",
+      "docs/qualification/architecture-qualification-v1.json",
+      "docs/qualification/architecture-qualification-v1.md"
     ],
     "untracked": [
-      ".agent/evidence/qualification/P3.18__qualification__20261213T184952676767Z.log",
-      "src/ris/modelarch/sandbox_worker.py"
+      ".agent/evidence/probes/P3.12__probe__20261213T190754867963Z.log",
+      ".agent/evidence/probes/P3.12__probe__20261213T190814231039Z.log",
+      ".agent/evidence/probes/P3.13__probe__20261213T190831065821Z.log",
+      ".agent/evidence/probes/P3.19__probe__20261213T190856569764Z.log",
+      ".agent/evidence/probes/P3.20__probe__20261213T190856853641Z.log",
+      ".agent/evidence/qualification/P3.17__qualification__20261213T190857529255Z.log",
+      ".agent/evidence/qualification/P3.18__qualification__20261213T190817746102Z.log",
+      ".agent/evidence/tests/P3.12__test__20261213T190752272420Z.log",
+      ".agent/evidence/tests/P3.12__test__20261213T190811609279Z.log",
+      ".agent/evidence/tests/P3.13__test__20261213T190830511482Z.log",
+      ".agent/evidence/tests/P3.14__test__20261213T190755157212Z.log",
+      ".agent/evidence/tests/P3.14__test__20261213T190814716621Z.log",
+      ".agent/evidence/tests/P3.15__test__20261213T190757747824Z.log",
+      ".agent/evidence/tests/P7.11__test__20261213T190757117315Z.log",
+      ".agent/evidence/tests/P7.11__test__20261213T190816762008Z.log"
     ]
   },
   "in_flight": [
@@ -176,7 +188,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 500,
+  "ledger_event_seq": 551,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
@@ -187,7 +199,7 @@
     "P2.06",
     "P2.12",
     "P3.01",
-    "P3.19"
+    "P5.01"
   ],
   "open_failures": [],
   "open_issues": [
@@ -200,7 +212,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 20.7,
+    "implementation_completion_pct": 22.9,
     "phases": {
       "P0": {
         "gate": {
@@ -287,9 +299,9 @@
           "qualifies": false,
           "required": 8
         },
-        "passed": 6,
+        "passed": 9,
         "tasks": 20,
-        "verified_weighted_pct": 28.1
+        "verified_weighted_pct": 40.6
       },
       "P4": {
         "gate": {
@@ -389,15 +401,15 @@
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
-      "BLOCKED": 2,
-      "PASSED": 22,
+      "BLOCKED": 1,
+      "PASSED": 25,
       "PENDING": 58,
-      "READY": 15,
+      "READY": 13,
       "REVIEW_REQUIRED": 1,
       "VALIDATING": 1
     },
     "total_weight": 188.0,
-    "verification_completion_pct": 19.7
+    "verification_completion_pct": 21.8
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

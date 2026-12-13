@@ -961,7 +961,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T18:49:57.956631Z",
+  "generated_utc": "2026-12-13T19:08:57.766629Z",
   "nodes": [
     {
       "acceptance": [
@@ -2437,7 +2437,7 @@
       "required_evidence": [
         "qualification"
       ],
-      "state": "BLOCKED",
+      "state": "PASSED",
       "task_id": "P3.17",
       "title": "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
       "weight": 2.0
@@ -2488,7 +2488,7 @@
       "required_evidence": [
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P3.19",
       "title": "DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox",
       "weight": 1.0
@@ -2512,7 +2512,7 @@
       "required_evidence": [
         "probe"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P3.20",
       "title": "RF-DETR graph from the official roboflow/rf-detr code, run in the qualified sandbox",
       "weight": 1.0
