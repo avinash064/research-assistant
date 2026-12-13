@@ -125,11 +125,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T21:08:09.180024Z",
+  "generated_utc": "2026-12-13T21:09:10.685393Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "5294bb7ef9e23a67e0066bbe99bc38c114bec53a",
+    "commit": "89c36ebc59a74b1bd276a16a57909c9bb3572be1",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -144,11 +144,8 @@
       "docs/qualification/book-figures-reference-07.md"
     ],
     "untracked": [
-      ".agent/evidence/probes/P2.13__probe__20261213T210750209660Z.log",
-      ".agent/evidence/probes/P3.16__probe__20261213T210738558164Z.log",
-      ".agent/evidence/probes/P6.11__probe__20261213T210735218152Z.log",
-      ".agent/evidence/qualification/P3.16__build__20261213T210735624380Z.log",
-      ".agent/evidence/tests/P2.13__test__20261213T210749827469Z.log"
+      ".agent/evidence/probes/P2.13__probe__20261213T210851915505Z.log",
+      ".agent/evidence/tests/P2.13__test__20261213T210851529626Z.log"
     ]
   },
   "in_flight": [
@@ -221,7 +218,7 @@
     "status": "ended",
     "summary": "Baseline 153, final 168 tests. Workspace 8790, engineering 8786. Reference-04 builds HTML/EPUB/68p PDF. J-56dae172ef344a83 is a 73-page 5+25 detector review draft. Mask DINO candidate changes foundations and synthesis only. New tasks remain unapproved, P6.12 and P6.13 carry evidence pending predecessor review. Gemini extractive probe only, no NVIDIA generation. Two pre-existing qualification timestamp edits untouched."
   },
-  "ledger_event_seq": 804,
+  "ledger_event_seq": 809,
   "next_ready_tasks": [
     "P1.05",
     "P1.10",
