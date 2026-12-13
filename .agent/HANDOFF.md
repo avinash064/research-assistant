@@ -4,7 +4,7 @@
 
 Generated 2026-12-13 16:57 UTC. Phase **P0**, profile **Plan C**, verified 19.5% / implemented 20.5% (weighted).
 
-- Git: `main` @ `771634618734`; dirty files: 38
+- Git: `main` @ `1b821999e2e5`; dirty files: 9
 - Active session: `S-20261212T230205Z-74a3ee` (claude-code) — not yet ended
 - Last session `S-20261212T224908Z-1f8998` summary: GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env.
 - **Recorded next action:** Decide ADR-0003 (Plan B now has a working NVIDIA key); Quarto for P0.11; blueprint docs for P0.03; then P1.05 arXiv durable jobs.

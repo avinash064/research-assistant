@@ -129,53 +129,24 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T16:57:04.746227Z",
+  "generated_utc": "2026-12-13T16:57:57.812061Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "771634618734ff77b5f386230dac71df17da960c",
+    "commit": "1b821999e2e5293b845e37114285c682ce2fd13c",
     "dirty": true,
     "modified": [
-      "agent/BLOCKERS.md",
-      ".agent/CURRENT_STATE.json",
+      "agent/CURRENT_STATE.json",
       ".agent/HANDOFF.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite",
-      "src/ris/api/static/app.js",
-      "src/ris/api/studio.py"
+      ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/evidence/probes/P3.12__probe__20261213T164856768722Z.log",
-      ".agent/evidence/probes/P3.13__probe__20261213T164923027187Z.log",
-      ".agent/evidence/qualification/P3.16__build__20261213T165701350733Z.log",
-      ".agent/evidence/qualification/P3.17__qualification__20261213T165704470699Z.log",
-      ".agent/evidence/tests/P3.12__test__20261213T164854404151Z.log",
-      ".agent/evidence/tests/P3.13__test__20261213T164922485088Z.log",
-      ".agent/evidence/tests/P3.14__test__20261213T164938266104Z.log",
-      ".agent/evidence/tests/P3.15__test__20261213T164946862872Z.log",
-      "books/architectures/.gitignore",
-      "books/architectures/_quarto.yml",
-      "books/architectures/comparison.qmd",
-      "books/architectures/deformable-detr.qmd",
-      "books/architectures/detr-r50.qmd",
-      "books/architectures/dino-4scale.qmd",
-      "books/architectures/figures/deformable-detr-focus.svg",
-      "books/architectures/figures/deformable-detr-stages.svg",
-      "books/architectures/figures/detr-r50-focus.svg",
-      "books/architectures/figures/detr-r50-stages.svg",
-      "books/architectures/figures/rt-detr-r50vd-focus.svg",
-      "books/architectures/figures/rt-detr-r50vd-stages.svg",
-      "books/architectures/index.qmd",
-      "books/architectures/rf-detr-base.qmd",
-      "books/architectures/rt-detr-r50vd.qmd",
-      "docs/qualification/architecture-qualification-v1.json",
-      "docs/qualification/architecture-qualification-v1.md",
-      "src/ris/modelarch/book.py",
-      "src/ris/modelarch/diagram.py",
-      "src/ris/modelarch/qualify.py",
-      "tests/test_modelarch_book.py"
+      ".agent/evidence/probes/P3.13__probe__20261213T165742279376Z.log",
+      ".agent/evidence/tests/P3.13__test__20261213T165741738583Z.log",
+      ".agent/evidence/tests/P7.11__test__20261213T165741149777Z.log"
     ]
   },
   "in_flight": [
@@ -206,7 +177,7 @@
     "status": "ended",
     "summary": "GEMINI_API_KEY + NVIDIA_API_KEY added to .env (mode 600). Redaction extended (AQ. keys, GOCSPX, refresh tokens); P0.01 re-validated. P0.07 PASSED (40 Gemini models), P0.08 PASSED (1-token nemotron-3.5-lightning call, user-approved). Credentials leak-checked: none outside .env."
   },
-  "ledger_event_seq": 478,
+  "ledger_event_seq": 487,
   "next_ready_tasks": [
     "P0.16",
     "P1.05",
