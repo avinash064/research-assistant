@@ -4,7 +4,7 @@
 ## Provenance
 - **Paper:** *DINO: DETR with Improved DeNoising Anchor Boxes for End-to-End Object Detection*, Hao Zhang et al., arXiv:2203.03605v4.
 - **Official code:** IDEA-Research/DINO at commit `d84a491d4189` (Apache-2.0).
-- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; output parity with PyTorch: logits 1.9e+00, pred_boxes 5.1e-01; 2360/2360 tensor shapes verified at runtime. IR `dino-4scale:e22dc70e5dcec4bc`.
+- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; Conditional parity with frozen PyTorch top-k proposals. Direct comparison failed. Maximum absolute differences against PyTorch logits 7.0e-05, pred_boxes 4.8e-06; 2360/2360 tensor shapes verified at runtime. IR `dino-4scale:e22dc70e5dcec4bc`.
 - **Plan:** A+B (graph exported).
 :::
 
@@ -12,7 +12,7 @@
 
 ![DINO (4-scale, ResNet-50): main modules. An edge means operators in the target consume a tensor produced in the source in the exported graph; each label is the shape of the tensor leaving the source module, verified at runtime. IR `dino-4scale:e22dc70e5dcec4bc`.](figures/dino-4scale-stages.svg){#fig-dino-4scale-stages}
 
-::: {.content-visible when-format="html"}
+::: {.content-visible when-format="html:js"}
 [Open the exported graph in Netron](/netron/index.html?url=%2Fmodels%2Fe22dc70e5dcec4bc%2Fdino-4scale.onnx&identifier=dino-4scale.onnx){target="_blank"}: every operator, attribute and tensor shape, served locally by RIS Studio.
 :::
 

@@ -10,5 +10,4 @@ Numbers come from the exported graphs (IR) and the published configurations (dis
 | RT-DETR (ResNet-50-vd) | A+B | 640×640 | 1184 | 43.0 M | 8400 | 300 | 13 | 18 |
 | RF-DETR (base) | A+B | 560×560 | 880 | 27.8 M | – | 300 | 17 | 3 |
 
-DETR (ResNet-50) has no GridSample operators: all of its attention is dense, so its cost grows with the square of the token count.
-Deformable DETR, DINO (4-scale, ResNet-50), RT-DETR (ResNet-50-vd) and RF-DETR (base) sample features at learned offsets (GridSample operators) for at least part of their attention. Both statements are read from the operator counts above.
+GridSample counts describe the export. Absence of this operator alone cannot establish dense attention. Export checks do not reproduce paper-reported detection accuracy.

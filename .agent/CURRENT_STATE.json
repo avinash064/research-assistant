@@ -125,27 +125,37 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-13T21:00:31.490075Z",
+  "generated_utc": "2026-12-13T21:06:04.760725Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "dae50a58235007f311fb8134acb023a506880e96",
+    "commit": "a67f60de5af0ad1a521dac0fac90e4856efdb7d7",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
-      ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
       "docs/qualification/architecture-qualification-v1.json",
       "docs/qualification/architecture-qualification-v1.md",
-      "src/ris/figures/engine.py",
-      "src/ris/figures/pdf.py",
-      "tests/test_figures.py"
+      "src/ris/living/illustrate.py",
+      "src/ris/modelarch/book.py"
     ],
     "untracked": [
-      ".agent/sessions/S-20261213T205604Z-b540c5.json"
+      ".agent/evidence/qualification/P6.11__build__20261213T210110422437Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T210115764999Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T210326343683Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T210331375450Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T210522628583Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261213T210527599992Z.log",
+      "docs/qualification/book-figures-reference-04.json",
+      "docs/qualification/book-figures-reference-04.md",
+      "docs/qualification/book-figures-reference-05.json",
+      "docs/qualification/book-figures-reference-05.md",
+      "docs/qualification/book-figures-reference-06.json",
+      "docs/qualification/book-figures-reference-06.md",
+      "src/ris/figures/bookcheck.py"
     ]
   },
   "in_flight": [
@@ -218,7 +228,7 @@
     "status": "ended",
     "summary": "Baseline 153, final 168 tests. Workspace 8790, engineering 8786. Reference-04 builds HTML/EPUB/68p PDF. J-56dae172ef344a83 is a 73-page 5+25 detector review draft. Mask DINO candidate changes foundations and synthesis only. New tasks remain unapproved, P6.12 and P6.13 carry evidence pending predecessor review. Gemini extractive probe only, no NVIDIA generation. Two pre-existing qualification timestamp edits untouched."
   },
-  "ledger_event_seq": 789,
+  "ledger_event_seq": 795,
   "next_ready_tasks": [
     "P1.05",
     "P1.10",

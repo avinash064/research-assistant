@@ -149,7 +149,8 @@ def graph_chapter(mid: str, entry: dict, ir: dict, paper: dict, figs: Path, defs
            f"at runtime. IR `{ir['ir_id']}`.]"
            f"(figures/{mid}-stages.svg){{#fig-{mid}-stages}}\n"]
     if netron:
-        out.append("::: {.content-visible when-format=\"html\"}\n"
+        # "html:js" = HTML formats that run JavaScript; plain "html" would also match EPUB, where the link is dead
+        out.append("::: {.content-visible when-format=\"html:js\"}\n"
                    f"[Open the exported graph in Netron]({netron}){{target=\"_blank\"}}: every operator, attribute and "
                    "tensor shape, served locally by RIS Studio.\n:::\n")
     out += ["## Modules\n", "| Module | Class | Parameters | Operators |", "|---|---|---:|---:|"]

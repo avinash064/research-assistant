@@ -148,3 +148,13 @@ def test_line_break_hyphens_follow_the_authors_spelling():
     assert [d["basis"] for d in how] == ["latex caption", "latex caption", "latex caption", "paper text"]
     fixed, how = resolve_hyphens("a gen\ufffeeralization", None, "no evidence here")
     assert fixed == "a gen-eralization" and how == [{"word": "gen-eralization", "basis": "unresolved: hyphen kept"}]
+
+
+def test_bookcheck_compares_letters_and_keeps_authors_hyphens():
+    from ris.figures.bookcheck import hyphen_printed, letters
+
+    printed = "benefit of dataset-\nspecific NAS by trans￾\nferring the COCO￾\noptimized model"
+    assert letters("dataset-specific NAS by transferring the COCO-optimized") in letters(printed)
+    assert hyphen_printed("dataset-specific", printed)          # LaTeX broke the line at the author's hyphen
+    assert hyphen_printed("COCO-optimized", printed)            # broken there and marked by pdfium
+    assert not hyphen_printed("dataset-specific", "benefit of datasetspecific NAS")  # the reference-04 defect

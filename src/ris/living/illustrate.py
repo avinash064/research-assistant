@@ -100,19 +100,23 @@ def originals(data: Path, store, paper, figs: Path):
             raise ValueError(key)
         atomic_write_bytes(figs / (key + ext), img)
         lic = r["license"]
+        # The source travels inside the caption: in print, LaTeX floats the figure away from the surrounding text,
+        # and an attribution left in a paragraph can end up pages from its image. "Source:" keeps it apart from
+        # the authors' own caption, which comes first and unchanged.
+        source = (
+            f"{literal(r['attribution'])} [Page {r['page']}](https://arxiv.org/pdf/{aid}v{version}#page={r['page']}). "
+            f"Reuse policy {literal(lic['reuse'])}. "
+            + (
+                "Attribution required."
+                if lic["publication_allowed"]
+                else "Local study only. Obtain clearance before redistribution."
+            )
+        )
         out.extend(
             [
                 f"### Paper figure {n}\n",
                 f"{notes[n]} See @{key}.\n",
-                f"![{literal(r['caption'])}](figures/{key}{ext}){{#{key}}}\n",
-                f"{literal(r['attribution'])} [Page {r['page']}](https://arxiv.org/pdf/{aid}v{version}#page={r['page']}). "
-                f"Reuse policy `{lic['reuse']}`. "
-                + (
-                    "Attribution required."
-                    if lic["publication_allowed"]
-                    else "Local study only. Obtain clearance before redistribution."
-                )
-                + "\n",
+                f"![{literal(r['caption'])} *Source:* {source}](figures/{key}{ext}){{#{key}}}\n",
             ]
         )
     return "\n".join(out)

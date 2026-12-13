@@ -5,7 +5,7 @@
 - **Paper:** *DETRs Beat YOLOs on Real-time Object Detection*, Yian Zhao et al., arXiv:2304.08069v3.
 - **Official code:** lyuwenyu/RT-DETR at commit `0e359ab88213` (Apache-2.0).
 - **Weights:** PekingU/rtdetr_r50vd at revision `df939e661d8c`, author affiliated.
-- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; output parity with PyTorch: logits 1.3e-04, pred_boxes 2.9e-05; 1198/1198 tensor shapes verified at runtime. IR `rt-detr-r50vd:c687b20d2c22c9f1`.
+- **Graph:** ONNX exported by RIS (torch.onnx dynamo, opset 18) with transformers 4.57.1; Unconditional output parity. Maximum absolute differences against PyTorch logits 1.3e-04, pred_boxes 2.9e-05; 1198/1198 tensor shapes verified at runtime. IR `rt-detr-r50vd:c687b20d2c22c9f1`.
 - **Plan:** A+B (graph exported).
 :::
 
@@ -13,7 +13,7 @@
 
 ![RT-DETR (ResNet-50-vd): main modules. An edge means operators in the target consume a tensor produced in the source in the exported graph; each label is the shape of the tensor leaving the source module, verified at runtime. IR `rt-detr-r50vd:c687b20d2c22c9f1`.](figures/rt-detr-r50vd-stages.svg){#fig-rt-detr-r50vd-stages}
 
-::: {.content-visible when-format="html"}
+::: {.content-visible when-format="html:js"}
 [Open the exported graph in Netron](/netron/index.html?url=%2Fmodels%2Fc687b20d2c22c9f1%2Frt-detr-r50vd.onnx&identifier=rt-detr-r50vd.onnx){target="_blank"}: every operator, attribute and tensor shape, served locally by RIS Studio.
 :::
 
