@@ -116,16 +116,23 @@ def explain_unit(unit: str, parsed, rep: dict, provider, budget) -> dict:
     flags = P.injection_flags(ctx.text)
     in_tokens = provider.count_tokens(SYSTEM, user)
     max_out = spec["max_out"] + THINKING_BUDGET
+    paid = getattr(provider, "paid", True)  # Plan L (local) costs nothing per token: no reservation
     res = budget.reserve(purpose=f"plan-a:{unit}", model=provider.model, input_tokens=in_tokens,
-                         max_output_tokens=max_out)
-    t0 = time.monotonic()
+                         max_output_tokens=max_out) if paid else None
+    t0, retried = time.monotonic(), False
     try:
         g = provider.generate(SYSTEM, user, schema=spec["schema"], max_output_tokens=max_out, temperature=0.3,
                               thinking_budget=THINKING_BUDGET)
+        retried = not paid and g.finish_reason == "INVALID_JSON"
+        if retried:  # a free local model gets one more try; a paid one does not
+            g = provider.generate(SYSTEM, user, schema=spec["schema"], max_output_tokens=max_out, temperature=0.1,
+                                  thinking_budget=THINKING_BUDGET)
     except Exception as exc:
-        budget.release(res, reason=str(exc)[:200])
+        if res:
+            budget.release(res, reason=str(exc)[:200])
         raise UnitFailed(f"{unit}: {type(exc).__name__}: {str(exc)[:200]}") from None
-    usd = budget.settle(res, model_version=g.model_version, input_tokens=g.input_tokens, output_tokens=g.output_tokens)
+    usd = budget.settle(res, model_version=g.model_version, input_tokens=g.input_tokens,
+                        output_tokens=g.output_tokens) if res else 0.0
     if g.finish_reason not in ("STOP", None):  # paid for, but truncated: report it, never cache or show it
         raise UnitFailed(f"{unit}: generation stopped with {g.finish_reason} after {g.output_tokens} output tokens "
                          f"(${usd:.4f})")
@@ -140,4 +147,7 @@ def explain_unit(unit: str, parsed, rep: dict, provider, budget) -> dict:
             "sources": used, "context": ctx.record(), "input_sha256": input_sha256(unit, provider.model, user),
             "input_tokens": g.input_tokens, "output_tokens": g.output_tokens, "counted_input_tokens": in_tokens,
             "usd_estimate": round(usd, 5), "seconds": round(time.monotonic() - t0, 1), "finish_reason": g.finish_reason,
-            "numbers_unsupported": unsupported, "injection_flags": flags, "prompt": PROMPT_VERSION}
+            "numbers_unsupported": unsupported, "injection_flags": flags, "prompt": PROMPT_VERSION,
+            "telemetry": {**{k: getattr(g, k, None) for k in ("ttft_s", "prefill_tok_s", "decode_tok_s",
+                                                               "peak_memory_bytes", "json_valid")},
+                          "json_retry": retried}}

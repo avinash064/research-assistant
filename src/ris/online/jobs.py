@@ -30,9 +30,39 @@ KINDS = V2_KINDS + V3_KINDS
 PLAN_A_MODEL = os.environ.get("RIS_PLAN_A_MODEL", "gemini-3.8-flash")
 
 
-def identity(kind: str, paper_id: str, revision: str, plan: str = "c") -> dict:
+def local_identity() -> dict | None:
+    """Plan L's model identity from the running engine: model key, pinned revision, quantization, runtime."""
+    from ris.llm import engine
+
+    st = engine.running()
+    if not st:
+        return None
+    spec = engine.CANDIDATES[st["model_key"]]
+    return {"model": st["model_key"], "model_revision": spec["revision"], "quantization": spec["quantization"],
+            "runtime": spec["runtime"], "runtime_version": _runtime_version(spec["runtime"])}
+
+
+_RUNTIME_VERSIONS: dict[str, str] = {}
+
+
+def _runtime_version(runtime: str) -> str:
+    if runtime not in _RUNTIME_VERSIONS:
+        import subprocess
+
+        py = data_dir() / "engines" / "mlx-lm" / "bin" / "python"
+        out = subprocess.run([str(py), "-c", "import mlx_lm;print(mlx_lm.__version__)"], capture_output=True,
+                             text=True).stdout.strip() if runtime == "mlx-lm" else ""
+        _RUNTIME_VERSIONS[runtime] = f"{runtime} {out}".strip()
+    return _RUNTIME_VERSIONS[runtime]
+
+
+def identity(kind: str, paper_id: str, revision: str, plan: str = "c", local: dict | None = None) -> dict:
     from ris.online import plan_a
 
+    if plan == "l":
+        return {"kind": kind, "paper_id": paper_id, "revision": revision, "pipeline": blog_v3.PIPELINE,
+                "parser": sec.PARSER, "extractor": representation.EXTRACTOR, "provider": "local-llm",
+                **(local or local_identity() or {}), "prompt": plan_a.PROMPT_VERSION, "language": "en"}
     a = plan == "a"
     return {"kind": kind, "paper_id": paper_id, "revision": revision,
             "pipeline": blog_v3.PIPELINE if kind in V3_KINDS or kind == "explanation" else analysis.PIPELINE,
@@ -40,12 +70,13 @@ def identity(kind: str, paper_id: str, revision: str, plan: str = "c") -> dict:
             "model": PLAN_A_MODEL if a else None, "prompt": plan_a.PROMPT_VERSION if a else None, "language": "en"}
 
 
-def unit_identity(paper_id: str, unit: str, input_sha256: str, model: str) -> dict:
-    """A Plan A unit is keyed by its exact input, not by the revision: unchanged input, no new call (PB11)."""
+def unit_identity(paper_id: str, unit: str, input_sha256: str, model: str, local: dict | None = None) -> dict:
+    """A Plan A or Plan L unit is keyed by its exact input, not the revision: unchanged input, no new call (PB11)."""
     from ris.online import plan_a
 
     return {"kind": "explanation.unit", "paper_id": paper_id, "unit": unit, "input_sha256": input_sha256,
-            "provider": "gemini", "model": model, "prompt": plan_a.PROMPT_VERSION, "language": "en"}
+            "provider": "local-llm" if local else "gemini", "model": model, **(local or {}),
+            "prompt": plan_a.PROMPT_VERSION, "language": "en"}
 
 
 class AnalysisService:
@@ -81,10 +112,16 @@ class AnalysisService:
 
         if kind not in KINDS:
             raise ValueError(f"kind must be one of {KINDS}")
-        if plan not in ("c", "a") or (plan == "a" and kind not in V3_KINDS):
-            raise ValueError("plan is 'c', or 'a' for the V3 kinds")
+        if plan not in ("c", "a", "l") or (plan in ("a", "l") and kind not in V3_KINDS):
+            raise ValueError("plan is 'c', or 'a' or 'l' for the V3 kinds")
         if plan == "a" and "engineer" not in auth.roles(conn, user_id):
             raise PermissionError("Plan A uses paid inference: it needs the engineer role")
+        fallback = None
+        if plan == "l":  # Plan L needs a ready local engine; without one, Plan C answers and says so
+            from ris.llm import engine
+
+            if engine.provider() is None:
+                plan, fallback = "c", "plan_l_unavailable"
         if not conn.autocommit:  # psycopg: a transaction block inside an implicit transaction is only a savepoint
             raise RuntimeError("request() needs an autocommit connection (db.connect(autocommit=True))")
         scopes = db.visible_scopes(conn, user_id)
@@ -93,24 +130,27 @@ class AnalysisService:
         with conn.transaction():
             hit = cache.lookup(conn, ident, scopes, user_id=user_id, partial=True)
         if hit:
-            return {"status": "ready", "cache": "hit", "artifact_id": hit["artifact_id"], "generation_calls": 0}
+            return {"status": "ready", "cache": "hit", "artifact_id": hit["artifact_id"], "generation_calls": 0,
+                    "plan": plan, **({"fallback": fallback} if fallback else {})}
         job_key = cache.key_of({"job": JOB_KIND, "paper_id": paper_id, "revision": rev, "pipeline": blog_v3.PIPELINE,
                                 "extractor": representation.EXTRACTOR, "parser": sec.PARSER, "plan": plan,
                                 "scope": "global"})
         payload = {"paper_id": paper_id, "revision": rev, "scope": "global", "requested_by": user_id, "plan": plan}
         ctl = self.controller()
         job_id = ctl.submit(JOB_KIND, payload, idempotency_key=job_key, max_attempts=3)
-        # A job that ended in a terminal failure keeps its key; a later request starts a fresh attempt under a
-        # numbered key, still shared by concurrent requesters (single-flight), instead of returning the failure forever.
+        # The artifact is not in the cache, so a finished job under this key (failed, or succeeded without
+        # publishing it, e.g. an explanation unit failed) cannot answer: start a fresh attempt under a numbered key,
+        # still shared by concurrent requesters (single-flight), instead of returning that job forever.
         for n in range(2, 21):
-            if ctl.job(job_id)["state"] not in ("FAILED", "DEADLINE_EXCEEDED", "CANCELLED"):
+            if ctl.job(job_id)["state"] not in ("FAILED", "DEADLINE_EXCEEDED", "CANCELLED", "SUCCEEDED"):
                 break
             job_key = f"{job_key}#attempt{n}"
             job_id = ctl.submit(JOB_KIND, payload, idempotency_key=job_key, max_attempts=3)
         with conn.transaction():
             conn.execute("INSERT INTO job_requests(job_id, cache_key, user_id, scope) VALUES (%s,%s,%s,%s)",
                          (job_id, job_key, user_id, "global"))
-        return {"status": self.controller().job(job_id)["state"].lower(), "cache": "miss", "job_id": job_id}
+        return {"status": self.controller().job(job_id)["state"].lower(), "cache": "miss", "job_id": job_id,
+                "plan": plan, **({"fallback": fallback} if fallback else {})}
 
     def job(self, job_id: str) -> dict:
         j = self.controller().job(job_id)
@@ -185,13 +225,13 @@ class AnalysisService:
             v3 = self._publish_v3(conn, p, rep, paper, figs, related, lic, parsed, rep_row, gen, plan="c")
             out.update(v3["artifacts"])
             plan_a = None
-            if p.get("plan") == "a":  # PB08: explanation units by a model, reused per unit when their input is unchanged
-                ctx.save_checkpoint({"stage": "plan_a"})
-                explanation, plan_a = self._plan_a(conn, p, parsed, rep, scope)
-                if not plan_a["failed"]:  # a Plan A artifact is only ever complete; finished units stay cached
+            if p.get("plan") in ("a", "l"):  # explanation units by a model, reused per unit when their input is unchanged
+                ctx.save_checkpoint({"stage": "plan_" + p["plan"]})
+                explanation, plan_a = self._plan_a(conn, p, parsed, rep, scope, local=p["plan"] == "l")
+                if not plan_a["failed"] and explanation["units"]:  # only complete explanations are published
                     a = self._publish_v3(conn, p, rep, paper, figs, related, lic, parsed, rep_row,
-                                         {**gen, **plan_a["generation"]}, plan="a", explanation=explanation)
-                    out.update({f"{k}+a": v for k, v in a["artifacts"].items()})
+                                         {**gen, **plan_a["generation"]}, plan=p["plan"], explanation=explanation)
+                    out.update({f"{k}+{p['plan']}": v for k, v in a["artifacts"].items()})
             return {"artifacts": out, "seconds": round(time.monotonic() - t0, 1), "sections": len(parsed.sections),
                     "retained": parsed.retained, "license": lic.get("name"), "figures": len(figs), **gen,
                     "revision": rev, "history": v3["history"], "plan_a": plan_a}
@@ -227,7 +267,7 @@ class AnalysisService:
             """SELECT artifact_id, content FROM artifacts WHERE kind='blog.v3' AND paper_id=%s AND invalidated_utc IS NULL
                AND (regexp_replace(content->>'revision', '\\D', '', 'g'))::int < %s AND cache_identity->>'provider' = %s
                ORDER BY (regexp_replace(content->>'revision', '\\D', '', 'g'))::int DESC LIMIT 1""",
-            (paper_id, int(rev[1:]), "gemini" if plan == "a" else "local")).fetchone()
+            (paper_id, int(rev[1:]), {"a": "gemini", "l": "local-llm"}.get(plan, "local"))).fetchone()
         if not prev:
             return {"previous": None}
         old = {b["id"]: b for b in prev["content"]["blocks"]}
@@ -244,20 +284,31 @@ class AnalysisService:
                 "unchanged_blocks": unchanged, "regenerated_blocks": regenerated,
                 "review_required": any(i in regenerated for i in ("results", "ablations", "limitations", "math"))}
 
-    def _plan_a(self, conn, p, parsed, rep, scope) -> tuple[dict, dict]:
-        """Every unit: exact-cache hit on its input hash, else one budgeted call. Returns the explanation and usage."""
+    def _plan_a(self, conn, p, parsed, rep, scope, *, local: bool = False) -> tuple[dict, dict]:
+        """Every unit: exact-cache hit on its input hash, else one call (budgeted for Plan A, free and bounded for
+        Plan L). Returns the explanation and usage."""
         from ris.online import plan_a
         from ris.providers.budget import Budget
-        from ris.providers.gemini_text import GeminiText
 
-        provider = GeminiText(PLAN_A_MODEL)
+        if local:
+            from ris.llm import engine
+
+            provider, lid = engine.provider(), local_identity()
+            if provider is None:
+                return {"generator": None, "units": {}}, {"generation": {}, "calls": 0, "reused": 0,
+                                                          "failed": ["no local engine ready: Plan C stands"],
+                                                          "input_tokens": 0, "output_tokens": 0, "usd_estimate": 0.0}
+        else:
+            from ris.providers.gemini_text import GeminiText
+
+            provider, lid = GeminiText(PLAN_A_MODEL), None
         budget = Budget(self.data / "budget" / "usage.jsonl")
         units, usage = {}, {"calls": 0, "reused": 0, "failed": [], "input_tokens": 0, "output_tokens": 0,
                             "usd_estimate": 0.0}
         for unit in plan_a.UNITS:
             ctx = plan_a.C.select(parsed, plan_a.UNITS[unit]["task"], rep=rep)
             sha = plan_a.input_sha256(unit, provider.model, plan_a.unit_prompt(unit, ctx.text, rep["title"]))
-            ident = unit_identity(p["paper_id"], unit, sha, provider.model)
+            ident = unit_identity(p["paper_id"], unit, sha, lid["model"] if lid else provider.model, lid)
             with conn.transaction():
                 hit = cache.lookup(conn, ident, ["global"], user_id=p["requested_by"])
             if hit:
@@ -275,13 +326,15 @@ class AnalysisService:
             with conn.transaction():
                 cache.publish(conn, ident, rec, scope=scope, paper_id=p["paper_id"], created_by=p["requested_by"],
                               deps=[("paper_revision", f"{p['paper_id']}{rep['revision']}")],
-                              generation={"provider": "gemini", "model": provider.model, "generation_calls": 1,
-                                          "input_tokens": rec["input_tokens"], "output_tokens": rec["output_tokens"]})
+                              generation={"provider": "local-llm" if lid else "gemini", "model": ident["model"],
+                                          "generation_calls": 1, "input_tokens": rec["input_tokens"],
+                                          "output_tokens": rec["output_tokens"]})
             units[unit] = {**rec, "reused": False}
         gens = {u.get("generator") for u in units.values() if u.get("generator")}
-        explanation = {"generator": sorted(gens)[0] if gens else f"gemini:{provider.model}", "units": units}
+        explanation = {"generator": sorted(gens)[0] if gens else f"{provider.name}:{provider.model}", "units": units}
         usage["usd_estimate"] = round(usage["usd_estimate"], 5)
-        return explanation, {"generation": {"provider": "gemini", "model": provider.model,
+        return explanation, {"generation": {"provider": "local-llm" if lid else "gemini",
+                                            "model": lid["model"] if lid else provider.model,
                                             "generation_calls": usage["calls"], "input_tokens": usage["input_tokens"],
                                             "output_tokens": usage["output_tokens"]}, **usage}
 

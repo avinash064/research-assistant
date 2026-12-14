@@ -569,6 +569,25 @@ T("P7.28", "PB14 Evaluation E00-E07: correctness proxies, coverage, maths, resul
               "human review sheets prepared for P0.18 and P2.06, not filled on the owner's behalf; E07 only with GraphRAG"])
 T("P7.29", "PB15 Acceptance: three papers (vision, LLM, non-AI), S1-S3 and Blog V3, reuse by a second user, revision update",
   deps=["P5.19", "P5.21", "P6.16", "P7.26"], ev=["qualification"], w=2, **_PB)
+_PL = dict(mandatory=False, role="Research Infrastructure Engineer",
+           desc="User request 2026-12-14: RIS Plan L, local scientific LLM inference (L01-L13)")
+# P5.22 and P7.36 were first seeded with a wrong dependency (P5.21, Plan A); the ledger keeps seeded tasks as they
+# are, so they are deferred and P5.24 and P7.37 replace them.
+T("P5.22", "Plan L engines and provider (superseded by P5.24: seeded with a wrong dependency on Plan A)",
+  deps=["P5.21"], ev=["test", "probe"], w=1, **_PL)
+T("P5.24", "Plan L engines and provider: hardware discovery, MLX-LM and Splash on loopback, OpenAI-compatible adapter",
+  deps=["P5.18", "P2.18"], ev=["test", "probe"], w=1, **_PL,
+  acceptance=["engines outside the shared environment, loopback only; health before any request",
+              "structured JSON, streaming, timeouts, token telemetry, bounded concurrency, memory measured"],
+  watch=["src/ris/llm/local.py", "src/ris/llm/engine.py"])
+T("P5.23", "Plan L model registry and routing (superseded by P5.25: depended on P5.22)",
+  deps=["P5.22"], ev=["report"], w=1, **_PL)
+T("P5.25", "Plan L model registry and task routing from measured resources and quality",
+  deps=["P5.24"], ev=["report"], w=1, **_PL)
+T("P7.36", "Plan L acceptance (superseded by P7.37: depended on P5.22)",
+  deps=["P5.22", "P5.19"], ev=["qualification"], w=1, **_PL)
+T("P7.37", "Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed",
+  deps=["P5.24", "P5.19"], ev=["qualification"], w=1, **_PL)
 T("P7.24", "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
   deps=["P7.16", "P7.18"], ev=["test", "probe"], w=1, role="Research Infrastructure Engineer", mandatory=False,
   desc="User request 2026-12-14: merge the Research Workspace and RIS Online into one login",

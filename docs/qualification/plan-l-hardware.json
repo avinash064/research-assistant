@@ -1,0 +1,23 @@
+{
+  "arch": "arm64",
+  "chip": "Apple M6",
+  "cores": "12 (2 Super, 4 Performance, and 6 Efficiency)",
+  "data_dir": "/Users/avinashkumarkashyap/Desktop/Ganesh/Research iitb/vision-studio/auto-annotation/sam-adapter-macos/research assistant/var",
+  "disk_free_bytes": 42805456896,
+  "disk_total_bytes": 245054767104,
+  "engines": {
+    "llama-server": null,
+    "mlx_lm.server": null,
+    "ollama": null,
+    "splash": null,
+    "vllm": null
+  },
+  "generated_utc": "2026-12-14T19:31:44.681979Z",
+  "machine": "Mac mini",
+  "macos": "27.0",
+  "memory_available_bytes": 13394870272,
+  "memory_bytes": 34359738368,
+  "metal": "Metal 4",
+  "model_identifier": "Mac18,5",
+  "nvidia": "not present on this machine (no nvidia-smi)"
+}

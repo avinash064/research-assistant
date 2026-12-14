@@ -1,0 +1,151 @@
+{
+  "checks": {
+    "1 three papers have S1, S2, S3 and Blog V3 (Plan C)": true,
+    "3 second user: all cache hits, no new job, no model call": true,
+    "4 revision update keeps unchanged sections and regenerates the rest (Plan C)": true,
+    "5 earlier version preserved and readable": true,
+    "6 rendered pages written": true
+  },
+  "generated_utc": "2026-12-14T16:37:38.542682Z",
+  "passed": true,
+  "plan_a": false,
+  "schema": "ris.blog-v3-acceptance/1",
+  "steps": {
+    "papers": {
+      "llm": {
+        "coverage_plan_a": null,
+        "coverage_plan_c": {
+          "available": 15,
+          "needs_plan_a": 1,
+          "not_applicable": 3
+        },
+        "jobs": [],
+        "levels": {
+          "blog.v3": true,
+          "summary.s1": true,
+          "summary.s2": true,
+          "summary.s3": true
+        },
+        "pages": {
+          "blog": "blogs-v3/arxiv_2310.02743/blog.html",
+          "s1": "blogs-v3/arxiv_2310.02743/s1.html",
+          "s2": "blogs-v3/arxiv_2310.02743/s2.html",
+          "s3": "blogs-v3/arxiv_2310.02743/s3.html"
+        },
+        "paper_id": "arxiv:2310.02743",
+        "plan_a_sections_explained": null,
+        "seconds": 0.0
+      },
+      "non_ai": {
+        "coverage_plan_a": null,
+        "coverage_plan_c": {
+          "available": 13,
+          "needs_plan_a": 1,
+          "not_applicable": 5
+        },
+        "jobs": [],
+        "levels": {
+          "blog.v3": true,
+          "summary.s1": true,
+          "summary.s2": true,
+          "summary.s3": true
+        },
+        "pages": {
+          "blog": "blogs-v3/arxiv_2502.05465/blog.html",
+          "s1": "blogs-v3/arxiv_2502.05465/s1.html",
+          "s2": "blogs-v3/arxiv_2502.05465/s2.html",
+          "s3": "blogs-v3/arxiv_2502.05465/s3.html"
+        },
+        "paper_id": "arxiv:2502.05465",
+        "plan_a_sections_explained": null,
+        "seconds": 0.0
+      },
+      "vision": {
+        "coverage_plan_a": null,
+        "coverage_plan_c": {
+          "available": 15,
+          "needs_plan_a": 1,
+          "not_applicable": 3
+        },
+        "jobs": [],
+        "levels": {
+          "blog.v3": true,
+          "summary.s1": true,
+          "summary.s2": true,
+          "summary.s3": true
+        },
+        "pages": {
+          "blog": "blogs-v3/arxiv_2207.07039/blog.html",
+          "s1": "blogs-v3/arxiv_2207.07039/s1.html",
+          "s2": "blogs-v3/arxiv_2207.07039/s2.html",
+          "s3": "blogs-v3/arxiv_2207.07039/s3.html"
+        },
+        "paper_id": "arxiv:2207.07039",
+        "plan_a_sections_explained": null,
+        "seconds": 0.1
+      }
+    },
+    "reuse": {
+      "cache_hits": 12,
+      "misses": 0,
+      "new_jobs": 0,
+      "new_model_calls": 0,
+      "requests": 12
+    },
+    "revision": {
+      "base_jobs": [],
+      "from": "v1",
+      "old_artifact": "A-4d27e61d34fe4dcf",
+      "old_version_readable": true,
+      "paper_id": "arxiv:2310.02743",
+      "plan_a": {
+        "previous_revision": null,
+        "regenerated_blocks": null,
+        "review_required": null,
+        "unchanged_blocks": null
+      },
+      "plan_a_units": {
+        "calls": null,
+        "failed": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "reused": null,
+        "usd_estimate": null
+      },
+      "plan_c": {
+        "previous_revision": "v1",
+        "regenerated_blocks": [
+          "motivation",
+          "contributions",
+          "method",
+          "math",
+          "arch_figures",
+          "figure_reading",
+          "dimensions",
+          "code",
+          "training",
+          "results",
+          "ablations",
+          "limitations",
+          "related",
+          "directions",
+          "references"
+        ],
+        "review_required": true,
+        "unchanged_blocks": [
+          "formulation",
+          "math_steps",
+          "reconstructed",
+          "netron"
+        ]
+      },
+      "to": "v2"
+    }
+  },
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usd_estimate": 0.0
+  }
+}

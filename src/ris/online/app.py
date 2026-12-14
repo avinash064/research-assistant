@@ -273,7 +273,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         u, c = user(request), conn()
         body = await request.json()
         kind, plan, revision = body.get("kind", "summary.quick"), body.get("plan", "c"), body.get("revision")
-        if kind not in KINDS or not PAPER.match(paper_id) or plan not in ("a", "c") or \
+        if kind not in KINDS or not PAPER.match(paper_id) or plan not in ("a", "c", "l") or \
                 (revision is not None and not re.fullmatch(r"v\d{1,3}", str(revision))):
             raise HTTPException(400, "bad request")
         try:

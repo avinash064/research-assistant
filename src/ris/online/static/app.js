@@ -173,7 +173,8 @@ async function artifact(id) {
 function chosen(kind) {  // the newest revision's artifact, Plan A over Plan C when both exist
   const arts = (reader.paper.artifacts || []).filter((a) => a.kind === kind);
   const rev = (a) => parseInt(String(a.revision || "v0").slice(1), 10) || 0;
-  arts.sort((x, y) => rev(y) - rev(x) || (y.provider === "gemini") - (x.provider === "gemini") || y.created_utc.localeCompare(x.created_utc));
+  const model = (a) => (a.provider === "gemini" || a.provider === "local-llm" ? 1 : 0);  // a model's explanation first
+  arts.sort((x, y) => rev(y) - rev(x) || model(y) - model(x) || y.created_utc.localeCompare(x.created_utc));
   return arts[0] || null;
 }
 
@@ -225,7 +226,7 @@ async function readerTab(tab) {
   }
   if (tab === "versions") {
     const rows = (p.artifacts || []).filter((a) => /^(summary\.s[123]|blog\.v3|blog|summary\.(quick|extended)|representation)$/.test(a.kind));
-    box.innerHTML = `<table class="obs"><tr><th>Artifact</th><th>Revision</th><th>Mode</th><th>Pipeline</th><th>Created</th><th></th></tr>${rows.map((a) => `<tr><td>${esc(a.kind)}</td><td>${esc(a.revision)}</td><td>${esc(a.provider === "gemini" ? "Plan A · " + a.model : "Plan C")}</td><td class="loc">${esc(a.pipeline)}</td><td class="loc">${esc(String(a.created_utc).slice(0, 19))}</td><td><button class="ghost" data-open="${esc(a.artifact_id)}">Open</button></td></tr>`).join("")}</table><p class="loc">Every version stays stored. A new revision regenerates only the blocks whose source sections changed.</p><div id="vbody"></div>`;
+    box.innerHTML = `<table class="obs"><tr><th>Artifact</th><th>Revision</th><th>Mode</th><th>Pipeline</th><th>Created</th><th></th></tr>${rows.map((a) => `<tr><td>${esc(a.kind)}</td><td>${esc(a.revision)}</td><td>${esc(a.provider === "gemini" ? "Plan A · " + a.model : a.provider === "local-llm" ? "Plan L · " + a.model : "Plan C")}</td><td class="loc">${esc(a.pipeline)}</td><td class="loc">${esc(String(a.created_utc).slice(0, 19))}</td><td><button class="ghost" data-open="${esc(a.artifact_id)}">Open</button></td></tr>`).join("")}</table><p class="loc">Every version stays stored. A new revision regenerates only the blocks whose source sections changed.</p><div id="vbody"></div>`;
     box.querySelectorAll("[data-open]").forEach((b) => (b.onclick = async () => {
       const a = await artifact(b.dataset.open), slots = [];
       const v = document.getElementById("vbody");
@@ -357,7 +358,7 @@ async function paperView(pid, full = false) {
   if (blog) {
     const a = await artifact(blog.artifact_id);
     const c = a.content.coverage || {};
-    cov = `<span class="chip ok">${esc(c.available)} of 19 sections with evidence</span><span class="chip">${esc(c.needs_plan_a)} need Plan A</span><span class="chip">${esc(c.not_applicable)} not applicable</span><span class="chip">${esc(blog.provider === "gemini" ? "Plan A · " + blog.model : "Plan C · no model")}</span><span class="chip">revision ${esc(blog.revision)}</span><span class="chip">${esc(a.content.license || "")}</span>`;
+    cov = `<span class="chip ok">${esc(c.available)} of 19 sections with evidence</span><span class="chip">${esc(c.needs_plan_a)} need Plan A</span><span class="chip">${esc(c.not_applicable)} not applicable</span><span class="chip">${esc(blog.provider === "gemini" ? "Plan A · " + blog.model : blog.provider === "local-llm" ? "Plan L · local " + blog.model : "Plan C · no model")}</span><span class="chip">revision ${esc(blog.revision)}</span><span class="chip">${esc(a.content.license || "")}</span>`;
   }
   view.innerHTML = `<div class="card"><a href="#/search">← Search</a> · <a href="#/blog">Paper Blog</a><h2>${esc(p.title)}</h2>
     <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>

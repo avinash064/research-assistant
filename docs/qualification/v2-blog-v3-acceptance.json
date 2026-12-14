@@ -1,0 +1,359 @@
+{
+  "checks": {
+    "1 three papers have S1, S2, S3 and Blog V3 (Plan C)": true,
+    "2 Plan A explanations added to every blog": false,
+    "3 second user: all cache hits, no new job, no model call": true,
+    "4 revision update keeps unchanged sections and regenerates the rest (Plan C)": true,
+    "5 earlier version preserved and readable": true,
+    "6 rendered pages written": true
+  },
+  "generated_utc": "2026-12-14T16:34:29.753226Z",
+  "passed": false,
+  "schema": "ris.blog-v3-acceptance/1",
+  "steps": {
+    "papers": {
+      "llm": {
+        "coverage_plan_a": null,
+        "coverage_plan_c": {
+          "available": 15,
+          "needs_plan_a": 1,
+          "not_applicable": 3
+        },
+        "jobs": [
+          {
+            "error": "",
+            "figures": 27,
+            "history": {
+              "previous": "A-5aa1ed2a405a429f",
+              "previous_revision": "v1",
+              "regenerated_blocks": [
+                "motivation",
+                "contributions",
+                "method",
+                "math",
+                "arch_figures",
+                "figure_reading",
+                "dimensions",
+                "code",
+                "training",
+                "results",
+                "ablations",
+                "limitations",
+                "related",
+                "directions",
+                "references"
+              ],
+              "review_required": true,
+              "unchanged_blocks": [
+                "formulation",
+                "math_steps",
+                "reconstructed",
+                "netron"
+              ]
+            },
+            "job_id": "J-c35c6c759b8246ec",
+            "license": "CC BY 4.0",
+            "plan_a": null,
+            "revision": "v2",
+            "sections": 15,
+            "state": "SUCCEEDED"
+          },
+          {
+            "error": "",
+            "figures": 27,
+            "history": {
+              "previous": "A-5aa1ed2a405a429f",
+              "previous_revision": "v1",
+              "regenerated_blocks": [
+                "motivation",
+                "contributions",
+                "method",
+                "math",
+                "arch_figures",
+                "figure_reading",
+                "dimensions",
+                "code",
+                "training",
+                "results",
+                "ablations",
+                "limitations",
+                "related",
+                "directions",
+                "references"
+              ],
+              "review_required": true,
+              "unchanged_blocks": [
+                "formulation",
+                "math_steps",
+                "reconstructed",
+                "netron"
+              ]
+            },
+            "job_id": "J-39d599352f194a82",
+            "license": "CC BY 4.0",
+            "plan_a": {
+              "calls": 0,
+              "failed": [
+                "overview: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "method: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "math: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "figures: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "results: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "directions: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
+              ],
+              "generation": {
+                "generation_calls": 0,
+                "input_tokens": 0,
+                "model": "gemini-3.7-flash",
+                "output_tokens": 0,
+                "provider": "gemini"
+              },
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "reused": 0,
+              "usd_estimate": 0.0
+            },
+            "revision": "v2",
+            "sections": 15,
+            "state": "SUCCEEDED"
+          }
+        ],
+        "levels": {
+          "blog.v3": true,
+          "summary.s1": true,
+          "summary.s2": true,
+          "summary.s3": true
+        },
+        "pages": {
+          "blog": "blogs-v3/arxiv_2310.02743/blog.html",
+          "s1": "blogs-v3/arxiv_2310.02743/s1.html",
+          "s2": "blogs-v3/arxiv_2310.02743/s2.html",
+          "s3": "blogs-v3/arxiv_2310.02743/s3.html"
+        },
+        "paper_id": "arxiv:2310.02743",
+        "plan_a_sections_explained": null,
+        "seconds": 9.8
+      },
+      "non_ai": {
+        "coverage_plan_a": null,
+        "coverage_plan_c": {
+          "available": 13,
+          "needs_plan_a": 1,
+          "not_applicable": 5
+        },
+        "jobs": [
+          {
+            "error": "",
+            "figures": 4,
+            "history": {
+              "previous": null
+            },
+            "job_id": "J-27401b7333924d46",
+            "license": "CC BY-NC-ND 4.0",
+            "plan_a": null,
+            "revision": "v2",
+            "sections": 10,
+            "state": "SUCCEEDED"
+          },
+          {
+            "error": "",
+            "figures": 4,
+            "history": {
+              "previous": null
+            },
+            "job_id": "J-a165f8f15d5c4f07",
+            "license": "CC BY-NC-ND 4.0",
+            "plan_a": {
+              "calls": 0,
+              "failed": [
+                "overview: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "method: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "math: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "figures: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "results: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "directions: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
+              ],
+              "generation": {
+                "generation_calls": 0,
+                "input_tokens": 0,
+                "model": "gemini-3.7-flash",
+                "output_tokens": 0,
+                "provider": "gemini"
+              },
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "reused": 0,
+              "usd_estimate": 0.0
+            },
+            "revision": "v2",
+            "sections": 10,
+            "state": "SUCCEEDED"
+          }
+        ],
+        "levels": {
+          "blog.v3": true,
+          "summary.s1": true,
+          "summary.s2": true,
+          "summary.s3": true
+        },
+        "pages": {
+          "blog": "blogs-v3/arxiv_2502.05465/blog.html",
+          "s1": "blogs-v3/arxiv_2502.05465/s1.html",
+          "s2": "blogs-v3/arxiv_2502.05465/s2.html",
+          "s3": "blogs-v3/arxiv_2502.05465/s3.html"
+        },
+        "paper_id": "arxiv:2502.05465",
+        "plan_a_sections_explained": null,
+        "seconds": 6.4
+      },
+      "vision": {
+        "coverage_plan_a": null,
+        "coverage_plan_c": {
+          "available": 15,
+          "needs_plan_a": 1,
+          "not_applicable": 3
+        },
+        "jobs": [
+          {
+            "error": "",
+            "figures": 6,
+            "history": {
+              "previous": null
+            },
+            "job_id": "J-34ecbc040c584cd2",
+            "license": "CC0 1.0",
+            "plan_a": null,
+            "revision": "v3",
+            "sections": 9,
+            "state": "SUCCEEDED"
+          },
+          {
+            "error": "",
+            "figures": 6,
+            "history": {
+              "previous": null
+            },
+            "job_id": "J-db375d506a694148",
+            "license": "CC0 1.0",
+            "plan_a": {
+              "calls": 0,
+              "failed": [
+                "overview: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "method: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "math: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "figures: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "results: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+                "directions: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
+              ],
+              "generation": {
+                "generation_calls": 0,
+                "input_tokens": 0,
+                "model": "gemini-3.7-flash",
+                "output_tokens": 0,
+                "provider": "gemini"
+              },
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "reused": 0,
+              "usd_estimate": 0.0
+            },
+            "revision": "v3",
+            "sections": 9,
+            "state": "SUCCEEDED"
+          }
+        ],
+        "levels": {
+          "blog.v3": true,
+          "summary.s1": true,
+          "summary.s2": true,
+          "summary.s3": true
+        },
+        "pages": {
+          "blog": "blogs-v3/arxiv_2207.07039/blog.html",
+          "s1": "blogs-v3/arxiv_2207.07039/s1.html",
+          "s2": "blogs-v3/arxiv_2207.07039/s2.html",
+          "s3": "blogs-v3/arxiv_2207.07039/s3.html"
+        },
+        "paper_id": "arxiv:2207.07039",
+        "plan_a_sections_explained": null,
+        "seconds": 6.4
+      }
+    },
+    "reuse": {
+      "cache_hits": 12,
+      "misses": 0,
+      "new_jobs": 0,
+      "new_model_calls": 0,
+      "requests": 12
+    },
+    "revision": {
+      "base_jobs": [
+        {
+          "error": null,
+          "job_id": "J-663414dc4256422a",
+          "plan_a": null,
+          "state": "SUCCEEDED"
+        }
+      ],
+      "from": "v1",
+      "old_artifact": "A-4d27e61d34fe4dcf",
+      "old_version_readable": true,
+      "paper_id": "arxiv:2310.02743",
+      "plan_a": {
+        "previous_revision": null,
+        "regenerated_blocks": null,
+        "review_required": null,
+        "unchanged_blocks": null
+      },
+      "plan_a_units": {
+        "calls": 0,
+        "failed": [
+          "overview: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+          "method: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+          "math: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+          "figures: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+          "results: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo",
+          "directions: ProviderError: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.goo"
+        ],
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "reused": 0,
+        "usd_estimate": 0.0
+      },
+      "plan_c": {
+        "previous_revision": "v1",
+        "regenerated_blocks": [
+          "motivation",
+          "contributions",
+          "method",
+          "math",
+          "arch_figures",
+          "figure_reading",
+          "dimensions",
+          "code",
+          "training",
+          "results",
+          "ablations",
+          "limitations",
+          "related",
+          "directions",
+          "references"
+        ],
+        "review_required": true,
+        "unchanged_blocks": [
+          "formulation",
+          "math_steps",
+          "reconstructed",
+          "netron"
+        ]
+      },
+      "to": "v2"
+    }
+  },
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usd_estimate": 0.0
+  }
+}
