@@ -132,6 +132,10 @@ class AnalysisService:
         if hit:
             return {"status": "ready", "cache": "hit", "artifact_id": hit["artifact_id"], "generation_calls": 0,
                     "plan": plan, **({"fallback": fallback} if fallback else {})}
+        # Budget before submission: over the daily limit only cache hits answer, and no job is started.
+        limit = auth.daily_limit(conn, user_id)
+        if auth.analyses_today(conn, user_id) >= limit:
+            raise auth.BudgetExceeded(f"daily analysis budget of {limit} reached")
         job_key = cache.key_of({"job": JOB_KIND, "paper_id": paper_id, "revision": rev, "pipeline": blog_v3.PIPELINE,
                                 "extractor": representation.EXTRACTOR, "parser": sec.PARSER, "plan": plan,
                                 "scope": "global"})

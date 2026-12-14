@@ -6,6 +6,7 @@ Run:
   python -m ris.online.app serve [--host 127.0.0.1] [--port 8770] [--studio-port PORT]   # PORT: a separate ris studio
   python -m ris.online.app import-workspace <user_id>             # once: earlier single-user workspace -> this account
   python -m ris.online.app grant-role <user_id> engineer          # may open the Studio (/studio); revoke-role undoes it
+  python -m ris.online.app set-limit <user_id> <n|default>         # daily analysis limit (default 30); engineers: #/limits
 
 One login opens search, shared memory, the Research Workspace (``/workspace``, P7.24) and, for engineers on this
 machine, the read-only Studio (``/studio``, P7.25). ``ris up`` starts the database and this app together.
@@ -175,7 +176,35 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
     def me(request: Request):
         u = user(request)
         return {"user": u, "scopes": db.visible_scopes(conn(), u), "analyses_today": auth.analyses_today(conn(), u),
-                "daily_analyses": auth.DAILY_ANALYSES, "roles": sorted(auth.roles(conn(), u))}
+                "daily_analyses": auth.daily_limit(conn(), u), "roles": sorted(auth.roles(conn(), u))}
+
+    def admin(request: Request) -> str:  # engineers on this machine manage limits; anyone else gets "not found"
+        u = user(request)
+        client = request.client.host if request.client else ""
+        if client not in studio_hosts or "engineer" not in auth.roles(conn(), u):
+            raise HTTPException(404, "not found")
+        return u
+
+    @app.get("/api/admin/limits")
+    def limits(request: Request):
+        admin(request)
+        c = conn()
+        rows = c.execute("""SELECT user_id, display_name, daily_analyses, disabled FROM users
+                            WHERE password_hash <> '!' ORDER BY user_id""").fetchall()
+        return {"default": auth.DAILY_ANALYSES, "max": auth.MAX_DAILY_ANALYSES,
+                "users": [{"user": r["user_id"], "name": r["display_name"], "disabled": r["disabled"],
+                           "limit": r["daily_analyses"], "used_today": auth.analyses_today(c, r["user_id"])}
+                          for r in rows]}
+
+    @app.put("/api/admin/limits/{target}")
+    async def set_limit(target: str, request: Request):
+        admin(request)
+        body = await request.json()
+        try:
+            auth.set_daily_limit(conn(), target[:64], body.get("limit"))
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+        return {"user": target, "limit": auth.daily_limit(conn(), target)}
 
     def indicators(c, paper_ids: list[str], scopes: list[str]) -> dict[str, dict]:
         out = {p: {"available": [], "in_progress": False} for p in paper_ids}
@@ -278,12 +307,12 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
             raise HTTPException(400, "bad request")
         try:
             out = svc.request(c, u, paper_id, kind, plan=plan, revision=revision)
+        except auth.BudgetExceeded as exc:  # checked before submission: no job was started
+            raise HTTPException(429, str(exc)) from None
         except PermissionError as exc:
             raise HTTPException(403, str(exc)) from None
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from None
-        if out["cache"] == "miss" and auth.analyses_today(c, u) > auth.DAILY_ANALYSES:
-            raise HTTPException(429, f"daily analysis budget of {auth.DAILY_ANALYSES} reached")
         return out
 
     @app.get("/api/jobs/{job_id}")
@@ -372,6 +401,11 @@ def main(argv: list[str] | None = None) -> None:
         db.migrate(db.connect())
         (auth.grant_role if cmd == "grant-role" else auth.revoke_role)(c, argv[1], argv[2])
         print(f"{argv[1]}: roles {sorted(auth.roles(c, argv[1])) or 'none'}")
+    elif cmd == "set-limit":  # set-limit <user_id> <n|default>
+        c = db.connect(autocommit=True)
+        db.migrate(db.connect())
+        auth.set_daily_limit(c, argv[1], None if argv[2] == "default" else int(argv[2]))
+        print(f"{argv[1]}: {auth.daily_limit(c, argv[1])} analyses a day")
     elif cmd == "import-workspace":
         from ris.online.workspace_store import import_legacy
 

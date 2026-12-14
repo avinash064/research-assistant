@@ -45,6 +45,7 @@ function showAccount(me) {
   document.getElementById("who").textContent = `${me.user} · ${me.analyses_today}/${me.daily_analyses} analyses today`;
   document.getElementById("signout").hidden = false;
   document.getElementById("studio").hidden = !(me.roles || []).includes("engineer");
+  document.getElementById("limits").hidden = !(me.roles || []).includes("engineer");
 }
 
 async function searchView() {
@@ -429,10 +430,34 @@ async function analyzeV3(pid, plan) {
   setTimeout(poll, 1000);
 }
 
+async function limitsView() {  // engineers on this machine: each account's daily analysis limit
+  showAccount(await api("/api/me"));
+  const d = await api("/api/admin/limits");
+  view.innerHTML = `<div class="card"><h2>Daily analysis limits</h2>
+    <p class="muted">New analyses each account may start per UTC day. Reading cached results never counts. Leave a field empty for the default (${esc(d.default)}); 0 allows cached results only.</p>
+    <table class="obs"><tr><th>Account</th><th>Used today</th><th>Limit</th><th></th></tr>${d.users.map((u) => `<tr>
+      <td>${esc(u.user)}${u.name && u.name !== u.user ? ` <span class="muted">${esc(u.name)}</span>` : ""}${u.disabled ? ' <span class="chip">disabled</span>' : ""}</td>
+      <td>${esc(u.used_today)}</td>
+      <td><input type="number" min="0" max="${esc(d.max)}" step="1" style="width:90px" data-u="${esc(u.user)}" value="${u.limit === null ? "" : esc(u.limit)}" placeholder="${esc(d.default)}"></td>
+      <td><button class="ghost" data-save="${esc(u.user)}">Save</button> <span class="loc" data-msg="${esc(u.user)}"></span></td></tr>`).join("")}</table></div>`;
+  view.querySelectorAll("[data-save]").forEach((b) => (b.onclick = async () => {
+    const who = b.dataset.save;
+    const input = [...view.querySelectorAll("[data-u]")].find((i) => i.dataset.u === who);
+    const msg = [...view.querySelectorAll("[data-msg]")].find((m) => m.dataset.msg === who);
+    const raw = input.value.trim();
+    try {
+      const r = await api(`/api/admin/limits/${encodeURIComponent(who)}`, { limit: raw === "" ? null : Number(raw) }, "PUT");
+      msg.textContent = `saved: ${r.limit} a day`;
+      showAccount(await api("/api/me"));
+    } catch (err) { msg.textContent = err.message; }
+  }));
+}
+
 async function route() {
   const h = location.hash || "#/search";
   try {
     if (h === "#/catalog") await catalogView();
+    else if (h === "#/limits") await limitsView();
     else if (h === "#/blog") await libraryView();
     else if (h.startsWith("#/blog/")) await paperView(decodeURIComponent(h.slice(7)), true);
     else if (h.startsWith("#/paper/")) await paperView(decodeURIComponent(h.slice(8)));

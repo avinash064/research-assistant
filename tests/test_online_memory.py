@@ -205,3 +205,48 @@ def test_summary_and_blog_keep_sources_apart_and_respect_licenses():
     graph = next(blk for blk in b["blocks"] if "computational graph" in blk["heading"])
     assert "does not wait" in graph["note"]                      # a missing model export never blocks the blog
     assert b["blocks"][-1]["links"][1]["url"] == "https://github.com/example/balanced-routing"
+
+
+def test_daily_budget_blocks_new_jobs_before_submission(dsn, conn, tmp_path, monkeypatch):
+    from ris.online.jobs import AnalysisService
+
+    svc = AnalysisService(data=tmp_path, dsn=dsn)
+    svc._revisions["arxiv:2401.00001"] = "v1"
+    monkeypatch.setattr(auth, "analyses_today", lambda c, u: auth.DAILY_ANALYSES)
+    with pytest.raises(auth.BudgetExceeded):
+        svc.request(conn, "alice", "arxiv:2401.00001", "blog")
+    assert sum(svc.controller().counts().values()) == 0  # the refusal started nothing
+    assert conn.execute("SELECT count(*) n FROM job_requests").fetchone()["n"] == 0
+
+
+def test_per_user_daily_limit_set_by_engineers_only(dsn, conn):
+    from fastapi.testclient import TestClient
+
+    from ris.online.app import create_app
+
+    assert auth.daily_limit(conn, "alice") == auth.DAILY_ANALYSES
+    auth.set_daily_limit(conn, "alice", 5)
+    assert auth.daily_limit(conn, "alice") == 5
+    for bad in (-1, auth.MAX_DAILY_ANALYSES + 1, 2.5, True, "7"):
+        with pytest.raises(ValueError):
+            auth.set_daily_limit(conn, "alice", bad)
+    with pytest.raises(ValueError, match="unknown user"):
+        auth.set_daily_limit(conn, "nobody", 3)
+    auth.grant_role(conn, "carol", "engineer")
+    with TestClient(create_app(worker=False, dsn=dsn, studio_hosts=("testclient",))) as client:
+        def login(u):
+            return {"Authorization": "Bearer " + client.post(
+                "/api/login", json={"user": u, "password": f"{u}-password-123"}).json()["token"]}
+        alice, carol = login("alice"), login("carol")
+        assert client.get("/api/me", headers=alice).json()["daily_analyses"] == 5
+        assert client.get("/api/admin/limits", headers=alice).status_code == 404          # not an engineer
+        assert client.put("/api/admin/limits/alice", json={"limit": 999}, headers=alice).status_code == 404
+        rows = {u["user"]: u for u in client.get("/api/admin/limits", headers=carol).json()["users"]}
+        assert rows["alice"]["limit"] == 5 and rows["bob"]["limit"] is None
+        assert client.put("/api/admin/limits/bob", json={"limit": 0}, headers=carol).json()["limit"] == 0
+        assert client.put("/api/admin/limits/alice", json={"limit": None}, headers=carol).json()["limit"] == \
+            auth.DAILY_ANALYSES
+        assert client.put("/api/admin/limits/bob", json={"limit": -3}, headers=carol).status_code == 400
+    with TestClient(create_app(worker=False, dsn=dsn)) as remote:                       # engineer, not local
+        tok = remote.post("/api/login", json={"user": "carol", "password": "carol-password-123"}).json()["token"]
+        assert remote.get("/api/admin/limits", headers={"Authorization": f"Bearer {tok}"}).status_code == 404

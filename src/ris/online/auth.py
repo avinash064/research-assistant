@@ -117,6 +117,29 @@ class RateLimiter:
             return True
 
 
+MAX_DAILY_ANALYSES = 10_000  # matches the CHECK constraint in migration 0006
+
+
+def daily_limit(conn, user_id: str) -> int:
+    """The user's daily analysis limit: their own setting, else DAILY_ANALYSES."""
+    row = conn.execute("SELECT daily_analyses FROM users WHERE user_id=%s", (user_id,)).fetchone()
+    return DAILY_ANALYSES if row is None or row["daily_analyses"] is None else int(row["daily_analyses"])
+
+
+def set_daily_limit(conn, user_id: str, limit: int | None) -> None:
+    """Set a user's limit; None restores the default. Only engineers and the operator call this."""
+    if limit is not None and not (isinstance(limit, int) and not isinstance(limit, bool)
+                                  and 0 <= limit <= MAX_DAILY_ANALYSES):
+        raise ValueError(f"limit must be a whole number from 0 to {MAX_DAILY_ANALYSES}, or default")
+    with conn.transaction():
+        if conn.execute("UPDATE users SET daily_analyses=%s WHERE user_id=%s", (limit, user_id)).rowcount != 1:
+            raise ValueError(f"unknown user {user_id!r}")
+
+
+class BudgetExceeded(Exception):
+    """The user's daily analysis budget is used up; raised before any new job is submitted."""
+
+
 def analyses_today(conn, user_id: str) -> int:
     return conn.execute("""SELECT count(DISTINCT job_id) n FROM job_requests
                            WHERE user_id=%s AND created_utc >= date_trunc('day', now() AT TIME ZONE 'UTC')""",
