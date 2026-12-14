@@ -29,7 +29,7 @@ function showLogin(msg) {
       body: JSON.stringify({ user: document.getElementById("u").value, password: document.getElementById("p").value }) });
     if (!r.ok) return showLogin("Invalid user or password.");
     const next = { workspace: "/workspace", studio: "/studio/" }[new URLSearchParams(location.search).get("next")];
-    if (next) location.href = next + (next === "/studio/" && location.hash.startsWith("#/blog") ? location.hash : "");
+    if (next) location.href = next + (next === "/studio/" && location.hash.startsWith("#/") ? location.hash : "");
     else route();
   };
 }

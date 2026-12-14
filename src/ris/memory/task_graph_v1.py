@@ -584,6 +584,12 @@ T("P7.30", "One scope-filtered Paper Blog library and five illustrated detector 
               "five pinned V3 blogs and all 44 local original figures accessible without widening Studio permissions"],
   watch=["src/ris/online/library.py", "src/ris/online/static/app.js"])
 
+T("P7.31", "Keep Studio figure and architecture explorers in sync with visible analyses",
+  ev=["test", "probe"], mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["shared paper figures and captions are browsable alongside local originals",
+              "distinguish analysed papers from exported graphs and respect visibility and local engineer access"],
+  watch=["src/ris/online/studio_collection.py", "src/ris/api/static/figures.js"])
+
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):

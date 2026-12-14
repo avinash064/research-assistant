@@ -302,3 +302,10 @@ iframe.viewer.netron { height: calc(100vh - 300px); min-height: 520px; backgroun
   .article .stats { grid-template-columns:minmax(0,1fr) }
   .page-head { flex-wrap:wrap }
 }
+.paper-picker label { flex:1 1 260px; min-width:0; font-size:13px; color:var(--ink-2) }
+.paper-picker select { display:block; width:100%; margin-top:5px; text-overflow:ellipsis }
+.arch-preview { width:100%; height:165px; object-fit:contain; background:white; border-radius:6px }
+.arch-card h2 a { color:var(--ink) }
+.arch-card details { font-size:14px; overflow-wrap:anywhere }
+.arch-card summary { cursor:pointer; color:var(--accent-ink) }
+#arch-search { width:min(100%,350px) }

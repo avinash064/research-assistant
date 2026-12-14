@@ -440,10 +440,22 @@ def test_illustrated_library_in_browser(dsn):
             pytest.fail(expr + " " + str(b.eval("document.body.innerText.slice(0,200)")))
 
         try:
-            b.open(base + "/#/blog")
+            b.open(base + "/studio/#/arch")
             wait("!!document.querySelector('#login')")
             b.eval("document.querySelector('#u').value='tester';document.querySelector('#p').value="
                    + json.dumps(password) + ";document.querySelector('#login').requestSubmit()")
+            wait(f"document.querySelectorAll('.arch-card').length==={len(posts)}")
+            wait("document.querySelector('.arch-preview')?.naturalWidth>0")
+            print(b.eval("document.querySelector('#view .notice').innerText"))
+            if out := os.getenv("RIS_TEST_STUDIO_SCREENSHOT"):
+                import base64
+                from pathlib import Path
+
+                Path(out).write_bytes(base64.b64decode(b.send("Page.captureScreenshot", {"format": "png"})["data"]))
+            b.eval("location.hash='#/figures'")
+            wait("document.querySelector('.fig-window img')?.naturalWidth>0")
+            assert b.eval("document.querySelector('.fig-window img').src.startsWith(location.origin+'/fig/')")
+            b.eval("location.hash='#/blog'")
             wait(f"document.querySelectorAll('.post').length === {len(posts)}")
             wait("document.querySelectorAll('.post img').length===5 && "
                  "[...document.querySelectorAll('.post img')].every(i=>i.naturalWidth)")
@@ -482,8 +494,58 @@ def test_illustrated_library_in_browser(dsn):
             b.eval("document.querySelectorAll('nav button')[3].click()")
             wait(f"document.querySelectorAll('.post').length === {len(posts)+1}")
             print("Original explainer, Studio and Workspace links, title filter, automatic addition and V2 passed")
+            b.eval("location.href='/studio/#/arch'")
+            wait(f"document.querySelectorAll('.arch-card').length==={len(posts)+1}")
+            wait("document.querySelector('.arch-preview')?.naturalWidth>0")
+            print(b.eval("document.querySelector('#view .notice').innerText"))
+            b.eval("document.querySelector('#arch-filter').value='graph';document.querySelector('#arch-filter').onchange()")
+            assert b.eval("document.querySelectorAll('.arch-card').length") == 5
+            b.eval("location.hash='#/figures/2207.07039/2005.12872'")
+            wait("document.querySelectorAll('.fig-window img').length===2 && "
+                 "[...document.querySelectorAll('.fig-window img')].every(i=>i.naturalWidth>0)")
+            assert b.eval("document.querySelector('.fig-window img').src.includes('/fig/')") is True
+            print(b.eval("document.querySelector('#fig-count').innerText"))
+            b.eval("location.hash='#/figures/2502.05465'")
+            wait("document.querySelector('.fig-detail')?.innerText.includes('Caption only')")
+            assert b.eval("document.querySelector('.fig-stage').hidden")
+            cache.publish(dest, identity("blog.v3", pid, "v2"),
+                          {"blocks": [{"figures": [{"caption": "New figure"}]}]},
+                          scope="global", paper_id=pid, created_by="tester")
+            wait("!!document.querySelector('#paper-a option[value=\"9999.12345\"]')", 27)
+            assert b.eval("document.querySelector('#paper-a').value") == "2502.05465"
+            print("Diagram preview, graph filter, comparison, caption-only and automatic refresh passed")
         finally:
             b.close()
             web.should_exit = True
             thread.join(5)
             sock.close()
+
+
+def test_studio_collection_access_and_revision(env, dsn):
+    from ris.online import cache
+    from ris.online.app import create_app
+    from ris.online.jobs import identity
+
+    alice, bob, c, _ = env
+    path = "/studio/api/collection"
+    assert bob.get(path).status_code == 404
+    auth.grant_role(c, "alice", "engineer")
+    assert alice.get(path).status_code == 404  # outside the Studio host list
+    pid = "arxiv:1234.56789"
+    c.execute("INSERT INTO papers(paper_id,title) VALUES (%s,'Example')", (pid,))
+
+    def add(kind, rev, scope, captions):
+        cache.publish(c, identity(kind, pid, rev), {"blocks": [{"figures": [{"caption": x} for x in captions]}]},
+                      scope=scope, paper_id=pid, created_by="alice", deps=[("revision", rev)])
+
+    with TestClient(create_app(worker=False, dsn=dsn, studio_hosts=("testclient",))) as local:
+        assert local.get(path).status_code == 401
+        local.cookies.update(alice.cookies)
+        add("blog", "v1", "global", ["A", "B"])
+        add("blog.v3", "v1", "global", ["A"])
+        add("blog.v3", "v3", "user:bob", ["Private"])
+        assert [f["caption"] for f in local.get(path).json()[0]["figures"]] == ["A", "B"]
+        add("blog.v3", "v2", "global", ["New", "New"])
+        assert [f["caption"] for f in local.get(path).json()[0]["figures"]] == ["New"]
+        cache.invalidate(c, "revision", "v2")
+        assert local.get(path).json()[0]["revision"] == "v1"

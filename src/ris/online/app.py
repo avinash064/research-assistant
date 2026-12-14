@@ -25,11 +25,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
 from ris.common.paths import data_dir
 from ris.living import workspace
-from ris.online import auth, library, retrieval
+from ris.online import auth, library, retrieval, studio_collection
 from ris.online.jobs import KINDS, AnalysisService
 from ris.online.search import results, search_and_record
 from ris.online.workspace_store import PgStore
@@ -214,6 +215,13 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
     def local_studio(request, u):
         return (not studio_port and request.client and request.client.host in studio_hosts
                 and "engineer" in auth.roles(conn(), u))
+
+    if not studio_port:
+        @app.get("/studio/api/collection")
+        def studio_papers(request: Request):
+            c = conn()
+            papers = studio_collection.collection(c, db.visible_scopes(c, user(request)))
+            return JSONResponse(jsonable_encoder(papers), headers={"Cache-Control": "private, no-store"})
 
     @app.get("/api/blog")
     def blog_library(request: Request):

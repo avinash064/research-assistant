@@ -437,7 +437,8 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
         papers = []
         for aid, doc in figure_docs().items():
             recs = doc["records"]
-            papers.append({"arxiv_id": aid, "summary": doc["summary"], "alignment": doc.get("alignment"),
+            papers.append({"arxiv_id": aid, "version": recs[0].get("paper_version") if recs else None,
+                           "summary": doc["summary"], "alignment": doc.get("alignment"),
                            "figures": [{k: r.get(k) for k in ("figure_id", "printed_number", "category", "caption",
                                                               "page", "verification_status", "extraction_method",
                                                               "multi_panel", "panels")} |

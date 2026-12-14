@@ -14,6 +14,87 @@ const api = async (path) => {
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };
+// Only the authenticated package mounts this endpoint. Standalone Studio remains offline.
+async function collection() {
+  return BASE === "/studio/" ? api("/api/collection") : [];
+}
+
+let refreshTimer;
+function followCollection(rows) {
+  if (BASE !== "/studio/") return;
+  const current = location.hash;
+  const signature = items => JSON.stringify(items.map(p => p.versions));
+  const before = signature(rows);
+  clearTimeout(refreshTimer);
+  async function check() {
+    if (location.hash !== current) return;
+    if (!document.hidden) {
+      try {
+        const next = await collection();
+        if (location.hash !== current) return;
+        if (signature(next) !== before) {
+          const search = $("#arch-search")?.value, filter = $("#arch-filter")?.value;
+          await render();
+          if (location.hash === current && search !== undefined && $("#arch-search")) {
+            $("#arch-search").value = search;
+            $("#arch-filter").value = filter;
+            $("#arch-search").oninput();
+          }
+          return;
+        }
+      } catch (err) {
+        if (location.hash === current) view.textContent = err.message;
+        return;
+      }
+    }
+    refreshTimer = setTimeout(check, 20000);
+  }
+  refreshTimer = setTimeout(check, 20000);
+}
+
+function architectureIndex(models, papers, book) {
+  const ids = new Set(models.map(m => m.arxiv_id));
+  const extra = papers.filter(p => !ids.has(p.arxiv_id));
+  const graphCount = models.filter(m => m.artifacts?.some(a => a.graph)).length;
+  const diagram = p => p.figures.find(f => f.display && f.category === "architecture");
+  const illustrated = extra.filter(diagram);
+  const items = [
+    ...models.map(m => ({type: m.artifacts?.some(a => a.graph) ? "graph" : "paper",
+      text: [m.label,m.arxiv_id,m.paper,m.id].join(" "), html: () => archCard(m)})),
+    ...extra.map(p => {
+      const fig = diagram(p);
+      const blog = "/#/blog/" + encodeURIComponent(p.paper_id);
+      const figures = p.arxiv_id && p.figures.length ? "#/figures/" + encodeURIComponent(p.arxiv_id) : null;
+      return {type: fig ? "diagram" : "paper", text: p.title + " " + p.paper_id, html: () =>
+        `<article class="post-card arch-card">
+          <div class="kicker">${esc(p.paper_id)} · ${esc(p.revision)} · ${p.kind === "blog.v3" ? "V3" : "V2"}</div>
+          <h2><a href="${blog}">${esc(p.title)}</a></h2>
+          <div class="post-meta"><span class="tag">${fig ? "Paper diagram" : "Paper only"}</span> No exported graph</div>
+          ${fig && figures ? `<a href="${figures}"><img class="arch-preview" loading="lazy" src="/fig/${fig.display.sha256}" alt="${esc(fig.caption)}"></a>` : ""}
+          ${p.method ? `<details><summary>Method from the paper</summary><blockquote>${esc(p.method)}</blockquote></details>` : ""}
+          <div class="post-meta">${figures ? `<a href="${figures}">Figures (${p.figures.length})</a>` : ""}<a href="${blog}">Read analysis →</a></div>
+        </article>`};
+    })
+  ];
+  const order = {diagram: 0, graph: 1, paper: 2};
+  items.sort((a,b) => order[a.type] - order[b.type]);
+  view.innerHTML = `<div class="notice"><b>${items.length} entries</b> · ${graphCount} with computational graphs · ${illustrated.length} additional papers with architecture diagrams.
+    Netron opens exported models. Diagrams and method excerpts come from the papers.
+    ${book ? `<a href="${at("/arch-book/")}" target="_blank" rel="noopener">Architecture book →</a>` : ""}</div>
+    <div class="fig-tools"><input type="search" id="arch-search" placeholder="Find a model, title or paper ID" aria-label="Find architecture">
+    <select id="arch-filter" aria-label="Architecture evidence"><option value="">All entries</option><option value="graph">Computational graphs</option>
+    <option value="diagram">Paper diagrams</option><option value="paper">Paper only</option></select>
+    <span class="muted" id="arch-count"></span></div><div class="arch-grid"></div>`;
+  const search = $("#arch-search"), filter = $("#arch-filter");
+  function draw() {
+    const matches = items.filter(i => (!filter.value || filter.value === i.type) && i.text.toLowerCase().includes(search.value.trim().toLowerCase()));
+    $("#arch-count").textContent = matches.length + " shown";
+    $(".arch-grid").innerHTML = matches.map(i => i.html()).join("") || '<p class="empty">No matching entries.</p>';
+  }
+  search.oninput = filter.onchange = draw;
+  draw();
+}
+
 const fmtTime = (ts) => (ts ? new Date(ts).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "");
 const compact = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : `${n}`);
 
@@ -354,22 +435,21 @@ const routes = {
   async figures(arg) {
     setHead("Figures", "Explore original paper figures and compare exported graphs");
     const { showFigures } = await import("./figures.js");
-    await showFigures({ view, api, esc, arg });
+    const papers = await collection();
+    if (!location.hash.startsWith("#/figures")) return;
+    await showFigures({ view, api, esc, arg, analyses: papers });
+    if (location.hash.startsWith("#/figures")) followCollection(papers);
   },
   async arch(arg) {
     if (arg) {
       const [id, tab] = arg.split("/");
       return archModel(decodeURIComponent(id), tab);
     }
-    setHead("Architectures", "Model graphs for the corpus papers: official artifacts first, verified exports second, paper concepts last");
-    const a = await api("/api/architectures");
-    const order = ["detr-r50", "deformable-detr", "dino-4scale", "rt-detr-r50vd", "rf-detr-base"];
-    const models = a.models.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
-    if (!models.length) { view.innerHTML = `<div class="card"><p class="empty">No models yet. Run <code>python -m ris.modelarch.export</code>.</p></div>`; return; }
-    view.innerHTML = `<div class="notice">Plan A opens an official or author-published artifact in Netron. Plan B is a graph exported by RIS
-      with output parity checked against PyTorch. Plan C is a conceptual architecture from the paper only. Netron runs from a pinned local copy;
-      nothing is sent to external services.${a.book ? ` <a href="${at("/arch-book/")}" target="_blank" rel="noopener">Read the generated book →</a>` : ""}</div>
-      <div class="arch-grid">${models.map(archCard).join("")}</div>`;
+    setHead("Architectures", "Computational graphs, published diagrams and methods from analysed papers");
+    const [a, papers] = await Promise.all([api("/api/architectures"), collection()]);
+    if (!["#/arch", "#/arch/"].includes(location.hash)) return;
+    architectureIndex(a.models, papers, a.book);
+    followCollection(papers);
   },
 
   async documents(arg) {
@@ -653,6 +733,7 @@ async function foot() {
 }
 
 async function render() {
+  clearTimeout(refreshTimer);
   const [, name = "overview", ...rest] = (location.hash || "#/overview").split("/");
   const fn = routes[name] || routes.overview;
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === name));

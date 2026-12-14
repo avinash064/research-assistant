@@ -3,28 +3,46 @@
 const BASE = new URL(".", location.href.split("#")[0]).pathname;
 const at = (p) => BASE + String(p).replace(/^\//, "");
 
-export async function showFigures({ view, api, esc, arg }) {
+export async function showFigures({ view, api, esc, arg, analyses = [] }) {
   const { papers, label } = await api("/api/figures");
-  const available = papers.filter(p => p.figures.length);
+  const local = new Map(papers.map(p => [p.arxiv_id, p]));
+  const additions = [];
+  for (const p of analyses) {
+    if (!p.arxiv_id) continue;
+    const original = local.get(p.arxiv_id);
+    if (original) {
+      original.title = p.title;
+      original.paper_id = p.paper_id;
+      if (!original.version || "v" + original.version === p.revision) continue;
+    }
+    if (p.figures.length) additions.push({...p, shared: true,
+      key: original ? p.arxiv_id + p.revision : p.arxiv_id});
+  }
+  const images = p => p.figures.filter(f => f.display).length;
+  const available = [...additions.filter(images), ...papers.filter(p => p.figures.length), ...additions.filter(p => !images(p))];
+  const key = p => p.key || p.arxiv_id;
   if (!available.length) {
     view.innerHTML = '<p class="empty">No figures have been extracted yet.</p>';
     return;
   }
   const ids = (arg || "").split("/");
-  const selected = ids.map(id => available.find(p => p.arxiv_id === id)).filter(Boolean).slice(0, 2);
-  if (!selected.length) selected.push(available[0]);
+  const selected = ids.map(id => available.find(p => key(p) === id)).filter(Boolean).slice(0, 2);
+  if (!selected.length) selected.push(available.find(p => p.shared && p.figures.some(f => f.display && f.category === "architecture")) || available[0]);
   const loaded = await Promise.all(selected.map(async p => {
     const id = p.alignment?.model_id;
     const [doc, graph] = await Promise.all([
-      api("/api/figures/" + encodeURIComponent(p.arxiv_id)),
+      p.shared ? { records: p.figures } : api("/api/figures/" + encodeURIComponent(p.arxiv_id)),
       id ? api("/api/architectures/" + encodeURIComponent(id) + "/summary").catch(() => null) : null,
     ]);
     return { p, doc, graph };
   }));
   if (!location.hash.startsWith("#/figures")) return;
   const options = current => available.map(p =>
-    `<option value="${esc(p.arxiv_id)}" ${current === p ? "selected" : ""}>${esc(p.alignment?.model_id || p.arxiv_id)} · ${p.figures.length} figures</option>`).join("");
-  view.innerHTML = `<div class="fig-tools">
+    `<option value="${esc(key(p))}" ${current === p ? "selected" : ""}>${esc(p.alignment?.model_id || p.title || p.arxiv_id)} · ${images(p)} images${images(p) < p.figures.length ? " · " + (p.figures.length-images(p)) + " captions only" : ""}</option>`).join("");
+  const total = available.reduce((n,p) => n + images(p), 0);
+  const captions = available.reduce((n,p) => n + p.figures.length, 0) - total;
+  view.innerHTML = `<div class="notice" id="fig-count"><b>${available.length} paper editions</b> · ${total} images · ${captions} additional captions without images</div>
+    <div class="fig-tools paper-picker">
     <label>Paper <select id="paper-a">${options(selected[0])}</select></label>
     <label>Compare with <select id="paper-b"><option value="">Single paper</option>${options(selected[1])}</select></label>
     </div><div class="fig-grid"></div><p class="muted">${esc(label)}</p>`;
@@ -39,11 +57,12 @@ export async function showFigures({ view, api, esc, arg }) {
     col.className = "card fig-col";
     grid.append(col);
     const mid = encodeURIComponent(graph?.model_id || "");
-    col.innerHTML = `<h2>${esc(graph?.label || p.arxiv_id)}</h2>
-      <p class="muted">${esc(p.arxiv_id)} · ${esc(graph?.model_id)} · input ${esc(graph?.input_shape?.join(" × ") || "unknown")}</p>
+    col.innerHTML = `<h2>${esc(graph?.label || p.title || p.arxiv_id)}</h2>
+      <p class="muted">${esc(p.arxiv_id)}${graph ? ` · ${esc(graph.model_id)} · input ${esc(graph.input_shape?.join(" × ") || "unknown")}` : " · " + esc(p.revision)}
+      ${p.paper_id ? ` · <a href="/#/blog/${encodeURIComponent(p.paper_id)}">Read analysis</a>` : ""}</p>
       <div class="fig-tools"><button class="btn" aria-label="Previous figure">←</button>
       <select aria-label="Choose figure">${doc.records.map((r,i) =>
-        `<option value="${i}">Fig. ${esc(r.printed_number)} · ${esc((r.category || "unknown").replaceAll("_"," "))}</option>`).join("")}</select>
+        `<option value="${i}">${r.printed_number ? "Fig. " + esc(r.printed_number) : "Item " + (i+1)} · ${esc((r.category || "figure").replaceAll("_"," "))}${r.display ? "" : " · caption only"}</option>`).join("")}</select>
       <button class="btn" aria-label="Next figure">→</button></div>
       <div class="fig-stage"><div class="fig-window"></div><div class="fig-tools">
       <button class="btn" aria-label="Zoom out">−</button><button class="btn">Fit</button>
@@ -71,22 +90,24 @@ export async function showFigures({ view, api, esc, arg }) {
     box.onlostpointercapture = () => { drag = null; };
     function draw() {
       const r = doc.records[choose.selectedIndex];
-      box.innerHTML = r.display ? `<img draggable="false" alt="Figure ${esc(r.printed_number)}" src="${at("/fig/" + esc(r.display.sha256))}">` : "See source page";
+      box.innerHTML = r.display ? `<img draggable="false" alt="${esc(r.caption || r.printed_number)}" src="${p.shared ? "/fig/" + esc(r.display.sha256) : at("/fig/" + esc(r.display.sha256))}">` : "";
+      stage.hidden = !r.display;
       fit.click();
       const refs = r.architecture_ir_refs || [];
       const eqs = (graph?.equations || []).filter(e => r.related_equations?.includes(e.id));
       const version = Number(r.paper_version);
-      const src = `https://arxiv.org/pdf/${encodeURIComponent(p.arxiv_id)}${version ? "v"+version : ""}#page=${Number(r.page) || 1}`;
+      const src = `https://arxiv.org/pdf/${encodeURIComponent(p.arxiv_id)}${version ? "v"+version : ""}${r.page ? "#page=" + Number(r.page) : ""}`;
       col.querySelector(".fig-detail").innerHTML = `
-        <p><a href="${src}" target="_blank" rel="noopener noreferrer">Source page ${esc(r.page)}</a>
+        <p><a href="${src}" target="_blank" rel="noopener noreferrer">${r.page ? "Source page " + esc(r.page) : "Open source PDF"}</a>
         ${(r.original_artifacts || []).map((a,i) => ` · <a href="${at("/fig/" + esc(a.sha256))}?download=1">Original ${i+1}</a>`).join("")}
         ${graph ? ` · <a href="#/arch/${mid}/ir">Graph IR</a> · <a href="#/arch/${mid}/netron">Netron</a>` : ""}</p>
-        <p class="fig-caption">${esc(r.caption)}</p>
-        ${refs.map(a => `<p><b>${esc(a.name)}</b> · ${esc(a.state)}<br>“${esc(a.evidence.caption_phrase)}” → <code>${esc(a.modules[0] || a.operators?.[0])}</code></p>`).join("") || '<p class="muted">No graph link supported by this caption.</p>'}
+        ${r.display ? "" : '<p class="notice">Caption only. Open the paper to see the original image.</p>'}
+        <p class="fig-caption">${esc(r.caption)}</p><p class="muted">${esc(r.attribution)}</p>
+        ${refs.map(a => `<p><b>${esc(a.name)}</b> · ${esc(a.state)}<br>“${esc(a.evidence.caption_phrase)}” → <code>${esc(a.modules[0] || a.operators?.[0])}</code></p>`).join("") || (graph ? '<p class="muted">No graph link supported by this caption.</p>' : "")}
         ${eqs.map(e => `<details><summary>Equation ${esc(e.id)}</summary><code>${esc(e.latex)}</code></details>`).join("")}`;
     }
     const linked = doc.records.findIndex(r => r.category === "architecture" && r.architecture_ir_refs?.length);
-    choose.selectedIndex = linked >= 0 ? linked : Math.max(0, doc.records.findIndex(r => r.category === "architecture"));
+    choose.selectedIndex = linked >= 0 ? linked : Math.max(0, doc.records.findIndex(r => r.category === "architecture" && r.display));
     choose.onchange = draw;
     const step = delta => { choose.selectedIndex = (choose.selectedIndex + delta + choose.length) % choose.length; draw(); };
     prev.onclick = () => step(-1);

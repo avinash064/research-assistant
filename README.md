@@ -308,6 +308,19 @@ embedded Netron viewer.
 
 ### Figure explorer and comparison
 
+In the packaged app, [Figures](http://127.0.0.1:8770/studio/#/figures) and
+[Architectures](http://127.0.0.1:8770/studio/#/arch) check for new visible analyses every 20 seconds while
+open. The standalone qualification console continues to use local manifests. Both packaged views require an
+engineer account on this machine.
+
+On 14 December, 26 of the 28 analysed papers had figures. The viewer showed **120 image entries** (118 unique
+files) and **80 caption-only entries**. Use the source PDF link when an image is unavailable.
+Architectures lists five models with exported graphs, five additional papers with architecture diagrams and
+18 other paper records. Filter by computational graphs to open Netron. Analysing a paper does not execute
+its repository or export a model.
+
+![Studio showing paper diagrams alongside exported models](docs/images/studio/architecture-library.png)
+
 ![Original DETR and Deformable DETR figures side by side](docs/images/studio/17-comparison.png)
 
 Zoom, pan, open a figure full screen, or choose a second paper to compare the published diagrams, model variants,
