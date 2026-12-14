@@ -1,6 +1,6 @@
 """Check that a built edition prints equations as mathematics, not as LaTeX source (PDF and HTML).
 
-Run: python -m ris.living.mathcheck <edition-id>      e.g. J-f05238c279324e47
+Run: python -m ris.living.mathcheck <edition-id>      e.g. J-f05238c279324e47 or reference-08
 
 PDF: the build's own count of the papers' equations (typeset, scaled to the text width, printed as source), and the
 LaTeX commands found in the printed text. Commands may appear only on a page that says an equation is printed as the
@@ -22,9 +22,10 @@ RAW = re.compile(r"\\(?:frac|math(?:rm|bf|cal|bb|sf|it)|sum|prod|int|begin|end|l
 def check(edition: str) -> dict:
     import pypdfium2 as pdfium
 
-    if not re.fullmatch(r"J-[0-9a-f]{16}|candidate-[a-f0-9]{64}", edition):
-        raise SystemExit("edition id expected, e.g. J-f05238c279324e47")
-    src = data_dir() / "editions" / edition / "source"
+    if not re.fullmatch(r"J-[0-9a-f]{16}|candidate-[a-f0-9]{64}|reference-\d\d", edition):
+        raise SystemExit("edition id expected, e.g. J-f05238c279324e47 or reference-08")
+    folder = data_dir() / "editions" / edition
+    src = folder if (folder / "_quarto.yml").is_file() else folder / "source"  # reference editions: no source/
     counts = json.loads((src / "_build/pdf/equations.json").read_text()) if (src / "_build/pdf/equations.json").is_file() else None
     with pdfium.PdfDocument(src / "_build/pdf/book.pdf") as doc:
         texts = [doc[i].get_textpage().get_text_range() for i in range(len(doc))]

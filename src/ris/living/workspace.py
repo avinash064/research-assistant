@@ -29,7 +29,7 @@ STATIC = Path(__file__).parent
 LOCK = threading.Lock()
 BOOK = re.compile(r"J-[0-9a-f]{16}")
 CANDIDATE = re.compile(r"candidate-[a-f0-9]{64}")
-REFERENCE = re.compile(r"reference-0[34]")
+REFERENCE = re.compile(r"reference-0[3-9]")  # visible only to users granted the edition
 # Generated book pages run sandboxed with no scripts and no forms. They keep their own origin (allow-same-origin):
 # edition files sit behind the login, and a page with an opaque origin would make every figure request cross-site,
 # so the SameSite=Strict session cookie would be withheld. Same origin without scripts cannot read or act as the user.
