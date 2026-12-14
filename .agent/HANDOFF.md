@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 17:31 UTC. Phase **P0**, profile **Plan C**, verified 27.1% / implemented 28.6% (weighted).
+Generated 2026-12-14 18:03 UTC. Phase **P0**, profile **Plan C**, verified 26.9% / implemented 29.1% (weighted).
 
-- Git: `main` @ `3e0e4edff4c5`; dirty files: 27
-- Last session `S-20261214T172636Z-305f23` summary: P7.31 implemented and validating. Packaged Studio on 8770 now shows 26 papers with 120 image entries (118 distinct hashes) and 80 additional captions. 28 architecture entries, 5 graph models and 5 more diagram papers. 208 tests passed, 10 skipped, separate isolated Chrome and access probes passed. No additional model execution or approvals.
-- **Recorded next action:** Review P7.31 with ris-mem show P7.31 && RIS_TEST_BLOG_LIBRARY=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k "illustrated_library or studio_collection". P7.30 and prior alignment reviews remain open.
+- Git: `main` @ `f63e92c7fe67`; dirty files: 27
+- Last session `S-20261214T175912Z-5a61bb` summary: P7.32 implemented and validating. Locally signed RIS Studio.app on Desktop bundles WebKit shell, backend and frontend. Cold launch started RIS on 8770 against the original project and data. Native isolated test passed 216 catalog records, 28 blogs, figures, all five Netron graphs and workspace. 209 passed, 11 skipped, native tests run separately. This Mac requires existing project, Python venv and postgres. Pre-existing untracked evidence untouched.
+- **Recorded next action:** Review P7.32 with ris-mem show P7.32 && RIS_TEST_DESKTOP=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k "mac_desktop or desktop_catalog". Keep prior P7.30 and P7.31 reviews open.
 
 ## In flight (reconcile before resuming)
 
@@ -31,6 +31,7 @@ Generated 2026-12-14 17:31 UTC. Phase **P0**, profile **Plan C**, verified 27.1%
 - P7.25 REVIEW_REQUIRED — V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)
 - P7.30 VALIDATING — One scope-filtered Paper Blog library and five illustrated detector upgrades
 - P7.31 VALIDATING — Keep Studio figure and architecture explorers in sync with visible analyses
+- P7.32 VALIDATING — Native macOS RIS app with shared papers and architectures
 
 ## Next READY tasks
 

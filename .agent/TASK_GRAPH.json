@@ -1333,7 +1333,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T17:31:15.028032Z",
+  "generated_utc": "2026-12-14T18:03:47.924637Z",
   "nodes": [
     {
       "acceptance": [
@@ -5337,6 +5337,29 @@
       "state": "VALIDATING",
       "task_id": "P7.31",
       "title": "Keep Studio figure and architecture explorers in sync with visible analyses",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "launch packaged window from Finder, reuse existing service or start locally",
+        "account-scoped paper directory, blog, figures, architecture graphs and workspace"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "VALIDATING",
+      "task_id": "P7.32",
+      "title": "Native macOS RIS app with shared papers and architectures",
       "weight": 2.0
     },
     {
