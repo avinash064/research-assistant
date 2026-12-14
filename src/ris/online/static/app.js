@@ -4,8 +4,8 @@ const view = document.getElementById("view");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/.test(String(u || "")) ? u : null);
 
-async function api(path, body) {
-  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-RIS-Request": "1" }, body: JSON.stringify(body) };
+async function api(path, body, method = "POST") {
+  const opt = body === undefined ? {} : { method, headers: { "Content-Type": "application/json", "X-RIS-Request": "1" }, body: JSON.stringify(body) };
   const r = await fetch(path, { credentials: "same-origin", ...opt });
   if (r.status === 401) { showLogin(); throw new Error("Please sign in"); }
   const data = await r.json().catch(() => ({}));
@@ -376,16 +376,32 @@ async function paperView(pid, full = false) {
 async function followButton(pid) {  // PB13: followed papers are checked for new arXiv revisions
   const btn = document.getElementById("follow");
   const home = await api("/api/workspace/home");
-  const label = () => { btn.textContent = home.profile.followed.includes(pid) ? "Following: new revisions are analysed" : "Follow for new revisions"; };
-  label();
+  const alias = Object.keys(home.papers).find(k => "arxiv:" + home.papers[k].id === pid);
+  let following;
+  function label(profile) {
+    following = profile.followed.includes(pid) || profile.followed.includes(alias);
+    btn.textContent = following ? "Following: new revisions are analysed" : "Follow for new revisions";
+  }
+  label(home.profile);
   btn.onclick = async () => {
-    const f = home.profile.followed;
-    home.profile.followed = f.includes(pid) ? f.filter((x) => x !== pid) : [...f, pid];
-    const r = await fetch("/api/workspace/preferences", { method: "PUT", credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-RIS-Request": "1" }, body: JSON.stringify(home.profile) });
-    if (r.ok) home.profile = await r.json();
-    label();
+    const followed = {[pid]: !following};
+    if (alias) followed[alias] = false;
+    btn.disabled = true;
+    try {
+      label(await api("/api/workspace/preferences", {followed}, "PATCH"));
+    } catch (err) {
+      if (btn.isConnected) document.getElementById("status").textContent = err.message;
+    } finally { btn.disabled = false; }
   };
+  async function refresh() {
+    if (!btn.isConnected) return;
+    if (!document.hidden && !btn.disabled) {
+      const next = await api("/api/workspace/home");
+      if (!btn.disabled) label(next.profile);
+    }
+    setTimeout(refresh, 15000);
+  }
+  setTimeout(refresh, 15000);
 }
 
 async function analyzeV3(pid, plan) {

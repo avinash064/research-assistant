@@ -1,0 +1,153 @@
+{
+  "plan": "Reproduce and fix workspace catalog, preference and job synchronization across the web and Mac app",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L",
+      "P5.21"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
+      "dirty": true,
+      "modified": [
+        "agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
+        ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
+        ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
+        ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
+        ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
+        ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
+        ".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log",
+        ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
+        ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
+        ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
+        ".agent/sessions/S-20261214T153351Z-4f6a29.json",
+        "docs/qualification/v2-blog-v3-acceptance.json",
+        "docs/qualification/v2-blog-v3-acceptance.md",
+        "docs/qualification/v2-blog-v3-plan-c.json",
+        "docs/qualification/v2-blog-v3-plan-c.md",
+        "docs/qualification/v2-context-benchmark.json",
+        "docs/qualification/v2-context-benchmark.md"
+      ]
+    },
+    "integrity": {
+      "events": 1303,
+      "evidence": 250,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06",
+      "P2.12"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P2.16",
+      "P2.17",
+      "P3.13",
+      "P3.15",
+      "P3.21",
+      "P4.12",
+      "P7.11",
+      "P7.12",
+      "P7.13",
+      "P7.14",
+      "P7.15",
+      "P7.17",
+      "P7.18",
+      "P7.24",
+      "P7.25"
+    ],
+    "session_id": "S-20261214T182128Z-c8c9af"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T183011Z_S-20261214T182128Z-c8c9af.json",
+    "ended_utc": "2026-12-14T18:30:11.322334Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "README.md",
+        "desktop/Check.swift",
+        "src/ris/living/discovery.py",
+        "src/ris/living/refresh.py",
+        "src/ris/living/workspace.js",
+        "src/ris/living/workspace.py",
+        "src/ris/memory/task_graph_v1.py",
+        "src/ris/online/static/app.js",
+        "src/ris/online/workspace_store.py",
+        "tests/test_workspace_online.py"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T183011Z_S-20261214T182128Z-c8c9af.json",
+        ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
+        ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
+        ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
+        ".agent/evidence/probes/P7.33__probe__20261214T182943485765Z.log",
+        ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
+        ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
+        ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
+        ".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log",
+        ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
+        ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
+        ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
+        ".agent/evidence/tests/P7.33__test__20261214T182918181857Z.log",
+        ".agent/sessions/S-20261214T153351Z-4f6a29.json",
+        ".agent/sessions/S-20261214T182128Z-c8c9af.json",
+        "docs/qualification/v2-blog-v3-acceptance.json",
+        "docs/qualification/v2-blog-v3-acceptance.md",
+        "docs/qualification/v2-blog-v3-plan-c.json",
+        "docs/qualification/v2-blog-v3-plan-c.md",
+        "docs/qualification/v2-context-benchmark.json",
+        "docs/qualification/v2-context-benchmark.md"
+      ]
+    },
+    "integrity": {
+      "events": 1311,
+      "evidence": 252,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "Review P7.33 validation evidence with ris-mem show P7.33",
+    "summary": "P7.33 implemented and validating. Installed and relaunched signed Desktop app. Live Workspace script matches source, anonymous books API returns 401. Read-only check found 11 granted jobs including one historical failure and three reference editions, 39 format links. No real rebuild requested. Browser simulated pending to success and preserved open chapter input. Native WebKit verified reference links. Regression 212 passed, 12 skipped. Targeted probe 5 passed."
+  }
+}

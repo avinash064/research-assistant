@@ -1333,7 +1333,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T18:18:17.268196Z",
+  "generated_utc": "2026-12-14T18:30:11.292398Z",
   "nodes": [
     {
       "acceptance": [
@@ -5360,6 +5360,29 @@
       "state": "VALIDATING",
       "task_id": "P7.32",
       "title": "Native macOS RIS app with shared papers and architectures",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "Workspace sees scoped catalog changes and Studio explorers",
+        "partial updates preserve other devices' changes, live feed refresh preserves cached records on failure"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "VALIDATING",
+      "task_id": "P7.33",
+      "title": "Workspace sync across the shared catalog, feeds, follows and book jobs",
       "weight": 2.0
     },
     {

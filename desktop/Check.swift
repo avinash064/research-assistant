@@ -16,7 +16,10 @@ extension Studio {
             ("Netron dino-4scale", "document.querySelector('iframe.netron')?.contentDocument?.querySelectorAll('.graph-node').length===2298", "location.hash='#/arch/rt-detr-r50vd'"),
             ("Netron rt-detr-r50vd", "document.querySelector('iframe.netron')?.contentDocument?.querySelectorAll('.graph-node').length===1184", "location.hash='#/arch/rf-detr-base'"),
             ("Netron rf-detr-base", "document.querySelector('iframe.netron')?.contentDocument?.querySelectorAll('.graph-node').length===880", "location.href='/workspace'"),
-            ("workspace", "document.querySelectorAll('nav button').length>=4", "void 0")
+            ("workspace", "document.querySelectorAll('nav button').length>=4", "document.querySelectorAll('nav button')[2].click()"),
+            ("workspace catalog sync", "document.querySelector('#total')?.innerText.includes('\(CommandLine.arguments[2]) catalog records')", "document.querySelectorAll('nav button')[9].click()"),
+            ("workspace book history", "document.querySelectorAll('#books a').length===3 && document.querySelector('#books').innerText.includes('reference-08')", "document.querySelectorAll('nav button')[5].click()"),
+            ("workspace figures", "document.querySelector('.fig-window img')?.naturalWidth>0", "void 0")
         ]
         func step(_ i: Int, _ retry: Int) {
             guard i < checks.count else { exit(0) }

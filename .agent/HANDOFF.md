@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 18:18 UTC. Phase **P0**, profile **Plan C**, verified 26.9% / implemented 29.1% (weighted).
+Generated 2026-12-14 18:30 UTC. Phase **P0**, profile **Plan C**, verified 26.7% / implemented 29.6% (weighted).
 
-- Git: `main` @ `db20f7c507dc`; dirty files: 24
-- Last session `S-20261214T181303Z-8f8bb5` summary: Rewrote the application README. Snapshot on 14 December at 23:48 IST had 243 registered papers, 30 blog entries including 11 V3, 120 image entries and 99 extra captions. Validated Markdown, 15 tables, 107 references including 12 screenshots, bash syntax, HTTP and database status. Documentation only, no installation or app changes. Previous task reviews untouched.
-- **Recorded next action:** Review desktop verification with ris-mem show P7.32 && RIS_TEST_DESKTOP=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k "mac_desktop or desktop_catalog". Preserve P7.30 and P7.31 review requirements.
+- Git: `main` @ `5183c9378cce`; dirty files: 37
+- Last session `S-20261214T182128Z-c8c9af` summary: P7.33 implemented and validating. Installed and relaunched signed Desktop app. Live Workspace script matches source, anonymous books API returns 401. Read-only check found 11 granted jobs including one historical failure and three reference editions, 39 format links. No real rebuild requested. Browser simulated pending to success and preserved open chapter input. Native WebKit verified reference links. Regression 212 passed, 12 skipped. Targeted probe 5 passed.
+- **Recorded next action:** Review P7.33 validation evidence with ris-mem show P7.33
 
 ## In flight (reconcile before resuming)
 
@@ -32,6 +32,7 @@ Generated 2026-12-14 18:18 UTC. Phase **P0**, profile **Plan C**, verified 26.9%
 - P7.30 VALIDATING — One scope-filtered Paper Blog library and five illustrated detector upgrades
 - P7.31 VALIDATING — Keep Studio figure and architecture explorers in sync with visible analyses
 - P7.32 VALIDATING — Native macOS RIS app with shared papers and architectures
+- P7.33 VALIDATING — Workspace sync across the shared catalog, feeds, follows and book jobs
 
 ## Next READY tasks
 

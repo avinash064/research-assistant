@@ -16,6 +16,7 @@ import json
 import logging
 import re
 import threading
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Protocol
 
@@ -23,7 +24,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 
 from ris.living.compiler import ORDER, SPECS, Selection, controller, plan
-from ris.living.discovery import FIELDS, Preferences, feed, history, norm, snapshot
+from ris.living.discovery import FIELDS, PreferenceChanges, Preferences, feed, history, norm, snapshot
 
 STATIC = Path(__file__).parent
 LOCK = threading.Lock()
@@ -43,6 +44,8 @@ class Store(Protocol):
     def preferences(self, user: str) -> Preferences: ...
 
     def save_preferences(self, user: str, p: Preferences) -> Preferences: ...
+
+    def patch_preferences(self, user: str, patch: PreferenceChanges) -> Preferences: ...
 
     def grant(self, user: str, job: str, kind: str, *, base: str | None = None, origin: str = "request") -> None: ...
 
@@ -111,6 +114,54 @@ def poll_subscriptions(data: Path, store: Store, stop: threading.Event, every: f
         stop.wait(every)
 
 
+def _reference_file(folder: Path, path: str) -> Path | None:
+    if not (path.startswith("_book/") or path == "_build/pdf/book.pdf"
+            or re.fullmatch(r"_build/epub/[^/]+[.]epub", path)):
+        return None
+    file = folder / path
+    # Reject traversal and symlink aliases, including links to another edition.
+    if folder.is_symlink() or file.resolve() != folder.resolve() / path or not file.is_file():
+        return None
+    return file
+
+
+def book_history(data: Path, seen: set[str]) -> list[dict]:
+    """Combine granted workflow jobs and standalone editions without scanning other users' books."""
+    items = []
+    c = controller()
+    try:
+        for job in seen:
+            if REFERENCE.fullmatch(job):
+                folder = data / "editions" / job
+                files = {"html": "_book/index.html", "pdf": "_build/pdf/book.pdf"}
+                for epub in sorted((folder / "_build/epub").glob("*.epub")):
+                    path = epub.relative_to(folder).as_posix()
+                    if _reference_file(folder, path):
+                        files["epub"] = path
+                        break
+                outputs = {k: {"file": path} for k, path in files.items() if _reference_file(folder, path)}
+                if outputs:
+                    stamp = max((folder / v["file"]).stat().st_mtime for v in outputs.values())
+                    items.append(dict(job=job, kind="reference", state="SUCCEEDED",
+                                      updated=datetime.fromtimestamp(stamp, UTC).isoformat(),
+                                      result=dict(job=job, title="Transformer detectors, from paper to graph",
+                                                  outputs=outputs)))
+            elif BOOK.fullmatch(job):
+                row = c.db.execute(
+                    "SELECT kind,state,updated_utc,payload,result FROM jobs WHERE job_id=? "
+                    "AND kind IN ('living_book','living_patch')", (job,)
+                ).fetchone()
+                if row:
+                    kind, state, updated, payload, result = row
+                    args = json.loads(payload)
+                    items.append(dict(job=job, kind=kind, state=state, updated=updated,
+                                      topic=args.get("topic"), base=args.get("base"), arxiv_id=args.get("arxiv_id"),
+                                      result=json.loads(result) if result else None))
+    finally:
+        c.db.close()
+    return sorted(items, key=lambda x: (x["updated"], x["job"]), reverse=True)
+
+
 def _edition_visible(store: Store, user: str, edition: str) -> bool:
     seen = store.visible(user)
     if edition in seen:
@@ -167,6 +218,26 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
     @r.put("/api/workspace/preferences")
     def save(p: Preferences, request: Request):
         return store.save_preferences(me(request), p)
+
+    @r.patch("/api/workspace/preferences")
+    def change(patch: PreferenceChanges, request: Request):
+        return store.patch_preferences(me(request), patch)
+
+    @r.get("/api/workspace/bookmarks")
+    def bookmarks(request: Request):
+        keys = set(store.preferences(me(request)).bookmarks)
+        return {row["paper_key"]: row["title"] for row in snapshot(data) if row["paper_key"] in keys}
+
+    @r.post("/api/workspace/refresh")
+    def refresh(cadence: str):
+        if cadence not in ("daily", "weekly"):
+            raise HTTPException(422)
+        from ris.living.refresh import refresh_listing
+
+        result = refresh_listing(data, cadence, date.today())
+        if result["state"] != "SUCCEEDED":
+            raise HTTPException(503, "Feed provider unavailable. Saved listings are still available.")
+        return result
 
     @r.get("/api/workspace/feed")
     def listing(request: Request, cadence: str = "weekly"):
@@ -236,16 +307,34 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
 
     @r.get("/api/workspace/books")
     def editions(request: Request):
-        seen = store.visible(me(request))
+        return book_history(data, store.visible(me(request)))
+
+    @r.post("/api/workspace/books/{job}/rebuild")
+    def rebuild(job: str, request: Request, bg: BackgroundTasks):
+        user = me(request)
+        if not BOOK.fullmatch(job) or job not in store.visible(user):
+            raise HTTPException(404)
         c = controller()
         try:
-            rows = c.db.execute(
-                "SELECT job_id, state, result FROM jobs WHERE kind IN ('living_book','living_patch') "
-                "ORDER BY created_utc DESC"
-            ).fetchall()
+            row = c.db.execute("SELECT state,payload FROM jobs WHERE job_id=? AND kind='living_book'",
+                               (job,)).fetchone()
+            if not row:
+                raise HTTPException(404)
+            if row[0] in {"PENDING", "RUNNING"}:
+                raise HTTPException(409, "This draft is still building.")
+            args = json.loads(row[1])
+            args.pop("compiler_version", None)
+            try:
+                spec = Selection.model_validate(args)
+            except ValueError:
+                raise HTTPException(422, "Please review these settings in Custom Book Generator.") from None
+            # Repeated clicks on the same edition share one successor. Keep the original immutable.
+            jid = c.submit("living_book", spec.model_dump(), idempotency_key=f"rebuild:{job}", max_attempts=2)
         finally:
             c.db.close()
-        return [dict(job=x[0], state=x[1], result=json.loads(x[2]) if x[2] else None) for x in rows if x[0] in seen]
+        store.grant(user, jid, "living_book")
+        bg.add_task(run_jobs)
+        return {"job": jid}
 
     @r.get("/workspace/edition/{job}/{path:path}", include_in_schema=False)
     def read_edition(job: str, path: str, request: Request):
@@ -256,12 +345,8 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
             raise HTTPException(404)  # the same answer for "absent" and "not yours"
         folder = data / "editions" / job
         if job.startswith("reference-"):
-            if path not in ("_book/index.html", "_build/pdf/book.pdf") and not path.startswith("_book/"):
-                raise HTTPException(404)
-            file = (folder / path).resolve()
-            if not file.is_file() or not (
-                file.is_relative_to((folder / "_book").resolve()) or file == (folder / "_build/pdf/book.pdf").resolve()
-            ):
+            file = _reference_file(folder, path)
+            if file is None:
                 raise HTTPException(404)
             if file.suffix == ".html":
                 return HTMLResponse(_netron_links(file.read_text(), console))

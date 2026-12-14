@@ -167,7 +167,7 @@ Netron opened 13 of 14 graph files in the format audit. The pinned viewer reject
 
 1. In **My Research Fields**, select disciplines and subfields. Add custom topics, exclusions and preferred content. Choose overview, technical or advanced reading depth and select **Save interests**.
 2. Open **Personalized Discovery Feed**. Switch between daily and weekly listings. **Historical search** sends the submitted keywords to the selected public source.
-3. In **Research Library**, track reading progress, followed papers and bookmarks. The detector study selections here are a smaller collection than All Papers.
+3. In **Research Library**, track reading progress, followed papers and bookmarks. The library follows your visible paper catalog and keeps bookmarked feed items. Changes sync on focus and every 15 seconds.
 4. Use **Research Assistant** to find supporting passages. Follow the evidence links and check the original context before citing a result.
 5. Open **Custom Book Generator** and **Book Edition History** to create and review editions.
 
@@ -182,8 +182,10 @@ Preferences, progress and subscriptions belong to your account. Identical book r
 1. Choose **Workspace → Custom Book Generator**. Enter a reading topic, select depth and choose selected, foundations or extended coverage.
 2. Select detector papers and repositories. Include original figures, diagrams, mathematics, code, Netron links and experiments as needed.
 3. Select HTML, EPUB or PDF. Choose **Preview contents**, check the chapter plan and select **Build draft**.
-4. Open **Book Edition History** and choose **Refresh jobs**. Open a completed edition through its format link. Interactive Netron links belong to HTML.
+4. Open **Book Edition History** to see your jobs, chapter drafts and granted reference editions. The requested job appears first, even when RIS reuses an existing build. Active jobs refresh every 2.5 seconds while visible. Use **Refresh jobs** for an immediate check. Open a completed edition through its format link. Interactive Netron links belong to HTML.
 5. To revise a successful draft, expand **Propose a chapter update**, enter a public arXiv ID and choose **Request review draft**. Compare the new edition with the earlier one before accepting any change.
+
+Choose **Retry build** on a failed study draft or **Build next edition** on a completed one. Each draft has one successor, so repeated clicks return the same job. To continue, use the newest draft. Earlier files stay intact.
 
 For recurring review drafts, add the completed job ID to **Book subscription job IDs** under **My Research Fields**. The running service checks subscriptions periodically, normally every 30 minutes. A requested update remains a draft. Publication requires separate review and reuse clearance.
 

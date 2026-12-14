@@ -14,7 +14,7 @@ import psycopg
 from fastapi import Request
 from psycopg.types.json import Jsonb
 
-from ris.living.discovery import Preferences
+from ris.living.discovery import PreferenceChanges, Preferences
 from ris.online import auth
 from ris.scimem import db
 
@@ -38,6 +38,13 @@ class PgStore:
             (user, p.schema_version, Jsonb(p.model_dump())),
         )
         return p
+
+    def patch_preferences(self, user: str, patch: PreferenceChanges) -> Preferences:
+        conn = self.conn()
+        with conn.transaction():
+            # Serialize even the first two edits when there is no preferences row yet.
+            conn.execute("SELECT 1 FROM users WHERE user_id=%s FOR UPDATE", (user,))
+            return self.save_preferences(user, patch.apply(self.preferences(user)))
 
     def grant(self, user: str, job: str, kind: str, *, base: str | None = None, origin: str = "request",
               scope: str | None = None) -> None:

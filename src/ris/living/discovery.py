@@ -7,7 +7,7 @@ import sqlite3
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ris.common.io import atomic_write_json
 from ris.sources.arxiv import ArxivClient
@@ -87,6 +87,30 @@ class Preferences(BaseModel):
         if any(not 0 <= x <= 1 for x in self.progress.values()):
             raise ValueError("Progress must be a fraction")
         return self
+
+
+class PreferenceChanges(Preferences):
+    """Only submitted fields change. Library fields use per-paper edits across open sessions."""
+
+    followed: dict[str, bool] = Field(default_factory=dict)
+    bookmarks: dict[str, bool] = Field(default_factory=dict)
+
+    def apply(self, current: Preferences) -> Preferences:
+        values = current.model_dump()
+        for field, change in self.model_dump(exclude_unset=True).items():
+            if field in ("followed", "bookmarks"):
+                members = dict.fromkeys(values[field])
+                for key, enabled in change.items():
+                    if enabled:
+                        members[key] = None
+                    else:
+                        members.pop(key, None)
+                values[field] = list(members)
+            elif field == "progress":
+                values[field].update(change)
+            else:
+                values[field] = change
+        return Preferences.model_validate(values)
 
 
 def preferences(data, update=None):

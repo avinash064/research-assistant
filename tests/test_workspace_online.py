@@ -589,6 +589,7 @@ def test_mac_desktop(dsn, tmp_path):
     with db.connect(dsn, autocommit=True) as dest, db.connect() as source:
         auth.create_user(dest, "desktop_test", "Desktop Test", password)
         auth.grant_role(dest, "desktop_test", "engineer")
+        PgStore(lambda: dest).grant("desktop_test", "reference-08", "reference")
         posts = library.posts(source, ["global"])
         papers = source.execute("""SELECT paper_id,title FROM papers WHERE paper_id IN
                                  (SELECT paper_id FROM provider_records WHERE scope='global')""").fetchall()
@@ -614,3 +615,182 @@ def test_mac_desktop(dsn, tmp_path):
             web.should_exit = True
             thread.join(5)
             sock.close()
+
+
+def test_workspace_patch_preserves_other_sessions(env):
+    alice, bob, _, _ = env
+    path = "/api/workspace/preferences"
+    key = "arxiv:2203.03605"
+    assert alice.patch(path, json={"depth": "advanced"}).status_code == 403
+    assert alice.patch(path, headers=W, json={"followed": {key: True}, "topics": ["vision"]}).is_success
+    change = {"progress": {key: .5}, "bookmarks": {"arxiv:1234.56789": True}}
+    assert alice.patch(path, headers=W, json=change).is_success
+    profile = alice.patch(path, headers=W, json={"followed": {"arxiv:2401.12345": True}}).json()
+    assert profile["followed"] == [key, "arxiv:2401.12345"]
+    assert profile["topics"] == ["vision"] and profile["progress"] == {key: .5}
+    assert profile["bookmarks"] == ["arxiv:1234.56789"]
+    assert bob.get("/api/workspace/home").json()["profile"]["bookmarks"] == []
+    assert alice.patch(path, headers=W, json={"progress": {key: 2}}).status_code == 422
+    profile = alice.patch(path, headers=W, json={"followed": {key: False}}).json()
+    assert profile["followed"] == ["arxiv:2401.12345"] and profile["progress"][key] == .5
+
+
+def test_workspace_public_refresh(env, monkeypatch):
+    from ris.discovery.hf import HFPapersClient, ListingPage
+
+    alice, bob, _, _ = env
+    calls = []
+
+    def listing(self, kind, period, page, limit):
+        calls.append((kind, period))
+        if kind == "weekly":
+            raise RuntimeError("offline")
+        items = [{"paper": {"id": "2401.12345", "title": "New entry", "upvotes": 3}}]
+        return ListingPage(kind, period, page, limit, "https://huggingface.co/api/daily_papers",
+                           json.dumps(items).encode(), items)
+
+    monkeypatch.setattr(HFPapersClient, "page", listing)
+    monkeypatch.setattr("ris.living.refresh.time", type("Clock", (), {"time": lambda: 500}))
+    path = "/api/workspace/refresh?cadence="
+    assert alice.post(path+"daily").status_code == 403
+    assert alice.post(path+"bad", headers=W).status_code == 422
+    assert alice.post(path+"daily", headers=W).json()["records"] == 1
+    assert bob.post(path+"daily").is_success and len(calls) == 1
+    assert alice.post(path+"weekly", headers=W).status_code == 503
+    item, = alice.get("/api/workspace/feed?cadence=daily").json()
+    assert item["title"] == "New entry"
+    alice.patch("/api/workspace/preferences", headers=W, json={"bookmarks": {item["paper_key"]: True}})
+    assert alice.get("/api/workspace/bookmarks").json() == {item["paper_key"]: "New entry"}
+    assert bob.get("/api/workspace/bookmarks").json() == {}
+
+
+@pytest.mark.skipif(not os.getenv("RIS_TEST_WORKSPACE_SYNC"), reason="requires local Chrome")
+def test_workspace_sync_in_browser(env, monkeypatch):
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+
+    from ris.discovery.hf import HFPapersClient, ListingPage
+    from ris.modelarch.netron_render import PipeCDP, chrome
+
+    alice, _, conn, _ = env
+    auth.grant_role(conn, "alice", "engineer")
+
+    def listing(self, kind, period, page, limit):
+        items = [{"paper": {"id": "2401.12345", "title": "A daily listing", "upvotes": 1}}]
+        return ListingPage(kind, period, page, limit, "https://huggingface.co/api/daily_papers",
+                           json.dumps(items).encode(), items)
+
+    def add(pid, title):
+        conn.execute("INSERT INTO papers(paper_id,title) VALUES (%s,%s)", (pid, title))
+        conn.execute("INSERT INTO provider_records(provider,provider_id,paper_id,payload) VALUES ('test',%s,%s,'{}')",
+                     (pid, pid))
+
+    monkeypatch.setattr(HFPapersClient, "page", listing)
+    add("arxiv:2401.12345", "Visible entry")
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    base = f"http://127.0.0.1:{sock.getsockname()[1]}"
+    web = uvicorn.Server(uvicorn.Config(alice.app, log_level="error", lifespan="off"))
+    thread = threading.Thread(target=web.run, kwargs={"sockets": [sock]}, daemon=True)
+    thread.start()
+    b = PipeCDP(chrome())
+
+    def wait(expr):
+        for _ in range(100):
+            if b.eval(expr):
+                return
+            time.sleep(.1)
+        pytest.fail(expr + " " + str(b.eval("document.body.innerText.slice(-350)")))
+
+    try:
+        b.open(base + "/workspace")
+        wait("!!document.querySelector('#login')")
+        b.eval("document.querySelector('#u').value='alice';document.querySelector('#p').value='alice-password-123';"
+               "document.querySelector('#login').requestSubmit()")
+        wait("document.querySelectorAll('nav button').length===10")
+        b.eval("document.querySelectorAll('nav button')[2].click()")
+        wait("document.querySelector('#total')?.innerText.includes('1 catalog')")
+        add("arxiv:2402.12345", "Added in another session")
+        path = "/api/workspace/preferences"
+        alice.patch(path, headers=W, json={"followed": {"arxiv:2402.12345": True}, "topics": ["other session"]})
+        b.eval("window.dispatchEvent(new Event('focus'))")
+        wait("document.querySelector('#total')?.innerText.includes('2 catalog') && "
+             "document.querySelector('input[value=\"arxiv:2402.12345\"][name=follow]')?.checked")
+        b.eval("""(()=>{const el=document.querySelector('[data-paper="arxiv:2402.12345"] [name=progress]');
+               el.value='31'; el.dispatchEvent(new Event('change',{bubbles:true}))})()""")
+        wait("document.querySelector('#status').innerText.includes('Saved')")
+        result = alice.get("/api/workspace/home").json()["profile"]
+        assert result["followed"] == ["arxiv:2402.12345"] and result["topics"] == ["other session"]
+        assert result["progress"] == {"arxiv:2402.12345": .31}
+        b.eval("document.querySelectorAll('nav button')[1].click()")
+        wait("document.querySelector('#rows')?.innerText.includes('A daily listing')")
+        b.eval("document.querySelector('[data-pin]').click()")
+        wait("document.querySelector('[data-pin]')?.innerText.includes('Remove bookmark')")
+        assert alice.get("/api/workspace/bookmarks").json() == {"arxiv:2401.12345": "A daily listing"}
+        b.eval("document.querySelectorAll('nav button')[9].click()")
+        wait("document.querySelector('#books')?.innerText.includes('No editions')")
+        job = alice.post("/api/workspace/books", json={}, headers=W).json()["job"]
+        b.eval("window.dispatchEvent(new Event('focus'))")
+        wait(f"document.querySelector('#books')?.innerText.includes('{job}') && "
+             "document.querySelector('#books strong')?.innerText==='PENDING'")
+        c = controller()
+
+        def build(ctx):
+            _edition(env[3], ctx.job_id)
+            return {"job": ctx.job_id, "title": "Ready", "outputs": {"html": {"file": "source/_book/index.html"}}}
+
+        try:
+            c.register("living_book", build)
+            c.run_until_idle(["living_book"])
+            wait("document.querySelector('#books strong')?.innerText==='SUCCEEDED' && !!document.querySelector('#books a')")
+            b.eval("document.querySelector('#books summary').click();document.querySelector('#books input').value='2401'")
+            b.eval("document.querySelector('#books button').click()")
+            wait("document.querySelector('#books strong')?.innerText==='PENDING'")
+            c.run_until_idle(["living_book"])
+            wait("document.querySelectorAll('#books a').length===2 && document.querySelector('#books details[open] input')?.value==='2401'")
+            print("Verified automatic book completion, successor and open form preservation")
+        finally:
+            c.db.close()
+        b.eval("document.querySelectorAll('nav button')[4].click()")
+        wait("!!document.querySelector('#arch-filter')")
+        print("Workspace sync verified: catalog addition, account follow, progress, refreshed feed, bookmark and Studio")
+    finally:
+        b.close()
+        web.should_exit = True
+        thread.join(5)
+        sock.close()
+
+
+def test_book_history_grants_and_retry(env):
+    alice, bob, conn, data = env
+    root = data / "editions/reference-08"
+    epub = root / "_build/epub/Study, One.epub"
+    epub.parent.mkdir(parents=True)
+    epub.write_bytes(b"study")
+    (epub.parent / "other.epub").symlink_to(epub)
+    path = "/api/workspace/books"
+    PgStore(lambda: conn).grant("alice", root.name, "reference")
+    ref, = alice.get(path).json()
+    assert ref["result"]["outputs"]["epub"]["file"] == "_build/epub/Study, One.epub"
+    url = "/workspace/edition/reference-08/_build/epub/"
+    assert alice.get(url + epub.name).content == b"study"
+    assert alice.get(url + "other.epub").status_code == bob.get(url + epub.name).status_code == 404
+    job = alice.post(path, headers=W, json={}).json()["job"]
+    retry = f"{path}/{job}/rebuild"
+    assert alice.post(retry, headers=W).status_code == 409
+    c = controller()
+    try:
+        c.register("living_book", lambda ctx: 1 / 0)
+        c.run_until_idle()
+        assert c.job(job)["state"] == "FAILED"
+        assert bob.post(retry, headers=W).status_code == 404
+        successor = alice.post(retry, headers=W).json()["job"]
+        assert successor != job and alice.post(retry, headers=W).json()["job"] == successor
+        assert c.job(successor)["state"] == "PENDING"
+        assert c.job(job)["state"] == "FAILED"
+        assert bob.get(path).json() == []
+    finally:
+        c.db.close()

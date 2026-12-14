@@ -117,24 +117,36 @@
     "report.maturity.v2": "docs/reports/2026-12-14-progress-and-architecture-maturity.md updated with the V2 checkpoint at 6e7a830; figures from python -m ris.reports.figures"
   },
   "failed": [],
-  "generated_utc": "2026-12-14T18:18:17.267807Z",
+  "generated_utc": "2026-12-14T18:30:11.291990Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "db20f7c507dc5ab1b7cf44c664798b6f48f7099b",
+    "commit": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
       ".agent/HANDOFF.md",
+      ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
-      ".agent/ledger/tasks.sqlite"
+      ".agent/ledger/tasks.sqlite",
+      "README.md",
+      "desktop/Check.swift",
+      "src/ris/living/discovery.py",
+      "src/ris/living/refresh.py",
+      "src/ris/living/workspace.js",
+      "src/ris/living/workspace.py",
+      "src/ris/memory/task_graph_v1.py",
+      "src/ris/online/static/app.js",
+      "src/ris/online/workspace_store.py",
+      "tests/test_workspace_online.py"
     ],
     "untracked": [
-      ".agent/checkpoints/20261214T181817Z_S-20261214T181303Z-8f8bb5.json",
+      ".agent/checkpoints/20261214T183011Z_S-20261214T182128Z-c8c9af.json",
       ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
       ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
       ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
+      ".agent/evidence/probes/P7.33__probe__20261214T182943485765Z.log",
       ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
       ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
       ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
@@ -142,8 +154,9 @@
       ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
       ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
       ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
+      ".agent/evidence/tests/P7.33__test__20261214T182918181857Z.log",
       ".agent/sessions/S-20261214T153351Z-4f6a29.json",
-      ".agent/sessions/S-20261214T181303Z-8f8bb5.json",
+      ".agent/sessions/S-20261214T182128Z-c8c9af.json",
       "docs/qualification/v2-blog-v3-acceptance.json",
       "docs/qualification/v2-blog-v3-acceptance.md",
       "docs/qualification/v2-blog-v3-plan-c.json",
@@ -284,23 +297,29 @@
       "lease_owner": "S-20261214T175912Z-5a61bb",
       "state": "VALIDATING",
       "task_id": "P7.32"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261214T182128Z-c8c9af",
+      "state": "VALIDATING",
+      "task_id": "P7.33"
     }
   ],
   "last_session": {
     "agent": "codex",
     "dirty_files": "[\".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log\",\".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log\",\".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log\",\".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log\",\".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log\",\".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log\",\".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log\",\".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log\",\".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log\",\".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log\",\".agent/sessions/S-20261214T153351Z-4f6a29.json\",\"docs/qualification/v2-blog-v3-acceptance.json\",\"docs/qualification/v2-blog-v3-acceptance.md\",\"docs/qualification/v2-blog-v3-plan-c.json\",\"docs/qualification/v2-blog-v3-plan-c.md\",\"docs/qualification/v2-context-benchmark.json\",\"docs/qualification/v2-context-benchmark.md\"]",
-    "ended_utc": "2026-12-14T18:18:17.211287Z",
+    "ended_utc": "2026-12-14T18:30:11.231065Z",
     "git_branch": "main",
-    "git_commit_end": "db20f7c507dc5ab1b7cf44c664798b6f48f7099b",
-    "git_commit_start": "2316795014bdc13ecf99fbdacebcf00880c32d7b",
-    "next_action": "Review desktop verification with ris-mem show P7.32 && RIS_TEST_DESKTOP=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k \"mac_desktop or desktop_catalog\". Preserve P7.30 and P7.31 review requirements.",
-    "plan": "Complete RIS application README including Mac app, data, feature tour, setup and verification",
-    "session_id": "S-20261214T181303Z-8f8bb5",
-    "started_utc": "2026-12-14T18:13:03.772549Z",
+    "git_commit_end": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
+    "git_commit_start": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
+    "next_action": "Review P7.33 validation evidence with ris-mem show P7.33",
+    "plan": "Reproduce and fix workspace catalog, preference and job synchronization across the web and Mac app",
+    "session_id": "S-20261214T182128Z-c8c9af",
+    "started_utc": "2026-12-14T18:21:28.102275Z",
     "status": "ended",
-    "summary": "Rewrote the application README. Snapshot on 14 December at 23:48 IST had 243 registered papers, 30 blog entries including 11 V3, 120 image entries and 99 extra captions. Validated Markdown, 15 tables, 107 references including 12 screenshots, bash syntax, HTTP and database status. Documentation only, no installation or app changes. Previous task reviews untouched."
+    "summary": "P7.33 implemented and validating. Installed and relaunched signed Desktop app. Live Workspace script matches source, anonymous books API returns 401. Read-only check found 11 granted jobs including one historical failure and three reference editions, 39 format links. No real rebuild requested. Browser simulated pending to success and preserved open chapter input. Native WebKit verified reference links. Regression 212 passed, 12 skipped. Targeted probe 5 passed."
   },
-  "ledger_event_seq": 1302,
+  "ledger_event_seq": 1312,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
@@ -329,7 +348,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 29.1,
+    "implementation_completion_pct": 29.6,
     "phases": {
       "P0": {
         "gate": {
@@ -511,8 +530,8 @@
           "required": 10
         },
         "passed": 3,
-        "tasks": 32,
-        "verified_weighted_pct": 10.0
+        "tasks": 33,
+        "verified_weighted_pct": 9.6
       }
     },
     "production_ready": false,
@@ -523,10 +542,10 @@
       "PENDING": 72,
       "READY": 16,
       "REVIEW_REQUIRED": 18,
-      "VALIDATING": 3
+      "VALIDATING": 4
     },
-    "total_weight": 268.0,
-    "verification_completion_pct": 26.9
+    "total_weight": 270.0,
+    "verification_completion_pct": 26.7
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

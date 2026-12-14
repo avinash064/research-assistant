@@ -596,6 +596,12 @@ T("P7.32", "Native macOS RIS app with shared papers and architectures",
               "account-scoped paper directory, blog, figures, architecture graphs and workspace"],
   watch=["desktop/*"])
 
+T("P7.33", "Workspace sync across the shared catalog, feeds, follows and book jobs",
+  ev=["test", "probe"], mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["Workspace sees scoped catalog changes and Studio explorers",
+              "partial updates preserve other devices' changes, live feed refresh preserves cached records on failure"],
+  watch=["src/ris/living/workspace.*", "src/ris/online/workspace_store.py"])
+
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):

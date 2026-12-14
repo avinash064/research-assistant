@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **26.9%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **29.1%**
+- Verification completion (weighted PASSED): **26.7%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **29.6%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -20,7 +20,7 @@
 | P4 | 18 | 4 | 18.8% | no | PENDING |
 | P5 | 18 | 6 | 31.0% | no | PENDING |
 | P6 | 17 | 3 | 9.4% | no | PENDING |
-| P7 | 32 | 3 | 10.0% | no | PENDING |
+| P7 | 33 | 3 | 9.6% | no | PENDING |
 
 ## Tasks
 
@@ -195,6 +195,7 @@
 | P7.30 | One scope-filtered Paper Blog library and five illustrated detector upgrades | VALIDATING | 2 | ABC | - |
 | P7.31 | Keep Studio figure and architecture explorers in sync with visible analyses | VALIDATING | 2 | ABC | - |
 | P7.32 | Native macOS RIS app with shared papers and architectures | VALIDATING | 2 | ABC | - |
+| P7.33 | Workspace sync across the shared catalog, feeds, follows and book jobs | VALIDATING | 2 | ABC | - |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |
