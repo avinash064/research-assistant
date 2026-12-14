@@ -76,8 +76,11 @@ class GeminiText:
         return int(self._post("countTokens", {"generateContentRequest": req}).get("totalTokens", 0))
 
     def generate(self, system: str, user: str, *, schema: dict | None = None, max_output_tokens: int,
-                 temperature: float = 0.4) -> Generation:
+                 temperature: float = 0.4, thinking_budget: int | None = None) -> Generation:
+        """``max_output_tokens`` covers thinking tokens too; set ``thinking_budget`` so they cannot use it all up."""
         cfg: dict = {"maxOutputTokens": max_output_tokens, "temperature": temperature}
+        if thinking_budget is not None:
+            cfg["thinkingConfig"] = {"thinkingBudget": thinking_budget}
         if schema is not None:
             cfg["responseMimeType"] = "application/json"
             cfg["responseSchema"] = schema

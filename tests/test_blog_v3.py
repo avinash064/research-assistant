@@ -1,0 +1,138 @@
+"""PB02-PB11: summary levels, Blog V3, context selection, tables, maths, Plan A checks, revision history. No network."""
+from __future__ import annotations
+
+import io
+import tarfile
+
+import pytest
+
+from ris.online import blog_v3, context, plan_a, render, representation, tables
+from ris.online import sections as sec
+
+TEX = rb"""\documentclass{article}\begin{document}
+\begin{abstract}Adapting large vision transformers is costly. We propose Bypass, a convolutional adapter module.
+\end{abstract}
+\section{Introduction} However, full fine-tuning is expensive and stores a model per task in every deployment.
+In this paper, we propose Bypass, a convolutional bypass module that adapts a frozen transformer backbone.
+See Figure~\ref{fig:arch} for the architecture of the proposed bypass module and its placement.
+\section{Method} Given an input $\mathbf{X} \in \mathbb{R}^{N \times d}$ we apply two projections.
+The weights are $\mathbf{W}_{1} \in \mathbb{R}^{d \times D}$ and $\mathbf{W}_{2} \in \mathbb{R}^{D \times d}$.
+\begin{equation}\textit{MLP}(\mathbf{X}) = \textit{GELU}(\mathbf{X}\mathbf{W}_{1})\mathbf{W}_{2}\end{equation}
+where $D$ denotes the hidden width of the bypass module and $d$ is the embedding size.
+\begin{figure}\includegraphics{arch.png}\caption{Overview of the proposed bypass architecture.}\label{fig:arch}\end{figure}
+\section{Experiments} We train with AdamW, a learning rate of 0.001 and a batch size of 64 on 8 GPUs.
+Bypass improves accuracy by 2.1 points on VTAB-1K over full fine-tuning in our experiments.
+\begin{table}\caption{Results on VTAB-1K (ViT-B/16).}\label{tab:main}
+\begin{tabular}{lcc}\toprule Method & \# param (M) & Cifar100 \\ \midrule
+Full & 85.8 & 68.9 \\ Bypass & \textbf{0.33} & 72.3 \\ \bottomrule\end{tabular}\end{table}
+\section{Conclusion} A limitation is that we do not handle detection backbones yet. We leave dense tasks to future work.
+\end{document}"""
+
+
+def _tar(files: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as t:
+        for name, data in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            t.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
+
+@pytest.fixture(scope="module")
+def parsed():
+    full = sec.from_latex_full(_tar({"main.tex": TEX, "main.bbl": rb"\bibitem{a} A. \bibitem{b} B."}))
+    return sec.Parsed("arxiv:2401.00001", "v1", "latex", "c" * 64, True, None, full["sections"], full["equations"],
+                      full["figures"], [], full["tables"], full["bibliography"], ["cs.CV"])
+
+
+@pytest.fixture(scope="module")
+def rep(parsed):
+    r = representation.build(parsed, title="Bypass")
+    r["math_rendered"] = render.prepare_math(r)
+    return r
+
+
+def test_tables_give_author_reported_observations_with_unknowns_kept(parsed):
+    assert parsed.bibliography == 2 and len(parsed.tables) == 1
+    obs = tables.observations(parsed.tables, paper_id="arxiv:2401.00001", revision="v1")
+    by = {(o["model_variant"], o["column"]): o for o in obs}
+    assert by[("Bypass", "Cifar100")]["value"] == "72.3" and by[("Full", "# param (M)")]["value"] == "85.8"
+    o = by[("Bypass", "Cifar100")]
+    assert o["status"] == "author_reported" and o["reproduced"] is False
+    assert o["dataset"] == "Cifar100"                       # the column names its own dataset
+    assert by[("Full", "# param (M)")]["dataset"] == "VTAB-1K"  # otherwise the caption does
+    assert {"training", "hardware", "precision"} <= set(o["missing"]) and o["conditions"].startswith("Results on")
+
+
+def test_representation_reads_variables_dimensions_figures_and_type(rep):
+    eq = rep["math"][0]
+    assert {v["symbol"]: v["meaning"] for v in eq["variables"]}["D"].startswith("hidden width")
+    assert ("\\mathbf{W}_{1}", "d \\times D") in {(d["symbol"], d["shape"]) for d in eq["dimensions"]}
+    fig = rep["figures_v3"][0]
+    assert fig["kind"] == "architecture" and fig["mentions"] and "Figure 1" in fig["mentions"][0]
+    assert rep["paper_type"] == "ai" and rep["proposes_architecture"] is True
+    assert all(s["sha256"] for s in rep["sections"]) and all(c["id"].startswith("claim-") for c in rep["claims"])
+
+
+def test_dimension_check_and_mathml(rep):
+    e = rep["math_rendered"][0]
+    assert e["rendered"] and e["mathml"].startswith("<math")
+    assert e["dimension_check"]["status"] == "consistent" and e["dimension_check"]["products_checked"] == 2
+    bad = render.check_dimensions({"latex": r"Y = \mathbf{A}\mathbf{B}",
+                                   "dimensions": [{"symbol": r"\mathbf{A}", "shape": r"n \times k"},
+                                                  {"symbol": r"\mathbf{B}", "shape": r"m \times n"}]})
+    assert bad["status"] == "inconsistent"
+    assert render.check_dimensions({"latex": "y = f(x)"})["status"] == "not_checkable"
+
+
+def test_context_takes_whole_sections_or_says_why_and_keeps_table_conditions(parsed, rep):
+    cx = context.select(parsed, "explain", rep=rep)
+    assert [i["kind"] for i in cx.included] == ["abstract", "introduction", "method"] and cx.counter == "estimated"
+    tight = context.select(parsed, "explain", rep=rep, budget=60)
+    assert tight.omitted and all(o["reason"] == "budget" for o in tight.omitted)   # omitted, never cut
+    res = context.select(parsed, "results", rep=rep)
+    assert "[table 1] Results on VTAB-1K" in res.text and "Bypass | Cifar100 = 72.3" in res.text
+
+
+def test_summary_levels_differ_in_depth_and_blog_sections_are_conditional(rep):
+    levels = blog_v3.summaries(rep, {})
+    assert [len(levels[k]["blocks"]) for k in ("s1", "s2", "s3")] == [3, 7, 11]
+    blog = blog_v3.blog(rep, {}, figures=[], related=[], license_info={"name": "CC0", "publication_allowed": True})
+    assert len(blog["blocks"]) == 19 and blog["generator"] == "plan-c-structured"
+    by = {b["id"]: b for b in blog["blocks"]}
+    assert by["math_steps"]["status"] == "needs_plan_a"           # Plan C never pretends to explain
+    assert by["netron"]["status"] == "not_applicable" and "never draws a graph" in by["netron"]["reason"]
+    assert all(b["reason"] for b in blog["blocks"] if b["status"] != "available")
+    assert by["results"]["observations"] and by["method"]["sources"] and by["method"]["source_sha256"][0]
+    physics = {**rep, "paper_type": "other_science", "proposes_architecture": False}
+    pb = {b["id"]: b for b in blog_v3.blog(physics, {}, figures=[], related=[], license_info={})["blocks"]}
+    assert "does not propose a neural architecture" in pb["reconstructed"]["reason"]
+    assert pb["arch_figures"]["heading"] == "Original methodology figures"
+
+
+def test_plan_a_keeps_only_numbers_found_in_its_input():
+    content, removed = plan_a.check({"results": "Accuracy rose to 72.3 on VTAB-1K. It reached 99.9 elsewhere.",
+                                     "steps": ["Uses 0.33M parameters.", "Costs 12.5 GFLOPs."]},
+                                    "Bypass | Cifar100 = 72.3 with 0.33 M parameters")
+    assert content["results"] == "Accuracy rose to 72.3 on VTAB-1K." and "99.9" in removed
+    assert content["steps"] == ["Uses 0.33M parameters."] and "12.5" in removed
+    explanation = {"generator": "gemini:test", "units": {"method": {"generator": "gemini:test", "sources": [2],
+                                                                    "content": {"steps": ["Step one."]}}}}
+    assert blog_v3._ris(explanation, "method", "steps")[0]["status"] == "ris_interpretation"
+
+
+def test_terminal_failure_does_not_block_a_paper(tmp_path, monkeypatch):
+    from ris.online import jobs as J
+    from ris.workflow.jobs import Controller
+
+    svc = J.AnalysisService(data=tmp_path)
+    ctl = Controller(tmp_path / "jobs.sqlite")
+    ctl.register(J.JOB_KIND, lambda ctx: (_ for _ in ()).throw(ValueError("boom")))
+    first = ctl.submit(J.JOB_KIND, {"x": 1}, idempotency_key="k", max_attempts=1)
+    ctl.run_once([J.JOB_KIND])
+    assert ctl.job(first)["state"] == "FAILED"
+    assert ctl.submit(J.JOB_KIND, {"x": 1}, idempotency_key="k") == first          # the old behaviour: same failure
+    retry = ctl.submit(J.JOB_KIND, {"x": 1}, idempotency_key="k#attempt2")
+    assert retry != first and ctl.job(retry)["state"] == "PENDING"
+    assert "#attempt" in open(J.__file__).read()                                    # request() uses numbered keys

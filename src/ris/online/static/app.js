@@ -102,19 +102,6 @@ function renderBlog(c) {
   </section>`).join("");
 }
 
-async function paperView(pid) {
-  const p = await api(`/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}`);
-  const link = pid.startsWith("arxiv:") ? `https://arxiv.org/abs/${pid.slice(6)}` : null;
-  view.innerHTML = `<div class="card"><a href="#/search">← Search</a><h2>${esc(p.title)}</h2>
-    <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}
-    ${link ? ` · <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Original paper</a>` : ""}</div>
-    <div class="chips">${chipsFor(p.knowledge, false)}</div>
-    <p>${esc(p.abstract || "")}</p>
-    <p><button data-k="summary.quick">Summary</button> <button class="ghost" data-k="summary.extended">Extended summary</button> <button class="ghost" data-k="blog">Technical blog</button></p>
-    <div id="status" class="muted"></div></div><div id="art"></div>`;
-  view.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => analyze(pid, b.dataset.k)));
-}
-
 async function analyze(pid, kind) {
   const status = document.getElementById("status");
   const r = await api(`/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`, { kind });
@@ -134,6 +121,167 @@ async function showArtifact(id, note) {
   const a = await api(`/api/artifacts/${id}`);
   document.getElementById("status").textContent = `${note} Tokens: ${a.generation.input_tokens ?? 0} in / ${a.generation.output_tokens ?? 0} out.`;
   document.getElementById("art").innerHTML = `<div class="card">${a.kind === "blog" ? renderBlog(a.content) : renderSummary(a.content)}</div>`;
+}
+
+// ------------------------------------------------------------------ unified paper reader (PB12)
+// Cached artifacts open at once. Author quotations, RIS explanations (Plan A) and sections without evidence look
+// different on purpose. Equations are pandoc's MathML from the server, rebuilt here through an allowlist of MathML
+// elements and attributes, so nothing else from a paper can reach the page.
+const MATHML = new Set(["math", "mrow", "mi", "mn", "mo", "ms", "mtext", "mspace", "msub", "msup", "msubsup", "mfrac",
+  "msqrt", "mroot", "mover", "munder", "munderover", "mtable", "mtr", "mtd", "mstyle", "mpadded", "mphantom",
+  "menclose", "semantics", "annotation", "mfenced", "mlabeledtr"]);
+const MATHML_ATTR = new Set(["display", "mathvariant", "stretchy", "fence", "separator", "form", "lspace", "rspace",
+  "accent", "accentunder", "movablelimits", "largeop", "symmetric", "columnalign", "rowspacing", "columnspacing",
+  "displaystyle", "scriptlevel", "width", "height", "depth", "linethickness", "encoding", "notation", "open", "close",
+  "minsize", "maxsize"]);
+function safeMath(src) {
+  if (!src) return null;
+  const doc = new DOMParser().parseFromString(src, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length) return null;
+  const build = (n) => {
+    if (!MATHML.has(n.localName)) return null;
+    const el = document.createElementNS("http://www.w3.org/1998/Math/MathML", n.localName);
+    for (const a of n.attributes) if (MATHML_ATTR.has(a.localName)) el.setAttribute(a.localName, a.value);
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) el.appendChild(document.createTextNode(c.nodeValue));
+      else if (c.nodeType === 1) { const k = build(c); if (k) el.appendChild(k); }
+    }
+    return el;
+  };
+  return build(doc.documentElement);
+}
+
+const READER_TABS = [
+  ["s1", "Quick Summary"], ["s2", "Technical Summary"], ["s3", "Research Summary"], ["blog", "Full Technical Blog"],
+  ["paper", "Original Paper"], ["math", "Mathematics"], ["figures", "Scientific Figures"],
+  ["arch", "Architecture and Netron"], ["code", "Implementation"], ["results", "Experimental Results"],
+  ["related", "Related Research"], ["versions", "Version History"]];
+const TAB_BLOCKS = { math: ["math", "math_steps"], figures: ["arch_figures", "figure_reading"],
+  arch: ["reconstructed", "dimensions", "netron"], code: ["code", "training"], results: ["results", "ablations"],
+  related: ["related", "directions", "references"] };
+const reader = { pid: null, paper: null, me: null, cache: {} };
+
+async function artifact(id) {
+  if (!reader.cache[id]) reader.cache[id] = await api(`/api/artifacts/${id}`);
+  return reader.cache[id];
+}
+
+function chosen(kind) {  // the newest revision's artifact, Plan A over Plan C when both exist
+  const arts = (reader.paper.artifacts || []).filter((a) => a.kind === kind);
+  const rev = (a) => parseInt(String(a.revision || "v0").slice(1), 10) || 0;
+  arts.sort((x, y) => rev(y) - rev(x) || (y.provider === "gemini") - (x.provider === "gemini"));
+  return arts[0] || null;
+}
+
+function renderBlocks(blocks, eqSlots) {
+  return blocks.map((b) => {
+    const head = `<h3>${b.n ? esc(b.n) + ". " : ""}${esc(b.heading)}${b.revision_change ? ` <span class="kind">${esc(b.revision_change)}</span>` : ""}</h3>`;
+    if (b.status !== "available" && !(b.ris || []).length) return `${head}<p class="na">${esc(b.status === "needs_plan_a" ? "Needs Plan A: " : "Not applicable: ")}${esc(b.reason)}</p>`;
+    const parts = [];
+    for (const r of b.ris || []) parts.push(`<div class="ris"><span class="kind">RIS explanation · ${esc(r.generator)}</span><p>${esc(r.text)}</p>${r.rationale ? `<p class="loc">Rationale: ${esc(r.rationale)}</p>` : ""}<div class="loc">from sections ${esc((r.sources || []).join(", ") || "–")}${(r.numbers_unsupported || []).length ? ` · removed unsupported numbers: ${esc(r.numbers_unsupported.join(", "))}` : ""}</div></div>`);
+    for (const q of b.author || []) parts.push(`<blockquote>${esc(q.text)}<div class="loc">${esc(q.section || "")}</div></blockquote>`);
+    for (const e of b.equations || []) {
+      eqSlots.push(e.mathml);
+      parts.push(`<div class="eq" data-eq="${eqSlots.length - 1}"><code>${esc(e.display_latex)}</code></div>` +
+        (e.variables || []).map((v) => `<div class="loc"><code>${esc(v.symbol)}</code>: ${esc(v.meaning)} (author)</div>`).join("") +
+        ((e.dimensions || []).length ? `<div class="loc">Shapes stated by the authors: ${e.dimensions.map((d) => `<code>${esc(d.symbol)}</code> ∈ ℝ^${esc(d.shape)}`).join(", ")}</div>` : "") +
+        ((e.dimension_check || {}).status === "consistent" || (e.dimension_check || {}).status === "inconsistent" ? `<div class="loc">Dimension check: ${esc(e.dimension_check.status)} (${esc(e.dimension_check.products_checked)} adjacent products)</div>` : ""));
+    }
+    for (const f of b.figures || []) parts.push(`<figure>${f.image ? `<img src="/fig/${esc(f.image)}" alt="${esc(f.caption)}">` : ""}<figcaption>${esc(f.caption)} ${f.attribution ? `<span class="loc">${esc(f.attribution)}</span>` : ""}${f.page_url && safeUrl(f.page_url) ? ` <a href="${esc(f.page_url)}" target="_blank" rel="noopener noreferrer">page</a>` : ""}</figcaption>${(f.mentions || []).map((m) => `<blockquote>${esc(m)}</blockquote>`).join("")}</figure>`);
+    if ((b.observations || []).length) parts.push(`<table class="obs"><tr><th>Model or variant</th><th>Column</th><th>Value</th><th>Dataset</th><th>Table</th></tr>${b.observations.map((o) => `<tr><td>${esc(o.model_variant)}</td><td>${esc(o.column)}</td><td>${esc(o.value)}</td><td>${esc(o.dataset || "not stated")}</td><td>${esc(o.table)}</td></tr>`).join("")}</table><p class="loc">Author-reported values as printed; conditions are the table captions.</p>`);
+    for (const p of b.papers || []) parts.push(`<div><a href="#/paper/${encodeURIComponent(p.paper_id)}">${esc(p.title)}</a> <span class="loc">${esc(p.paper_id)}</span></div>`);
+    for (const l of b.links || []) {
+      if (l.studio_path && (reader.me.roles || []).includes("engineer")) parts.push(`<div><a href="${esc(l.studio_path)}">${esc(l.label)}</a></div>`);
+      else if (safeUrl(l.url)) parts.push(`<div><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></div>`);
+    }
+    for (const [k, v] of Object.entries(b.facts || {})) parts.push(`<div class="loc">${esc(k)}: ${esc(v)}</div>`);
+    if (b.note) parts.push(`<p class="loc">${esc(b.note)}</p>`);
+    return head + parts.join("");
+  }).join("");
+}
+
+function mountMath(el, eqSlots) {
+  el.querySelectorAll("[data-eq]").forEach((d) => {
+    const m = safeMath(eqSlots[+d.dataset.eq]);
+    if (m) { d.textContent = ""; d.appendChild(m); }
+  });
+}
+
+async function readerTab(tab) {
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  const box = document.getElementById("tab");
+  const p = reader.paper;
+  if (tab === "paper") {
+    const id = p.paper_id.startsWith("arxiv:") ? p.paper_id.slice(6) : null;
+    box.innerHTML = `<p>${esc(p.abstract || "No abstract stored.")}</p>${id ? `<p><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener noreferrer">arXiv page</a> · <a href="https://arxiv.org/pdf/${esc(id)}" target="_blank" rel="noopener noreferrer">PDF</a></p>` : ""}`;
+    return;
+  }
+  if (tab === "versions") {
+    const rows = (p.artifacts || []).filter((a) => /^(summary\.s[123]|blog\.v3|blog|summary\.(quick|extended)|representation)$/.test(a.kind));
+    box.innerHTML = `<table class="obs"><tr><th>Artifact</th><th>Revision</th><th>Mode</th><th>Pipeline</th><th>Created</th><th></th></tr>${rows.map((a) => `<tr><td>${esc(a.kind)}</td><td>${esc(a.revision)}</td><td>${esc(a.provider === "gemini" ? "Plan A · " + a.model : "Plan C")}</td><td class="loc">${esc(a.pipeline)}</td><td class="loc">${esc(String(a.created_utc).slice(0, 19))}</td><td><button class="ghost" data-open="${esc(a.artifact_id)}">Open</button></td></tr>`).join("")}</table><p class="loc">Every version stays stored. A new revision regenerates only the blocks whose source sections changed.</p><div id="vbody"></div>`;
+    box.querySelectorAll("[data-open]").forEach((b) => (b.onclick = async () => {
+      const a = await artifact(b.dataset.open), slots = [];
+      const v = document.getElementById("vbody");
+      v.innerHTML = `<h3>${esc(a.kind)} · ${esc(a.content.revision || "")}</h3>` + (a.content.blocks ? renderBlocks(a.content.blocks, slots) : `<pre>${esc(JSON.stringify(a.content, null, 1).slice(0, 4000))}</pre>`);
+      mountMath(v, slots);
+    }));
+    return;
+  }
+  const kind = { s1: "summary.s1", s2: "summary.s2", s3: "summary.s3" }[tab] || "blog.v3";
+  const meta = chosen(kind);
+  if (!meta) { box.innerHTML = `<p class="na">Not analysed yet. Use “Analyse” above; existing results are reused.</p>`; return; }
+  const a = await artifact(meta.artifact_id);
+  let blocks = a.content.blocks || [];
+  if (TAB_BLOCKS[tab]) blocks = blocks.filter((b) => TAB_BLOCKS[tab].includes(b.id));
+  const slots = [];
+  const hist = a.content.history || {};
+  box.innerHTML = `<p class="notice">${esc(a.content.notice)}</p>` +
+    (tab === "blog" && hist.previous ? `<p class="loc">Revision ${esc(a.content.revision)} after ${esc(hist.previous_revision)}: ${esc((hist.unchanged_blocks || []).length)} sections unchanged, ${esc((hist.regenerated_blocks || []).length)} regenerated${hist.review_required ? " · editorial review required" : ""}.</p>` : "") +
+    ((a.content.flags || []).includes("withdrawn") ? `<p class="err">The authors marked this paper as withdrawn.</p>` : "") +
+    renderBlocks(blocks, slots);
+  mountMath(box, slots);
+}
+
+async function paperView(pid) {
+  reader.pid = pid; reader.cache = {};
+  const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}`;
+  [reader.paper, reader.me] = await Promise.all([api(path), api("/api/me")]);
+  const p = reader.paper;
+  const blog = chosen("blog.v3");
+  const engineer = (reader.me.roles || []).includes("engineer");
+  const hasA = (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === "gemini");
+  let cov = "";
+  if (blog) {
+    const a = await artifact(blog.artifact_id);
+    const c = a.content.coverage || {};
+    cov = `<span class="chip ok">${esc(c.available)} of 19 sections with evidence</span><span class="chip">${esc(c.needs_plan_a)} need Plan A</span><span class="chip">${esc(c.not_applicable)} not applicable</span><span class="chip">${esc(blog.provider === "gemini" ? "Plan A · " + blog.model : "Plan C · no model")}</span><span class="chip">revision ${esc(blog.revision)}</span><span class="chip">${esc(a.content.license || "")}</span>`;
+  }
+  view.innerHTML = `<div class="card"><a href="#/search">← Search</a><h2>${esc(p.title)}</h2>
+    <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>
+    <div class="chips">${chipsFor(p.knowledge, false)}${cov}</div>
+    <p class="loc">Verification: author quotations are located in the paper and not independently verified; RIS explanations had their numbers checked against the sections they used, not their reasoning.</p>
+    <p>${blog ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button>` : ""}</p>
+    <div id="status" class="muted"></div></div>
+    <div class="card"><div class="tabs">${READER_TABS.map(([k, l]) => `<button class="ghost" data-tab="${k}">${esc(l)}</button>`).join("")}</div><div id="tab"></div></div>`;
+  view.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => readerTab(b.dataset.tab)));
+  view.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => analyzeV3(pid, "c")));
+  view.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => analyzeV3(pid, "a")));
+  readerTab(blog ? "s1" : "paper");
+}
+
+async function analyzeV3(pid, plan) {
+  const status = document.getElementById("status");
+  const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`;
+  const r = await api(path, { kind: "blog.v3", plan });
+  if (r.status === "ready") return paperView(pid);
+  const poll = async () => {
+    const j = await api(`/api/jobs/${r.job_id}`);
+    status.textContent = `Job ${j.job_id}: ${j.state.toLowerCase()} · stage ${(j.checkpoint || {}).stage || "queued"} · ${j.requesters} requester(s)`;
+    if (j.state === "SUCCEEDED") return paperView(pid);
+    if (j.state === "FAILED") { status.innerHTML = `<span class="err">Failed: ${esc(j.error)}</span>`; return; }
+    setTimeout(poll, 1500);
+  };
+  setTimeout(poll, 1000);
 }
 
 async function route() {

@@ -218,8 +218,11 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                       "FROM papers WHERE paper_id=%s", (paper_id,)).fetchone()
         if p is None:
             raise HTTPException(404, "unknown paper")
-        arts = c.execute("""SELECT artifact_id, kind, created_utc, generation FROM artifacts WHERE paper_id=%s
-                            AND scope = ANY(%s) AND invalidated_utc IS NULL ORDER BY kind""", (paper_id, scopes)).fetchall()
+        arts = c.execute("""SELECT artifact_id, kind, created_utc, generation, cache_identity->>'revision' AS revision,
+                                   cache_identity->>'provider' AS provider, cache_identity->>'model' AS model,
+                                   cache_identity->>'pipeline' AS pipeline FROM artifacts WHERE paper_id=%s
+                            AND scope = ANY(%s) AND invalidated_utc IS NULL AND kind <> 'explanation.unit'
+                            ORDER BY kind, created_utc""", (paper_id, scopes)).fetchall()
         return {**dict(p), "published": str(p["published"] or ""), "artifacts": [dict(a) for a in arts],
                 "knowledge": indicators(c, [paper_id], scopes)[paper_id],
                 "related": retrieval.related(c, paper_id, scopes)}
@@ -228,10 +231,16 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
     async def analyze(paper_id: str, request: Request):
         u, c = user(request), conn()
         body = await request.json()
-        kind = body.get("kind", "summary.quick")
-        if kind not in KINDS or not PAPER.match(paper_id):
+        kind, plan, revision = body.get("kind", "summary.quick"), body.get("plan", "c"), body.get("revision")
+        if kind not in KINDS or not PAPER.match(paper_id) or plan not in ("a", "c") or \
+                (revision is not None and not re.fullmatch(r"v\d{1,3}", str(revision))):
             raise HTTPException(400, "bad request")
-        out = svc.request(c, u, paper_id, kind)
+        try:
+            out = svc.request(c, u, paper_id, kind, plan=plan, revision=revision)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from None
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
         if out["cache"] == "miss" and auth.analyses_today(c, u) > auth.DAILY_ANALYSES:
             raise HTTPException(429, f"daily analysis budget of {auth.DAILY_ANALYSES} reached")
         return out
@@ -275,7 +284,8 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         u = auth.authenticate(conn(), token)
         if u is None or not SHA.match(sha):
             raise HTTPException(404, "not found")
-        ok = conn().execute("""SELECT 1 FROM artifacts WHERE kind='blog' AND scope = ANY(%s) AND invalidated_utc IS NULL
+        ok = conn().execute("""SELECT 1 FROM artifacts WHERE kind IN ('blog', 'blog.v3') AND scope = ANY(%s)
+                               AND invalidated_utc IS NULL
                                AND content::text LIKE %s LIMIT 1""",
                             (db.visible_scopes(conn(), u), f'%"image": "{sha}"%')).fetchone()
         path = data_dir() / "artifacts" / "objects" / sha[:2] / sha[2:4] / sha

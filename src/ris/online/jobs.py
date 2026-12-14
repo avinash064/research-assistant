@@ -8,25 +8,43 @@ artifacts are published atomically by ``ris.online.cache``. The controller's lea
 """
 from __future__ import annotations
 
+import os
 import threading
 import time
 from pathlib import Path
 
 from ris.artifacts.store import ArtifactStore
 from ris.common.paths import data_dir
-from ris.online import analysis, cache, representation, retrieval
+from ris.online import analysis, blog_v3, cache, representation, retrieval
 from ris.online import sections as sec
 from ris.scimem import db
 from ris.workflow.jobs import Controller
 
 JOB_KIND = "v2.analyze"
-KINDS = ("summary.quick", "summary.extended", "blog")
+V2_KINDS = ("summary.quick", "summary.extended", "blog")
+V3_KINDS = ("summary.s1", "summary.s2", "summary.s3", "blog.v3")   # PB02, PB04
+KINDS = V2_KINDS + V3_KINDS
+# Plan A runs only for engineers (paid inference). The model is part of every cache key, so outputs of different
+# models never mix; RIS_PLAN_A_MODEL overrides the default (the V1 blog's model) when it is overloaded.
+PLAN_A_MODEL = os.environ.get("RIS_PLAN_A_MODEL", "gemini-3.8-flash")
 
 
-def identity(kind: str, paper_id: str, revision: str) -> dict:
-    return {"kind": kind, "paper_id": paper_id, "revision": revision, "pipeline": analysis.PIPELINE,
-            "parser": sec.PARSER, "extractor": representation.EXTRACTOR, "provider": "local", "model": None,
-            "prompt": None, "language": "en"}
+def identity(kind: str, paper_id: str, revision: str, plan: str = "c") -> dict:
+    from ris.online import plan_a
+
+    a = plan == "a"
+    return {"kind": kind, "paper_id": paper_id, "revision": revision,
+            "pipeline": blog_v3.PIPELINE if kind in V3_KINDS or kind == "explanation" else analysis.PIPELINE,
+            "parser": sec.PARSER, "extractor": representation.EXTRACTOR, "provider": "gemini" if a else "local",
+            "model": PLAN_A_MODEL if a else None, "prompt": plan_a.PROMPT_VERSION if a else None, "language": "en"}
+
+
+def unit_identity(paper_id: str, unit: str, input_sha256: str, model: str) -> dict:
+    """A Plan A unit is keyed by its exact input, not by the revision: unchanged input, no new call (PB11)."""
+    from ris.online import plan_a
+
+    return {"kind": "explanation.unit", "paper_id": paper_id, "unit": unit, "input_sha256": input_sha256,
+            "provider": "gemini", "model": model, "prompt": plan_a.PROMPT_VERSION, "language": "en"}
 
 
 class AnalysisService:
@@ -56,22 +74,38 @@ class AnalysisService:
         return self._revisions[paper_id]
 
     # ---------------------------------------------------------------- requests (any user, any thread)
-    def request(self, conn, user_id: str, paper_id: str, kind: str = "summary.quick") -> dict:
+    def request(self, conn, user_id: str, paper_id: str, kind: str = "summary.quick", *, plan: str = "c",
+                revision: str | None = None) -> dict:
+        from ris.online import auth
+
         if kind not in KINDS:
             raise ValueError(f"kind must be one of {KINDS}")
+        if plan not in ("c", "a") or (plan == "a" and kind not in V3_KINDS):
+            raise ValueError("plan is 'c', or 'a' for the V3 kinds")
+        if plan == "a" and "engineer" not in auth.roles(conn, user_id):
+            raise PermissionError("Plan A uses paid inference: it needs the engineer role")
         if not conn.autocommit:  # psycopg: a transaction block inside an implicit transaction is only a savepoint
             raise RuntimeError("request() needs an autocommit connection (db.connect(autocommit=True))")
         scopes = db.visible_scopes(conn, user_id)
-        rev = self.revision(paper_id)
-        ident = identity(kind, paper_id, rev)
+        rev = revision or self.revision(paper_id)
+        ident = identity(kind, paper_id, rev, plan)
         with conn.transaction():
             hit = cache.lookup(conn, ident, scopes, user_id=user_id, partial=True)
         if hit:
             return {"status": "ready", "cache": "hit", "artifact_id": hit["artifact_id"], "generation_calls": 0}
-        job_key = cache.key_of({"job": JOB_KIND, "paper_id": paper_id, "revision": rev, "pipeline": analysis.PIPELINE,
+        job_key = cache.key_of({"job": JOB_KIND, "paper_id": paper_id, "revision": rev, "pipeline": blog_v3.PIPELINE,
+                                "extractor": representation.EXTRACTOR, "parser": sec.PARSER, "plan": plan,
                                 "scope": "global"})
-        job_id = self.controller().submit(JOB_KIND, {"paper_id": paper_id, "revision": rev, "scope": "global",
-                                                     "requested_by": user_id}, idempotency_key=job_key, max_attempts=3)
+        payload = {"paper_id": paper_id, "revision": rev, "scope": "global", "requested_by": user_id, "plan": plan}
+        ctl = self.controller()
+        job_id = ctl.submit(JOB_KIND, payload, idempotency_key=job_key, max_attempts=3)
+        # A job that ended in a terminal failure keeps its key; a later request starts a fresh attempt under a
+        # numbered key, still shared by concurrent requesters (single-flight), instead of returning the failure forever.
+        for n in range(2, 21):
+            if ctl.job(job_id)["state"] not in ("FAILED", "DEADLINE_EXCEEDED", "CANCELLED"):
+                break
+            job_key = f"{job_key}#attempt{n}"
+            job_id = ctl.submit(JOB_KIND, payload, idempotency_key=job_key, max_attempts=3)
         with conn.transaction():
             conn.execute("INSERT INTO job_requests(job_id, cache_key, user_id, scope) VALUES (%s,%s,%s,%s)",
                          (job_id, job_key, user_id, "global"))
@@ -103,7 +137,7 @@ class AnalysisService:
             ctx.save_checkpoint({"stage": "license"})
             lic = license_for(arxiv_id, store).model_dump()
             ctx.save_checkpoint({"stage": "parse"})
-            parsed, raw = sec.parse_arxiv(arxiv_id, license_url=lic.get("url"))
+            parsed, raw = sec.parse_arxiv(arxiv_id, license_url=lic.get("url"), revision=rev)
             if parsed.revision != rev:
                 rev = parsed.revision
             ctx.save_checkpoint({"stage": "index", "sections": len(parsed.sections)})
@@ -112,7 +146,17 @@ class AnalysisService:
                 emb = retrieval.index_paper(conn, paper_id, [(f"{paper_id}{rev}#s{s.ord}", f"{s.title}. {s.text}")
                                                              for s in parsed.sections])
             paper = dict(conn.execute("SELECT * FROM papers WHERE paper_id=%s", (paper_id,)).fetchone())
-            rep = representation.build(parsed, title=paper["title"], abstract=paper.get("abstract"))
+            macros = None
+            if parsed.source_kind == "latex":
+                from ris.modelarch import book as bk
+                from ris.modelarch.align import tex_files
+
+                macros = bk.macros(tex_files(raw["eprint"]))
+            rep = representation.build(parsed, title=paper["title"], abstract=paper.get("abstract"), macros=macros)
+            from ris.online import render
+
+            rep["math_rendered"] = render.prepare_math(rep)
+            rep["flags"] = list(parsed.flags)
             ctx.save_checkpoint({"stage": "figures"})
             figs = self._figures(parsed, raw, lic, paper, store)
             related = retrieval.related(conn, paper_id, ["global"])
@@ -136,10 +180,105 @@ class AnalysisService:
                                            deps=[("artifact", rep_row["artifact_id"]),
                                                  ("paper_revision", f"{paper_id}{rev}")], generation=gen)
                     out[kind] = row["artifact_id"]
+            # V3 (PB02, PB04): the same representation, three summary levels and the 19-section blog (Plan C)
+            v3 = self._publish_v3(conn, p, rep, paper, figs, related, lic, parsed, rep_row, gen, plan="c")
+            out.update(v3["artifacts"])
+            plan_a = None
+            if p.get("plan") == "a":  # PB08: explanation units by a model, reused per unit when their input is unchanged
+                ctx.save_checkpoint({"stage": "plan_a"})
+                explanation, plan_a = self._plan_a(conn, p, parsed, rep, scope)
+                a = self._publish_v3(conn, p, rep, paper, figs, related, lic, parsed, rep_row,
+                                     {**gen, **plan_a["generation"]}, plan="a", explanation=explanation)
+                out.update({f"{k}+a": v for k, v in a["artifacts"].items()})
             return {"artifacts": out, "seconds": round(time.monotonic() - t0, 1), "sections": len(parsed.sections),
-                    "retained": parsed.retained, "license": lic.get("name"), "figures": len(figs), **gen}
+                    "retained": parsed.retained, "license": lic.get("name"), "figures": len(figs), **gen,
+                    "revision": rev, "history": v3["history"], "plan_a": plan_a}
         finally:
             conn.close()
+
+    def _publish_v3(self, conn, p, rep, paper, figs, related, lic, parsed, rep_row, gen, *, plan: str,
+                    explanation: dict | None = None) -> dict:
+        paper_id, rev, scope = p["paper_id"], rep["revision"], p["scope"]
+        contents = blog_v3.summaries(rep, paper, explanation=explanation)
+        contents = {f"summary.{k}": v for k, v in contents.items()}
+        contents["blog.v3"] = blog_v3.blog(rep, paper, figures=figs, related=related, license_info=lic,
+                                           explanation=explanation)
+        history = self._history(conn, paper_id, rev, contents["blog.v3"], plan)
+        contents["blog.v3"]["history"] = history
+        for c in contents.values():
+            c["flags"] = rep.get("flags", [])
+        out = {}
+        with conn.transaction():
+            for kind, content in contents.items():
+                row, _ = cache.publish(conn, {**identity(kind, paper_id, rev, plan), "source_sha256": parsed.source_sha256},
+                                       content, scope=scope, paper_id=paper_id, created_by=p["requested_by"],
+                                       deps=[("artifact", rep_row["artifact_id"]), ("paper_revision", f"{paper_id}{rev}")],
+                                       generation=gen)
+                out[kind] = row["artifact_id"]
+        return {"artifacts": out, "history": history}
+
+    @staticmethod
+    def _history(conn, paper_id: str, rev: str, blog: dict, plan: str) -> dict:
+        """PB11: compare with the newest blog of an earlier revision (never a later one). A block whose source sections are unchanged
+        keeps its content; the rest are regenerated. The earlier version stays stored and readable."""
+        prev = conn.execute(
+            """SELECT artifact_id, content FROM artifacts WHERE kind='blog.v3' AND paper_id=%s AND invalidated_utc IS NULL
+               AND (regexp_replace(content->>'revision', '\\D', '', 'g'))::int < %s AND cache_identity->>'provider' = %s
+               ORDER BY (regexp_replace(content->>'revision', '\\D', '', 'g'))::int DESC LIMIT 1""",
+            (paper_id, int(rev[1:]), "gemini" if plan == "a" else "local")).fetchone()
+        if not prev:
+            return {"previous": None}
+        old = {b["id"]: b for b in prev["content"]["blocks"]}
+        unchanged, regenerated = [], []
+        for b in blog["blocks"]:
+            o = old.get(b["id"])
+            same = o is not None and b.get("source_sha256") and o.get("source_sha256") == b.get("source_sha256")
+            (unchanged if same else regenerated).append(b["id"])
+            b["revision_change"] = "unchanged" if same else "regenerated"
+        return {"previous": prev["artifact_id"], "previous_revision": prev["content"]["revision"],
+                "unchanged_blocks": unchanged, "regenerated_blocks": regenerated,
+                "review_required": any(i in regenerated for i in ("results", "ablations", "limitations", "math"))}
+
+    def _plan_a(self, conn, p, parsed, rep, scope) -> tuple[dict, dict]:
+        """Every unit: exact-cache hit on its input hash, else one budgeted call. Returns the explanation and usage."""
+        from ris.online import plan_a
+        from ris.providers.budget import Budget
+        from ris.providers.gemini_text import GeminiText
+
+        provider = GeminiText(PLAN_A_MODEL)
+        budget = Budget(self.data / "budget" / "usage.jsonl")
+        units, usage = {}, {"calls": 0, "reused": 0, "failed": [], "input_tokens": 0, "output_tokens": 0,
+                            "usd_estimate": 0.0}
+        for unit in plan_a.UNITS:
+            ctx = plan_a.C.select(parsed, plan_a.UNITS[unit]["task"], rep=rep)
+            sha = plan_a.input_sha256(unit, provider.model, plan_a.unit_prompt(unit, ctx.text, rep["title"]))
+            ident = unit_identity(p["paper_id"], unit, sha, provider.model)
+            with conn.transaction():
+                hit = cache.lookup(conn, ident, ["global"], user_id=p["requested_by"])
+            if hit:
+                units[unit] = {**hit["content"], "reused": True}
+                usage["reused"] += 1
+                continue
+            try:
+                rec = plan_a.explain_unit(unit, parsed, rep, provider, budget)
+            except plan_a.UnitFailed as exc:  # one unit failing leaves the others, and nothing half-done is cached
+                usage["failed"].append(str(exc))
+                continue
+            usage["calls"] += 1
+            for k in ("input_tokens", "output_tokens", "usd_estimate"):
+                usage[k] += rec[k]
+            with conn.transaction():
+                cache.publish(conn, ident, rec, scope=scope, paper_id=p["paper_id"], created_by=p["requested_by"],
+                              deps=[("paper_revision", f"{p['paper_id']}{rep['revision']}")],
+                              generation={"provider": "gemini", "model": provider.model, "generation_calls": 1,
+                                          "input_tokens": rec["input_tokens"], "output_tokens": rec["output_tokens"]})
+            units[unit] = {**rec, "reused": False}
+        gens = {u.get("generator") for u in units.values() if u.get("generator")}
+        explanation = {"generator": sorted(gens)[0] if gens else f"gemini:{provider.model}", "units": units}
+        usage["usd_estimate"] = round(usage["usd_estimate"], 5)
+        return explanation, {"generation": {"provider": "gemini", "model": provider.model,
+                                            "generation_calls": usage["calls"], "input_tokens": usage["input_tokens"],
+                                            "output_tokens": usage["output_tokens"]}, **usage}
 
     def _figures(self, parsed, raw, lic: dict, paper: dict, store: ArtifactStore) -> list[dict]:
         """Original figures: images only when the license permits keeping and showing them; else captions."""

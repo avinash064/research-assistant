@@ -15,7 +15,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-PARSER = "ris.online.sections@1"
+PARSER = "ris.online.sections@3"  # @2: tables, figure mentions, raw equation context, bibliography; @3: sentence ends
 PERMISSIVE = ("creativecommons.org/licenses/by/", "creativecommons.org/licenses/by-sa/",
               "creativecommons.org/publicdomain/zero/")
 KINDS = [
@@ -54,6 +54,10 @@ class Parsed:
     equations: list[dict] = field(default_factory=list)
     figures: list[dict] = field(default_factory=list)   # LaTeX figure captions (numbers resolved later, if at all)
     links: list[str] = field(default_factory=list)       # code links found in the text
+    tables: list[dict] = field(default_factory=list)     # LaTeX result tables (ris.online.tables)
+    bibliography: int = 0                                # number of bibliography entries, when known
+    categories: list[str] = field(default_factory=list)  # arXiv categories, primary first
+    flags: list[str] = field(default_factory=list)       # e.g. "withdrawn", from the authors' arXiv comment
 
 
 def kind_of(title: str) -> str:
@@ -69,13 +73,48 @@ def permissive(license_url: str | None) -> bool:
 
 
 def from_latex(blob: bytes) -> tuple[list[Section], list[dict], list[dict]]:
+    full = from_latex_full(blob)
+    return full["sections"], full["equations"], full["figures"]
+
+
+REF = r"\\(?:ref|cref|Cref|autoref)\*?\{([^}]*)\}"
+
+
+def _raw_context(files: dict[str, str], loc: dict, before: int = 700, after: int = 500) -> tuple[str, str]:
+    text = files.get(loc.get("file") or "", "")
+    lines = text.split("\n")
+    start = sum(len(x) + 1 for x in lines[:max(0, loc.get("line_start", 1) - 1)])
+    end = sum(len(x) + 1 for x in lines[:loc.get("line_end", loc.get("line_start", 1))])
+    strip = lambda t: re.sub(r"(?<!\\)%[^\n]*", "", t)  # noqa: E731
+    return strip(text[max(0, start - before):start]), strip(text[end:end + after])
+
+
+def _bibliography(blob: bytes) -> int:
+    """Entries in the e-print's compiled bibliography (.bbl), or else its .bib files. 0 when neither is included."""
+    import io
+    import tarfile
+
+    try:
+        with tarfile.open(fileobj=io.BytesIO(blob), mode="r:*") as tar:
+            texts = {m.name: tar.extractfile(m).read().decode("utf-8", "replace") for m in tar.getmembers()
+                     if m.isfile() and m.name.endswith((".bbl", ".bib")) and m.size < 5_000_000}
+    except (tarfile.TarError, OSError, EOFError):
+        return 0
+    bbl = sum(len(re.findall(r"\\bibitem\b", t)) for n, t in texts.items() if n.endswith(".bbl"))
+    return bbl or sum(len(re.findall(r"^\s*@\w+\s*\{", t, re.M)) for n, t in texts.items() if n.endswith(".bib"))
+
+
+def from_latex_full(blob: bytes) -> dict:
+    """One parse of an e-print: sections, equations (with the raw LaTeX around them, for variable definitions), figures
+    (with the sentences that cite them), result tables and the bibliography size."""
     from ris.figures import latex as lx
     from ris.modelarch.align import equations, tex_files
+    from ris.online import tables as tb
 
     tex, assets = lx.read_eprint(blob)
     main = lx.main_file(tex)
     if main is None:
-        return [], [], []
+        return {"sections": [], "equations": [], "figures": [], "tables": [], "bibliography": 0}
     doc = lx.expand(tex, main)
     sha = hashlib.sha256(blob).hexdigest()
     sections: list[Section] = []
@@ -94,10 +133,36 @@ def from_latex(blob: bytes) -> tuple[list[Section], list[dict], list[dict]]:
         kind = "appendix" if 0 <= appendix < start else kind_of(title_plain)
         sections.append(Section(len(sections), kind, title_plain or f"Section {i + 1}", text,
                                 {"source": "latex", "archive_sha256": sha, "span": [body_start, stop]}))
-    eqs = equations(tex_files(blob), sha)[:40]
-    figs = [{"caption": lx.plain(f.captions[0]) if f.captions else "", "labels": f.labels, "section": f.section}
-            for f in lx.figures(tex, assets)]
-    return sections, eqs, figs
+    files = tex_files(blob)
+    eqs = equations(files, sha)[:40]
+    for e in eqs:
+        e["raw_before"], e["raw_after"] = _raw_context(files, e["locator"])
+    body = re.sub(r"\\begin\{(figure|table)\*?\}.*?\\end\{\1\*?\}", lambda m: " " * len(m.group(0)), doc, flags=re.S)
+    figs = []
+    for n, f in enumerate(lx.figures(tex, assets), start=1):
+        mentions = []
+        for lab in f.labels:
+            for m in re.finditer(REF, body):
+                if m.group(1) != lab:
+                    continue
+                window = body[max(0, m.start() - 1500):m.start()]
+                ends = list(re.finditer(r"[.!?]\s|\n\s*\n", window))
+                a = m.start() - len(window) + (ends[-1].end() if ends else 0)
+                nxt = re.search(r"[.!?](\s|$)|\n\s*\n", body[m.end():m.end() + 1500])
+                b = m.end() + (nxt.start() + 1 if nxt else 200)
+                sent = body[a:b]
+                sent = re.sub(r"(?:Figures?|Figs?\.?)\s*~?\s*" + REF,
+                              lambda r: f"Figure {n}" if r.group(1) == lab else "Figure", sent)
+                sent = re.sub(REF, lambda r: f"Figure {n}" if r.group(1) == lab else "", sent)
+                sent = re.sub(r"\s+", " ", lx.plain(sent)).strip()
+                if 30 <= len(sent) <= 500 and sent not in mentions:
+                    mentions.append(sent)
+        figs.append({"caption": lx.plain(f.captions[0]) if f.captions else "", "labels": f.labels, "section": f.section,
+                     "order": n, "mentions": mentions[:4]})
+    spans = [(sec.locator["span"][0], sec.locator["span"][1], sec.title) for sec in sections if sec.locator.get("span")]
+    tables = tb.extract(doc, lx.plain, spans)
+    bib = _bibliography(blob)
+    return {"sections": sections, "equations": eqs, "figures": figs, "tables": tables, "bibliography": bib}
 
 
 HEADING = re.compile(r"^(?:(\d+(?:\.\d+)*)\.?\s+)?([A-Z][A-Za-z0-9 ,:&()/-]{2,70})$")
@@ -130,19 +195,25 @@ def from_pdf(data: bytes) -> list[Section]:
     return sections
 
 
-def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None) -> tuple[Parsed, dict]:
-    """Fetch and parse one paper. Returns the parse and the raw bytes kept only for this call (for figures)."""
+def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None,
+                revision: str | None = None) -> tuple[Parsed, dict]:
+    """Fetch and parse one paper, the latest revision unless ``revision`` (e.g. "v1") is given. Returns the parse and
+    the raw bytes kept only for this call (for figures)."""
     from ris.sources.arxiv import ArxivClient
 
     client = client or ArxivClient()
     (entry,), _ = client.metadata([arxiv_id], snapshot=False)
-    revision = f"v{entry.latest_version}"
+    if revision and not re.fullmatch(r"v\d{1,3}", revision):
+        raise ValueError(f"revision like v1 expected, got {revision!r}")
+    revision = revision or f"v{entry.latest_version}"
     base = entry.arxiv.base
     blob, media = client.fetch(f"https://arxiv.org/e-print/{base}{revision}", "application/x-eprint")
     keep = permissive(license_url)
-    sections, eqs, figs, kind = [], [], [], "latex"
+    sections, eqs, figs, kind, tables, bib = [], [], [], "latex", [], 0
     if media != "application/pdf":
-        sections, eqs, figs = from_latex(blob)
+        full = from_latex_full(blob)
+        sections, eqs, figs, tables, bib = (full["sections"], full["equations"], full["figures"], full["tables"],
+                                            full["bibliography"])
     raw = {"eprint": blob, "eprint_media": media}
     if not sections:  # PDF-only submission or no usable LaTeX
         pdf = blob if media == "application/pdf" else client.fetch(f"https://arxiv.org/pdf/{base}{revision}",
@@ -152,7 +223,10 @@ def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None) -
     links = sorted(set(re.findall(r"https?://github\.com/[\w.-]+/[\w.-]+", " ".join(s.text for s in sections))))
     parsed = Parsed(paper_id=f"arxiv:{base}", revision=revision, source_kind=kind,
                     source_sha256=hashlib.sha256(blob).hexdigest(), retained=keep, license_url=license_url,
-                    sections=sections, equations=eqs, figures=figs, links=[l.rstrip(".") for l in links][:10])
+                    sections=sections, equations=eqs, figures=figs, links=[l.rstrip(".") for l in links][:10],
+                    tables=tables, bibliography=bib,
+                    categories=[c for c in [entry.primary_category, *entry.categories] if c][:6],
+                    flags=["withdrawn"] if re.search(r"\bwithdrawn\b", entry.comment or "", re.I) else [])
     return parsed, raw
 
 
@@ -168,8 +242,8 @@ def store(conn, parsed: Parsed, *, scope: str = "global", artifact_store=None, r
                  (parsed.paper_id, parsed.revision, parsed.source_kind, parsed.source_sha256, parsed.retained))
     conn.execute("UPDATE papers SET retain_bytes=%s, license_url=COALESCE(license_url, %s) WHERE paper_id=%s",
                  (parsed.retained, parsed.license_url, parsed.paper_id))
-    conn.execute("DELETE FROM sections WHERE paper_id=%s AND revision=%s AND parser=%s",
-                 (parsed.paper_id, parsed.revision, PARSER))
+    # one parse per revision: a newer parser replaces the sections an older one wrote (section ids omit the parser)
+    conn.execute("DELETE FROM sections WHERE paper_id=%s AND revision=%s", (parsed.paper_id, parsed.revision))
     for s in parsed.sections:
         sid = f"{parsed.paper_id}{parsed.revision}#s{s.ord}"
         conn.execute(

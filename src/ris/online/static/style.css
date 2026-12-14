@@ -22,3 +22,8 @@ blockquote { margin:8px 0; padding:6px 12px; border-left:3px solid #c7d7fe; back
 figure { margin:12px 0; } figure img { max-width:100%; border:1px solid var(--line); border-radius:6px; background:#fff; }
 figcaption { font-size:13px; color:var(--muted); } pre { white-space:pre-wrap; background:#f4f5f7; padding:8px; border-radius:6px; font-size:12px; }
 .err { color:#b42318; }
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; } .tabs button { padding:5px 10px; font-size:13px; }
+.tabs button.active { background:var(--blue); color:#fff; }
+.ris { border-left:3px solid var(--green); background:#f4faf6; padding:6px 12px; margin:8px 0; }
+.na { color:var(--amber); font-size:14px; } .eq { overflow-x:auto; margin:10px 0; }
+table.obs { border-collapse:collapse; font-size:13px; margin:8px 0; } table.obs td, table.obs th { border:1px solid var(--line); padding:3px 6px; text-align:left; }

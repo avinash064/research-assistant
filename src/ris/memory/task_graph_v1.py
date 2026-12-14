@@ -522,6 +522,53 @@ T("P7.25", "V2 One package: Studio, search and Workspace in one app, one login, 
               "Studio pages, Netron, figures and books work under /studio; the standalone ris studio still works",
               "book Netron links from the workspace open the integrated viewer"],
   watch=["src/ris/api/studio.py", "src/ris/api/static/*", "src/ris/online/app.py"])
+_PB = dict(mandatory=False, role="Research Infrastructure Engineer",
+           desc="User request 2026-12-14: RIS V2 Paper Summary and Technical Blog V3 (PB01-PB15)")
+T("P5.17", "PB01 Audit of V1 Gemini blogs and V2 Plan C summaries and blogs (depth, maths, attribution, evidence)",
+  deps=["P5.11", "P5.12", "P7.12"], ev=["report"], w=1, **_PB,
+  acceptance=["measured comparison of the existing artifacts, kept unchanged as the baseline",
+              "copied excerpts, repetition, unsupported interpretation and weak evidence associations identified"])
+T("P5.18", "PB02 Summary levels S1 quick, S2 technical, S3 research from one canonical representation",
+  deps=["P2.17", "P5.11"], ev=["test"], w=1, **_PB,
+  acceptance=["all three levels built from one parse and one representation per revision; no re-parsing per level"],
+  watch=["src/ris/online/analysis.py", "src/ris/online/representation.py"])
+T("P5.19", "PB04-PB06 Technical Blog V3: 19 evidence-conditional sections, mathematics, original figures, IR and Netron",
+  deps=["P5.12", "P2.17", "P6.15"], ev=["test", "probe"], w=2, **_PB,
+  acceptance=["each section present only with supporting evidence, else marked not applicable with the reason",
+              "no invented architecture, graph or runtime claim without an exported artifact",
+              "equations vetted and rendered as MathML; author equations kept apart from RIS explanations"],
+  watch=["src/ris/online/analysis.py", "src/ris/online/blog_v3.py", "src/ris/online/render.py"])
+T("P5.20", "PB07 Structured benchmark observations from the papers' result tables and text (author-reported)",
+  deps=["P2.17"], ev=["test"], w=1, **_PB,
+  acceptance=["model variant, dataset, metric, value and conditions with locators; unknown fields stay unknown",
+              "feeds P5.13 and P5.14; no research alpha scores"],
+  watch=["src/ris/online/tables.py"])
+T("P5.21", "PB08 Provider-independent explanation: Plan C baseline, Plan A Gemini on the same representation, Plan B",
+  deps=["P5.18", "P2.18"], ev=["test", "probe"], w=1, **_PB,
+  acceptance=["Plan A writes from selected sections only, behind the budget, with every number checked against them",
+              "Plan B only with an approved provider; no NVIDIA completions while the free-only restriction stands",
+              "extractive output is never labelled as scientific reasoning"],
+  watch=["src/ris/online/plan_a.py"])
+T("P6.16", "PB11 Dependency-aware summary and blog versions: section-level reuse on a new revision, history, rollback",
+  deps=["P4.14", "P5.19"], ev=["test", "probe"], w=1, **_PB,
+  acceptance=["a new revision regenerates only blocks whose source sections changed; earlier versions stay readable",
+              "withdrawn or corrected papers flag their cached content"])
+T("P4.19", "PB10 GraphRAG readiness: blog sections and summary claims as evidence-linked concept records",
+  deps=["P2.17"], ev=["test"], w=1, **_PB,
+  acceptance=["stable claim ids with locators and section hashes, ready for P4.16; GraphRAG not claimed"])
+T("P7.26", "PB12 Unified paper reader: summaries, blog, maths, figures, architecture, results, related, versions",
+  deps=["P7.25", "P5.19"], ev=["test", "probe"], w=1, **_PB,
+  acceptance=["cached artifacts shown at once with coverage, generation mode and verification status",
+              "deeper analysis requested without repeating finished processing"])
+T("P7.27", "PB13 Paper subscriptions: revision checks as bounded jobs on the existing durable controller",
+  deps=["P6.16"], ev=["test"], w=1, **_PB,
+  acceptance=["no new scheduler; prior versions preserved; material corrections need review"])
+T("P7.28", "PB14 Evaluation E00-E07: correctness proxies, coverage, maths, results, entailment, readability, tokens",
+  deps=["P5.21", "P2.18"], ev=["benchmark", "report"], w=1, **_PB,
+  acceptance=["measured token usage and latency per variant; automated proxies labelled as such",
+              "human review sheets prepared for P0.18 and P2.06, not filled on the owner's behalf; E07 only with GraphRAG"])
+T("P7.29", "PB15 Acceptance: three papers (vision, LLM, non-AI), S1-S3 and Blog V3, reuse by a second user, revision update",
+  deps=["P5.19", "P5.21", "P6.16", "P7.26"], ev=["qualification"], w=2, **_PB)
 T("P7.24", "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
   deps=["P7.16", "P7.18"], ev=["test", "probe"], w=1, role="Research Infrastructure Engineer", mandatory=False,
   desc="User request 2026-12-14: merge the Research Workspace and RIS Online into one login",
