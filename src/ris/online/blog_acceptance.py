@@ -2,6 +2,7 @@
 reuse by a second user without generation, and a revision update that regenerates only affected sections.
 
 Run: python -m ris.online.blog_acceptance       # writes docs/qualification/v2-blog-v3-acceptance.{json,md}
+     python -m ris.online.blog_acceptance plan-c    # without Plan A: v2-blog-v3-plan-c.{json,md}
                                                # and rendered pages in $RIS_DATA_DIR/blogs-v3/<paper>/
 Every number in the report is measured in the run.
 """
@@ -61,7 +62,7 @@ def render_pages(conn, pid: str) -> dict:
     return written
 
 
-def run() -> dict:
+def run(plan_a: bool = True) -> dict:
     from ris.online.jobs import AnalysisService
     from ris.scimem import db
 
@@ -78,7 +79,7 @@ def run() -> dict:
     # 2. the latest revision of the three papers, Plan C then Plan A (one parse each)
     for label, pid in PAPERS.items():
         t0 = time.monotonic()
-        for plan in ("c", "a"):
+        for plan in ("c", "a") if plan_a else ("c",):
             svc.request(conn, a_user, pid, "blog.v3", plan=plan)
         jobs = _run_jobs(svc)
         steps["papers"][label] = {"paper_id": pid, "seconds": round(time.monotonic() - t0, 1), "jobs": [
@@ -133,7 +134,8 @@ def run() -> dict:
     rv = steps["revision"]
     checks = {
         "1 three papers have S1, S2, S3 and Blog V3 (Plan C)": all(all(p["levels"].values()) for p in steps["papers"].values()),
-        "2 Plan A explanations added to every blog": all((p["plan_a_sections_explained"] or 0) > 0 for p in steps["papers"].values()),
+        **({"2 Plan A explanations added to every blog": all((p["plan_a_sections_explained"] or 0) > 0
+                                                            for p in steps["papers"].values())} if plan_a else {}),
         "3 second user: all cache hits, no new job, no model call": steps["reuse"]["misses"] == 0
             and steps["reuse"]["new_jobs"] == 0 and steps["reuse"]["new_model_calls"] == 0,
         "4 revision update keeps unchanged sections and regenerates the rest (Plan C)": bool(rv["plan_c"]["unchanged_blocks"])
@@ -141,18 +143,23 @@ def run() -> dict:
         "5 earlier version preserved and readable": rv["old_version_readable"],
         "6 rendered pages written": all(len(p["pages"]) == 4 for p in steps["papers"].values()),
     }
-    return {"schema": "ris.blog-v3-acceptance/1", "generated_utc": utc_now(), "steps": steps, "usage": usage,
+    return {"schema": "ris.blog-v3-acceptance/1", "plan_a": plan_a, "generated_utc": utc_now(), "steps": steps,
+            "usage": usage,
             "checks": checks, "passed": all(checks.values())}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    import sys
+
     from ris.common.env import load_env
 
+    argv = sys.argv[1:] if argv is None else argv
     load_env(warn=False)
-    rep = run()
-    out = repo_root() / "docs" / "qualification" / "v2-blog-v3-acceptance"
+    plan_a = "plan-c" not in argv
+    rep = run(plan_a=plan_a)
+    out = repo_root() / "docs" / "qualification" / ("v2-blog-v3-acceptance" if plan_a else "v2-blog-v3-plan-c")
     atomic_write_json(out.with_suffix(".json"), rep)
-    md = ["# Paper summaries and Technical Blog V3: acceptance (PB15)\n",
+    md = ["# Paper summaries and Technical Blog V3: acceptance (PB15)" + ("" if plan_a else ", Plan C only") + "\n",
           f"Generated {rep['generated_utc']} by `python -m ris.online.blog_acceptance`. Every number was measured in this "
           "run.\n", "| Check | Result |", "|---|---|", *[f"| {k} | {'pass' if v else 'FAIL'} |" for k, v in rep["checks"].items()],
           "", f"Plan A usage in this run: {rep['usage']}", "", "## Measurements", "", "```json",

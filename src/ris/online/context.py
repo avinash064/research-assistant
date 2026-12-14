@@ -117,3 +117,45 @@ def select(parsed: Parsed, task: str, *, rep: dict | None = None, budget: int | 
     return Context(task=task, text=text, tokens=count(text) if counter == "provider" else used, counter=counter,
                    budget=budget, included=included, omitted=omitted, coverage=round(taken_chars / total_chars, 3),
                    duplicates_dropped=dropped)
+
+
+def benchmark(papers: dict[str, str]) -> dict:
+    """Context size per task against the whole paper, for each paper (character estimates, labelled as such)."""
+    from ris.modelarch import book as bk
+    from ris.modelarch.align import tex_files
+    from ris.online import representation
+    from ris.online import sections as sec
+
+    rows = []
+    for label, pid in papers.items():
+        parsed, raw = sec.parse_arxiv(pid.split(":", 1)[1])
+        rep = representation.build(parsed, title=pid, macros=bk.macros(tex_files(raw["eprint"]))
+                                   if parsed.source_kind == "latex" else None)
+        whole = sum(estimate(s.text) for s in parsed.sections)
+        for task in TASKS:
+            cx = select(parsed, task, rep=rep)
+            rows.append({"paper": pid, "label": label, "task": task, "tokens_estimated": cx.tokens,
+                         "whole_paper_tokens_estimated": whole, "share": round(cx.tokens / whole, 3) if whole else None,
+                         "sections_included": len([i for i in cx.included if i["ord"] is not None]),
+                         "sections_total": len(parsed.sections), "omitted": len(cx.omitted),
+                         "duplicates_dropped": cx.duplicates_dropped})
+    return {"counter": "estimated (characters / 4); actual usage is recorded per Plan A call", "rows": rows}
+
+
+if __name__ == "__main__":
+    import json
+
+    from ris.common.io import atomic_write_json, atomic_write_text, utc_now
+    from ris.common.paths import repo_root
+
+    rep = benchmark({"vision": "arxiv:2207.07039", "llm": "arxiv:2310.02743", "non_ai": "arxiv:2502.05465"})
+    rep["generated_utc"] = utc_now()
+    out = repo_root() / "docs" / "qualification" / "v2-context-benchmark"
+    atomic_write_json(out.with_suffix(".json"), rep)
+    md = ["# Context selection per task (P2.18)\n", f"Generated {rep['generated_utc']} by `python -m ris.online.context`. "
+          f"Token counts: {rep['counter']}.\n", "| Paper | Task | Tokens | Whole paper | Share | Sections | Omitted |",
+          "|---|---|---|---|---|---|---|"]
+    md += [f"| {r['paper']} | {r['task']} | {r['tokens_estimated']} | {r['whole_paper_tokens_estimated']} | {r['share']} | "
+           f"{r['sections_included']} of {r['sections_total']} | {r['omitted']} |" for r in rep["rows"]]
+    atomic_write_text(out.with_suffix(".md"), "\n".join(md) + "\n")
+    print("\n".join(md))
