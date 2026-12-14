@@ -250,3 +250,23 @@ def test_per_user_daily_limit_set_by_engineers_only(dsn, conn):
     with TestClient(create_app(worker=False, dsn=dsn)) as remote:                       # engineer, not local
         tok = remote.post("/api/login", json={"user": "carol", "password": "carol-password-123"}).json()["token"]
         assert remote.get("/api/admin/limits", headers={"Authorization": f"Bearer {tok}"}).status_code == 404
+
+
+def test_local_only_figures_are_refused_to_other_computers(dsn, conn, tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from ris.online import app as online_app
+
+    sha = "e" * 64
+    obj = tmp_path / "artifacts" / "objects" / sha[:2] / sha[2:4]
+    obj.mkdir(parents=True)
+    (obj / sha).write_bytes(b"\x89PNG fake")
+    monkeypatch.setattr(online_app, "data_dir", lambda: tmp_path)
+    with conn.transaction():
+        cache.publish(conn, {"kind": "blog.v3", "paper_id": "arxiv:2401.00001", "revision": "v1"},
+                      {"blocks": [{"figures": [{"image": None, "local_image": sha}]}]},
+                      scope="global", paper_id="arxiv:2401.00001", created_by="alice")
+    for hosts, expected in ((("testclient",), 200), (("127.0.0.1",), 404)):
+        with TestClient(online_app.create_app(worker=False, dsn=dsn, studio_hosts=hosts)) as client:
+            client.post("/api/login", json={"user": "bob", "password": "bob-password-123"})
+            assert client.get(f"/fig/{sha}").status_code == expected

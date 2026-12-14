@@ -10,12 +10,31 @@ drew on, so a new revision can regenerate only the blocks whose sources changed 
 """
 from __future__ import annotations
 
-PIPELINE = "ris.online.blog_v3@2"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
+PIPELINE = "ris.online.blog_v3@3"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
+# @3: figures of non-redistributable papers shown on this Mac only (local_image); model named with its plan
 LEVELS = {"s1": "Quick summary", "s2": "Technical summary", "s3": "Research summary"}
 NOTICE_C = ("Built by RIS from the paper's own sentences, equations, figures and tables without a language model "
             "(Plan C). Quotations are the authors' claims, located in the paper; they are not independently verified.")
-NOTICE_A = ("Author quotations are located in the paper. Text marked 'RIS explanation' was written by {model} (Plan A) "
+NOTICE_A = ("Author quotations are located in the paper. Text marked 'RIS explanation' was written by {model} "
             "from the listed sections only; its numbers were checked against them, its reasoning was not reviewed.")
+
+
+def model_label(gen: str | None) -> str | None:
+    """Who wrote the explanations, with its plan: 'local:<path>@rev' is the Plan L model on this Mac."""
+    if not gen:
+        return None
+    import re
+
+    if gen.startswith(("local:", "local-llm:")):
+        m = re.search(r"models--[^/]+--([^/@]+)", gen)
+        return f"the local model {m.group(1) if m else gen.split(':', 1)[1]} (Plan L, run on this Mac)"
+    return f"{gen} (Plan A)"
+
+
+def _plan_tag(gen: str | None, fallback: str) -> str:
+    if not gen:
+        return fallback
+    return f"plan-l ({gen})" if gen.startswith(("local:", "local-llm:")) else f"plan-a ({gen})"
 
 
 def _q(items: list[dict], n: int) -> list[dict]:
@@ -78,8 +97,8 @@ def summaries(rep: dict, paper: dict, *, explanation: dict | None = None) -> dic
     link = f"https://arxiv.org/abs/{rep['paper_id'].split(':', 1)[1]}" if rep["paper_id"].startswith("arxiv:") else None
     gen = (explanation or {}).get("generator")
     base = {"schema": "ris.paper-summary/2", "title": rep["title"], "paper_id": rep["paper_id"],
-            "revision": rep["revision"], "link": link, "generator": f"plan-a ({gen})" if gen else "plan-c-extractive",
-            "notice": NOTICE_A.format(model=gen) if gen else NOTICE_C, "paper_type": rep.get("paper_type"),
+            "revision": rep["revision"], "link": link, "generator": _plan_tag(gen, "plan-c-extractive"),
+            "notice": NOTICE_A.format(model=model_label(gen)) if gen else NOTICE_C, "paper_type": rep.get("paper_type"),
             "authors": paper.get("authors", [])[:8], "published": str(paper.get("published") or "")}
     s1 = [_block(1, "problem", "Research problem", rep, author=_q(rep["problem"], 1),
                  ris=_ris(explanation, "overview", "one_sentence")),
@@ -148,7 +167,8 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
     for f in rep.get("figures_v3", []):
         img = figs.get(str(f["order"])) or by_caption.get((f["caption"] or "")[:40]) or {}
         fig_records.append({"order": f["order"], "kind": f["kind"], "caption": f["caption"],
-                            "mentions": f["mentions"][:2], "image": img.get("image"), "page_url": img.get("page_url"),
+                            "mentions": f["mentions"][:2], "image": img.get("image"),
+                            "local_image": img.get("local_image"), "page_url": img.get("page_url"),
                             "attribution": img.get("attribution"), "status": "author_reported"})
     arch_figs = [f for f in fig_records if f["kind"] == "architecture"]
     no_arch = ("The paper does not propose a neural architecture (" + (rep.get("paper_type") or "unknown").replace("_", " ")
@@ -158,7 +178,8 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
     lic_note = ("Original figures shown under the paper's license (" + (license_info.get("name") or "") + ")."
                 if license_info.get("publication_allowed") else
                 "The paper's license (" + (license_info.get("name") or "unknown") + ") does not allow RIS to "
-                "redistribute its figures: captions, the sentences citing them and page links only.")
+                "redistribute its figures, so they are shown for reading on this Mac only and are never published "
+                "or sent to other computers, which see captions, the sentences citing them and page links.")
     complexity_q = _q(rep.get("complexity", []), 4)
     dims = [{"symbol": d["symbol"], "shape": d["shape"], "equation": e["id"]} for e in rep.get("math", [])
             for d in e.get("dimensions", [])]
@@ -225,8 +246,8 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
                facts={"Bibliography entries in the source": rep.get("bibliography") or "not included"}),
     ]
     return {"schema": "ris.technical-blog/3", "title": rep["title"], "paper_id": rep["paper_id"],
-            "revision": rep["revision"], "generator": f"plan-a ({gen})" if gen else "plan-c-structured",
-            "notice": NOTICE_A.format(model=gen) if gen else NOTICE_C, "paper_type": rep.get("paper_type"),
+            "revision": rep["revision"], "generator": _plan_tag(gen, "plan-c-structured"),
+            "notice": NOTICE_A.format(model=model_label(gen)) if gen else NOTICE_C, "paper_type": rep.get("paper_type"),
             "proposes_architecture": arch, "license": license_info.get("name"), "blocks": blocks,
             "authors": paper.get("authors", [])[:8], "published": str(paper.get("published") or ""),
             "coverage": {"available": sum(b["status"] == "available" for b in blocks),

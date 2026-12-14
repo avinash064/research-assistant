@@ -354,10 +354,12 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         u = auth.authenticate(conn(), token)
         if u is None or not SHA.match(sha):
             raise HTTPException(404, "not found")
+        local = bool(request.client and request.client.host in studio_hosts)
+        keys = ['"image"'] + (['"local_image"'] if local else [])  # local_image: figures licensed for reading here only
         ok = conn().execute("""SELECT 1 FROM artifacts WHERE kind IN ('blog', 'blog.v3') AND scope = ANY(%s)
                                AND invalidated_utc IS NULL
-                               AND content::text LIKE %s LIMIT 1""",
-                            (db.visible_scopes(conn(), u), f'%"image": "{sha}"%')).fetchone()
+                               AND content::text LIKE ANY(%s) LIMIT 1""",
+                            (db.visible_scopes(conn(), u), [f'%{k}: "{sha}"%' for k in keys])).fetchone()
         path = data_dir() / "artifacts" / "objects" / sha[:2] / sha[2:4] / sha
         if not ok or not path.is_file():  # only images a visible blog shows, which licenses allowed it to show
             raise HTTPException(404, "not found")

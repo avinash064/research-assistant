@@ -162,3 +162,25 @@ def test_revision_rule_keeps_identical_source_less_blocks():
     h = AnalysisService._history(Conn({"artifact_id": "A-1", "content": old}), "arxiv:1", "v2", new, "c")
     assert h["unchanged_blocks"] == ["netron", "method"] and h["regenerated_blocks"] == ["results"]
     assert h["review_required"] is True and h["previous_revision"] == "v1"
+
+
+def test_readable_keeps_symbols_and_reference_numbers():
+    from ris.online.sections import _numbers, readable
+
+    doc = (r"\begin{figure}\caption{A}\label{fig:a}\end{figure}\begin{figure}\caption{B}\label{fig:b}"
+           r"\label{tab:inside}\end{figure}\begin{table}\caption{T}\label{tab:t}\end{table}")
+    nums = _numbers(doc, [["fig:a"], ["fig:b", "tab:inside"]])
+    assert nums == {"fig:a": "1", "fig:b": "2", "tab:inside": "2", "tab:t": "1"}
+    t = readable(r"bounds $\alpha$ and $\beta$ in Table~\ref{tab:t}, Figure~\ref{fig:b} and Fig.~\ref{nope}; "
+                 r"prototypes $\tau_n$, loss $L_{align\_image}$ at 5\%", nums)
+    assert "bounds α and β in Table 1, Figure 2" in t and "Fig." in t
+    assert "τ_n" in t and "L_align_image" in t and "5%" in t and "\\" not in t
+
+
+def test_model_label_names_the_plan():
+    from ris.online.blog_v3 import model_label
+
+    local = "local:/Users/x/.cache/huggingface/hub/models--mlx-community--Qwen3.5-4B-4bit/snapshots/0e7f@0e7f"
+    assert model_label(local) == "the local model Qwen3.5-4B-4bit (Plan L, run on this Mac)"
+    assert model_label("gemini:gemini-3.8-flash") == "gemini:gemini-3.8-flash (Plan A)"
+    assert model_label(None) is None

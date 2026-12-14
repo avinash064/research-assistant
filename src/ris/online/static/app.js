@@ -193,7 +193,7 @@ function renderBlocks(blocks, eqSlots) {
         ((e.dimensions || []).length ? `<div class="loc">Shapes stated by the authors: ${e.dimensions.map((d) => `<code>${esc(d.symbol)}</code> ∈ ℝ^${esc(d.shape)}`).join(", ")}</div>` : "") +
         ((e.dimension_check || {}).status === "consistent" || (e.dimension_check || {}).status === "inconsistent" ? `<div class="loc">Dimension check: ${esc(e.dimension_check.status)} (${esc(e.dimension_check.products_checked)} adjacent products)</div>` : ""));
     }
-    for (const f of b.figures || []) parts.push(`<figure>${f.image ? `<img src="/fig/${esc(f.image)}" alt="${esc(f.caption)}">` : ""}<figcaption>${esc(f.caption)} ${f.attribution ? `<span class="loc">${esc(f.attribution)}</span>` : ""}${f.page_url && safeUrl(f.page_url) ? ` <a href="${esc(f.page_url)}" target="_blank" rel="noopener noreferrer">page</a>` : ""}</figcaption>${(f.mentions || []).map((m) => `<blockquote>${esc(m)}</blockquote>`).join("")}</figure>`);
+    for (const f of b.figures || []) parts.push(`<figure>${f.image || f.local_image ? `<img src="/fig/${esc(f.image || f.local_image)}" alt="${esc(f.caption)}">` : ""}${!f.image && f.local_image ? `<div class="loc">Shown for reading on this Mac only (license)</div>` : ""}<figcaption>${esc(f.caption)} ${f.attribution ? `<span class="loc">${esc(f.attribution)}</span>` : ""}${f.page_url && safeUrl(f.page_url) ? ` <a href="${esc(f.page_url)}" target="_blank" rel="noopener noreferrer">page</a>` : ""}</figcaption>${(f.mentions || []).map((m) => `<blockquote>${esc(m)}</blockquote>`).join("")}</figure>`);
     if ((b.observations || []).length) parts.push(`<table class="obs"><tr><th>Model or variant</th><th>Column</th><th>Value</th><th>Dataset</th><th>Table</th></tr>${b.observations.map((o) => `<tr><td>${esc(o.model_variant)}</td><td>${esc(o.column)}</td><td>${esc(o.value)}</td><td>${esc(o.dataset || "not stated")}</td><td>${esc(o.table)}</td></tr>`).join("")}</table><p class="loc">Author-reported values as printed; conditions are the table captions.</p>`);
     for (const p of b.papers || []) parts.push(`<div><a href="#/paper/${encodeURIComponent(p.paper_id)}">${esc(p.title)}</a> <span class="loc">${esc(p.paper_id)}</span></div>`);
     for (const l of b.links || []) {
@@ -252,7 +252,7 @@ async function readerTab(tab) {
     // Keep V3 text and mentions. Show each original image once with its verified printed caption.
     const images = new Set(original.figures.map(f => f.image));
     blocks = blocks.map(b => b.figures ? {...b, figures: b.figures.map(f =>
-      images.has(f.image) ? {...f, image: null} : f)} : b);
+      images.has(f.image) ? {...f, image: null} : images.has(f.local_image) ? {...f, local_image: null} : f)} : b);
   }
   const slots = [];
   const hist = a.content.history || {};
@@ -465,6 +465,10 @@ async function route() {
   } catch (err) { if (err.message !== "Please sign in") view.innerHTML = `<div class="card err">${esc(err.message)}</div>`; }
 }
 window.addEventListener("hashchange", route);
+// A figure kept for reading on this Mac only is refused to other computers: drop the broken picture, keep the caption.
+document.addEventListener("error", (e) => {
+  if (e.target instanceof HTMLImageElement && new URL(e.target.src).pathname.startsWith("/fig/")) e.target.remove();
+}, true);
 document.getElementById("signout").onclick = async () => {
   await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "X-RIS-Request": "1" } });
   showLogin();

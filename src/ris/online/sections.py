@@ -15,7 +15,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-PARSER = "ris.online.sections@3"  # @2: tables, figure mentions, raw equation context, bibliography; @3: sentence ends
+PARSER = "ris.online.sections@4"  # @4: Greek letters and symbols kept in text; references resolved to numbers
+# earlier: @2: tables, figure mentions, raw equation context, bibliography; @3: sentence ends
 PERMISSIVE = ("creativecommons.org/licenses/by/", "creativecommons.org/licenses/by-sa/",
               "creativecommons.org/publicdomain/zero/")
 KINDS = [
@@ -79,6 +80,40 @@ def from_latex(blob: bytes) -> tuple[list[Section], list[dict], list[dict]]:
 
 REF = r"\\(?:ref|cref|Cref|autoref)\*?\{([^}]*)\}"
 
+# Symbols that plain text would otherwise lose ("bounds $\alpha$ and $\beta$" must not become "bounds and").
+SYMBOLS = {"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ",
+           "eta": "η", "theta": "θ", "vartheta": "ϑ", "iota": "ι", "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν",
+           "xi": "ξ", "pi": "π", "rho": "ρ", "sigma": "σ", "tau": "τ", "upsilon": "υ", "phi": "φ", "varphi": "φ",
+           "chi": "χ", "psi": "ψ", "omega": "ω", "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ",
+           "Pi": "Π", "Sigma": "Σ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω", "times": "×", "cdot": "·", "leq": "≤",
+           "le": "≤", "geq": "≥", "ge": "≥", "neq": "≠", "approx": "≈", "sim": "∼", "infty": "∞", "in": "∈",
+           "rightarrow": "→", "to": "→", "leftarrow": "←", "pm": "±", "ell": "ℓ", "nabla": "∇", "partial": "∂",
+           "sum": "Σ", "prod": "Π", "sqrt": "√"}
+
+
+def readable(latex: str, numbers: dict[str, str] | None = None) -> str:
+    """LaTeX to text for V2 (figures.latex.plain stays as it is for the qualified V1 figure records): keeps Greek
+    letters and common symbols, keeps escaped underscores and percent signs, and replaces a reference by the number
+    LaTeX prints for it ("Table~\\ref{tab:x}" -> "Table 4"); an unknown label is dropped as before."""
+    from ris.figures import latex as lx
+
+    t = re.sub(REF, lambda r: (numbers or {}).get(r.group(1), ""), latex)
+    t = re.sub(r"\\([A-Za-z]+)(?![A-Za-z])", lambda m: SYMBOLS.get(m.group(1), m.group(0)), t)
+    t = t.replace("\\_", "_").replace("\\%", "%").replace("\\&", "&")
+    return lx.plain(t)
+
+
+def _numbers(doc: str, figure_labels: list[list[str]]) -> dict[str, str]:
+    """The number LaTeX prints for each figure and table label (a label belongs to the float it sits in)."""
+    out = {}
+    for n, labels in enumerate(figure_labels, start=1):
+        for lab in labels:
+            out.setdefault(lab, str(n))
+    for n, m in enumerate(re.finditer(r"\\begin\{table\*?\}(.*?)\\end\{table\*?\}", doc, re.S), start=1):
+        for lab in re.findall(r"\\label\{([^}]*)\}", m.group(1)):
+            out.setdefault(lab, str(n))
+    return out
+
 
 def _raw_context(files: dict[str, str], loc: dict, before: int = 700, after: int = 500) -> tuple[str, str]:
     text = files.get(loc.get("file") or "", "")
@@ -117,10 +152,16 @@ def from_latex_full(blob: bytes) -> dict:
         return {"sections": [], "equations": [], "figures": [], "tables": [], "bibliography": 0}
     doc = lx.expand(tex, main)
     sha = hashlib.sha256(blob).hexdigest()
+    latex_figures = lx.figures(tex, assets)
+    numbers = _numbers(doc, [f.labels for f in latex_figures])
+
+    def plain(t: str) -> str:
+        return readable(t, numbers)
+
     sections: list[Section] = []
     m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", doc, re.S)
     if m:
-        sections.append(Section(0, "abstract", "Abstract", lx.plain(m.group(1)),
+        sections.append(Section(0, "abstract", "Abstract", plain(m.group(1)),
                                 {"source": "latex", "archive_sha256": sha, "span": [m.start(1), m.end(1)]}))
     heads = [(h.start(), h.end(), lx.balanced(doc, h.end() - 1)) for h in
              re.finditer(r"\\section\*?\s*(?:\[[^\]]*\])?\s*\{", doc)]
@@ -128,8 +169,8 @@ def from_latex_full(blob: bytes) -> dict:
     for i, (start, _end, (title, body_start)) in enumerate(heads):
         stop = heads[i + 1][0] if i + 1 < len(heads) else len(doc)
         stop = min(stop, doc.find("\\end{document}") if "\\end{document}" in doc[start:] else stop)
-        text = lx.plain(re.sub(r"\\begin\{(figure|table)\*?\}.*?\\end\{\1\*?\}", " ", doc[body_start:stop], flags=re.S))
-        title_plain = lx.plain(title)
+        text = plain(re.sub(r"\\begin\{(figure|table)\*?\}.*?\\end\{\1\*?\}", " ", doc[body_start:stop], flags=re.S))
+        title_plain = plain(title)
         kind = "appendix" if 0 <= appendix < start else kind_of(title_plain)
         sections.append(Section(len(sections), kind, title_plain or f"Section {i + 1}", text,
                                 {"source": "latex", "archive_sha256": sha, "span": [body_start, stop]}))
@@ -139,7 +180,7 @@ def from_latex_full(blob: bytes) -> dict:
         e["raw_before"], e["raw_after"] = _raw_context(files, e["locator"])
     body = re.sub(r"\\begin\{(figure|table)\*?\}.*?\\end\{\1\*?\}", lambda m: " " * len(m.group(0)), doc, flags=re.S)
     figs = []
-    for n, f in enumerate(lx.figures(tex, assets), start=1):
+    for n, f in enumerate(latex_figures, start=1):
         mentions = []
         for lab in f.labels:
             for m in re.finditer(REF, body):
@@ -150,17 +191,13 @@ def from_latex_full(blob: bytes) -> dict:
                 a = m.start() - len(window) + (ends[-1].end() if ends else 0)
                 nxt = re.search(r"[.!?](\s|$)|\n\s*\n", body[m.end():m.end() + 1500])
                 b = m.end() + (nxt.start() + 1 if nxt else 200)
-                sent = body[a:b]
-                sent = re.sub(r"(?:Figures?|Figs?\.?)\s*~?\s*" + REF,
-                              lambda r: f"Figure {n}" if r.group(1) == lab else "Figure", sent)
-                sent = re.sub(REF, lambda r: f"Figure {n}" if r.group(1) == lab else "", sent)
-                sent = re.sub(r"\s+", " ", lx.plain(sent)).strip()
+                sent = re.sub(r"\s+", " ", plain(body[a:b])).strip()  # the authors' own word, with the number
                 if 30 <= len(sent) <= 500 and sent not in mentions:
                     mentions.append(sent)
-        figs.append({"caption": lx.plain(f.captions[0]) if f.captions else "", "labels": f.labels, "section": f.section,
+        figs.append({"caption": plain(f.captions[0]) if f.captions else "", "labels": f.labels, "section": f.section,
                      "order": n, "mentions": mentions[:4]})
     spans = [(sec.locator["span"][0], sec.locator["span"][1], sec.title) for sec in sections if sec.locator.get("span")]
-    tables = tb.extract(doc, lx.plain, spans)
+    tables = tb.extract(doc, plain, spans)
     bib = _bibliography(blob)
     return {"sections": sections, "equations": eqs, "figures": figs, "tables": tables, "bibliography": bib}
 

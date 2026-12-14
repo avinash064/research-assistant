@@ -343,9 +343,12 @@ class AnalysisService:
                                             "output_tokens": usage["output_tokens"]}, **usage}
 
     def _figures(self, parsed, raw, lic: dict, paper: dict, store: ArtifactStore) -> list[dict]:
-        """Original figures: images only when the license permits keeping and showing them; else captions."""
-        if not lic.get("publication_allowed") or parsed.source_kind != "latex":
+        """Original figures from the paper's own source. Under a license that permits redistribution the image is
+        shared (``image``); otherwise it is kept for reading on this Mac only (``local_image``: /fig serves it to local
+        clients, never to other computers, and nothing is published)."""
+        if parsed.source_kind != "latex":
             return [{"caption": f["caption"][:500], "image": None, "page_url": None} for f in parsed.figures[:12]]
+        key = "image" if lic.get("publication_allowed") else "local_image"
         from ris.figures import engine
         from ris.sources.arxiv import ArxivClient
 
@@ -359,7 +362,7 @@ class AnalysisService:
                                      "first_author": authors[0] if authors else None,
                                      "pdf": {"sha256": pdf_ref.sha256, "version": v}}, store, self.data, eprint_ref.sha256)
         return [{"number": r.printed_number, "caption": r.caption, "category": r.category.value, "page": r.page,
-                 "image": r.display.sha256 if r.display else None,
+                 key: r.display.sha256 if r.display else None,
                  "media_type": r.display.media_type if r.display else None, "attribution": r.attribution,
                  "page_url": f"https://arxiv.org/pdf/{aid}v{v}#page={r.page}"} for r in records]
 
