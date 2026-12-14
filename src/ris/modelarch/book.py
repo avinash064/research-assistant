@@ -381,7 +381,7 @@ def main(argv: list[str] | None = None) -> None:
         "  subtitle: \"RIS qualification build: DETR, Deformable DETR, DINO, RT-DETR, RF-DETR\"\n"
         "  author: \"Research Intelligence Studio (generated; not reviewed)\"\n"
         "  chapters:\n    - index.qmd\n" + "".join(f"    - {c}\n" for c in chapters) + "    - comparison.qmd\n\n"
-        "format:\n  html:\n    theme: cosmo\n    toc: true\n  epub:\n    toc: true\n\nexecute:\n  enabled: false\n"))
+        "format:\n  html:\n    theme: cosmo\n    toc: true\n    html-math-method: mathml\n  epub:\n    toc: true\n\nexecute:\n  enabled: false\n"))
     print(f"wrote {len(chapters) + 2} chapters and {len(list(figs.glob('*.svg')))} figures to {book}")
     if "--render" in argv:
         from ris.qualify.quarto_probe import quarto_path
