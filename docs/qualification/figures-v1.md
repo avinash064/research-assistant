@@ -1,6 +1,6 @@
 # Figure qualification (F10)
 
-Generated 2026-12-13T21:11:22.509128Z by `python -m ris.figures.qualify --edition reference-07` against the running RIS Studio and book edition `reference-07`.
+Generated 2026-12-14T04:41:28.526585Z by `python -m ris.figures.qualify --edition reference-07` against the running RIS Studio and book edition `reference-07`.
 
 **44 of 44 original figures pass every check.** Model graphs: 5/5 counted, 5 with inspected graphs, 0 failed checks (exit 0).
 

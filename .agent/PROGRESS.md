@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **28.5%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **32.5%**
+- Verification completion (weighted PASSED): **31.3%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **33.7%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -15,12 +15,12 @@
 |---|---|---|---|---|---|
 | P0 | 15 | 11 | 69.2% | no | PENDING |
 | P1 | 18 | 7 | 47.1% | no | PENDING |
-| P2 | 18 | 4 | 21.9% | no | PENDING |
-| P3 | 21 | 9 | 39.4% | no | PENDING |
+| P2 | 18 | 5 | 25.0% | no | PENDING |
+| P3 | 21 | 10 | 42.4% | no | PENDING |
 | P4 | 17 | 3 | 16.1% | no | PENDING |
 | P5 | 13 | 2 | 17.4% | no | PENDING |
-| P6 | 15 | 0 | 0.0% | no | PENDING |
-| P7 | 23 | 5 | 18.9% | no | PENDING |
+| P6 | 15 | 1 | 3.3% | no | PENDING |
+| P7 | 23 | 7 | 29.7% | no | PENDING |
 
 ## Tasks
 
@@ -77,7 +77,7 @@
 | P2.12 | Evidence contract conformance to blueprint 1.0 | READY | 2 | ABC | P0.13 |
 | P2.13 | F01-F03 Figure intelligence engine: original figures from LaTeX (A), PDF regions (B), page crops (C) | PASSED | 2 | ABC | P0.09, P0.10 |
 | P2.14 | F06 Paper-to-figure-to-graph alignment (section, figure, component, equation, IR node, operator, source) | PASSED | 1 | ABC | P2.13, P3.14 |
-| P2.15 | F10 Figure qualification on the five-paper detector corpus | PENDING | 1 | ABC | P2.13, P7.13, P6.11 |
+| P2.15 | F10 Figure qualification on the five-paper detector corpus | PASSED | 1 | ABC | P2.13, P7.13, P6.11 |
 | P2.16 | V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention | PASSED | 2 | ABC | P1.05 |
 | P2.17 | V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids) | PASSED | 2 | ABC | P2.16 |
 | P2.18 | V2 Research Context Optimization Engine (section priority, task budgets, redundancy reduction) | READY | 1 | ABC | P2.17 |
@@ -96,7 +96,7 @@
 | P3.13 | N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer | PASSED | 1 | ABC | P3.10, P7.11 |
 | P3.14 | N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels) | PASSED | 2 | ABC | P0.13, P3.12 |
 | P3.15 | N06 Paper-to-graph alignment (paper, equation, module, operator, source) | REVIEW_REQUIRED | 2 | ABC | P3.14 |
-| P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | VALIDATING | 1 | ABC | P3.14, P0.11 |
+| P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | PASSED | 1 | ABC | P3.14, P0.11 |
 | P3.17 | N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR | PASSED | 2 | ABC | P3.12, P3.13, P3.14 |
 | P3.18 | Qualified sandbox for untrusted model code (macOS Seatbelt, deny by default) | PASSED | 1 | ABC | P3.12 |
 | P3.19 | DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox | PASSED | 1 | ABC | P3.18 |
@@ -150,7 +150,7 @@
 | P6.08 | Quarto compilation (web, PDF, EPUB) | PENDING | 2 | ABC | P0.11, P6.02 |
 | P6.09 | Versioned publication, human approval, last-good rollback | PENDING | 3 | ABC | P6.08, P6.07 |
 | P6.10 | Qualification book on the 5-paper development subset | PENDING | 3 | ABC | P6.03, P6.04, P6.06, P6.09 |
-| P6.11 | F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready) | VALIDATING | 1 | ABC | P2.13, P0.11 |
+| P6.11 | F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready) | PASSED | 1 | ABC | P2.13, P0.11 |
 | P6.12 | Personalized detector book and edition checks | PENDING | 1 | ABC | P4.12, P6.11 |
 | P6.13 | Scoped reviewed updates and rollback | PENDING | 1 | ABC | P6.12 |
 | P6.14 | V2 Topic-independent living book compiler (concept table of contents from shared memory and GraphRAG) | PENDING | 2 | ABC | P4.17, P6.11 |
@@ -172,10 +172,10 @@
 | P7.15 | Living books research workspace and authenticated preferences | VALIDATING | 1 | ABC | P7.11 |
 | P7.16 | V2 Multi-user authentication and scopes (global, team, personal) enforced on every query path | PASSED | 2 | ABC | P4.13 |
 | P7.17 | V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress) | PASSED | 2 | ABC | P1.03, P4.14 |
-| P7.18 | V2 RIS Online: search-first research workspace with shared-knowledge indicators | VALIDATING | 2 | ABC | P7.16, P1.15, P5.11 |
+| P7.18 | V2 RIS Online: search-first research workspace with shared-knowledge indicators | PASSED | 2 | ABC | P7.16, P1.15, P5.11 |
 | P7.19 | V2 Docker Compose deployment (prepared for LAN and Tailscale; no public exposure without approval) | READY | 1 | ABC | P7.16 |
-| P7.20 | V2 Milestone 1 acceptance: users A, B, C on an unseen topic; reuse without generation; measured cache and tokens | PENDING | 2 | ABC | P7.18, P7.17, P5.12, P4.15 |
-| P7.21 | V2 Multi-user acceptance tests E-H (revision invalidation, isolation, crash recovery, backup and restore) | PENDING | 1 | ABC | P7.20 |
+| P7.20 | V2 Milestone 1 acceptance: users A, B, C on an unseen topic; reuse without generation; measured cache and tokens | PASSED | 2 | ABC | P7.18, P7.17, P5.12, P4.15 |
+| P7.21 | V2 Multi-user acceptance tests E-H (revision invalidation, isolation, crash recovery, backup and restore) | READY | 1 | ABC | P7.20 |
 | P7.22 | V2 Generalization acceptance on six unseen research domains | PENDING | 1 | ABC | P7.20, P6.14 |
 | P7.23 | V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments | PENDING | 1 | ABC | P7.20, P4.17, P2.18 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |

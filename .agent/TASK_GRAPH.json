@@ -1221,7 +1221,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-13T22:04:53.742231Z",
+  "generated_utc": "2026-12-14T04:44:46.129795Z",
   "nodes": [
     {
       "acceptance": [
@@ -2483,7 +2483,7 @@
       "required_evidence": [
         "qualification"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P2.15",
       "title": "F10 Figure qualification on the five-paper detector corpus",
       "weight": 1.0
@@ -2944,7 +2944,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "VALIDATING",
+      "state": "PASSED",
       "task_id": "P3.16",
       "title": "N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references",
       "weight": 1.0
@@ -4184,7 +4184,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "VALIDATING",
+      "state": "PASSED",
       "task_id": "P6.11",
       "title": "F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)",
       "weight": 1.0
@@ -4704,7 +4704,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "PASSED",
       "task_id": "P7.18",
       "title": "V2 RIS Online: search-first research workspace with shared-knowledge indicators",
       "weight": 2.0
@@ -4749,7 +4749,7 @@
       "required_evidence": [
         "qualification"
       ],
-      "state": "PENDING",
+      "state": "PASSED",
       "task_id": "P7.20",
       "title": "V2 Milestone 1 acceptance: users A, B, C on an unseen topic; reuse without generation; measured cache and tokens",
       "weight": 2.0
@@ -4770,7 +4770,7 @@
       "required_evidence": [
         "qualification"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P7.21",
       "title": "V2 Multi-user acceptance tests E-H (revision invalidation, isolation, crash recovery, backup and restore)",
       "weight": 1.0

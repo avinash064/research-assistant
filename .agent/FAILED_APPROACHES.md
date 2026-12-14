@@ -169,3 +169,13 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Root-cause hypothesis: Pipe to tail masks pytest's exit code
 - Fallback: Run pytest to a log and test its own exit code before git commit; fixed the test
 
+## F-4354647d [resolved] P7.20 acceptance re-run fails 5b: fixed follow-up query already exhausted
+
+- Task: P7.20; categories: workflow_consistency
+- Reproduce: ris.online.acceptance 'graph neural networks for molecular property prediction' 'equivariant message passing for molecules' (EV-85dfe9005fe3)
+- Expected: C discovers papers new to shared memory
+- Actual: new_papers_discovered 0: the earlier PENDING run of the same command already stored every result of the fixed follow-up query
+- Root-cause hypothesis: a fixed second query bypasses the 7632876 fix (follow up on the freshly analysed paper); novelty is spent after one run by construction
+- Regression test: acceptance default follows up on the analysed paper's title; a fixed related query should only be passed for a topic never searched before
+- Attempted: re-run on a topic absent from shared memory (perovskite solar cells: 0 papers, never searched) without a fixed follow-up query: EV-28f04430ae5c 7/7
+

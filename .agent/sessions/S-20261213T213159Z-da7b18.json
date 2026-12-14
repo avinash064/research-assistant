@@ -56,5 +56,50 @@
       "P3.17"
     ],
     "session_id": "S-20261213T213159Z-da7b18"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T044446Z_S-20261213T213159Z-da7b18.json",
+    "ended_utc": "2026-12-14T04:44:46.157100Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "7632876874d120195f6795042aa87700bd2abeca",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md",
+        "docs/qualification/figures-v1.json",
+        "docs/qualification/figures-v1.md",
+        "docs/qualification/v2-milestone1.json",
+        "docs/qualification/v2-milestone1.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T044446Z_S-20261213T213159Z-da7b18.json",
+        ".agent/evidence/probes/P7.18__probe__20261214T044146830699Z.log",
+        ".agent/evidence/qualification/P2.15__qualification__20261214T044119493574Z.log",
+        ".agent/evidence/qualification/P7.20__qualification__20261214T044217524456Z.log",
+        ".agent/evidence/qualification/P7.20__qualification__20261214T044343655073Z.log"
+      ]
+    },
+    "integrity": {
+      "events": 989,
+      "evidence": 189,
+      "ok": false,
+      "problems": [
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "next_action": "Update docs/reports/2026-12-14-progress-and-architecture-maturity.md with the V2 maturity rows and ledger-generated figures; then foundation conformance P2.01 (Evidence Bus persistence), P2.12 (evidence contract), P1.10 (job controller), then P4.16 typed graph. Owner: P0.03 sign-off, P3.15 link review, OpenAlex/Crossref contact email, figure reuse permissions.",
+    "summary": "P6.11, P3.16 PASSED on recorded reference-07 evidence; P2.15 PASSED on a fresh 44/44 figure qualification (EV-e177ccb42354); P7.18 PASSED (live acceptance 7/7, EV-09b2be095e3d); P7.20 PASSED on an unseen non-AI topic (perovskite solar cells, 7/7, EV-28f04430ae5c) after a GNN re-run failed 5b because its fixed follow-up query was already exhausted (F-4354647d, resolved). 0 generation calls, 0 tokens. Verified 31.3% weighted, 46 tasks PASSED. Integrity note EV-257e930af25e (timestamp-only rewrite, F-b4d23cd9) clears when P6.11 next enters a new epoch. RIS Online on 127.0.0.1:8770 and Studio on 8765 running for UI testing."
   }
 }

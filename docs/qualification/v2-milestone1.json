@@ -8,7 +8,7 @@
     "5b C discovered papers new to shared memory": true,
     "6 a request without a token is refused": true
   },
-  "generated_utc": "2026-12-13T22:04:53.486153Z",
+  "generated_utc": "2026-12-14T04:43:59.635332Z",
   "passed": true,
   "schema": "ris.v2-milestone1/1",
   "steps": {
@@ -17,30 +17,30 @@
       "first_request": "miss",
       "generation_calls": 0,
       "input_tokens": 0,
-      "job_seconds": 1.6,
+      "job_seconds": 1.7,
       "job_state": "SUCCEEDED",
-      "license": "arXiv non-exclusive distribution license",
-      "original_figures": 3,
+      "license": "CC BY 4.0",
+      "original_figures": 0,
       "output_tokens": 0,
-      "paper_id": "arxiv:2012.02089",
-      "sections": 12,
-      "text_retained": false,
-      "title": "Bayesian Graph Neural Networks for Molecular Property Prediction"
+      "paper_id": "arxiv:1801.09761",
+      "sections": 5,
+      "text_retained": true,
+      "title": "Degradation Kinetics of Inverted Perovskite Solar Cells"
     },
     "measurements": {
       "cache_hits_during_run": 3,
       "generation_calls_total": 0,
-      "papers_in_shared_memory": 75,
+      "papers_in_shared_memory": 118,
       "tokens": {
         "input": 0,
         "output": 0
       }
     },
     "retrieval_by_c": {
-      "new_papers_discovered": 15,
+      "new_papers_discovered": 14,
       "papers_in_memory_matched": 8,
       "passages": 8,
-      "passages_from_a_paper": 1,
+      "passages_from_a_paper": 2,
       "providers": {
         "arxiv": "ok",
         "crossref": "ok",
@@ -48,7 +48,7 @@
         "openalex": "ok",
         "semantic_scholar": "throttled"
       },
-      "related_search": "equivariant message passing for molecules"
+      "related_search": "Degradation Kinetics of Inverted Perovskite Solar Cells"
     },
     "reuse_by_b": {
       "cache": "hit",
@@ -57,7 +57,7 @@
       "same_artifact": true
     },
     "search": {
-      "new_to_memory": 10,
+      "new_to_memory": 15,
       "providers": {
         "arxiv": "ok",
         "crossref": "ok",
@@ -65,14 +65,14 @@
         "openalex": "ok",
         "semantic_scholar": "throttled"
       },
-      "query": "graph neural networks for molecular property prediction",
+      "query": "perovskite solar cell stability and degradation",
       "results": 15
     },
     "single_flight": {
       "cache_hits": 0,
       "distinct_jobs": 1,
       "job_state": "SUCCEEDED",
-      "paper_id": "arxiv:2410.11323",
+      "paper_id": "arxiv:1904.11731",
       "requesters": 3,
       "requests": 20
     },
