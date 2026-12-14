@@ -327,6 +327,14 @@ def test_paper_reader_in_browser():
             assert b.eval("document.querySelectorAll('#tab .ris').length>0")
         tab("versions")
         wait("document.querySelectorAll('#tab table tr').length>=5")
+        # Plan buttons: every existing plan can be shown again, and the shown one is marked
+        shows = b.eval("[...document.querySelectorAll('[data-show]')].map(x=>x.dataset.show)")
+        assert "local" in shows, "a Plan C analysis exists, so its button must be there"
+        for prov, chip in (("local", "Plan C"), ("local-llm", "Plan L")):
+            if prov in shows:
+                b.eval(f"document.querySelector('[data-show=\"{prov}\"]').click()")
+                wait(f"document.querySelector('.chips').innerText.includes('{chip}')"
+                     f" && document.querySelector('[data-show=\"{prov}\"]').className===''")
     finally:
         b.close()
 

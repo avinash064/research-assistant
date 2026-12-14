@@ -164,15 +164,21 @@ const READER_TABS = [
 const TAB_BLOCKS = { math: ["math", "math_steps"], figures: ["arch_figures", "figure_reading"],
   arch: ["reconstructed", "dimensions", "netron"], code: ["code", "training"], results: ["results", "ablations"],
   related: ["related", "directions", "references"] };
-const reader = { pid: null, paper: null, me: null, cache: {} };
+const reader = { pid: null, paper: null, me: null, cache: {}, plan: null };  // plan: provider chosen with the plan buttons
+const PLANS = [  // [provider, button label when it exists, button label to start it, plan code]
+  ["local", "Plan C · no model", "Analyse (Plan C)", "c"],
+  ["local-llm", "Plan L · local model", "Local model analysis (Plan L)", "l"],
+  ["gemini", "Plan A · Gemini", "Deeper analysis (Plan A)", "a"],
+];
 
 async function artifact(id) {
   if (!reader.cache[id]) reader.cache[id] = await api(`/api/artifacts/${id}`);
   return reader.cache[id];
 }
 
-function chosen(kind) {  // the newest revision's artifact, Plan A over Plan C when both exist
-  const arts = (reader.paper.artifacts || []).filter((a) => a.kind === kind);
+function chosen(kind) {  // the newest revision's artifact of the chosen plan; by default a model's over Plan C
+  let arts = (reader.paper.artifacts || []).filter((a) => a.kind === kind);
+  if (reader.plan && arts.some((a) => a.provider === reader.plan)) arts = arts.filter((a) => a.provider === reader.plan);
   const rev = (a) => parseInt(String(a.revision || "v0").slice(1), 10) || 0;
   const model = (a) => (a.provider === "gemini" || a.provider === "local-llm" ? 1 : 0);  // a model's explanation first
   arts.sort((x, y) => rev(y) - rev(x) || model(y) - model(x) || y.created_utc.localeCompare(x.created_utc));
@@ -346,6 +352,7 @@ function originalGallery(o) {
 }
 
 async function paperView(pid, full = false) {
+  if (reader.pid !== pid) reader.plan = null;
   reader.pid = pid; reader.cache = {};
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}`;
   [reader.paper, reader.me] = await Promise.all([api(path), api("/api/me")]);
@@ -354,8 +361,12 @@ async function paperView(pid, full = false) {
   const blog = chosen("blog.v3");
   const supported = pid.startsWith("arxiv:");
   const engineer = (reader.me.roles || []).includes("engineer");
-  const hasA = (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === "gemini");
-  const hasL = (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === "local-llm");
+  const has = (prov) => (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === prov);
+  const planButtons = !supported ? "" : PLANS.map(([prov, shown, start, code]) => {
+    if (has(prov)) return `<button class="${blog && blog.provider === prov ? "" : "ghost"}" data-show="${prov}" title="Show this analysis">${esc(shown)}</button> `;
+    if (code === "a" && !engineer) return "";
+    return `<button class="ghost" data-plan="${code}" title="${code === "l" ? "Written by a model running on this Mac; nothing is sent out" : code === "a" ? "Uses Gemini within the budget" : "Extractive, no model"}">${esc(start)}</button> `;
+  }).join("");
   let cov = "";
   if (blog) {
     const a = await artifact(blog.artifact_id);
@@ -366,13 +377,15 @@ async function paperView(pid, full = false) {
     <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>
     <div class="chips">${chipsFor(p.knowledge, false)}${cov}</div>
     <p class="loc">Verification: author quotations are located in the paper and not independently verified; RIS explanations had their numbers checked against the sections they used, not their reasoning.</p>
-    <p>${blog || !supported ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${supported && !hasL ? `<button class="ghost" data-l="1" title="Explanations written by a model running on this Mac; nothing is sent out">Local model analysis (Plan L)</button> ` : ""}${supported && engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button> ` : ""}${supported ? '<button class="ghost" id="follow">Follow for new revisions</button>' : ''}</p>
+    <p>${planButtons}${supported ? '<button class="ghost" id="follow">Follow for new revisions</button>' : ''}</p>
     <div id="status" class="muted"></div></div>
     <div class="card"><div class="tabs">${READER_TABS.map(([k, l]) => `<button class="ghost" data-tab="${k}">${esc(l)}</button>`).join("")}</div><div id="tab"></div></div>`;
   view.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => readerTab(b.dataset.tab)));
-  view.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => analyzeV3(pid, "c")));
-  view.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => analyzeV3(pid, "a")));
-  view.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => analyzeV3(pid, "l")));
+  view.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => analyzeV3(pid, b.dataset.plan)));
+  view.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => {
+    reader.plan = b.dataset.show;
+    paperView(pid, location.hash.startsWith("#/blog/"));
+  }));
   if (supported) followButton(pid);
   await readerTab(full ? "blog" : blog ? "s1" : "paper");
 }
@@ -410,6 +423,7 @@ async function followButton(pid) {  // PB13: followed papers are checked for new
 
 async function analyzeV3(pid, plan) {
   const status = document.getElementById("status");
+  reader.plan = { c: "local", l: "local-llm", a: "gemini" }[plan];  // show this plan's result when it is ready
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`;
   if (plan === "l") status.textContent = "Asking the local model… a first analysis takes a few minutes.";
   const r = await api(path, { kind: "blog.v3", plan });
