@@ -107,6 +107,9 @@ def run(topic: str, related_topic: str | None = None) -> dict:
                            "results": s1["results"], "new_to_memory": s1["new_to_memory"]}
         hits = [h for h in s1["hits"] if h["paper_id"].startswith("arxiv:") and h["paper_id"][6:] not in CORPUS
                 and not h["knowledge"]["available"]]
+        if len(hits) < 2:  # each run analyses fresh papers, so a topic is used up after a few runs
+            raise SystemExit(f"topic exhausted: fewer than two arXiv results for {topic!r} are still unanalysed in "
+                             "shared memory; run the acceptance with a topic it has not seen")
         store = ArtifactStore(data_dir() / "artifacts")
         pick = next((h for h in hits[:6] if license_for(h["paper_id"][6:], store).publication_allowed), hits[0])
         second = next(h for h in hits if h["paper_id"] != pick["paper_id"])

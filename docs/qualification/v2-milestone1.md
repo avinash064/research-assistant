@@ -1,6 +1,6 @@
 # RIS V2 milestone 1 acceptance
 
-Generated 2026-12-14T04:43:59.635332Z by `python -m ris.online.acceptance` against a live RIS Online server (three authenticated users over HTTP on loopback). Every number below was measured in this run.
+Generated 2026-12-14T05:14:08.175896Z by `python -m ris.online.acceptance` against a live RIS Online server (three authenticated users over HTTP on loopback). Every number below was measured in this run.
 
 | Check | Result |
 |---|---|
@@ -20,28 +20,28 @@ Generated 2026-12-14T04:43:59.635332Z by `python -m ris.online.acceptance` again
   "status": 401
  },
  "search": {
-  "query": "perovskite solar cell stability and degradation",
+  "query": "gradient compression for communication-efficient distributed data-parallel training",
   "providers": {
    "huggingface": "ok",
    "openalex": "ok",
-   "arxiv": "ok",
-   "crossref": "ok",
-   "semantic_scholar": "throttled"
+   "semantic_scholar": "throttled",
+   "arxiv": "throttled",
+   "crossref": "ok"
   },
   "results": 15,
   "new_to_memory": 15
  },
  "analysis_by_a": {
-  "paper_id": "arxiv:1801.09761",
-  "title": "Degradation Kinetics of Inverted Perovskite Solar Cells",
+  "paper_id": "arxiv:2305.12201",
+  "title": "GraVAC: Adaptive Compression for Communication-Efficient Distributed DL Training",
   "first_request": "miss",
   "job_state": "SUCCEEDED",
-  "job_seconds": 1.7,
-  "sections": 5,
+  "job_seconds": 14.4,
+  "sections": 6,
   "text_retained": true,
   "license": "CC BY 4.0",
-  "original_figures": 0,
-  "figures_with_images": 0,
+  "original_figures": 11,
+  "figures_with_images": 10,
   "generation_calls": 0,
   "input_tokens": 0,
   "output_tokens": 0
@@ -53,7 +53,7 @@ Generated 2026-12-14T04:43:59.635332Z by `python -m ris.online.acceptance` again
   "generation_calls": 0
  },
  "single_flight": {
-  "paper_id": "arxiv:1904.11731",
+  "paper_id": "arxiv:1905.13727",
   "requests": 20,
   "distinct_jobs": 1,
   "cache_hits": 0,
@@ -62,16 +62,16 @@ Generated 2026-12-14T04:43:59.635332Z by `python -m ris.online.acceptance` again
  },
  "retrieval_by_c": {
   "passages": 8,
-  "passages_from_a_paper": 2,
+  "passages_from_a_paper": 3,
   "papers_in_memory_matched": 8,
-  "related_search": "Degradation Kinetics of Inverted Perovskite Solar Cells",
-  "new_papers_discovered": 14,
+  "related_search": "GraVAC: Adaptive Compression for Communication-Efficient Distributed DL Training",
+  "new_papers_discovered": 11,
   "providers": {
-   "openalex": "ok",
-   "semantic_scholar": "throttled",
-   "huggingface": "ok",
+   "semantic_scholar": "ok",
+   "arxiv": "ok",
    "crossref": "ok",
-   "arxiv": "ok"
+   "huggingface": "ok",
+   "openalex": "ok"
   }
  },
  "measurements": {
@@ -81,7 +81,7 @@ Generated 2026-12-14T04:43:59.635332Z by `python -m ris.online.acceptance` again
    "input": 0,
    "output": 0
   },
-  "papers_in_shared_memory": 118
+  "papers_in_shared_memory": 159
  }
 }
 ```

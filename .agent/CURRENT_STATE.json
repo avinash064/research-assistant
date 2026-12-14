@@ -1,19 +1,6 @@
 {
   "active_profile": "C",
-  "active_session": {
-    "agent": "claude-code",
-    "dirty_files": "[]",
-    "ended_utc": null,
-    "git_branch": "main",
-    "git_commit_end": null,
-    "git_commit_start": "994592d374c22909d256788a40f41905c2fd00b5",
-    "next_action": "",
-    "plan": "Merge Research Workspace into RIS Online under one login: per-user preferences and book ownership in PostgreSQL, workspace routes behind RIS Online auth, retire the key-locked server",
-    "session_id": "S-20261214T050234Z-db2207",
-    "started_utc": "2026-12-14T05:02:34.094255Z",
-    "status": "active",
-    "summary": ""
-  },
+  "active_session": null,
   "blocked": [
     {
       "reason": "NVIDIA account not confirmed free-only. Do not send completion requests until free inference is established. Broader scientific reasoning also remains unqualified.",
@@ -125,11 +112,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-14T05:10:37.894698Z",
+  "generated_utc": "2026-12-14T05:14:39.879946Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "994592d374c22909d256788a40f41905c2fd00b5",
+    "commit": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -139,37 +126,25 @@
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      "src/ris/living/subscriptions.py",
-      "src/ris/living/workspace.css",
-      "src/ris/living/workspace.html",
-      "src/ris/living/workspace.js",
-      "src/ris/living/workspace.py",
-      "src/ris/memory/task_graph_v1.py",
-      "src/ris/online/app.py",
-      "src/ris/online/static/app.js",
-      "src/ris/online/static/index.html",
-      "src/ris/online/static/style.css",
-      "tests/test_living.py",
-      "tests/test_living_corpus.py"
+      ".agent/sessions/S-20261214T050234Z-db2207.json",
+      "docs/qualification/v2-milestone1.json",
+      "docs/qualification/v2-milestone1.md",
+      "src/ris/online/acceptance.py"
     ],
     "untracked": [
-      ".agent/evidence/probes/P7.24__probe__20261214T050907213096Z.log",
-      ".agent/evidence/probes/P7.24__probe__20261214T051007778193Z.log",
-      ".agent/evidence/tests/P7.24__test__20261214T050847873046Z.log",
-      ".agent/evidence/tests/P7.24__test__20261214T051024269122Z.log",
-      ".agent/sessions/S-20261214T050234Z-db2207.json",
-      "src/ris/online/workspace_store.py",
-      "src/ris/scimem/migrations/0004_workspace.sql",
-      "tests/test_workspace_online.py"
+      ".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json",
+      ".agent/checkpoints/20261214T051439Z_S-20261214T051111Z-db6d76.json",
+      ".agent/evidence/probes/P7.18__probe__20261214T051204459139Z.log",
+      ".agent/evidence/probes/P7.18__probe__20261214T051233191578Z.log",
+      ".agent/evidence/tests/P0.01__test__20261214T051146524620Z.log",
+      ".agent/evidence/tests/P1.01__test__20261214T051159935638Z.log",
+      ".agent/evidence/tests/P4.13__test__20261214T051200403175Z.log",
+      ".agent/evidence/tests/P7.15__test__20261214T051418170336Z.log",
+      ".agent/evidence/tests/P7.18__test__20261214T051202028329Z.log",
+      ".agent/sessions/S-20261214T051111Z-db6d76.json"
     ]
   },
   "in_flight": [
-    {
-      "execution_uncertain": false,
-      "lease_owner": null,
-      "state": "REVIEW_REQUIRED",
-      "task_id": "P0.01"
-    },
     {
       "execution_uncertain": false,
       "lease_owner": null,
@@ -181,12 +156,6 @@
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
       "task_id": "P0.16"
-    },
-    {
-      "execution_uncertain": false,
-      "lease_owner": null,
-      "state": "REVIEW_REQUIRED",
-      "task_id": "P1.01"
     },
     {
       "execution_uncertain": true,
@@ -211,46 +180,34 @@
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
       "task_id": "P4.12"
-    },
-    {
-      "execution_uncertain": false,
-      "lease_owner": null,
-      "state": "REVIEW_REQUIRED",
-      "task_id": "P4.13"
-    },
-    {
-      "execution_uncertain": true,
-      "lease_owner": null,
-      "state": "REVIEW_REQUIRED",
-      "task_id": "P7.15"
     }
   ],
   "last_session": {
     "agent": "claude-code",
-    "dirty_files": "[]",
-    "ended_utc": "2026-12-14T04:44:46.072193Z",
+    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\".agent/sessions/S-20261214T050234Z-db2207.json\",\".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json\"]",
+    "ended_utc": "2026-12-14T05:14:39.826255Z",
     "git_branch": "main",
-    "git_commit_end": "7632876874d120195f6795042aa87700bd2abeca",
-    "git_commit_start": "68380e3542370181d958bd2ec98e2755443935c0",
-    "next_action": "Update docs/reports/2026-12-14-progress-and-architecture-maturity.md with the V2 maturity rows and ledger-generated figures; then foundation conformance P2.01 (Evidence Bus persistence), P2.12 (evidence contract), P1.10 (job controller), then P4.16 typed graph. Owner: P0.03 sign-off, P3.15 link review, OpenAlex/Crossref contact email, figure reuse permissions.",
-    "plan": "RIS V2: recover state, register V2 tasks, foundation-first (P1.05, P1.06, P2.01/P2.12 audit), then canonical registry, PostgreSQL, cache, online search toward milestone 1",
-    "session_id": "S-20261213T213159Z-da7b18",
-    "started_utc": "2026-12-13T21:31:59.504225Z",
+    "git_commit_end": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
+    "git_commit_start": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
+    "next_action": "Update docs/reports/2026-12-14-progress-and-architecture-maturity.md with the V2 maturity rows and ledger-generated figures; then foundation conformance P2.01, P2.12, P1.10; then P4.16 typed graph. Owner: P0.03 sign-off, P3.15 link review, OpenAlex/Crossref contact email, figure reuse permissions.",
+    "plan": "Re-validate tasks reopened by the one-login change (P7.18, P7.15)",
+    "session_id": "S-20261214T051111Z-db6d76",
+    "started_utc": "2026-12-14T05:11:11.772867Z",
     "status": "ended",
-    "summary": "P6.11, P3.16 PASSED on recorded reference-07 evidence; P2.15 PASSED on a fresh 44/44 figure qualification (EV-e177ccb42354); P7.18 PASSED (live acceptance 7/7, EV-09b2be095e3d); P7.20 PASSED on an unseen non-AI topic (perovskite solar cells, 7/7, EV-28f04430ae5c) after a GNN re-run failed 5b because its fixed follow-up query was already exhausted (F-4354647d, resolved). 0 generation calls, 0 tokens. Verified 31.3% weighted, 46 tasks PASSED. Integrity note EV-257e930af25e (timestamp-only rewrite, F-b4d23cd9) clears when P6.11 next enters a new epoch. RIS Online on 127.0.0.1:8770 and Studio on 8765 running for UI testing."
+    "summary": "Re-validated after the one-login change: P0.01, P1.01, P4.13 (drift from V2 commits), P7.18 (live acceptance 7/7 on an unseen distributed-training topic, EV-e0536261be4d), P7.15 (full suite). Acceptance harness now refuses an exhausted topic instead of crashing (F-b6fbb9b5, resolved). RIS Online with the merged workspace runs on 127.0.0.1:8770, Studio on 8765."
   },
-  "ledger_event_seq": 1022,
+  "ledger_event_seq": 1050,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
     "P1.07",
+    "P1.12",
     "P1.16",
     "P1.17",
+    "P2.01",
     "P2.06",
     "P2.12",
-    "P2.18",
-    "P4.18",
-    "P5.01"
+    "P2.18"
   ],
   "open_failures": [],
   "open_issues": [
@@ -263,13 +220,12 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 28.7,
+    "implementation_completion_pct": 32.0,
     "phases": {
       "P0": {
         "gate": {
           "gate_task_state": "PENDING",
           "not_passed": [
-            "P0.01",
             "P0.03",
             "P0.16"
           ],
@@ -279,15 +235,14 @@
           "qualifies": false,
           "required": 13
         },
-        "passed": 10,
+        "passed": 11,
         "tasks": 15,
-        "verified_weighted_pct": 57.7
+        "verified_weighted_pct": 69.2
       },
       "P1": {
         "gate": {
           "gate_task_state": "PENDING",
           "not_passed": [
-            "P1.01",
             "P1.06",
             "P1.07",
             "P1.08",
@@ -302,9 +257,9 @@
           "qualifies": false,
           "required": 12
         },
-        "passed": 6,
+        "passed": 7,
         "tasks": 18,
-        "verified_weighted_pct": 41.2
+        "verified_weighted_pct": 47.1
       },
       "P2": {
         "gate": {
@@ -375,9 +330,9 @@
           "qualifies": false,
           "required": 9
         },
-        "passed": 2,
+        "passed": 3,
         "tasks": 17,
-        "verified_weighted_pct": 9.7
+        "verified_weighted_pct": 16.1
       },
       "P5": {
         "gate": {
@@ -445,22 +400,22 @@
           "qualifies": false,
           "required": 10
         },
-        "passed": 8,
+        "passed": 9,
         "tasks": 24,
-        "verified_weighted_pct": 31.6
+        "verified_weighted_pct": 34.2
       }
     },
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 1,
-      "PASSED": 44,
-      "PENDING": 71,
-      "READY": 15,
-      "REVIEW_REQUIRED": 10
+      "PASSED": 48,
+      "PENDING": 66,
+      "READY": 20,
+      "REVIEW_REQUIRED": 6
     },
     "total_weight": 247.0,
-    "verification_completion_pct": 28.7
+    "verification_completion_pct": 32.0
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

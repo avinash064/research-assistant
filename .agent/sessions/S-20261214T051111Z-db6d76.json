@@ -1,0 +1,120 @@
+{
+  "plan": "Re-validate tasks reopened by the one-login change (P7.18, P7.15)",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        ".agent/sessions/S-20261214T050234Z-db2207.json"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json"
+      ]
+    },
+    "integrity": {
+      "events": 1025,
+      "evidence": 193,
+      "ok": false,
+      "problems": [
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.16",
+      "P1.17",
+      "P2.06",
+      "P2.12",
+      "P2.18"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P7.18"
+    ],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.16",
+      "P1.01",
+      "P1.13",
+      "P3.15",
+      "P3.21",
+      "P4.12",
+      "P4.13",
+      "P7.15",
+      "P7.18"
+    ],
+    "session_id": "S-20261214T051111Z-db6d76"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T051439Z_S-20261214T051111Z-db6d76.json",
+    "ended_utc": "2026-12-14T05:14:39.906599Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        ".agent/sessions/S-20261214T050234Z-db2207.json",
+        "docs/qualification/v2-milestone1.json",
+        "docs/qualification/v2-milestone1.md",
+        "src/ris/online/acceptance.py"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json",
+        ".agent/checkpoints/20261214T051439Z_S-20261214T051111Z-db6d76.json",
+        ".agent/evidence/probes/P7.18__probe__20261214T051204459139Z.log",
+        ".agent/evidence/probes/P7.18__probe__20261214T051233191578Z.log",
+        ".agent/evidence/tests/P0.01__test__20261214T051146524620Z.log",
+        ".agent/evidence/tests/P1.01__test__20261214T051159935638Z.log",
+        ".agent/evidence/tests/P4.13__test__20261214T051200403175Z.log",
+        ".agent/evidence/tests/P7.15__test__20261214T051418170336Z.log",
+        ".agent/evidence/tests/P7.18__test__20261214T051202028329Z.log",
+        ".agent/sessions/S-20261214T051111Z-db6d76.json"
+      ]
+    },
+    "integrity": {
+      "events": 1049,
+      "evidence": 200,
+      "ok": false,
+      "problems": [
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "next_action": "Update docs/reports/2026-12-14-progress-and-architecture-maturity.md with the V2 maturity rows and ledger-generated figures; then foundation conformance P2.01, P2.12, P1.10; then P4.16 typed graph. Owner: P0.03 sign-off, P3.15 link review, OpenAlex/Crossref contact email, figure reuse permissions.",
+    "summary": "Re-validated after the one-login change: P0.01, P1.01, P4.13 (drift from V2 commits), P7.18 (live acceptance 7/7 on an unseen distributed-training topic, EV-e0536261be4d), P7.15 (full suite). Acceptance harness now refuses an exhausted topic instead of crashing (F-b6fbb9b5, resolved). RIS Online with the merged workspace runs on 127.0.0.1:8770, Studio on 8765."
+  }
+}

@@ -189,3 +189,13 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Regression test: tests/test_workspace_online.py checks the edition CSP; the live probe checks figure loading
 - Attempted: sandbox allow-same-origin (no allow-scripts, no allow-forms, default-src 'none', frame-ancestors 'none'); live probe EV-7ac4328fdf18 passes with all 14 figures
 
+## F-b6fbb9b5 [resolved] Acceptance harness crashes (StopIteration) when its default topic has no unanalysed papers left
+
+- Task: P7.18; categories: workflow_consistency
+- Reproduce: python -m ris.online.acceptance (EV for P7.18 at 74fb0b3, exit 1)
+- Expected: seven checks run
+- Actual: StopIteration at second = next(...): every arXiv result of the default topic was analysed by earlier runs
+- Root-cause hypothesis: each run consumes unanalysed papers; a fixed default topic is exhausted after a few runs (same class as F-4354647d)
+- Regression test: the harness now refuses an exhausted topic instead of crashing
+- Attempted: harness exits with 'topic exhausted' guidance instead of crashing; re-run on an unseen topic EV-e0536261be4d 7/7
+

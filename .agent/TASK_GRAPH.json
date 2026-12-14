@@ -1229,7 +1229,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T05:10:37.895036Z",
+  "generated_utc": "2026-12-14T05:14:39.880292Z",
   "nodes": [
     {
       "acceptance": [
@@ -1250,7 +1250,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "PASSED",
       "task_id": "P0.01",
       "title": "Initialize engineering memory and Task Ledger (MTPA)",
       "weight": 3.0
@@ -1719,7 +1719,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "PASSED",
       "task_id": "P1.01",
       "title": "Content-addressed artifact store",
       "weight": 2.0
@@ -1989,7 +1989,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P1.12",
       "title": "Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI",
       "weight": 1.0
@@ -2164,7 +2164,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P2.01",
       "title": "Research Evidence Bus persistence and schema validation",
       "weight": 3.0
@@ -2620,7 +2620,7 @@
         "test",
         "probe"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P3.01",
       "title": "Repository discovery and commit pinning",
       "weight": 2.0
@@ -3394,7 +3394,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "PASSED",
       "task_id": "P4.13",
       "title": "V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early)",
       "weight": 2.0
@@ -3467,7 +3467,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P4.16",
       "title": "V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing",
       "weight": 2.0
@@ -4424,7 +4424,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P7.06",
       "title": "Backups and restoration",
       "weight": 2.0
@@ -4641,7 +4641,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "PASSED",
       "task_id": "P7.15",
       "title": "Living books research workspace and authenticated preferences",
       "weight": 1.0

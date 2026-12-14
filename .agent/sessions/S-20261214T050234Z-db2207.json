@@ -75,5 +75,38 @@
       "P7.15"
     ],
     "session_id": "S-20261214T050234Z-db2207"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json",
+    "ended_utc": "2026-12-14T05:11:11.710177Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json"
+      ]
+    },
+    "integrity": {
+      "events": 1022,
+      "evidence": 193,
+      "ok": false,
+      "problems": [
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md"
+      ]
+    },
+    "next_action": "Re-validate P7.18 (app.py/static changed) and P7.15 (living workspace changed); then maturity report V2 section; then P2.01, P2.12, P1.10",
+    "summary": "P7.24 PASSED: Research Workspace merged into RIS Online under one login (74fb0b3); per-user preferences and private book grants (migration 0004); key-locked server retired; legacy data imported to avinash; F-a9b1701f (sandboxed book pages withheld the Strict cookie) resolved"
   }
 }
