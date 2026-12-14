@@ -37,9 +37,10 @@ def local_identity() -> dict | None:
     st = engine.running()
     if not st:
         return None
-    spec = engine.CANDIDATES[st["model_key"]]
-    return {"model": st["model_key"], "model_revision": spec["revision"], "quantization": spec["quantization"],
-            "runtime": spec["runtime"], "runtime_version": _runtime_version(spec["runtime"])}
+    spec = engine.spec_of(st)
+    model = st["model_key"] + (f":{st['variant']}" if st.get("variant") and spec["runtime"] != "mlx-lm" else "")
+    return {"model": model, "model_revision": spec["revision"], "quantization": spec["quantization"],
+            "runtime": spec["runtime"], "runtime_version": engine.runtime_version(spec["runtime"])}
 
 
 _RUNTIME_VERSIONS: dict[str, str] = {}

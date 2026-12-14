@@ -6,7 +6,13 @@ loaded at a time unless the registry's measured footprints fit the memory availa
 model's memory. The registry lists candidates with facts from their model cards and repositories, and measured
 values (peak memory, speed, quality) only once a qualification has produced them; nothing is filled in by estimate.
 
-Run: python -m ris.llm.engine start qwen3.5-4b      # serve on 127.0.0.1:8090 until stopped
+A model that is not on this Mac is never downloaded silently: ``start`` raises ``NeedsDownload`` with its variants
+(quantized and full precision, sizes, what fits), and the caller asks the user, the command line with a prompt and
+the app on its Models page. Only an approved download goes ahead (ris.llm.catalog.download).
+
+Run: python -m ris.llm.engine start qwen3.5-4b                  # serve on 127.0.0.1:8090 until stopped
+     python -m ris.llm.engine start splash:qwen3.8-27b UD-IQ3_XXS
+     python -m ris.llm.engine catalog                            # every model and variant, and what fits
      python -m ris.llm.engine stop
      python -m ris.llm.engine status
 """
@@ -78,35 +84,78 @@ def running() -> dict | None:
     return None
 
 
-def start(model_key: str, *, wait_s: float = 600) -> dict:
+class NeedsDownload(Exception):
+    """The model is not on this Mac. ``options`` are its variants (id, kind, sizes, fit) for the user to choose from;
+    nothing has been downloaded."""
+
+    def __init__(self, key: str, entry: dict, variant: dict):
+        self.key, self.entry, self.variant = key, entry, variant
+        self.options = [{k: v[k] for k in ("id", "kind", "bytes", "download_bytes", "fit", "suggested")}
+                        for v in entry["variants"]]
+        super().__init__(f"{key} ({variant['id']}) is not on this Mac: {variant['download_bytes'] / 1e9:.1f} GB to "
+                         f"download; choose a variant and approve the download")
+
+
+def spec_of(st: dict) -> dict:
+    """Runtime, revision and quantization of a running engine (from its state; the registry for older states)."""
+    if "runtime" in st:
+        return {k: st.get(k) for k in ("runtime", "revision", "quantization", "repo", "variant")}
+    c = CANDIDATES[st["model_key"]]
+    return {"runtime": c["runtime"], "revision": c["revision"], "quantization": c["quantization"], "repo": c["hf"],
+            "variant": None}
+
+
+def start(model_key: str, variant: str | None = None, *, download: bool = False, wait_s: float = 1800) -> dict:
+    """Serve one model on loopback. Without ``download=True`` (the user's approval), a model that is not on this Mac
+    raises NeedsDownload instead of being fetched."""
+    from ris.llm import catalog
     from ris.llm.local import LocalOpenAI
 
-    spec = CANDIDATES[model_key]
-    if spec["runtime"] != "mlx-lm":
-        raise SystemExit(f"{model_key} runs on {spec['runtime']}; start that engine with its own command")
+    entry, v = catalog.find(model_key, variant)
     st = running()
-    if st and st["model_key"] == model_key:
+    if st and st["model_key"] == model_key and st.get("variant", v["id"]) == v["id"]:
         return st
+    if not v["installed"]:
+        if not download:
+            raise NeedsDownload(model_key, entry, v)
+        if not v["fit"]["ok"]:
+            raise SystemExit(f"{model_key} {v['id']} does not fit this Mac: {'; '.join(v['fit']['reasons'])}")
+        catalog.download(model_key, v["id"], approved=True)
+        entry, v = catalog.find(model_key, v["id"])
     if st:
         stop()  # one model at a time: never two models whose footprints together exceed the memory
-    from huggingface_hub import snapshot_download
-
-    path = snapshot_download(spec["hf"], revision=spec["revision"])
-    py = data_dir() / "engines" / "mlx-lm" / "bin" / "python"
     (data_dir() / "llm").mkdir(parents=True, exist_ok=True)
     log = open(data_dir() / "llm" / "engine.log", "ab")
-    proc = subprocess.Popen([str(py), "-m", "mlx_lm.server", "--model", path, "--host", "127.0.0.1",
-                             "--port", str(PORT), "--chat-template-args", json.dumps({"enable_thinking": False})],
-                            stdout=log, stderr=log, start_new_session=True)
-    st = {"pid": proc.pid, "model_key": model_key, "model_path": path, "port": PORT, "started_utc": time.time()}
+    repo, rev = v.get("repo") or entry["repo"], v.get("revision") or entry["revision"]
+    if entry["runtime"] == "mlx-lm":
+        from huggingface_hub import snapshot_download
+
+        path = snapshot_download(repo, revision=rev, allow_patterns=v["files"], local_files_only=True)
+        py = data_dir() / "engines" / "mlx-lm" / "bin" / "python"
+        cmd = [str(py), "-m", "mlx_lm.server", "--model", path, "--host", "127.0.0.1", "--port", str(PORT),
+               "--chat-template-args", json.dumps({"enable_thinking": False})]
+        quant = CANDIDATES[model_key]["quantization"] if v["kind"] == "quantized" else "BF16 (full precision)"
+    else:  # Splash, offline: everything it needs was downloaded with approval
+        path = f"{repo}:{v['id']}"
+        cmd = ["splash", "serve", "--model", path, "--revision", rev, "--host", "127.0.0.1", "--port", str(PORT),
+               "--no-webui", "--language-only", "--offline", "--reasoning-effort", "none"]
+        if entry["draft"]["revision"]:
+            cmd += ["--draft-revision", entry["draft"]["revision"]]
+        quant = f"GGUF {v['id']}"
+    proc = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
+    st = {"pid": proc.pid, "model_key": model_key, "variant": v["id"], "model_path": path, "port": PORT,
+          "runtime": entry["runtime"], "repo": repo, "revision": rev, "quantization": quant,
+          "started_utc": time.time()}
     atomic_write_json(state_path(), st)
     probe = LocalOpenAI(path, base_url=f"http://127.0.0.1:{PORT}")
     t0 = time.monotonic()
     while time.monotonic() - t0 < wait_s:
         if proc.poll() is not None:
+            state_path().unlink(missing_ok=True)
             raise SystemExit(f"engine exited with {proc.returncode}; see {data_dir() / 'llm' / 'engine.log'}")
         if probe.healthy():
             st["ready_s"] = round(time.monotonic() - t0, 1)
+            st["served_model"] = probe.models()[0]
             atomic_write_json(state_path(), st)
             return st
         time.sleep(1)
@@ -130,25 +179,86 @@ def provider(model_key: str | None = None):
     st = running()
     if not st or (model_key and st["model_key"] != model_key):
         return None
-    spec = CANDIDATES[st["model_key"]]
-    try:
-        rv = subprocess.run([str(data_dir() / "engines" / "mlx-lm" / "bin" / "python"), "-c",
-                             "import mlx_lm;print(mlx_lm.__version__)"], capture_output=True, text=True).stdout.strip()
-    except OSError:
-        rv = None
-    p = LocalOpenAI(st["model_path"], base_url=f"http://127.0.0.1:{st['port']}", runtime=spec["runtime"],
-                    revision=spec["revision"], quantization=spec["quantization"], runtime_version=f"mlx-lm {rv}",
-                    pid=st["pid"], extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+    spec = spec_of(st)
+    p = LocalOpenAI(st.get("served_model") or st["model_path"], base_url=f"http://127.0.0.1:{st['port']}",
+                    runtime=spec["runtime"], revision=spec["revision"], quantization=spec["quantization"],
+                    runtime_version=runtime_version(spec["runtime"]), pid=st["pid"],
+                    extra_body={"chat_template_kwargs": {"enable_thinking": False}} if spec["runtime"] == "mlx-lm"
+                    else None)
     p.key = st["model_key"]
     _ = version  # imported for callers that report package versions
     return p if p.healthy() else None
+
+
+_VERSIONS: dict[str, str] = {}
+
+
+def runtime_version(runtime: str) -> str:
+    if runtime not in _VERSIONS:
+        try:
+            if runtime == "mlx-lm":
+                out = subprocess.run([str(data_dir() / "engines" / "mlx-lm" / "bin" / "python"), "-c",
+                                      "import mlx_lm;print(mlx_lm.__version__)"], capture_output=True, text=True).stdout
+                _VERSIONS[runtime] = f"mlx-lm {out.strip()}"
+            else:
+                out = subprocess.run(["splash", "--version"], capture_output=True, text=True).stdout
+                _VERSIONS[runtime] = out.strip() or runtime
+        except OSError:
+            _VERSIONS[runtime] = runtime
+    return _VERSIONS[runtime]
+
+
+def _ask_and_start(key: str, variant: str | None, assume_yes: bool) -> dict:
+    """The command line's download prompt: show the variants, ask whether to download and which one."""
+    try:
+        return start(key, variant)
+    except NeedsDownload as need:
+        opts = need.options
+        print(f"\n{need.entry['name']} ({need.entry['repo']}) is not on this Mac.")
+        for kind, title in (("quantized", "Quantized (smaller and faster, slightly less accurate)"),
+                            ("full", "Full precision (the original weights)")):
+            group = [o for o in opts if o["kind"] == kind]
+            if group:
+                print(f"\n  {title}:")
+            for o in group:
+                n = opts.index(o) + 1
+                print(f"   {n:3}. {o['id']:16} {o['bytes'] / 1e9:6.1f} GB, download {o['download_bytes'] / 1e9:5.1f} GB  "
+                      + ("fits this Mac" if o["fit"]["ok"] else "does not fit: " + "; ".join(o["fit"]["reasons"]))
+                      + ("  (recommended)" if o["suggested"] else ""))
+        if assume_yes and variant:
+            choice = need.variant
+        elif not sys.stdin.isatty():
+            raise SystemExit(f"{need}. Run in a terminal to choose, or pass a variant and --yes.") from None
+        else:
+            if input("\nDownload it? [y/N] ").strip().lower() not in ("y", "yes"):
+                raise SystemExit("not downloaded") from None
+            kind = "full" if input("Quantized or full precision? [q/f] ").strip().lower().startswith("f") else "quantized"
+            group = [o for o in opts if o["kind"] == kind]
+            if not group:
+                raise SystemExit(f"no {kind} variant is published") from None
+            default = next((o for o in reversed(group) if o["fit"]["ok"] and o["suggested"]),
+                           next((o for o in reversed(group) if o["fit"]["ok"]), group[0]))
+            pick = input(f"Number of the variant [{opts.index(default) + 1}]: ").strip()
+            choice = opts[int(pick) - 1] if pick.isdigit() and 0 < int(pick) <= len(opts) else default
+            if not choice["fit"]["ok"]:
+                raise SystemExit(f"{choice['id']} does not fit: {'; '.join(choice['fit']['reasons'])}") from None
+            if input(f"Download {choice['download_bytes'] / 1e9:.1f} GB ({choice['id']}) from Hugging Face? "
+                     "[y/N] ").strip().lower() not in ("y", "yes"):
+                raise SystemExit("not downloaded") from None
+        return start(key, choice["id"], download=True)
 
 
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else "status"
     if cmd == "start":
-        print(json.dumps(start(argv[1] if len(argv) > 1 else "qwen3.5-4b")))
+        args = [a for a in argv[1:] if a != "--yes"]
+        print(json.dumps(_ask_and_start(args[0] if args else "qwen3.5-4b", args[1] if len(args) > 1 else None,
+                                        "--yes" in argv)))
+    elif cmd == "catalog":
+        from ris.llm import catalog
+
+        print(catalog.table())
     elif cmd == "stop":
         stop()
         print("stopped")

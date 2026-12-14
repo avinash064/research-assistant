@@ -270,3 +270,43 @@ def test_local_only_figures_are_refused_to_other_computers(dsn, conn, tmp_path, 
         with TestClient(online_app.create_app(worker=False, dsn=dsn, studio_hosts=hosts)) as client:
             client.post("/api/login", json={"user": "bob", "password": "bob-password-123"})
             assert client.get(f"/fig/{sha}").status_code == expected
+
+
+def test_models_page_asks_before_downloading(dsn, conn, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from ris.llm import catalog
+    from ris.online.app import create_app
+
+    entry = {"key": "splash:m", "name": "M", "repo": "unsloth/M-GGUF", "runtime": "splash",
+             "variants": [{"id": v, "kind": k, "bytes": 1, "download_bytes": 1, "installed": False, "suggested": False,
+                           "fit": {"ok": ok, "disk_ok": ok, "memory_ok": ok, "reasons": [] if ok else ["too big"]}}
+                          for v, k, ok in (("UD-IQ3_XXS", "quantized", True), ("BF16", "full", False))]}
+    monkeypatch.setattr(catalog, "find", lambda key, variant=None, refresh=False: (
+        entry, next(v for v in entry["variants"] if v["id"] == (variant or "UD-IQ3_XXS"))))
+    started = []
+    monkeypatch.setattr("ris.llm.engine.start", lambda *a, **k: started.append((a, k)))
+    auth.grant_role(conn, "carol", "engineer")
+    with TestClient(create_app(worker=False, dsn=dsn, studio_hosts=("testclient",))) as client:
+        def login(u):
+            return {"Authorization": "Bearer " + client.post(
+                "/api/login", json={"user": u, "password": f"{u}-password-123"}).json()["token"]}
+        alice, carol = login("alice"), login("carol")
+        assert client.post("/api/admin/models/load", json={"key": "splash:m"}, headers=alice).status_code == 404
+        r = client.post("/api/admin/models/load", json={"key": "splash:m"}, headers=carol)
+        assert r.status_code == 409 and r.json()["needs_download"] and {o["kind"] for o in r.json()["options"]} == \
+            {"quantized", "full"}
+        assert client.post("/api/admin/models/download", json={"key": "splash:m", "variant": "UD-IQ3_XXS"},
+                           headers=carol).status_code == 400                     # no approval given
+        assert client.post("/api/admin/models/download", json={"key": "splash:m", "variant": "BF16", "approve": True},
+                           headers=carol).status_code == 400                     # does not fit this Mac
+        assert started == []                                                    # nothing loaded or downloaded so far
+        r = client.post("/api/admin/models/download", json={"key": "splash:m", "variant": "UD-IQ3_XXS", "approve": True},
+                        headers=carol)
+        assert r.status_code == 200 and r.json()["status"] == "downloading"
+    import time
+    for _ in range(50):
+        if started:
+            break
+        time.sleep(0.05)
+    assert started == [(("splash:m", "UD-IQ3_XXS"), {"download": True})]

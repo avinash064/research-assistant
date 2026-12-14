@@ -185,6 +185,89 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
             raise HTTPException(404, "not found")
         return u
 
+    # ---------------------------------------------------------------- local models (Plan L): engineers on this Mac
+    model_task: dict = {}  # the one load or download in progress: {key, variant, state, error}
+
+    def _run_model(key: str, variant: str | None, download: bool) -> None:
+        from ris.llm import engine
+
+        try:
+            model_task.update(state="downloading" if download else "loading")
+            engine.start(key, variant, download=download)
+            model_task.update(state="ready")
+        except BaseException as exc:  # noqa: BLE001 - SystemExit from the engine carries the reason
+            model_task.update(state="failed", error=str(exc) or type(exc).__name__)
+
+    def _model_busy() -> bool:
+        return model_task.get("state") in ("downloading", "loading")
+
+    @app.get("/api/admin/models")
+    def models(request: Request):
+        admin(request)
+        from ris.llm import catalog, engine
+
+        st = engine.running()
+        return {"machine": catalog.machine(), "running": st and {k: st.get(k) for k in
+                                                                  ("model_key", "variant", "runtime", "quantization")},
+                "task": dict(model_task), "downloads": catalog.progress(),
+                "models": [{**e, "variants": [{k: v for k, v in x.items() if k != "files"} for x in e["variants"]],
+                            "draft": e.get("draft") and {k: v for k, v in e["draft"].items() if k != "files"}}
+                           for e in catalog.catalog()]}
+
+    @app.post("/api/admin/models/load")
+    async def load_model(request: Request):
+        admin(request)
+        from ris.llm import catalog
+
+        body = await request.json()
+        key, variant = str(body.get("key", ""))[:80], body.get("variant")
+        try:
+            entry, v = catalog.find(key, variant)
+        except KeyError as exc:
+            raise HTTPException(400, str(exc)) from None
+        if _model_busy():
+            raise HTTPException(409, "another model is being loaded or downloaded")
+        if not v["installed"]:  # never download without the user's answer: the page asks which variant
+            return JSONResponse({"needs_download": True, "key": key, "chosen": v["id"], "name": entry["name"],
+                                 "repo": entry["repo"], "runtime": entry["runtime"],
+                                 "options": [{k: x[k] for k in ("id", "kind", "bytes", "download_bytes", "fit",
+                                                                "suggested")} for x in entry["variants"]]},
+                                status_code=409)
+        model_task.clear()
+        model_task.update(key=key, variant=v["id"], state="loading")
+        threading.Thread(target=_run_model, args=(key, v["id"], False), daemon=True).start()
+        return {"status": "loading", "key": key, "variant": v["id"]}
+
+    @app.post("/api/admin/models/download")
+    async def download_model(request: Request):
+        admin(request)
+        from ris.llm import catalog
+
+        body = await request.json()
+        if body.get("approve") is not True:
+            raise HTTPException(400, "a download needs approve: true after the size has been shown")
+        key, variant = str(body.get("key", ""))[:80], str(body.get("variant", ""))[:40]
+        try:
+            _, v = catalog.find(key, variant)
+        except KeyError as exc:
+            raise HTTPException(400, str(exc)) from None
+        if not v["fit"]["ok"] and not v["installed"]:
+            raise HTTPException(400, f"{variant} does not fit this Mac: {'; '.join(v['fit']['reasons'])}")
+        if _model_busy():
+            raise HTTPException(409, "another model is being loaded or downloaded")
+        model_task.clear()
+        model_task.update(key=key, variant=variant, state="downloading", bytes=v["download_bytes"])
+        threading.Thread(target=_run_model, args=(key, variant, True), daemon=True).start()
+        return {"status": "downloading", "key": key, "variant": variant, "bytes": v["download_bytes"]}
+
+    @app.post("/api/admin/models/stop")
+    def stop_model(request: Request):
+        admin(request)
+        from ris.llm import engine
+
+        engine.stop()
+        return {"status": "stopped"}
+
     @app.get("/api/admin/limits")
     def limits(request: Request):
         admin(request)

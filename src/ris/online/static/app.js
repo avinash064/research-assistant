@@ -46,6 +46,7 @@ function showAccount(me) {
   document.getElementById("signout").hidden = false;
   document.getElementById("studio").hidden = !(me.roles || []).includes("engineer");
   document.getElementById("limits").hidden = !(me.roles || []).includes("engineer");
+  document.getElementById("models").hidden = !(me.roles || []).includes("engineer");
 }
 
 async function searchView() {
@@ -467,11 +468,69 @@ async function limitsView() {  // engineers on this machine: each account's dail
   }));
 }
 
+const gb = (b) => `${(b / 1e9).toFixed(1)} GB`;
+
+async function modelsView() {  // engineers on this Mac: local models; a model not on this Mac is downloaded only after asking
+  showAccount(await api("/api/me"));
+  const d = await api("/api/admin/models");
+  const busy = ["downloading", "loading"].includes(d.task.state);
+  const prog = Object.values(d.downloads).find((x) => x.status === "downloading");
+  const status = d.task.state ? `<p class="${d.task.state === "failed" ? "err" : "muted"}">${esc(d.task.key)} ${esc(d.task.variant || "")}: ${esc(d.task.state)}${prog ? ` · ${gb(prog.done_bytes)} of ${gb(prog.total_bytes)}` : ""}${d.task.error ? ` · ${esc(d.task.error)}` : ""}</p>` : "";
+  view.innerHTML = `<div class="card"><h2>Local models</h2>
+    <p class="muted">This Mac: ${esc(Math.round(d.machine.memory_bytes / 2 ** 30))} GB memory, ${gb(d.machine.disk_free_bytes)} free disk. One model runs at a time, on this Mac only. ${d.running ? `Running: <b>${esc(d.running.model_key)}</b> ${esc(d.running.variant || "")} (${esc(d.running.quantization || "")}) <button class="ghost" id="mstop">Stop</button>` : "No model is running."}</p>${status}</div>
+    <div id="ask"></div>
+    ${d.models.map((m) => {
+      const inst = m.variants.filter((v) => v.installed);
+      const pick = inst[0] || [...m.variants].reverse().find((v) => v.suggested && v.fit.ok) || m.variants.find((v) => v.fit.ok) || m.variants[0];
+      return `<div class="card"><h3>${esc(m.name)} <span class="kind">${esc(m.runtime)}</span></h3>
+        <p class="muted">${esc(m.about)} · <span class="loc">${esc(m.repo)}</span> · license ${esc(m.license || "unknown")}</p>
+        <p>${inst.length ? `<span class="chip ok">On this Mac: ${inst.map((v) => esc(v.id)).join(", ")}</span>` : `<span class="chip">Not downloaded</span>`}
+        <select data-var="${esc(m.key)}">${m.variants.map((v) => `<option value="${esc(v.id)}" ${v.id === pick.id ? "selected" : ""}>${esc(v.id)} · ${esc(v.kind === "full" ? "full precision" : "quantized")} · ${gb(v.bytes)}${v.installed ? " · on this Mac" : v.fit.ok ? "" : " · does not fit"}</option>`).join("")}</select>
+        <button data-load="${esc(m.key)}" ${busy ? "disabled" : ""}>Load</button></p></div>`;
+    }).join("")}`;
+  const ask = document.getElementById("ask");
+  document.getElementById("mstop")?.addEventListener("click", async () => { await api("/api/admin/models/stop", {}); modelsView(); });
+  view.querySelectorAll("[data-load]").forEach((b) => (b.onclick = async () => {
+    const key = b.dataset.load;
+    const variant = [...view.querySelectorAll("[data-var]")].find((x) => x.dataset.var === key).value;
+    const r = await fetch("/api/admin/models/load", { method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-RIS-Request": "1" }, body: JSON.stringify({ key, variant }) });
+    const body = await r.json().catch(() => ({}));
+    if (r.ok) return modelsView();
+    if (r.status !== 409 || !body.needs_download) { ask.innerHTML = `<div class="card err">${esc(body.detail || body.error || r.status)}</div>`; return; }
+    const group = (kind, title) => {
+      const opts = body.options.filter((o) => o.kind === kind);
+      return opts.length ? `<h4>${title}</h4>` + opts.map((o) => `<label class="opt"><input type="radio" name="dv" value="${esc(o.id)}" ${o.id === body.chosen && o.fit.ok ? "checked" : ""} ${o.fit.ok ? "" : "disabled"}>
+        <b>${esc(o.id)}</b> · ${gb(o.bytes)} · download ${gb(o.download_bytes)}${o.suggested ? " · recommended" : ""}
+        <span class="${o.fit.ok ? "muted" : "err"}">${o.fit.ok ? "fits this Mac" : "does not fit: " + esc(o.fit.reasons.join("; "))}</span></label>`).join("<br>") : "";
+    };
+    ask.innerHTML = `<div class="card"><h3>${esc(body.name)} is not on this Mac</h3>
+      <p>Do you want to download it? Choose a quantized version (smaller and faster, slightly less accurate) or the full-precision original.</p>
+      ${group("quantized", "Quantized")}${group("full", "Full precision (original weights)")}
+      <p><label><input type="checkbox" id="dok"> Download the selected files from Hugging Face (<span class="loc">${esc(body.repo)}</span>) to this Mac</label></p>
+      <p><button id="dgo" disabled>Download and load</button> <button class="ghost" id="dno">Cancel</button> <span id="dsz" class="muted"></span></p></div>`;
+    const sel = () => ask.querySelector('input[name="dv"]:checked');
+    const upd = () => {
+      const o = sel() && body.options.find((x) => x.id === sel().value);
+      document.getElementById("dsz").textContent = o ? `${gb(o.download_bytes)} will be downloaded` : "Choose a variant that fits";
+      document.getElementById("dgo").disabled = !(o && document.getElementById("dok").checked);
+    };
+    ask.querySelectorAll("input").forEach((i) => (i.onchange = upd)); upd();
+    document.getElementById("dno").onclick = () => { ask.innerHTML = ""; };
+    document.getElementById("dgo").onclick = async () => {
+      try { await api("/api/admin/models/download", { key, variant: sel().value, approve: true }); modelsView(); }
+      catch (err) { ask.insertAdjacentHTML("beforeend", `<p class="err">${esc(err.message)}</p>`); }
+    };
+  }));
+  if (busy && location.hash === "#/models") setTimeout(() => { if (location.hash === "#/models" && !document.getElementById("dok")) modelsView(); }, 2000);
+}
+
 async function route() {
   const h = location.hash || "#/search";
   try {
     if (h === "#/catalog") await catalogView();
     else if (h === "#/limits") await limitsView();
+    else if (h === "#/models") await modelsView();
     else if (h === "#/blog") await libraryView();
     else if (h.startsWith("#/blog/")) await paperView(decodeURIComponent(h.slice(7)), true);
     else if (h.startsWith("#/paper/")) await paperView(decodeURIComponent(h.slice(8)));

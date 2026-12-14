@@ -55,3 +55,44 @@ def test_unhealthy_engine_is_refused_before_any_request():
     with pytest.raises(LocalUnavailable):
         LocalOpenAI("m", client=client).generate("sys", "user", max_output_tokens=10)
     assert seen == []
+
+
+def test_catalog_groups_unsloth_variants_and_judges_fit():
+    from ris.llm import catalog
+
+    files = [{"path": "M-27B-UD-IQ3_XXS.gguf", "size": 10}, {"path": "M-27B-Q8_0.gguf", "size": 30},
+             {"path": "BF16/M-27B-BF16-00001-of-00002.gguf", "size": 25}, {"path": "BF16/M-27B-BF16-00002-of-00002.gguf", "size": 25},
+             {"path": "mmproj-F16.gguf", "size": 1}, {"path": "dspark-M-Q8_0.gguf", "size": 1},
+             {"path": "Old_Support/x.gguf", "size": 3}, {"path": "imatrix_unsloth.gguf_file", "size": 1}]
+    v = catalog.gguf_variants(files)
+    assert set(v) == {"UD-IQ3_XXS", "Q8_0", "BF16"} and v["BF16"]["bytes"] == 50 and len(v["BF16"]["files"]) == 2
+    mach = {"memory_bytes": 32 * 2 ** 30, "disk_free_bytes": 40e9}
+    known = [(16e9, 36), (11e9, 24)]  # Splash: the 16 GB variant for 36 GB Macs, the 11 GB one for 24 GB Macs
+    assert catalog._fit(12e9, 10e9, mach, splash_min_gb=None, moe=False, known=known)["ok"]          # smaller than a 24 GB one
+    big = catalog._fit(20e9, 18e9, mach, splash_min_gb=None, moe=False, known=known)
+    assert not big["memory_ok"] and "36 GB" in big["memory_basis"]                                   # larger than a 36 GB one
+    assert not catalog._fit(37e9, 10e9, mach, splash_min_gb=24, moe=False)["disk_ok"]                 # keeps 5 GB spare
+
+
+def test_start_never_downloads_without_approval(monkeypatch):
+    from ris.llm import catalog, engine
+
+    entry = {"key": "splash:m", "name": "M", "repo": "unsloth/M-GGUF", "runtime": "splash", "revision": "abc",
+             "draft": {"repo": None, "revision": None, "installed": True, "files": []},
+             "variants": [{"id": "UD-IQ3_XXS", "kind": "quantized", "bytes": 10, "download_bytes": 10,
+                           "installed": False, "suggested": True, "files": ["m.gguf"],
+                           "fit": {"ok": True, "disk_ok": True, "memory_ok": True, "reasons": []}}]}
+    monkeypatch.setattr(catalog, "find", lambda key, variant=None, refresh=False: (entry, entry["variants"][0]))
+    monkeypatch.setattr(engine, "running", lambda: None)
+    called = []
+    monkeypatch.setattr(catalog, "download", lambda *a, **k: called.append(a))
+    with pytest.raises(engine.NeedsDownload) as e:
+        engine.start("splash:m")
+    assert called == [] and e.value.options[0]["id"] == "UD-IQ3_XXS"
+
+
+def test_download_is_refused_without_approval():
+    from ris.llm import catalog
+
+    with pytest.raises(PermissionError):
+        catalog.download("splash:anything", "UD-IQ3_XXS", approved=False)

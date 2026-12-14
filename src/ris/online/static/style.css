@@ -34,3 +34,5 @@ table.obs { border-collapse:collapse; font-size:13px; margin:8px 0; } table.obs 
 .post strong { display:block; margin:8px 0; font-size:17px; line-height:1.35; }
 .post img { width:30%; max-height:120px; object-fit:contain; }
 .originals img { display:block; margin:24px auto 10px; max-height:70vh; object-fit:contain; }
+
+label.opt { display: inline-block; margin: 4px 0; }
