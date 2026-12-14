@@ -754,6 +754,28 @@ def test_workspace_sync_in_browser(env, monkeypatch):
             print("Verified automatic book completion, successor and open form preservation")
         finally:
             c.db.close()
+        b.eval("document.querySelectorAll('nav button')[7].click()")
+        wait("document.querySelectorAll('#picker input').length===2")
+        b.eval("""const field=document.querySelector('#reader select[name=field]');
+                  field.value='Custom field';field.dispatchEvent(new Event('change'));
+                  document.querySelector('input[name=custom]').value='New discipline';
+                  document.querySelectorAll('#picker input').forEach(el=>el.click());
+                  document.querySelector('[aria-label="Move down"]').click();
+                  document.querySelector('#reader').requestSubmit()""")
+        wait("document.querySelectorAll('#plan li').length===2")
+        assert b.eval("document.querySelector('#plan li').innerText.includes('Visible entry')") == b.eval(
+            "document.querySelector('#chapters span').innerText.includes('Visible entry')")
+        b.eval("document.querySelector('#build').click()")
+        wait("document.querySelector('#books section')?.innerText.includes('Library collection')")
+        c = controller()
+        try:
+            c.run_until_idle(["library_book"])
+            wait("document.querySelector('#books section strong')?.innerText==='SUCCEEDED'")
+        finally:
+            c.db.close()
+        b.eval("document.querySelectorAll('nav button')[7].click();document.querySelector('#modes button:last-child').click()")
+        wait("document.querySelectorAll('input[name=papers]').length===5 && !!document.querySelector('#build')")
+        print("Verified custom field, chapter ordering, preview, library build and detector controls")
         b.eval("document.querySelectorAll('nav button')[4].click()")
         wait("!!document.querySelector('#arch-filter')")
         print("Workspace sync verified: catalog addition, account follow, progress, refreshed feed, bookmark and Studio")
@@ -794,3 +816,65 @@ def test_book_history_grants_and_retry(env):
         assert bob.get(path).json() == []
     finally:
         c.db.close()
+
+
+def test_library_book_private_snapshot(env):
+    alice, bob, conn, data = env
+    pid = "arxiv:2401.12345"
+    conn.execute("""INSERT INTO papers(paper_id,title,abstract,abstract_scope)
+                    VALUES (%s,'A <script>title</script>', 'Private abstract','user:alice')""", (pid,))
+    conn.execute("""INSERT INTO provider_records(provider,provider_id,paper_id,payload,scope)
+                    VALUES ('test',%s,%s,'{}','user:alice')""", (pid, pid))
+    path = "/api/workspace/reader/"
+    spec = dict(field="Physics", topic="Waves", papers=[pid], formats=["html"])
+    assert bob.post(path+"books", headers=W, json=spec).status_code == 404
+    assert alice.post(path+"plan", headers=W, json=spec).json()[0]["abstract"]
+    assert alice.post(path+"plan", headers=W, json=dict(spec, papers=[pid, pid])).status_code == 422
+    job = alice.post(path+"books", headers=W, json=spec).json()["job"]
+    c = controller()
+    try:
+        assert c.run_until_idle(["library_book"]) == 1
+        assert c.job(job)["state"] == "SUCCEEDED"
+    finally:
+        c.db.close()
+    page = f"/workspace/edition/{job}/source/_book/index.html"
+    assert bob.get(page).status_code == 404
+    html = alice.get(page).text
+    assert "Physics" in html and "Private abstract" in html and "&lt;script&gt;" in html
+    conn.execute("UPDATE provider_records SET scope='global' WHERE paper_id=%s", (pid,))
+    assert not bob.post(path+"plan", headers=W, json=spec).json()[0]["abstract"]
+    assert bob.post(path+"books", headers=W, json=spec).json()["job"] != job
+    assert bob.get(page).status_code == 404
+
+
+@pytest.mark.skipif(not os.getenv("RIS_TEST_DESKTOP"), reason="requires local Chrome and Quarto")
+def test_library_book_formats(tmp_path, monkeypatch):
+    import hashlib
+    import zipfile
+    from types import SimpleNamespace
+
+    from PIL import Image
+
+    from ris.living.reader import ReaderSpec, chapter, image_path, render
+
+    monkeypatch.setenv("RIS_DATA_DIR", str(tmp_path))
+    sample = tmp_path / "figure.png"
+    Image.new("RGB", (96, 64), "teal").save(sample)
+    sha = hashlib.sha256(sample.read_bytes()).hexdigest()
+    image_path(sha).parent.mkdir(parents=True)
+    sample.rename(image_path(sha))
+    row = dict(paper_id="test", title="Analysis", authors=["Example"], published=None, abstract="A",
+               revision="v1", blocks=[dict(id="arch_figures", figures=[
+                   dict(image=sha, kind="architecture", caption="Original <diagram>", attribution="Author")
+               ])])
+    spec = ReaderSpec(field="Custom", topic="Book", papers=["test"], formats=["html", "epub", "pdf"], figures=False)
+    ch = chapter(row, spec)
+    assert ch["images"][0]["architecture"]
+    assert not chapter(row, spec.model_copy(update={"architecture": False}))["images"]
+    result = render(SimpleNamespace(job_id="sample", heartbeat=lambda: None,
+                                    payload=dict(spec=spec.model_dump(), chapters=[ch])))
+    paths = {k: tmp_path / "editions/sample" / v["file"] for k, v in result["outputs"].items()}
+    assert "Original &lt;diagram&gt;" in paths["html"].read_text()
+    assert paths["pdf"].read_bytes().startswith(b"%PDF")
+    with zipfile.ZipFile(paths["epub"]) as epub:
+        assert any(name.endswith(".png") for name in epub.namelist())

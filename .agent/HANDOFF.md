@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 18:30 UTC. Phase **P0**, profile **Plan C**, verified 26.7% / implemented 29.6% (weighted).
+Generated 2026-12-14 18:56 UTC. Phase **P0**, profile **Plan C**, verified 26.5% / implemented 30.1% (weighted).
 
-- Git: `main` @ `5183c9378cce`; dirty files: 37
-- Last session `S-20261214T182128Z-c8c9af` summary: P7.33 implemented and validating. Installed and relaunched signed Desktop app. Live Workspace script matches source, anonymous books API returns 401. Read-only check found 11 granted jobs including one historical failure and three reference editions, 39 format links. No real rebuild requested. Browser simulated pending to success and preserved open chapter input. Native WebKit verified reference links. Regression 212 passed, 12 skipped. Targeted probe 5 passed.
-- **Recorded next action:** Review P7.33 validation evidence with ris-mem show P7.33
+- Git: `main` @ `fea569cf794f`; dirty files: 39
+- Last session `S-20261214T185027Z-0c08d3` summary: P7.34 implemented and validating. Rebuilt and relaunched Desktop app. Library collections support custom field, title, up to 50 ordered papers, selectable existing excerpts, figures and architecture, three exports. Native check saw 243 choices. Signed app served matching JS. 213 tests passed with 13 skips, four additional targeted checks passed. Temporary two-paper export included nine images. Detector synthesis remains separate.
+- **Recorded next action:** Review P7.34 evidence with ris-mem show P7.34
 
 ## In flight (reconcile before resuming)
 
@@ -33,6 +33,7 @@ Generated 2026-12-14 18:30 UTC. Phase **P0**, profile **Plan C**, verified 26.7%
 - P7.31 VALIDATING — Keep Studio figure and architecture explorers in sync with visible analyses
 - P7.32 VALIDATING — Native macOS RIS app with shared papers and architectures
 - P7.33 VALIDATING — Workspace sync across the shared catalog, feeds, follows and book jobs
+- P7.34 VALIDATING — Custom Book Generator choices and discoverable build controls
 
 ## Next READY tasks
 

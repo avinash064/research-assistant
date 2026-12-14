@@ -23,6 +23,7 @@ from typing import Protocol
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 
+from ris.living.reader import ReaderSpec, chapter
 from ris.living.compiler import ORDER, SPECS, Selection, controller, plan
 from ris.living.discovery import FIELDS, PreferenceChanges, Preferences, feed, history, norm, snapshot
 
@@ -40,6 +41,8 @@ EDITION_CSP = ("sandbox allow-same-origin allow-popups allow-popups-to-escape-sa
 
 class Store(Protocol):
     """Per-user workspace data. RIS Online implements it on PostgreSQL (``ris.online.workspace_store``)."""
+
+    def reader_sources(self, user: str, papers: list[str]) -> list[dict]: ...
 
     def preferences(self, user: str) -> Preferences: ...
 
@@ -62,7 +65,7 @@ def run_jobs():
     with LOCK:
         c = controller()
         try:
-            c.run_until_idle(["living_book", "living_patch"])
+            c.run_until_idle(["living_book", "living_patch", "library_book"])
         finally:
             c.db.close()
 
@@ -95,7 +98,7 @@ def check_subscriptions(data: Path, store: Store, today=None, run: bool = True) 
                             store.grant(user, job, "living_patch", base=base, origin="subscription")
                             granted.append((user, job))
             if run:
-                c.run_until_idle(["living_book", "living_patch"])
+                c.run_until_idle(["living_book", "living_patch", "library_book"])
         finally:
             c.db.close()
     return granted
@@ -149,7 +152,7 @@ def book_history(data: Path, seen: set[str]) -> list[dict]:
             elif BOOK.fullmatch(job):
                 row = c.db.execute(
                     "SELECT kind,state,updated_utc,payload,result FROM jobs WHERE job_id=? "
-                    "AND kind IN ('living_book','living_patch')", (job,)
+                    "AND kind IN ('living_book','living_patch','library_book')", (job,)
                 ).fetchone()
                 if row:
                     kind, state, updated, payload, result = row
@@ -270,6 +273,32 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
                     passages.append((hits, eid, sent, ev["source_uri"] + "#page=" + str(ev["locator"]["page"])))
         return sorted(passages, reverse=True)[:5]
 
+    def chapters_for(user, spec):
+        rows = store.reader_sources(user, spec.papers)
+        if [r["paper_id"] for r in rows] != spec.papers:
+            raise HTTPException(404, "A selected paper is unavailable. Refresh your library.")
+        return [chapter(row, spec) for row in rows]
+
+    @r.post("/api/workspace/reader/plan")
+    def preview_reader(spec: ReaderSpec, request: Request):
+        return [dict(title=ch["title"], abstract=bool(ch["abstract"]), notes=len(ch["notes"]),
+                     figures=sum(not im["architecture"] for im in ch["images"]),
+                     architecture=sum(im["architecture"] for im in ch["images"]))
+                for ch in chapters_for(me(request), spec)]
+
+    @r.post("/api/workspace/reader/books")
+    def submit_reader(spec: ReaderSpec, request: Request, bg: BackgroundTasks):
+        user = me(request)
+        payload = dict(topic=spec.topic, spec=spec.model_dump(), chapters=chapters_for(user, spec))
+        c = controller()
+        try:
+            jid = c.submit("library_book", payload, max_attempts=2)
+        finally:
+            c.db.close()
+        store.grant(user, jid, "living_book")
+        bg.add_task(run_jobs)
+        return {"job": jid}
+
     @r.post("/api/workspace/plan")
     def preview(selection: Selection):
         return plan(selection)
@@ -295,7 +324,10 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
         path = data / "editions" / base / "manifest.json"
         if base not in store.visible(me(request)) or not path.exists():
             raise HTTPException(404)
-        payload = dict(base=base, arxiv_id=aid, base_digest=digest(json.loads(path.read_text())))
+        manifest = json.loads(path.read_text())
+        if "papers" in manifest:
+            raise HTTPException(422, "Use the library generator to revise a reading collection.")
+        payload = dict(base=base, arxiv_id=aid, base_digest=digest(manifest))
         c = controller()
         try:
             jid = c.submit("living_patch", payload, max_attempts=2)

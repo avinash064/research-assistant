@@ -117,11 +117,11 @@
     "report.maturity.v2": "docs/reports/2026-12-14-progress-and-architecture-maturity.md updated with the V2 checkpoint at 6e7a830; figures from python -m ris.reports.figures"
   },
   "failed": [],
-  "generated_utc": "2026-12-14T18:30:11.291990Z",
+  "generated_utc": "2026-12-14T18:56:08.885068Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
+    "commit": "fea569cf794fadae1f7662e51b332af0bfc372b8",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -130,23 +130,25 @@
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
+      ".env.example",
       "README.md",
       "desktop/Check.swift",
-      "src/ris/living/discovery.py",
-      "src/ris/living/refresh.py",
+      "src/ris/living/compiler.py",
+      "src/ris/living/reader.py",
+      "src/ris/living/subscriptions.py",
+      "src/ris/living/workspace.css",
       "src/ris/living/workspace.js",
       "src/ris/living/workspace.py",
       "src/ris/memory/task_graph_v1.py",
-      "src/ris/online/static/app.js",
       "src/ris/online/workspace_store.py",
       "tests/test_workspace_online.py"
     ],
     "untracked": [
-      ".agent/checkpoints/20261214T183011Z_S-20261214T182128Z-c8c9af.json",
+      ".agent/checkpoints/20261214T185608Z_S-20261214T185027Z-0c08d3.json",
       ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
       ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
       ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
-      ".agent/evidence/probes/P7.33__probe__20261214T182943485765Z.log",
+      ".agent/evidence/probes/P7.34__probe__20261214T185542596529Z.log",
       ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
       ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
       ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
@@ -154,9 +156,9 @@
       ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
       ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
       ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
-      ".agent/evidence/tests/P7.33__test__20261214T182918181857Z.log",
+      ".agent/evidence/tests/P7.34__test__20261214T185517917949Z.log",
       ".agent/sessions/S-20261214T153351Z-4f6a29.json",
-      ".agent/sessions/S-20261214T182128Z-c8c9af.json",
+      ".agent/sessions/S-20261214T185027Z-0c08d3.json",
       "docs/qualification/v2-blog-v3-acceptance.json",
       "docs/qualification/v2-blog-v3-acceptance.md",
       "docs/qualification/v2-blog-v3-plan-c.json",
@@ -303,23 +305,29 @@
       "lease_owner": "S-20261214T182128Z-c8c9af",
       "state": "VALIDATING",
       "task_id": "P7.33"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261214T185027Z-0c08d3",
+      "state": "VALIDATING",
+      "task_id": "P7.34"
     }
   ],
   "last_session": {
     "agent": "codex",
-    "dirty_files": "[\".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log\",\".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log\",\".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log\",\".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log\",\".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log\",\".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log\",\".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log\",\".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log\",\".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log\",\".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log\",\".agent/sessions/S-20261214T153351Z-4f6a29.json\",\"docs/qualification/v2-blog-v3-acceptance.json\",\"docs/qualification/v2-blog-v3-acceptance.md\",\"docs/qualification/v2-blog-v3-plan-c.json\",\"docs/qualification/v2-blog-v3-plan-c.md\",\"docs/qualification/v2-context-benchmark.json\",\"docs/qualification/v2-context-benchmark.md\"]",
-    "ended_utc": "2026-12-14T18:30:11.231065Z",
+    "dirty_files": "[\"env.example\",\".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log\",\".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log\",\".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log\",\".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log\",\".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log\",\".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log\",\".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log\",\".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log\",\".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log\",\".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log\",\".agent/sessions/S-20261214T153351Z-4f6a29.json\",\"docs/qualification/v2-blog-v3-acceptance.json\",\"docs/qualification/v2-blog-v3-acceptance.md\",\"docs/qualification/v2-blog-v3-plan-c.json\",\"docs/qualification/v2-blog-v3-plan-c.md\",\"docs/qualification/v2-context-benchmark.json\",\"docs/qualification/v2-context-benchmark.md\"]",
+    "ended_utc": "2026-12-14T18:56:08.823537Z",
     "git_branch": "main",
-    "git_commit_end": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
-    "git_commit_start": "5183c9378ccec0d46b8c2e5e9c7c3ff46e792b81",
-    "next_action": "Review P7.33 validation evidence with ris-mem show P7.33",
-    "plan": "Reproduce and fix workspace catalog, preference and job synchronization across the web and Mac app",
-    "session_id": "S-20261214T182128Z-c8c9af",
-    "started_utc": "2026-12-14T18:21:28.102275Z",
+    "git_commit_end": "fea569cf794fadae1f7662e51b332af0bfc372b8",
+    "git_commit_start": "fea569cf794fadae1f7662e51b332af0bfc372b8",
+    "next_action": "Review P7.34 evidence with ris-mem show P7.34",
+    "plan": "Inspect Custom Book Generator options and verify requested controls in desktop app",
+    "session_id": "S-20261214T185027Z-0c08d3",
+    "started_utc": "2026-12-14T18:50:27.305935Z",
     "status": "ended",
-    "summary": "P7.33 implemented and validating. Installed and relaunched signed Desktop app. Live Workspace script matches source, anonymous books API returns 401. Read-only check found 11 granted jobs including one historical failure and three reference editions, 39 format links. No real rebuild requested. Browser simulated pending to success and preserved open chapter input. Native WebKit verified reference links. Regression 212 passed, 12 skipped. Targeted probe 5 passed."
+    "summary": "P7.34 implemented and validating. Rebuilt and relaunched Desktop app. Library collections support custom field, title, up to 50 ordered papers, selectable existing excerpts, figures and architecture, three exports. Native check saw 243 choices. Signed app served matching JS. 213 tests passed with 13 skips, four additional targeted checks passed. Temporary two-paper export included nine images. Detector synthesis remains separate."
   },
-  "ledger_event_seq": 1312,
+  "ledger_event_seq": 1322,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
@@ -348,7 +356,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 29.6,
+    "implementation_completion_pct": 30.1,
     "phases": {
       "P0": {
         "gate": {
@@ -530,8 +538,8 @@
           "required": 10
         },
         "passed": 3,
-        "tasks": 33,
-        "verified_weighted_pct": 9.6
+        "tasks": 34,
+        "verified_weighted_pct": 9.3
       }
     },
     "production_ready": false,
@@ -542,10 +550,10 @@
       "PENDING": 72,
       "READY": 16,
       "REVIEW_REQUIRED": 18,
-      "VALIDATING": 4
+      "VALIDATING": 5
     },
-    "total_weight": 270.0,
-    "verification_completion_pct": 26.7
+    "total_weight": 272.0,
+    "verification_completion_pct": 26.5
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

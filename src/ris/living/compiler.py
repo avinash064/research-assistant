@@ -343,6 +343,9 @@ def controller():
     c.register("living_book", compile_book)
     from ris.living.updates import refresh
 
+    from ris.living.reader import render
+
+    c.register("library_book", render)
     c.register("living_patch", refresh)
     return c
 

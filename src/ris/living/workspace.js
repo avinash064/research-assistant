@@ -153,23 +153,141 @@ function library(){
  refreshView();
 }
 function generator(){
+ panel.innerHTML=`<div id="modes"><button type="button" aria-pressed="true">From my library</button>
+ <button type="button" aria-pressed="false">Detector study</button></div><div id="editor"></div>`;
+ const editor=$('#editor'),buttons=[...$('#modes').children];
+ function choose(i){
+  buttons.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(k===i)));
+  editor.replaceChildren();
+  if(i===0)libraryGenerator(editor);else detectorGenerator(editor);
+ }
+ buttons.forEach((btn,i)=>btn.onclick=()=>choose(i));
+ choose(0);
+}
+function buildControls(form,specification,reader=false){
+ const plan=form.querySelector('#plan');
+ plan.insertAdjacentHTML('beforebegin','<button>Preview contents</button> <button type="button" id="build">Build draft</button>');
+ const build=form.querySelector('#build');
+ let version=0;
+ form.oninput=()=>{version++;plan.textContent=''};
+ async function run(submit){
+  if(!form.reportValidity())return;
+  const spec=specification();
+  if(!spec.papers.length||!spec.formats.length){
+   plan.textContent='Choose at least one paper and one output format.';return;
+  }
+  const id=++version;
+  const path=(reader?'reader/':'')+(submit?'books':'plan');
+  plan.textContent=submit?'Submitting draft…':'Checking available material…';
+  build.disabled=true;
+  try{
+   const result=await api(path,spec);
+   if(!form.isConnected)return;
+   if(submit){openView(9,result.job);return}
+   if(id!==version)return;
+   plan.innerHTML='<h3>Chapter plan</h3><ol>'+result.map(ch=>{
+    if(!reader)return '<li>'+esc(home.papers[ch]?.title||ch)+'</li>';
+    const parts=[ch.abstract&&'Abstract',ch.notes&&ch.notes+' excerpts and notes',
+      ch.figures&&ch.figures+' figures',ch.architecture&&ch.architecture+' architecture images'].filter(Boolean);
+    return '<li>'+esc(ch.title)+'<br><small>'+esc(parts.join(' · ')||'Citation only')+'</small></li>';
+   }).join('')+'</ol>';
+  }catch(err){plan.textContent=err.message}
+  finally{build.disabled=false}
+ }
+ form.onsubmit=e=>{e.preventDefault();run(false)};
+ build.onclick=()=>run(true);
+}
+async function libraryGenerator(editor){
+ const fieldsList=Object.keys(home.fields);
+ editor.innerHTML=`<form id="reader"><h2>Make a reading collection</h2>
+ <p>Pick up to 50 papers across fields. Each paper becomes a chapter. Field and topic label the book. Search below to narrow the list.</p>
+ <div class="grid"><div><label>Research field ${choice('field',[...fieldsList,'Custom field'],profile.interests[0])}</label>
+ <input name="custom" hidden placeholder="Enter your field" maxlength="200" aria-label="Custom field"></div>
+ <label>Topic or book title<input required maxlength="200" name="topic" value="${esc(profile.topics[0]||'My reading collection')}"></label></div>
+ <h3>Choose papers</h3><input id="findpaper" type="search" placeholder="Search by title, author or paper ID" aria-label="Search library">
+ ${choice('filter',['All papers','Analysed','Bookmarks','Following'])} <small id="matches"></small>
+ <div id="picker">Loading library…</div>
+ <h3>Chapter order</h3><div id="chapters"></div>
+ <h3>Include when available</h3><div class="grid">
+ ${[['abstracts','Abstracts'],['analysis','Paper Blog excerpts and notes'],['figures','Scientific figures'],['architecture','Architecture images and notes']].map(([k,v])=>check(k,k,v,true)).join('')}</div>
+ <p>Preview to check the available material. Papers without selected content get a citation entry. For interactive Netron graphs, use Detector study.</p>
+ <h3>Formats</h3>${['html','epub','pdf'].map(k=>check('formats',k,k.toUpperCase(),k==='html')).join('')}
+ <div id="plan" role="status"></div></form>`;
+ const form=$('#reader'),picker=$('#picker'),chapters=$('#chapters'),matches=$('#matches');
+ const selected=new Map();
+ form.elements.field.onchange=()=>{
+  const custom=form.elements.custom;
+  custom.hidden=form.elements.field.value!=='Custom field';
+  custom.required=!custom.hidden;
+  if(!custom.hidden)custom.focus();
+ };
+ buildControls(form,()=>{
+  const f=new FormData(form);
+  return {field:f.get('field')==='Custom field'?f.get('custom'):f.get('field'),topic:f.get('topic'),papers:[...selected.keys()],formats:f.getAll('formats'),
+   abstracts:f.has('abstracts'),analysis:f.has('analysis'),figures:f.has('figures'),architecture:f.has('architecture')};
+ },true);
+ let papers=[];
+ function show(){
+  const query=form.elements.findpaper.value.toLowerCase().trim(),filter=form.elements.filter.value;
+  const rows=papers.filter(p=>{
+   if(filter==='Analysed'&&!p.analysed)return false;
+   if(filter==='Bookmarks'&&!profile.bookmarks.includes(p.paper_id))return false;
+   if(filter==='Following'&&!profile.followed.includes(p.paper_id))return false;
+   return [p.title,p.paper_id,...(p.authors||[])].join(' ').toLowerCase().includes(query);
+  });
+  matches.textContent=rows.length+' matches · '+selected.size+' selected';
+  picker.innerHTML=rows.map(p=>check('paper',p.paper_id,(p.title||p.paper_id)+(p.analysed?' · Analysed':''),selected.has(p.paper_id))).join('')||'No matching papers';
+ }
+ function order(){
+  const list=[...selected];
+  chapters.innerHTML=list.map(([id,name],i)=>`<div><span>${i+1}. ${esc(name)}</span>
+    <button type="button" data-index="${i}" data-move="-1" aria-label="Move up" ${i?'':'disabled'}>↑</button>
+    <button type="button" data-index="${i}" data-move="1" aria-label="Move down" ${i+1<list.length?'':'disabled'}>↓</button>
+    <button type="button" data-index="${i}" data-move="0">Remove</button></div>`).join('')||'Select papers above to arrange chapters.';
+ }
+ picker.onchange=e=>{
+  const el=e.target;
+  if(el.checked&&selected.size>=50){el.checked=false;form.querySelector('#plan').textContent='Choose up to 50 papers.';return}
+  if(el.checked)selected.set(el.value,papers.find(p=>p.paper_id===el.value).title);
+  else selected.delete(el.value);
+  matches.textContent=picker.children.length+' matches · '+selected.size+' selected';order();
+ };
+ chapters.onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const i=Number(btn.dataset.index),move=Number(btn.dataset.move),list=[...selected];
+  const item=list.splice(i,1)[0];if(move)list.splice(i+move,0,item);
+  selected.clear();list.forEach(([id,name])=>selected.set(id,name));
+  form.oninput();order();show();
+ };
+ form.elements.findpaper.oninput=show;form.elements.filter.onchange=show;
+ form.elements.findpaper.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+ order();
+ let serial=0,signature='';
+ refreshView=async()=>{
+  const id=++serial,rows=await api('/api/catalog');
+  if(!form.isConnected||id!==serial)return;
+  const next=JSON.stringify([rows,profile.bookmarks,profile.followed]);
+  if(signature===next)return;
+  signature=next;papers=rows;show();
+ };
+ await refreshView();
+}
+function detectorGenerator(editor){
+ refreshView=null;
  const s=home.selection;
- panel.innerHTML=`<form><h2>Detector study edition</h2><p>Available evidence covers Computer Vision / Object detection. Other fields remain available for discovery.</p>
+ editor.innerHTML=`<form><h2>Detector study edition</h2><p>Available evidence covers Computer Vision / Object detection. Choose From my library for other fields.</p>
  ${input('topic','Reading topic',s.topic)} Depth ${choice('depth',depth,profile.depth)} Coverage ${choice('coverage',['selected','foundations','extended'],s.coverage)}
  <div class="grid">${['papers','repositories'].map(key=>`<div><h3>${key}</h3>${Object.entries(home.papers).map(([m,p])=>check(key,m,p.title,true)).join('')}</div>`).join('')}</div>
  <h3>Include</h3>${['originals','diagrams','maths','code','netron','experiments'].map(k=>check(k,k,k,true)).join('')}
  <h3>Formats</h3>${['html','epub','pdf'].map(k=>check('formats',k,k,k!=='pdf')).join('')}
  Requested update interval ${choice('frequency',['manual','daily','weekly','monthly'])}
- <p>Draft only. To request updates from newly ingested papers, add the finished job ID under My Research Fields. Only public arXiv IDs are retrieved. Each update needs review.</p><button>Preview contents</button><div id="plan"></div></form>`;
- const form=panel.querySelector('form');
- form.oninput=()=>$('#plan').innerHTML='';
- form.onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(form),spec={...s},box=$('#plan');
+ <p>Draft only. To request updates from newly ingested papers, add the finished job ID under My Research Fields. Only public arXiv IDs are retrieved. Each update needs review.</p><div id="plan"></div></form>`;
+ const form=editor.querySelector('form');
+ buildControls(form,()=>{
+  const f=new FormData(form),spec={...s};
   for(const k in s)if(f.has(k)||Array.isArray(s[k])||typeof s[k]==='boolean')spec[k]=Array.isArray(s[k])?f.getAll(k):typeof s[k]==='boolean'?f.has(k):f.get(k);
-  const list=await api('plan',spec);
-  box.innerHTML='<ol>'+list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><button type="button">Build draft</button>';
-  box.querySelector('button').onclick=async()=>{const {job}=await api('books',spec);if(box.isConnected)openView(9,job)};
- };
+  return spec;
+ });
 }
 function assistant(){
  panel.innerHTML='<form><h2>Find supporting passages</h2><p>Local retrieval from the five papers. Check the original page before citing a claim.</p><input required placeholder="How does deformable attention work?"><button>Find evidence</button></form><div id="answers"></div>';
@@ -192,7 +310,7 @@ function editions(selected){
  function card(j){
   const section=document.createElement('section');
   section.dataset.job=j.job;
-  const label=j.kind==='reference'?'Reference edition':j.kind==='living_patch'?
+  const label=j.kind==='library_book'?'Library collection':j.kind==='reference'?'Reference edition':j.kind==='living_patch'?
    'Chapter update · '+j.base+' · '+j.arxiv_id:'Study draft';
   const links=Object.entries(j.result?.outputs||{}).map(([k,v])=>{
    const file=v.file.split('/').map(encodeURIComponent).join('/');

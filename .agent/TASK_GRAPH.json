@@ -1333,7 +1333,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T18:30:11.292398Z",
+  "generated_utc": "2026-12-14T18:56:08.885506Z",
   "nodes": [
     {
       "acceptance": [
@@ -5383,6 +5383,29 @@
       "state": "VALIDATING",
       "task_id": "P7.33",
       "title": "Workspace sync across the shared catalog, feeds, follows and book jobs",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "Choose visible library papers and preview the ordered chapters",
+        "Retain detector study controls and verify draft generation and account isolation"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "VALIDATING",
+      "task_id": "P7.34",
+      "title": "Custom Book Generator choices and discoverable build controls",
       "weight": 2.0
     },
     {

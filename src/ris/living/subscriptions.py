@@ -35,7 +35,7 @@ def enqueue(data, controller, today=None, profile=None):
         if not re.fullmatch(r"J-[0-9a-f]{16}", job):
             continue
         folder = data / "editions" / job
-        if not (folder / "manifest.json").exists():
+        if not (folder / "manifest.json").exists() or not (folder / "plan.json").exists():
             continue
         plan = json.loads((folder / "plan.json").read_text())
         key = period(today, plan["selection"]["frequency"])

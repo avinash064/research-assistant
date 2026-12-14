@@ -25,3 +25,11 @@ header #signout{background:none;color:#16635b;border:1px solid #c5d2cd;padding:4
 p{color:#405653}summary{cursor:pointer;font-weight:600}
 code{overflow-wrap:anywhere}
 @media(max-width:750px){body{display:block}aside{min-height:auto;padding:15px}nav{display:flex;overflow:auto;margin:8px 0}nav button{white-space:nowrap}aside strong{margin:0}main{padding:20px}}
+#modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#modes [aria-pressed=false],#chapters button{background:white;color:#16635b}
+#picker{margin-top:12px;max-height:300px;overflow:auto;border:1px solid #c5d2cd;padding:0 12px;border-radius:8px}
+#picker label,#chapters>div{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid #edf0ee}
+#chapters span{flex:1}
+#chapters button{padding:4px 8px}
+button:disabled{opacity:.45;cursor:default}
+#plan{margin-top:14px}

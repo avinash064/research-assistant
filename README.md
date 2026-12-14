@@ -61,7 +61,7 @@ Use DETR to follow one paper from its published evidence to an exported model.
 3. Open **Architecture and Netron** and follow the Studio link. In Netron, select an operator to see its inputs, outputs and attributes.
 4. Open **Paper alignment** to inspect proposed links between paper passages, equations, modules and lines of code. Use **IR explorer** for the operator and tensor records.
 5. Open [DETR beside Deformable DETR](http://127.0.0.1:8770/studio/#/figures/2005.12872/2010.04159) and compare the two architectures.
-6. Press **⌘6** and open **Custom Book Generator** to turn a selection of detector papers into a review draft.
+6. Press **⌘6** and open **Custom Book Generator** to choose library papers or create a detector study.
 
 ## Search and analysis
 
@@ -177,9 +177,18 @@ Preferences, progress and subscriptions belong to your account. Identical book r
 
 ![Shared foundations from the transformer detector study book](docs/images/studio/20-living-book.png)
 
-**The current book compiler covers computer vision and object detection.** Other disciplines are available for discovery. A new topic in the feed does not create a new book domain.
+### From my library
 
-1. Choose **Workspace → Custom Book Generator**. Enter a reading topic, select depth and choose selected, foundations or extended coverage.
+1. Open **Workspace → Custom Book Generator → From my library**. Select a research field or choose **Custom field** and enter your own. Enter a topic for the book title.
+2. Search the visible catalog by title, paper ID or author. Filter to analysed, bookmarked or followed papers. Select up to 50 papers. Each selection adds a chapter. Use the arrows to change the order.
+3. Choose abstracts, Paper Blog excerpts and notes, scientific figures and architecture material independently. **Preview contents** shows the available excerpts and image counts for each paper. A paper with no selected material appears as a citation.
+4. Choose HTML, EPUB or PDF and select **Build draft**. Open the result in **Book Edition History**.
+
+This mode assembles existing material from your account into a private reading collection. The field and topic label the collection. No new analysis, provider request or model export runs during assembly. Image availability depends on the selected Paper Blog edition. Create another collection to change the selection or capture new material.
+
+### Detector study
+
+1. Choose **Workspace → Custom Book Generator → Detector study**. Enter a reading topic, select depth and choose selected, foundations or extended coverage.
 2. Select detector papers and repositories. Include original figures, diagrams, mathematics, code, Netron links and experiments as needed.
 3. Select HTML, EPUB or PDF. Choose **Preview contents**, check the chapter plan and select **Build draft**.
 4. Open **Book Edition History** to see your jobs, chapter drafts and granted reference editions. The requested job appears first, even when RIS reuses an existing build. Active jobs refresh every 2.5 seconds while visible. Use **Refresh jobs** for an immediate check. Open a completed edition through its format link. Interactive Netron links belong to HTML.

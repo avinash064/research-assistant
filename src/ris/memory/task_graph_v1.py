@@ -611,3 +611,9 @@ for i, ph in enumerate(PHASES):
       acceptance=["every mandatory task applicable to the active profile is PASSED"])
 
 GRAPH = {"graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0", "tasks": _tasks}
+
+T("P7.34", "Custom Book Generator choices and discoverable build controls",
+  ev=["test", "probe"], mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["Choose visible library papers and preview the ordered chapters",
+              "Retain detector study controls and verify draft generation and account isolation"],
+  watch=["src/ris/living/workspace.*", "src/ris/living/reader.py"])

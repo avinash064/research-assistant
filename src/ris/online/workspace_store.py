@@ -25,6 +25,27 @@ class PgStore:
     def __init__(self, conn: Callable[[], psycopg.Connection]):
         self.conn = conn  # returns an autocommit connection for the calling thread
 
+    def reader_sources(self, user: str, papers: list[str]) -> list[dict]:
+        c = self.conn()
+        scopes = db.visible_scopes(c, user)
+        return c.execute("""
+            SELECT p.paper_id,p.title,p.authors,p.published,
+                   CASE WHEN p.abstract_scope=ANY(%(scopes)s) THEN p.abstract END AS abstract,
+                   blog.blocks,blog.revision
+            FROM unnest(%(papers)s::text[]) WITH ORDINALITY AS chosen(id,ord)
+            JOIN papers p ON p.paper_id=chosen.id
+            LEFT JOIN LATERAL (
+              SELECT content->'blocks' AS blocks, cache_identity->>'revision' AS revision
+              FROM artifacts WHERE paper_id=p.paper_id AND scope=ANY(%(scopes)s)
+                AND invalidated_utc IS NULL AND kind IN ('blog','blog.v3')
+              ORDER BY (kind='blog.v3') DESC,created_utc DESC,artifact_id LIMIT 1
+            ) blog ON true
+            WHERE EXISTS (SELECT FROM provider_records WHERE paper_id=p.paper_id AND scope=ANY(%(scopes)s))
+               OR EXISTS (SELECT FROM artifacts WHERE paper_id=p.paper_id AND scope=ANY(%(scopes)s)
+                          AND invalidated_utc IS NULL)
+            ORDER BY chosen.ord
+        """, {"scopes": scopes, "papers": papers}).fetchall()
+
     def preferences(self, user: str) -> Preferences:
         row = self.conn().execute("SELECT profile FROM user_preferences WHERE user_id=%s", (user,)).fetchone()
         return Preferences.model_validate(row["profile"]) if row else Preferences()
