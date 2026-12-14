@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 18:03 UTC. Phase **P0**, profile **Plan C**, verified 26.9% / implemented 29.1% (weighted).
+Generated 2026-12-14 18:18 UTC. Phase **P0**, profile **Plan C**, verified 26.9% / implemented 29.1% (weighted).
 
-- Git: `main` @ `f63e92c7fe67`; dirty files: 27
-- Last session `S-20261214T175912Z-5a61bb` summary: P7.32 implemented and validating. Locally signed RIS Studio.app on Desktop bundles WebKit shell, backend and frontend. Cold launch started RIS on 8770 against the original project and data. Native isolated test passed 216 catalog records, 28 blogs, figures, all five Netron graphs and workspace. 209 passed, 11 skipped, native tests run separately. This Mac requires existing project, Python venv and postgres. Pre-existing untracked evidence untouched.
-- **Recorded next action:** Review P7.32 with ris-mem show P7.32 && RIS_TEST_DESKTOP=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k "mac_desktop or desktop_catalog". Keep prior P7.30 and P7.31 reviews open.
+- Git: `main` @ `db20f7c507dc`; dirty files: 24
+- Last session `S-20261214T181303Z-8f8bb5` summary: Rewrote the application README. Snapshot on 14 December at 23:48 IST had 243 registered papers, 30 blog entries including 11 V3, 120 image entries and 99 extra captions. Validated Markdown, 15 tables, 107 references including 12 screenshots, bash syntax, HTTP and database status. Documentation only, no installation or app changes. Previous task reviews untouched.
+- **Recorded next action:** Review desktop verification with ris-mem show P7.32 && RIS_TEST_DESKTOP=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k "mac_desktop or desktop_catalog". Preserve P7.30 and P7.31 review requirements.
 
 ## In flight (reconcile before resuming)
 
