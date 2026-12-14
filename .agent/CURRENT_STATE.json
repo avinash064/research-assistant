@@ -112,31 +112,44 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-14T14:43:08.204056Z",
+  "generated_utc": "2026-12-14T15:00:37.956387Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
+    "commit": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
-      ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      "docs/qualification/architecture-qualification-v1.json",
-      "docs/qualification/architecture-qualification-v1.md"
+      "docs/qualification/v2-milestone1.json",
+      "docs/qualification/v2-milestone1.md"
     ],
     "untracked": [
-      ".agent/checkpoints/20261214T144308Z_S-20261214T144155Z-74db51.json",
-      ".agent/evidence/probes/P6.15__probe__20261214T144248707621Z.log",
-      ".agent/evidence/qualification/P3.17__qualification__20261214T144249011169Z.log",
-      ".agent/evidence/tests/P0.01__test__20261214T144222185088Z.log",
-      ".agent/evidence/tests/P6.15__test__20261214T144209018786Z.log",
-      ".agent/evidence/tests/P7.15__test__20261214T144235292633Z.log",
-      ".agent/sessions/S-20261214T144155Z-74db51.json"
+      ".agent/checkpoints/20261214T145526Z_S-20261214T144920Z-fb3dae.json",
+      ".agent/checkpoints/20261214T150037Z_S-20261214T145526Z-a812d4.json",
+      ".agent/evidence/probes/P3.13__probe__20261214T145707596445Z.log",
+      ".agent/evidence/probes/P7.13__probe__20261214T145700705601Z.log",
+      ".agent/evidence/probes/P7.18__probe__20261214T145753346046Z.log",
+      ".agent/evidence/probes/P7.24__probe__20261214T145922428185Z.log",
+      ".agent/evidence/probes/P7.25__probe__20261214T150021856501Z.log",
+      ".agent/evidence/tests/P0.01__test__20261214T145604916669Z.log",
+      ".agent/evidence/tests/P3.13__test__20261214T145704909488Z.log",
+      ".agent/evidence/tests/P4.13__test__20261214T145621580824Z.log",
+      ".agent/evidence/tests/P7.11__test__20261214T145623558985Z.log",
+      ".agent/evidence/tests/P7.13__test__20261214T145645197914Z.log",
+      ".agent/evidence/tests/P7.14__test__20261214T145702158740Z.log",
+      ".agent/evidence/tests/P7.15__test__20261214T145629281800Z.log",
+      ".agent/evidence/tests/P7.16__test__20261214T145626383053Z.log",
+      ".agent/evidence/tests/P7.18__test__20261214T145747130520Z.log",
+      ".agent/evidence/tests/P7.24__test__20261214T145839544812Z.log",
+      ".agent/evidence/tests/P7.24__test__20261214T145942196618Z.log",
+      ".agent/evidence/tests/P7.25__test__20261214T150008122994Z.log",
+      ".agent/sessions/S-20261214T144920Z-fb3dae.json",
+      ".agent/sessions/S-20261214T145526Z-a812d4.json"
     ]
   },
   "in_flight": [
@@ -185,19 +198,19 @@
   ],
   "last_session": {
     "agent": "claude-code",
-    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\"]",
-    "ended_utc": "2026-12-14T14:43:08.148390Z",
+    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\".agent/checkpoints/20261214T145526Z_S-20261214T144920Z-fb3dae.json\",\".agent/sessions/S-20261214T144920Z-fb3dae.json\"]",
+    "ended_utc": "2026-12-14T15:00:37.901235Z",
     "git_branch": "main",
-    "git_commit_end": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
-    "git_commit_start": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
-    "next_action": "Owner: decide whether reference-07 is rebuilt (or a reference-08 made) with typeset maths, then re-validate P6.11. Then maturity report V2 section; P2.01, P2.12, P1.10.",
-    "plan": "Book maths fix (P6.15): record evidence; re-validate tasks whose watched files changed (P7.15, P3.17); P6.11 needs an owner decision on reference-07",
-    "session_id": "S-20261214T144155Z-74db51",
-    "started_utc": "2026-12-14T14:41:55.460455Z",
+    "git_commit_end": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
+    "git_commit_start": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
+    "next_action": "Owner: decide reference-07 (rebuild with typeset maths or make reference-08) so P6.11 can be re-validated. Then the maturity report V2 section; P2.01, P2.12, P1.10.",
+    "plan": "P7.25 evidence; re-validate tasks whose watched files changed in 7f7f05b",
+    "session_id": "S-20261214T145526Z-a812d4",
+    "started_utc": "2026-12-14T14:55:26.371985Z",
     "status": "ended",
-    "summary": "P6.15 PASSED: book PDFs typeset the papers' equations (vetted + trial XeLaTeX), HTML renders them as MathML; new edition J-f05238c279324e47 for avinash (PDF 16/16 typeset, 0 stray LaTeX; was 209). F-9e90d2a4 resolved. Re-validated P0.01, P7.15, P3.17. P6.11 REVIEW_REQUIRED: its build evidence rebuilds reference-07, which awaits the owner's approval. Ledger integrity ok."
+    "summary": "P7.25 PASSED: one package (7f7f05b). ris up serves search (/), the Research Workspace (/workspace) and the Studio (/studio, engineers on this machine, read-only) behind one login; avinash has the engineer role. Re-validated P0.01, P4.13, P7.11, P7.16, P7.15, P7.13, P7.14, P3.13 (standalone ris studio still passes its live tests and the Netron render probe), P7.18 (live acceptance 7/7 on an unseen RLHF topic, 0 tokens), P7.24. Ledger integrity ok."
   },
-  "ledger_event_seq": 1077,
+  "ledger_event_seq": 1143,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
@@ -221,7 +234,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 31.9,
+    "implementation_completion_pct": 32.1,
     "phases": {
       "P0": {
         "gate": {
@@ -401,22 +414,22 @@
           "qualifies": false,
           "required": 10
         },
-        "passed": 9,
-        "tasks": 24,
-        "verified_weighted_pct": 34.2
+        "passed": 10,
+        "tasks": 25,
+        "verified_weighted_pct": 35.9
       }
     },
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 1,
-      "PASSED": 48,
+      "PASSED": 49,
       "PENDING": 66,
       "READY": 20,
       "REVIEW_REQUIRED": 7
     },
-    "total_weight": 248.0,
-    "verification_completion_pct": 31.9
+    "total_weight": 249.0,
+    "verification_completion_pct": 32.1
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

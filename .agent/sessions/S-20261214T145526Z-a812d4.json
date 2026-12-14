@@ -1,0 +1,145 @@
+{
+  "plan": "P7.25 evidence; re-validate tasks whose watched files changed in 7f7f05b",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T145526Z_S-20261214T144920Z-fb3dae.json",
+        ".agent/sessions/S-20261214T144920Z-fb3dae.json"
+      ]
+    },
+    "integrity": {
+      "events": 1096,
+      "evidence": 205,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06",
+      "P2.12"
+    ],
+    "readiness": {
+      "demoted": [
+        "P4.16",
+        "P7.19",
+        "P7.25"
+      ],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P3.13",
+      "P4.13",
+      "P7.11",
+      "P7.13",
+      "P7.14",
+      "P7.15",
+      "P7.16",
+      "P7.18",
+      "P7.24"
+    ],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P3.13",
+      "P3.15",
+      "P3.21",
+      "P4.12",
+      "P4.13",
+      "P6.11",
+      "P7.11",
+      "P7.13",
+      "P7.14",
+      "P7.15",
+      "P7.16",
+      "P7.18",
+      "P7.24"
+    ],
+    "session_id": "S-20261214T145526Z-a812d4"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T150037Z_S-20261214T145526Z-a812d4.json",
+    "ended_utc": "2026-12-14T15:00:37.985121Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/v2-milestone1.json",
+        "docs/qualification/v2-milestone1.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T145526Z_S-20261214T144920Z-fb3dae.json",
+        ".agent/checkpoints/20261214T150037Z_S-20261214T145526Z-a812d4.json",
+        ".agent/evidence/probes/P3.13__probe__20261214T145707596445Z.log",
+        ".agent/evidence/probes/P7.13__probe__20261214T145700705601Z.log",
+        ".agent/evidence/probes/P7.18__probe__20261214T145753346046Z.log",
+        ".agent/evidence/probes/P7.24__probe__20261214T145922428185Z.log",
+        ".agent/evidence/probes/P7.25__probe__20261214T150021856501Z.log",
+        ".agent/evidence/tests/P0.01__test__20261214T145604916669Z.log",
+        ".agent/evidence/tests/P3.13__test__20261214T145704909488Z.log",
+        ".agent/evidence/tests/P4.13__test__20261214T145621580824Z.log",
+        ".agent/evidence/tests/P7.11__test__20261214T145623558985Z.log",
+        ".agent/evidence/tests/P7.13__test__20261214T145645197914Z.log",
+        ".agent/evidence/tests/P7.14__test__20261214T145702158740Z.log",
+        ".agent/evidence/tests/P7.15__test__20261214T145629281800Z.log",
+        ".agent/evidence/tests/P7.16__test__20261214T145626383053Z.log",
+        ".agent/evidence/tests/P7.18__test__20261214T145747130520Z.log",
+        ".agent/evidence/tests/P7.24__test__20261214T145839544812Z.log",
+        ".agent/evidence/tests/P7.24__test__20261214T145942196618Z.log",
+        ".agent/evidence/tests/P7.25__test__20261214T150008122994Z.log",
+        ".agent/sessions/S-20261214T144920Z-fb3dae.json",
+        ".agent/sessions/S-20261214T145526Z-a812d4.json"
+      ]
+    },
+    "integrity": {
+      "events": 1142,
+      "evidence": 222,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "Owner: decide reference-07 (rebuild with typeset maths or make reference-08) so P6.11 can be re-validated. Then the maturity report V2 section; P2.01, P2.12, P1.10.",
+    "summary": "P7.25 PASSED: one package (7f7f05b). ris up serves search (/), the Research Workspace (/workspace) and the Studio (/studio, engineers on this machine, read-only) behind one login; avinash has the engineer role. Re-validated P0.01, P4.13, P7.11, P7.16, P7.15, P7.13, P7.14, P3.13 (standalone ris studio still passes its live tests and the Netron render probe), P7.18 (live acceptance 7/7 on an unseen RLHF topic, 0 tokens), P7.24. Ledger integrity ok."
+  }
+}

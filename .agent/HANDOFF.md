@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 14:43 UTC. Phase **P0**, profile **Plan C**, verified 31.9% / implemented 31.9% (weighted).
+Generated 2026-12-14 15:00 UTC. Phase **P0**, profile **Plan C**, verified 32.1% / implemented 32.1% (weighted).
 
-- Git: `main` @ `2d02b20acfe0`; dirty files: 16
-- Last session `S-20261214T144155Z-74db51` summary: P6.15 PASSED: book PDFs typeset the papers' equations (vetted + trial XeLaTeX), HTML renders them as MathML; new edition J-f05238c279324e47 for avinash (PDF 16/16 typeset, 0 stray LaTeX; was 209). F-9e90d2a4 resolved. Re-validated P0.01, P7.15, P3.17. P6.11 REVIEW_REQUIRED: its build evidence rebuilds reference-07, which awaits the owner's approval. Ledger integrity ok.
-- **Recorded next action:** Owner: decide whether reference-07 is rebuilt (or a reference-08 made) with typeset maths, then re-validate P6.11. Then maturity report V2 section; P2.01, P2.12, P1.10.
+- Git: `main` @ `7f7f05bcc952`; dirty files: 29
+- Last session `S-20261214T145526Z-a812d4` summary: P7.25 PASSED: one package (7f7f05b). ris up serves search (/), the Research Workspace (/workspace) and the Studio (/studio, engineers on this machine, read-only) behind one login; avinash has the engineer role. Re-validated P0.01, P4.13, P7.11, P7.16, P7.15, P7.13, P7.14, P3.13 (standalone ris studio still passes its live tests and the Netron render probe), P7.18 (live acceptance 7/7 on an unseen RLHF topic, 0 tokens), P7.24. Ledger integrity ok.
+- **Recorded next action:** Owner: decide reference-07 (rebuild with typeset maths or make reference-08) so P6.11 can be re-validated. Then the maturity report V2 section; P2.01, P2.12, P1.10.
 
 ## In flight (reconcile before resuming)
 

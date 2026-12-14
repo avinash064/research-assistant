@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **31.9%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **31.9%**
+- Verification completion (weighted PASSED): **32.1%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **32.1%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -20,7 +20,7 @@
 | P4 | 17 | 3 | 16.1% | no | PENDING |
 | P5 | 13 | 2 | 17.4% | no | PENDING |
 | P6 | 16 | 1 | 3.2% | no | PENDING |
-| P7 | 24 | 9 | 34.2% | no | PENDING |
+| P7 | 25 | 10 | 35.9% | no | PENDING |
 
 ## Tasks
 
@@ -180,6 +180,7 @@
 | P7.22 | V2 Generalization acceptance on six unseen research domains | PENDING | 1 | ABC | P7.20, P6.14 |
 | P7.23 | V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments | PENDING | 1 | ABC | P7.20, P4.17, P2.18 |
 | P7.24 | V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default) | PASSED | 1 | ABC | P7.16, P7.18 |
+| P7.25 | V2 One package: Studio, search and Workspace in one app, one login, one command (ris up) | PASSED | 1 | ABC | P7.24, P7.16 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

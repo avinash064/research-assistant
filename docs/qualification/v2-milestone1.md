@@ -1,6 +1,6 @@
 # RIS V2 milestone 1 acceptance
 
-Generated 2026-12-14T05:14:08.175896Z by `python -m ris.online.acceptance` against a live RIS Online server (three authenticated users over HTTP on loopback). Every number below was measured in this run.
+Generated 2026-12-14T14:58:38.873646Z by `python -m ris.online.acceptance` against a live RIS Online server (three authenticated users over HTTP on loopback). Every number below was measured in this run.
 
 | Check | Result |
 |---|---|
@@ -20,28 +20,28 @@ Generated 2026-12-14T05:14:08.175896Z by `python -m ris.online.acceptance` again
   "status": 401
  },
  "search": {
-  "query": "gradient compression for communication-efficient distributed data-parallel training",
+  "query": "reward model overoptimization in reinforcement learning from human feedback",
   "providers": {
-   "huggingface": "ok",
-   "openalex": "ok",
    "semantic_scholar": "throttled",
-   "arxiv": "throttled",
+   "huggingface": "ok",
+   "arxiv": "ok",
+   "openalex": "ok",
    "crossref": "ok"
   },
   "results": 15,
   "new_to_memory": 15
  },
  "analysis_by_a": {
-  "paper_id": "arxiv:2305.12201",
-  "title": "GraVAC: Adaptive Compression for Communication-Efficient Distributed DL Training",
+  "paper_id": "arxiv:2310.02743",
+  "title": "Reward Model Ensembles Help Mitigate Overoptimization",
   "first_request": "miss",
   "job_state": "SUCCEEDED",
-  "job_seconds": 14.4,
-  "sections": 6,
+  "job_seconds": 28.0,
+  "sections": 15,
   "text_retained": true,
   "license": "CC BY 4.0",
-  "original_figures": 11,
-  "figures_with_images": 10,
+  "original_figures": 27,
+  "figures_with_images": 27,
   "generation_calls": 0,
   "input_tokens": 0,
   "output_tokens": 0
@@ -53,7 +53,7 @@ Generated 2026-12-14T05:14:08.175896Z by `python -m ris.online.acceptance` again
   "generation_calls": 0
  },
  "single_flight": {
-  "paper_id": "arxiv:1905.13727",
+  "paper_id": "arxiv:2210.10760",
   "requests": 20,
   "distinct_jobs": 1,
   "cache_hits": 0,
@@ -62,16 +62,16 @@ Generated 2026-12-14T05:14:08.175896Z by `python -m ris.online.acceptance` again
  },
  "retrieval_by_c": {
   "passages": 8,
-  "passages_from_a_paper": 3,
+  "passages_from_a_paper": 5,
   "papers_in_memory_matched": 8,
-  "related_search": "GraVAC: Adaptive Compression for Communication-Efficient Distributed DL Training",
-  "new_papers_discovered": 11,
+  "related_search": "Reward Model Ensembles Help Mitigate Overoptimization",
+  "new_papers_discovered": 7,
   "providers": {
-   "semantic_scholar": "ok",
+   "semantic_scholar": "throttled",
+   "openalex": "ok",
    "arxiv": "ok",
-   "crossref": "ok",
    "huggingface": "ok",
-   "openalex": "ok"
+   "crossref": "ok"
   }
  },
  "measurements": {
@@ -81,7 +81,7 @@ Generated 2026-12-14T05:14:08.175896Z by `python -m ris.online.acceptance` again
    "input": 0,
    "output": 0
   },
-  "papers_in_shared_memory": 159
+  "papers_in_shared_memory": 211
  }
 }
 ```

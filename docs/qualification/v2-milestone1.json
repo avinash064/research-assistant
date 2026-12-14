@@ -8,47 +8,47 @@
     "5b C discovered papers new to shared memory": true,
     "6 a request without a token is refused": true
   },
-  "generated_utc": "2026-12-14T05:14:08.175896Z",
+  "generated_utc": "2026-12-14T14:58:38.873646Z",
   "passed": true,
   "schema": "ris.v2-milestone1/1",
   "steps": {
     "analysis_by_a": {
-      "figures_with_images": 10,
+      "figures_with_images": 27,
       "first_request": "miss",
       "generation_calls": 0,
       "input_tokens": 0,
-      "job_seconds": 14.4,
+      "job_seconds": 28.0,
       "job_state": "SUCCEEDED",
       "license": "CC BY 4.0",
-      "original_figures": 11,
+      "original_figures": 27,
       "output_tokens": 0,
-      "paper_id": "arxiv:2305.12201",
-      "sections": 6,
+      "paper_id": "arxiv:2310.02743",
+      "sections": 15,
       "text_retained": true,
-      "title": "GraVAC: Adaptive Compression for Communication-Efficient Distributed DL Training"
+      "title": "Reward Model Ensembles Help Mitigate Overoptimization"
     },
     "measurements": {
       "cache_hits_during_run": 3,
       "generation_calls_total": 0,
-      "papers_in_shared_memory": 159,
+      "papers_in_shared_memory": 211,
       "tokens": {
         "input": 0,
         "output": 0
       }
     },
     "retrieval_by_c": {
-      "new_papers_discovered": 11,
+      "new_papers_discovered": 7,
       "papers_in_memory_matched": 8,
       "passages": 8,
-      "passages_from_a_paper": 3,
+      "passages_from_a_paper": 5,
       "providers": {
         "arxiv": "ok",
         "crossref": "ok",
         "huggingface": "ok",
         "openalex": "ok",
-        "semantic_scholar": "ok"
+        "semantic_scholar": "throttled"
       },
-      "related_search": "GraVAC: Adaptive Compression for Communication-Efficient Distributed DL Training"
+      "related_search": "Reward Model Ensembles Help Mitigate Overoptimization"
     },
     "reuse_by_b": {
       "cache": "hit",
@@ -59,20 +59,20 @@
     "search": {
       "new_to_memory": 15,
       "providers": {
-        "arxiv": "throttled",
+        "arxiv": "ok",
         "crossref": "ok",
         "huggingface": "ok",
         "openalex": "ok",
         "semantic_scholar": "throttled"
       },
-      "query": "gradient compression for communication-efficient distributed data-parallel training",
+      "query": "reward model overoptimization in reinforcement learning from human feedback",
       "results": 15
     },
     "single_flight": {
       "cache_hits": 0,
       "distinct_jobs": 1,
       "job_state": "SUCCEEDED",
-      "paper_id": "arxiv:1905.13727",
+      "paper_id": "arxiv:2210.10760",
       "requesters": 3,
       "requests": 20
     },
