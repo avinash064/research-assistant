@@ -1177,6 +1177,14 @@
       "to": "P7.23"
     },
     {
+      "from": "P7.16",
+      "to": "P7.24"
+    },
+    {
+      "from": "P7.18",
+      "to": "P7.24"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -1221,7 +1229,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T04:44:46.129795Z",
+  "generated_utc": "2026-12-14T05:10:37.895036Z",
   "nodes": [
     {
       "acceptance": [
@@ -1242,7 +1250,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P0.01",
       "title": "Initialize engineering memory and Task Ledger (MTPA)",
       "weight": 3.0
@@ -1599,7 +1607,7 @@
       "required_evidence": [
         "report"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P0.16",
       "title": "Expand frozen corpus to 30 papers and 5 repositories pinned at commits",
       "weight": 2.0
@@ -1711,7 +1719,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P1.01",
       "title": "Content-addressed artifact store",
       "weight": 2.0
@@ -1981,7 +1989,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P1.12",
       "title": "Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI",
       "weight": 1.0
@@ -2004,7 +2012,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P1.13",
       "title": "Personalized discovery on frozen snapshot and historical search",
       "weight": 1.0
@@ -2156,7 +2164,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P2.01",
       "title": "Research Evidence Bus persistence and schema validation",
       "weight": 3.0
@@ -2612,7 +2620,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P3.01",
       "title": "Repository discovery and commit pinning",
       "weight": 2.0
@@ -3069,7 +3077,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P3.21",
       "title": "Conditional parity diagnostics and alignment audit",
       "weight": 1.0
@@ -3361,7 +3369,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P4.12",
       "title": "Evidence-linked detector graph and consolidation",
       "weight": 1.0
@@ -3386,7 +3394,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P4.13",
       "title": "V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early)",
       "weight": 2.0
@@ -3459,7 +3467,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P4.16",
       "title": "V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing",
       "weight": 2.0
@@ -4416,7 +4424,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P7.06",
       "title": "Backups and restoration",
       "weight": 2.0
@@ -4633,7 +4641,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.15",
       "title": "Living books research workspace and authenticated preferences",
       "weight": 1.0
@@ -4819,6 +4827,34 @@
       "state": "PENDING",
       "task_id": "P7.23",
       "title": "V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "one account and one session open search and the workspace; the key-locked workspace server is retired",
+        "preferences, bookmarks, subscriptions and books belong to a user and are private by default",
+        "edition files are served only to users who can see the book",
+        "the legacy single-user preferences and books are imported to a named account, not shared"
+      ],
+      "depends_on": [
+        "P7.16",
+        "P7.18"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P7.24",
+      "title": "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
       "weight": 1.0
     },
     {

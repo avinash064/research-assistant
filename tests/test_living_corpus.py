@@ -79,12 +79,12 @@ def test_workspace_in_browser():
     import httpx
     import time
 
-    base = os.getenv("RIS_TEST_WORKSPACE")
-    if not base:
-        pytest.skip("live workspace not configured")
-    assert base == "http://127.0.0.1:8790"
-    assert httpx.get(base + "/api/home").status_code == 401
-    key = (data_dir() / "private/workspace.key").read_text().strip()
+    # The workspace is part of RIS Online (P7.24): one login opens search and the workspace.
+    base, user, password = (os.getenv(k) for k in ("RIS_TEST_ONLINE", "RIS_TEST_USER", "RIS_TEST_PASSWORD"))
+    if not (base and user and password):
+        pytest.skip("live RIS Online and a test account not configured")
+    assert base.startswith("http://127.0.0.1:")
+    assert httpx.get(base + "/api/workspace/home").status_code == 401
     b = PipeCDP(chrome())
 
     def wait(expr):
@@ -95,14 +95,15 @@ def test_workspace_in_browser():
         pytest.fail(expr)
 
     try:
-        b.open(base)
-        wait("!!document.querySelector('#unlock input')")
+        b.open(base + "/workspace")  # signed out: the workspace sends the browser to the shared login
+        wait("location.search==='?next=workspace' && !!document.querySelector('#login')")
         b.eval(
-            'document.querySelector("input").value='
-            + json.dumps(key)
-            + ';document.querySelector("form").requestSubmit()'
+            "document.querySelector('#u').value=" + json.dumps(user)
+            + ";document.querySelector('#p').value=" + json.dumps(password)
+            + ";document.querySelector('#login').requestSubmit()"
         )
-        wait("document.querySelectorAll('nav button').length===10")
+        wait("location.pathname==='/workspace' && document.querySelectorAll('nav button').length===10")
+        assert b.eval("document.querySelector('#who').textContent") == user.upper()
         assert b.eval("document.querySelectorAll('form section h2').length") == 10
         b.eval("document.querySelectorAll('nav button')[1].click()")
         wait("document.querySelector('#rows')?.innerText.includes('398 papers')")
@@ -116,7 +117,7 @@ def test_workspace_in_browser():
         wait("document.querySelectorAll('#plan li').length>=8")
         b.eval("document.querySelectorAll('nav button')[9].click()")
         wait("!!document.querySelector('#books a')")
-        book = base + "/edition/" + os.environ["RIS_TEST_EDITION"] + "/source/_book/"
+        book = base + "/workspace/edition/" + os.environ["RIS_TEST_EDITION"] + "/source/_book/"
         b.eval("location.href=" + json.dumps(book + "foundations.html"))
         wait("document.querySelectorAll('math').length>=2")
         b.eval("location.href=" + json.dumps(book + "detr-r50.html"))

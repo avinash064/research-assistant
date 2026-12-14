@@ -19,9 +19,12 @@ def period(today, cadence):
     return None
 
 
-def enqueue(data, controller, today=None):
+def enqueue(data, controller, today=None, profile=None):
+    """Queue at most one update per subscribed book and period. ``profile`` is the subscribing user's preferences
+    (RIS Online passes them per user, already limited to books that user can see); without it the single-user
+    preferences file under ``data`` is read."""
     today = today or date.today()
-    profile = preferences(data)
+    profile = profile if profile is not None else preferences(data)
     if not profile.subscriptions:
         return []
     corpus = json.loads((repo_root() / "docs/qualification/corpus-v1.json").read_text())

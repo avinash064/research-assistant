@@ -114,12 +114,15 @@ What works today:
 - **Exact shared cache and single-flight jobs.** User B gets User A's blog with no new generation, and twenty
   concurrent identical requests run one job.
 - **Hybrid retrieval** (PostgreSQL full text + local embeddings, fused by RRF) over everything users have analysed.
+- **One login for search and the [Research Workspace](#personal-research-workspace).** The workspace lives at
+  `/workspace` in the same app. Preferences, bookmarks, subscriptions and books belong to each user and are
+  private by default.
 
 ```bash
 brew install postgresql@18 pgvector
 python -m ris.scimem.server init                          # project-local, 127.0.0.1 only
 python -m ris.online.app adduser alice "Alice"            # password from a prompt
-python -m ris.online.app serve                            # http://127.0.0.1:8770 (add --host for LAN access)
+python -m ris.online.app serve --studio-port 8786         # http://127.0.0.1:8770 (add --host for LAN access)
 python -m ris.online.acceptance                           # the milestone 1 acceptance run
 ```
 
@@ -437,16 +440,21 @@ original figures ([build and qualification record](docs/qualification/living-boo
 
 ## Personal research workspace
 
-A private workspace runs separately from the read-only Studio:
+The workspace is part of RIS Online and uses the same login: sign in once at http://127.0.0.1:8770 and open
+**Research Workspace** in the header, or go to `/workspace` (signed out, it sends you to the sign-in page first). The
+read-only Engineering Console stays a separate service that the workspace only links to.
 
 ```bash
-ris studio --port 8786                       # terminal 1: the read-only Engineering Console
-python -m ris.living.workspace               # terminal 2: the workspace on http://127.0.0.1:8790
+ris studio --port 8786                                   # terminal 1: the read-only Engineering Console
+python -m ris.online.app serve --studio-port 8786        # terminal 2: search, shared memory and the workspace
+python -m ris.online.app import-workspace <user>         # once: move the earlier single-user workspace to an account
 ```
 
-Unlock it with the local key in `var/private/workspace.key` (`pbcopy < var/private/workspace.key` copies it
-without printing it). The workspace authenticates its API requests and can write only preferences, public search
-requests and book jobs.
+Each user's preferences, bookmarks, reading progress and subscriptions are stored in shared memory under that user.
+Book jobs are deduplicated, so two people asking for the same selection share one build, but each sees only the books
+they requested or that were granted to their team. Book pages are served only to users who can see the book, in a
+sandbox without scripts or forms. The earlier key-locked server on port 8790 is retired; `import-workspace` gives its
+preferences and books to one named account and shares nothing.
 
 ![Choosing research interests in the local workspace](docs/images/studio/18-research-fields.png)
 

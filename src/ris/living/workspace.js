@@ -4,7 +4,9 @@ const array=s=>s.split(',').map(v=>v.trim()).filter(Boolean);
 const fields=['My Research Fields','Personalized Discovery Feed','Research Library','Paper Reader','Architecture Explorer','Scientific Figure Explorer','Research Comparison','Custom Book Generator','Research Assistant','Book Edition History'];
 let home,profile;
 async function api(path,data,method=data?'POST':'GET'){
- const r=await fetch('/api/'+path,{method,headers:{Authorization:'Bearer '+sessionStorage.risAccess,'Content-Type':'application/json'},body:JSON.stringify(data)});
+ // One login with RIS Online: the HttpOnly session cookie authenticates; X-RIS-Request marks writes as same-site.
+ const r=await fetch('/api/workspace/'+path,{method,credentials:'same-origin',headers:{'X-RIS-Request':'1','Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(r.status===401){location.href='/?next=workspace';throw Error('Please sign in');}
  const json=await r.json();
  if(!r.ok) throw Error(typeof json.detail==='string'?json.detail:'Review the selected fields and values.');
  return json;
@@ -14,7 +16,7 @@ const check=(name,value,label,selected)=>`<label><input type="checkbox" name="${
 const input=(name,label,items)=>`<label>${label}<input name="${name}" value="${esc(items)}"></label>`;
 const choice=(name,items,current)=>`<select aria-label="${name}" name="${name}">${items.map(x=>`<option ${x===current?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
 const depth=['overview','technical','advanced'];
-async function save(){profile=await api('preferences',profile,'PUT');status.textContent='Saved locally'}
+async function save(){profile=await api('preferences',profile,'PUT');status.textContent='Saved to your account'}
 function preferences(){
  panel.innerHTML=`<p>Choose any combination of fields and subfields. Custom topics and exclusions refine your local feed.</p>
  <form><div class="grid">${Object.entries(home.fields).map(([field,children])=>`<section><h2>${check('interest',field,field,profile.interests.includes(field))}</h2>${children.map(c=>check('interest',c,c,profile.interests.includes(c))).join('')}</section>`).join('')}</div>
@@ -104,7 +106,7 @@ async function editions(){
  panel.querySelector('button').onclick=editions;
  const box=$('#books'),jobs=await api('books');
  box.innerHTML=jobs.map(j=>`<section><small>${esc(j.state)} · ${esc(j.job)}</small><h2>${esc(j.result?.title||'Detector study edition')}</h2>
- ${Object.entries(j.result?.outputs||{}).map(([k,v])=>`<a target="_blank" rel="noopener" href="/edition/${j.result.job}/${esc(v.file)}">${esc(k.toUpperCase())}</a>`).join(' · ')}</section>`).join('')||'No editions yet';
+ ${Object.entries(j.result?.outputs||{}).map(([k,v])=>`<a target="_blank" rel="noopener" href="/workspace/edition/${esc(j.result.job)}/${esc(v.file)}">${esc(k.toUpperCase())}</a>`).join(' · ')}</section>`).join('')||'No editions yet';
  for(const [i,section] of [...box.children].entries()){
    const j=jobs[i];
    if(!j.result?.job.startsWith('J-')||j.state!=='SUCCEEDED')continue;
@@ -121,9 +123,10 @@ function openView(i){
  window.scrollTo(0,0);
 }
 async function start(){
- home=await api('home');profile=home.profile;$('#console').href=home.studio;
+ home=await api('home');profile=home.profile;$('#console').href=home.studio;$('#who').textContent=home.user.toUpperCase();
  fields.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>openView(i);$('nav').append(b)});
  openView(0);
 }
-$('#unlock').onsubmit=e=>{e.preventDefault();sessionStorage.risAccess=$('input').value.trim();start()};
-if(sessionStorage.risAccess)start();
+$('#signout').onclick=async()=>{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'X-RIS-Request':'1'}});location.href='/'};
+delete sessionStorage.risAccess; // the old per-tab workspace key is no longer used
+start();

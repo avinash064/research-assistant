@@ -504,6 +504,14 @@ T("P7.22", "V2 Generalization acceptance on six unseen research domains",
   deps=["P7.20", "P6.14"], ev=["qualification"], w=1, role="Research Infrastructure Engineer", **_V)
 T("P7.23", "V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments",
   deps=["P7.20", "P4.17", "P2.18"], ev=["benchmark", "report"], w=1, role="Research Infrastructure Engineer", **_V)
+T("P7.24", "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
+  deps=["P7.16", "P7.18"], ev=["test", "probe"], w=1, role="Research Infrastructure Engineer", mandatory=False,
+  desc="User request 2026-12-14: merge the Research Workspace and RIS Online into one login",
+  acceptance=["one account and one session open search and the workspace; the key-locked workspace server is retired",
+              "preferences, bookmarks, subscriptions and books belong to a user and are private by default",
+              "edition files are served only to users who can see the book",
+              "the legacy single-user preferences and books are imported to a named account, not shared"],
+  watch=["src/ris/online/workspace_store.py", "src/ris/living/workspace.py", "src/ris/living/workspace.js"])
 
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]

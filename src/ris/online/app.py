@@ -3,7 +3,10 @@
 Run:
   python -m ris.online.app adduser <user_id> "<Display Name>"      # password from RIS_NEW_PASSWORD or a prompt
   python -m ris.online.app addteam <team_id> "<Team name>" <user_id>
-  python -m ris.online.app serve [--host 127.0.0.1] [--port 8770]
+  python -m ris.online.app serve [--host 127.0.0.1] [--port 8770] [--studio-port 8786]
+  python -m ris.online.app import-workspace <user_id>             # once: earlier single-user workspace -> this account
+
+One login opens search, shared memory and the Research Workspace (``/workspace``, P7.24).
 
 Binds to 127.0.0.1 unless ``--host`` is given (for example a LAN or Tailscale address). Being on that network grants
 nothing: every API route except ``/api/login`` requires a token (``Authorization: Bearer`` or the HttpOnly session
@@ -22,7 +25,9 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from ris.common.paths import data_dir
+from ris.living import workspace
 from ris.online import auth, retrieval
+from ris.online.workspace_store import PgStore
 from ris.online.jobs import KINDS, AnalysisService
 from ris.online.search import results, search_and_record
 from ris.scimem import db
@@ -33,8 +38,17 @@ SHA = re.compile(r"^[0-9a-f]{64}$")
 PAPER = re.compile(r"^(arxiv|doi|openalex|s2):[\w./:-]{1,200}$")
 
 
-def create_app(*, worker: bool = True, dsn: str | None = None) -> FastAPI:
+MAX_BODY = 65536
+
+
+def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bool = False,
+               studio_port: int | None = None) -> FastAPI:
+    """``worker`` runs the shared analysis worker; ``subscriptions`` runs the workspace's 30-minute book subscription
+    check (only the serving process should). ``studio_port`` is where the workspace links to the Engineering Console."""
+    import os
+
     svc = AnalysisService(dsn=dsn)
+    studio = studio_port or int(os.getenv("RIS_STUDIO_PORT", "8786"))
     limiter = auth.RateLimiter()
     stop = threading.Event()
     local = threading.local()
@@ -53,14 +67,20 @@ def create_app(*, worker: bool = True, dsn: str | None = None) -> FastAPI:
         t = threading.Thread(target=svc.work, args=(stop,), name="ris-online-worker", daemon=True) if worker else None
         if t:
             t.start()
+        if subscriptions:
+            threading.Thread(target=workspace.poll_subscriptions, args=(data_dir(), store, stop),
+                             name="ris-workspace-subscriptions", daemon=True).start()
         yield
         stop.set()
 
     app = FastAPI(title="RIS Online", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    store = PgStore(conn)
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
         path = request.url.path
+        if request.method != "GET" and int(request.headers.get("content-length") or 0) > MAX_BODY:
+            return JSONResponse({"error": "request too large"}, status_code=413)
         if path.startswith("/api/") and path != "/api/login":
             header = request.headers.get("authorization", "")
             bearer = header[7:] if header.lower().startswith("bearer ") else None
@@ -74,10 +94,16 @@ def create_app(*, worker: bool = True, dsn: str | None = None) -> FastAPI:
                 return JSONResponse({"error": "rate limit: 120 requests per minute"}, status_code=429)
             request.state.user = user
         resp = await call_next(request)
-        resp.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' data:; style-src 'self'; "
-                                                   "script-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        if path.startswith("/workspace/edition/"):  # generated book pages: sandboxed, no scripts
+            resp.headers["Content-Security-Policy"] = workspace.EDITION_CSP
+        else:
+            resp.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' data:; style-src 'self'; "
+                                                       "script-src 'self'; frame-ancestors 'none'; base-uri 'none'")
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["X-Frame-Options"] = "DENY"
+        if path.startswith(("/api/", "/workspace")):
+            resp.headers["Cache-Control"] = "no-store"
         return resp
 
     def user(request: Request) -> str:
@@ -227,6 +253,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None) -> FastAPI:
             raise HTTPException(404, "not found")
         return FileResponse(STATIC / name, media_type="text/javascript" if name.endswith(".js") else "text/css")
 
+    app.include_router(workspace.router(data_dir(), store, f"http://127.0.0.1:{studio}"))
     return app
 
 
@@ -244,12 +271,19 @@ def main(argv: list[str] | None = None) -> None:
     elif cmd == "addteam":
         auth.add_to_team(db.connect(autocommit=True), argv[1], argv[2], argv[3])
         print(f"{argv[3]} added to {argv[1]}")
+    elif cmd == "import-workspace":
+        from ris.online.workspace_store import import_legacy
+
+        c = db.connect(autocommit=True)
+        db.migrate(db.connect())
+        print(import_legacy(c, data_dir(), argv[1]))
     elif cmd == "serve":
         import uvicorn
 
         host = argv[argv.index("--host") + 1] if "--host" in argv else "127.0.0.1"
         port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8770
-        uvicorn.run(create_app(), host=host, port=port, log_level="warning")
+        studio = int(argv[argv.index("--studio-port") + 1]) if "--studio-port" in argv else None
+        uvicorn.run(create_app(subscriptions=True, studio_port=studio), host=host, port=port, log_level="warning")
     else:
         raise SystemExit(__doc__)
 

@@ -179,3 +179,13 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Regression test: acceptance default follows up on the analysed paper's title; a fixed related query should only be passed for a topic never searched before
 - Attempted: re-run on a topic absent from shared memory (perovskite solar cells: 0 papers, never searched) without a fixed follow-up query: EV-28f04430ae5c 7/7
 
+## F-a9b1701f [resolved] Book figures blocked behind the shared login: sandboxed pages withhold the SameSite=Strict cookie
+
+- Task: P7.24; categories: architecture, security
+- Reproduce: live browser probe EV-e2e400f01c40: /workspace/edition/J-56dae172ef344a83/source/_book/detr-r50.html
+- Expected: 14 figures load for a signed-in user
+- Actual: images 404 in the browser; the same URLs return 200 with the cookie via curl
+- Root-cause hypothesis: CSP sandbox without allow-same-origin gives the page an opaque origin, so figure requests are cross-site and the Strict cookie is not sent; the old key server served editions without authentication, so it never met this
+- Regression test: tests/test_workspace_online.py checks the edition CSP; the live probe checks figure loading
+- Attempted: sandbox allow-same-origin (no allow-scripts, no allow-forms, default-src 'none', frame-ancestors 'none'); live probe EV-7ac4328fdf18 passes with all 14 figures
+

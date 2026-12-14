@@ -1,0 +1,181 @@
+"""P7.24: the Research Workspace inside RIS Online under one login. Per-user preferences and book grants, private by
+default; edition files only for users who can see the book; legacy single-user data imported to one named account.
+No network; temporary database and data directory per test."""
+from __future__ import annotations
+
+import json
+import os
+import uuid
+
+import pytest
+
+psycopg = pytest.importorskip("psycopg")
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from ris.living import workspace  # noqa: E402
+from ris.living.compiler import Selection, controller  # noqa: E402
+from ris.online import auth  # noqa: E402
+from ris.online.workspace_store import PgStore, import_legacy  # noqa: E402
+from ris.scimem import db, server  # noqa: E402
+
+W = {"X-RIS-Request": "1"}
+
+
+@pytest.fixture()
+def dsn():
+    try:
+        admin = db.connect(autocommit=True)
+    except Exception:  # noqa: BLE001
+        pytest.skip("shared-memory PostgreSQL is not running")
+    name = f"ris_test_{os.getpid()}_{uuid.uuid4().hex[:6]}"
+    admin.execute(f'CREATE DATABASE "{name}"')
+    d = server.dsn().replace(f"dbname={server.DB_NAME}", f"dbname={name}")
+    c = db.connect(d)
+    db.migrate(c)
+    c.close()
+    try:
+        yield d
+    finally:
+        admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
+        admin.close()
+
+
+@pytest.fixture()
+def env(dsn, tmp_path, monkeypatch):
+    monkeypatch.setenv("RIS_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(workspace, "run_jobs", lambda: None)  # never build a real book in a unit test
+    c = db.connect(dsn, autocommit=True)
+    for u in ("alice", "bob"):
+        auth.create_user(c, u, u.title(), f"{u}-password-123")
+    from ris.online.app import create_app
+
+    with TestClient(create_app(worker=False, dsn=dsn)) as alice:
+        bob = TestClient(alice.app)
+        assert alice.post("/api/login", json={"user": "alice", "password": "alice-password-123"}).status_code == 200
+        tok = bob.post("/api/login", json={"user": "bob", "password": "bob-password-123"}).json()["token"]
+        bob.cookies.clear()
+        bob.headers["Authorization"] = f"Bearer {tok}"
+        yield alice, bob, c, tmp_path
+    c.close()
+
+
+def _edition(data, job, html="<p>chapter</p>"):
+    folder = data / "editions" / job
+    (folder / "source/_book").mkdir(parents=True)
+    (folder / "source/_book/index.html").write_text(html)
+    (folder / "manifest.json").write_text(json.dumps({"outputs": {"html": {"file": "source/_book/index.html"}}}))
+
+
+def test_one_login_opens_search_and_workspace(env):
+    alice, bob, _, _ = env
+    anon = TestClient(alice.app)
+    assert anon.get("/api/workspace/home").status_code == 401
+    assert anon.get("/workspace").status_code == 200                   # the page shell; its API needs the login
+    assert anon.get("/workspace/assets/workspace.js").status_code == 200
+    assert anon.get("/workspace/assets/workspace.key").status_code == 404
+    home = alice.get("/api/workspace/home").json()
+    assert home["user"] == "alice" and home["profile"]["topics"] == []
+    assert alice.get("/api/me").json()["user"] == "alice"              # the same session serves search
+    assert alice.put("/api/workspace/preferences", json={"topics": ["science"]}).status_code == 403  # no CSRF header
+    assert alice.put("/api/workspace/preferences", json={"topics": ["science"]}, headers=W).status_code == 200
+    assert alice.get("/api/workspace/home").json()["profile"]["topics"] == ["science"]
+    assert bob.get("/api/workspace/home").json()["profile"]["topics"] == []     # preferences are per user
+    assert alice.post("/api/workspace/plan", json={"papers": ["../../private"]}, headers=W).status_code == 422
+    assert alice.post("/api/workspace/plan", json={"papers": ["detr-r50"]}, headers=W).json() == [
+        "index", "foundations", "detr-r50", "synthesis"]
+    big = {"topics": ["x" * 200] * 400}
+    assert alice.put("/api/workspace/preferences", json=big, headers=W).status_code == 413
+    r = alice.get("/api/workspace/home")
+    assert r.headers["cache-control"] == "no-store" and r.headers["x-frame-options"] == "DENY"
+
+
+def test_books_and_editions_are_private_to_requesters(env):
+    alice, bob, _, data = env
+    job = alice.post("/api/workspace/books", json={}, headers=W).json()["job"]
+    assert [b["job"] for b in alice.get("/api/workspace/books").json()] == [job]
+    assert bob.get("/api/workspace/books").json() == []
+    _edition(data, job)
+    page = alice.get(f"/workspace/edition/{job}/source/_book/index.html")
+    csp = page.headers["content-security-policy"]
+    assert page.status_code == 200 and csp.startswith("sandbox allow-same-origin ")
+    assert "allow-scripts" not in csp and "allow-forms" not in csp and "default-src 'none'" in csp
+    assert bob.get(f"/workspace/edition/{job}/source/_book/index.html").status_code == 404
+    assert TestClient(alice.app).get(f"/workspace/edition/{job}/source/_book/index.html").status_code == 404
+    assert alice.get(f"/workspace/edition/{job}/../../private/preferences.json").status_code == 404
+    # bob cannot request an update of alice's book, or learn that it exists
+    upd = {"base": job, "arxiv_id": "2401.00001"}
+    assert bob.post("/api/workspace/updates", json=upd, headers={**W}).status_code == 404
+    # the same selection is one job; bob asking for it grants bob access without exposing alice
+    assert bob.post("/api/workspace/books", json={}, headers=W).json()["job"] == job
+    assert [b["job"] for b in bob.get("/api/workspace/books").json()] == [job]
+
+
+def test_update_drafts_follow_the_update_job(env):
+    alice, bob, conn, data = env
+    job = alice.post("/api/workspace/books", json={}, headers=W).json()["job"]
+    (data / "editions" / job).mkdir(parents=True)
+    (data / "editions" / job / "manifest.json").write_text(json.dumps({"outputs": {}, "chapters": {}}))
+    patch = alice.post("/api/workspace/updates", json={"base": job, "arxiv_id": "2401.00001"}, headers=W).json()["job"]
+    cand = "candidate-" + "a" * 64
+    c = controller()
+    try:
+        c.db.execute("UPDATE jobs SET state='SUCCEEDED', result=? WHERE job_id=?", (json.dumps({"job": cand}), patch))
+        c.db.commit()
+    finally:
+        c.db.close()
+    _edition(data, cand)
+    assert alice.get(f"/workspace/edition/{cand}/source/_book/index.html").status_code == 200
+    assert bob.get(f"/workspace/edition/{cand}/source/_book/index.html").status_code == 404
+
+
+def test_subscriptions_are_per_user_and_limited_to_visible_books(env, monkeypatch):
+    alice, bob, conn, data = env
+    from ris.living import subscriptions
+
+    store = PgStore(lambda: conn)
+    job = alice.post("/api/workspace/books", json={}, headers=W).json()["job"]
+    calls = []
+
+    def fake_enqueue(data, ctl, today=None, profile=None):
+        calls.append((profile.subscriptions,))
+        for base in profile.subscriptions:
+            ctl.submit("living_patch", {"base": base}, idempotency_key=f"subscription:{base}:2401.00001")
+        return []
+
+    monkeypatch.setattr(subscriptions, "enqueue", fake_enqueue)
+    for who in (alice, bob):
+        who.put("/api/workspace/preferences", json={"subscriptions": [job]}, headers=W)
+    granted = workspace.check_subscriptions(data, store, run=False)
+    assert calls == [([job],)]                                   # bob cannot subscribe to a book he cannot see
+    assert [u for u, _ in granted] == ["alice"]
+    store.grant("bob", job, "living_book")                       # bob is granted the book; next pass shares updates
+    assert [u for u, _ in workspace.check_subscriptions(data, store, run=False)] == ["bob"]
+
+
+def test_legacy_import_goes_to_one_account_only(env):
+    alice, bob, conn, data = env
+    (data / "private").mkdir(parents=True, exist_ok=True)
+    (data / "private/preferences.json").write_text(json.dumps({"topics": ["legacy"], "bookmarks": ["arxiv:1"]}))
+    c = controller()
+    try:
+        job = c.submit("living_book", Selection(topic="legacy").model_dump())
+    finally:
+        c.db.close()
+    (data / "editions/reference-04").mkdir(parents=True)
+    out = import_legacy(conn, data, "alice")
+    assert out["preferences"] == "imported" and out["books"] == 1 and out["reference_editions"] == 1
+    assert alice.get("/api/workspace/home").json()["profile"]["topics"] == ["legacy"]
+    assert job in {b["job"] for b in alice.get("/api/workspace/books").json()}
+    assert bob.get("/api/workspace/books").json() == [] and bob.get("/api/workspace/home").json()["profile"]["topics"] == []
+    scopes = {r["scope"] for r in conn.execute("SELECT scope FROM workspace_books")}
+    assert scopes == {"user:alice"}
+    assert import_legacy(conn, data, "alice")["preferences"] == "kept: the account already has preferences"
+    assert (data / "private/preferences.json").is_file()        # the legacy file is left unchanged
+    with pytest.raises(SystemExit):
+        import_legacy(conn, data, "mallory")
+
+
+def test_the_key_locked_server_is_retired():
+    with pytest.raises(SystemExit, match="part of RIS Online"):
+        workspace.main()

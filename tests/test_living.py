@@ -3,7 +3,6 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from ris.common.io import atomic_write_json, sha256_file
@@ -12,7 +11,6 @@ from ris.living.audit import compare
 from ris.living.compiler import Selection, plan
 from ris.living.reasoning import reason
 from ris.living.updates import chapters, digest, promote
-from ris.living.workspace import create
 
 
 def test_profile_roundtrip(tmp_path):
@@ -31,32 +29,6 @@ def test_profile_roundtrip(tmp_path):
     assert not (tmp_path / ".agent").exists()
     with pytest.raises(ValidationError):
         d.Preferences(progress={"bad": 2})
-
-
-def test_private_writes(tmp_path):
-    key = "x" * 40
-    c = TestClient(create(tmp_path, key), base_url="http://127.0.0.1:8790")
-    for endpoint in ["preferences", "books"]:
-        method = c.put if endpoint == "preferences" else c.post
-        assert method("/api/" + endpoint, json={}).status_code == 401
-    c.headers.update({"Authorization": "Bearer " + key})
-    assert c.get("/api/home", headers={"host": "outside"}).status_code == 403
-    assert (
-        c.put(
-            "/api/preferences", json={}, headers={"Origin": "https://outside.example"}
-        ).status_code
-        == 403
-    )
-    assert c.put("/api/preferences", json={"topics": ["science"]}).status_code == 200
-    assert c.get("/api/home").json()["profile"]["topics"] == ["science"]
-    assert c.post("/api/plan", json={"papers": ["../../private"]}).status_code == 422
-    assert c.post("/api/plan", json={"papers": ["detr-r50"]}).json() == [
-        "index",
-        "foundations",
-        "detr-r50",
-        "synthesis",
-    ]
-    assert c.get("/assets/workspace.key").status_code == 404
 
 
 def test_ranking_separate_from_votes():

@@ -20,6 +20,8 @@ input[type=checkbox]{accent-color:#186357;margin-right:8px}
 input:not([type=checkbox]),textarea{width:100%;margin:5px 0 13px}
 a{color:#16635b;font-weight:600}
 aside a{color:#a6cfbd;font-size:14px}
+aside #search{display:block;margin:-26px 10px 26px}
+header #signout{background:none;color:#16635b;border:1px solid #c5d2cd;padding:4px 12px;font-size:14px}
 p{color:#405653}summary{cursor:pointer;font-weight:600}
 code{overflow-wrap:anywhere}
 @media(max-width:750px){body{display:block}aside{min-height:auto;padding:15px}nav{display:flex;overflow:auto;margin:8px 0}nav button{white-space:nowrap}aside strong{margin:0}main{padding:20px}}

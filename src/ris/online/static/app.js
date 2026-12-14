@@ -15,6 +15,7 @@ async function api(path, body) {
 
 function showLogin(msg) {
   document.getElementById("who").textContent = "";
+  document.getElementById("signout").hidden = true;
   view.innerHTML = `<div class="card" style="max-width:420px;margin:40px auto"><h2>Sign in</h2>
     ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
     <form id="login"><p><input type="text" id="u" placeholder="User" autocomplete="username" required></p>
@@ -25,7 +26,9 @@ function showLogin(msg) {
     e.preventDefault();
     const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ user: document.getElementById("u").value, password: document.getElementById("p").value }) });
-    if (r.ok) { location.hash = "#/search"; route(); } else showLogin("Invalid user or password.");
+    if (!r.ok) return showLogin("Invalid user or password.");
+    if (new URLSearchParams(location.search).get("next") === "workspace") location.href = "/workspace";
+    else { location.hash = "#/search"; route(); }
   };
 }
 
@@ -39,6 +42,7 @@ const chipsFor = (k, isNew) => [
 async function searchView() {
   const me = await api("/api/me");
   document.getElementById("who").textContent = `${me.user} · ${me.analyses_today}/${me.daily_analyses} analyses today`;
+  document.getElementById("signout").hidden = false;
   view.innerHTML = `<div class="card"><form id="sf" class="searchrow">
       <input type="text" id="q" placeholder="Search any research topic, e.g. mixture of experts routing" required>
       <input type="date" id="from" title="Published from"><input type="text" id="author" placeholder="Author (optional)" style="width:170px">
@@ -137,4 +141,8 @@ async function route() {
   } catch (err) { if (err.message !== "Please sign in") view.innerHTML = `<div class="card err">${esc(err.message)}</div>`; }
 }
 window.addEventListener("hashchange", route);
+document.getElementById("signout").onclick = async () => {
+  await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "X-RIS-Request": "1" } });
+  showLogin();
+};
 route();

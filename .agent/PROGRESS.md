@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **31.3%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **33.7%**
+- Verification completion (weighted PASSED): **28.7%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **28.7%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -13,20 +13,20 @@
 
 | Phase | Tasks | Passed | Verified (weighted) | Gate qualifies | Gate task |
 |---|---|---|---|---|---|
-| P0 | 15 | 11 | 69.2% | no | PENDING |
-| P1 | 18 | 7 | 47.1% | no | PENDING |
+| P0 | 15 | 10 | 57.7% | no | PENDING |
+| P1 | 18 | 6 | 41.2% | no | PENDING |
 | P2 | 18 | 5 | 25.0% | no | PENDING |
 | P3 | 21 | 10 | 42.4% | no | PENDING |
-| P4 | 17 | 3 | 16.1% | no | PENDING |
+| P4 | 17 | 2 | 9.7% | no | PENDING |
 | P5 | 13 | 2 | 17.4% | no | PENDING |
 | P6 | 15 | 1 | 3.3% | no | PENDING |
-| P7 | 23 | 7 | 29.7% | no | PENDING |
+| P7 | 24 | 8 | 31.6% | no | PENDING |
 
 ## Tasks
 
 | Task | Title | State | Weight | Profiles | Depends on |
 |---|---|---|---|---|---|
-| P0.01 | Initialize engineering memory and Task Ledger (MTPA) | PASSED | 3 | ABC | - |
+| P0.01 | Initialize engineering memory and Task Ledger (MTPA) | REVIEW_REQUIRED | 3 | ABC | - |
 | P0.02 | Audit workspace and supplied blueprint | PASSED | 1 | ABC | P0.01 |
 | P0.03 | Reconcile implementation with blueprint contracts and config | REVIEW_REQUIRED | 2 | ABC | P0.02 |
 | P0.04 | Inspect hardware and runtime | PASSED | 1 | ABC | P0.01 |
@@ -41,11 +41,11 @@
 | P0.13 | Define canonical domain contracts v1 and export JSON Schemas | PASSED | 2 | ABC | P0.01 |
 | P0.14 | Probe Gemini Notebook MCP server (tools/list) | PASSED | 1 | A | P0.01 |
 | P0.15 | Explore NVIDIA AI-Q research assistant blueprint and NeMo Agent Toolkit | PASSED | 1 | ABC | P0.05 |
-| P0.16 | Expand frozen corpus to 30 papers and 5 repositories pinned at commits | VALIDATING | 2 | ABC | P0.09, P0.05 |
+| P0.16 | Expand frozen corpus to 30 papers and 5 repositories pinned at commits | REVIEW_REQUIRED ⚠ uncertain | 2 | ABC | P0.09, P0.05 |
 | P0.17 | Orchestration baseline: ADK Deep Search vs AI-Q vs deterministic runner on the 5-paper dev subset | READY | 2 | AB | P0.07, P0.08, P0.15, P0.09 |
 | P0.18 | Gold annotation set (100 claims, 100 code alignments, 100 equations/table cells, 50 queries, 100 topics) | PENDING | 3 | ABC | P0.16 |
 | P0.G | P0 qualification gate | PENDING | 1 | ABC | P0.01, P0.02, P0.03, P0.04, P0.05, P0.06, P0.09, P0.10, P0.11, P0.12, P0.13, P0.15 |
-| P1.01 | Content-addressed artifact store | PASSED | 2 | ABC | P0.01, P0.13 |
+| P1.01 | Content-addressed artifact store | REVIEW_REQUIRED | 2 | ABC | P0.01, P0.13 |
 | P1.02 | Paper identity resolution and versioning | PASSED | 2 | ABC | P0.13 |
 | P1.03 | Durable job controller (jobs, leases, checkpoints, retries) | PASSED | 3 | ABC | P0.01, P0.13 |
 | P1.04 | Hugging Face discovery adapter (daily/weekly/monthly) | PASSED | 2 | ABC | P1.01, P1.02, P1.03, P0.06 |
@@ -56,14 +56,14 @@
 | P1.09 | Discovery coverage against captured snapshots (target 100%) | PENDING | 2 | ABC | P1.04, P1.08 |
 | P1.10 | Job controller conformance to blueprint 1.0 (fencing, attempts, states, outbox, retry defaults) | READY | 3 | ABC | P1.03 |
 | P1.11 | Discovery replay fixtures, backfill and blueprint CLI (ris ingest, ris doctor) | PENDING | 2 | ABC | P1.04, P1.10 |
-| P1.12 | Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI | READY | 1 | ABC | P0.01 |
-| P1.13 | Personalized discovery on frozen snapshot and historical search | VALIDATING | 1 | ABC | P1.04 |
+| P1.12 | Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI | PENDING | 1 | ABC | P0.01 |
+| P1.13 | Personalized discovery on frozen snapshot and historical search | REVIEW_REQUIRED ⚠ uncertain | 1 | ABC | P1.04 |
 | P1.14 | V2 Canonical paper registry: identity across arXiv, DOI, OpenAlex and Semantic Scholar ids, revisions | PASSED | 2 | ABC | P1.02 |
 | P1.15 | V2 Federated online scientific search (arXiv, OpenAlex, Semantic Scholar, Crossref, Hugging Face Papers) | PASSED | 2 | ABC | P1.14 |
 | P1.16 | V2 Further providers after owner decisions (OpenReview, PubMed, GitHub, Hugging Face Models) | READY | 1 | ABC | P1.15 |
 | P1.17 | V2 Hybrid search ranking (BM25, embeddings, RRF, topic, citations, recency; relevance vs popularity vs quality) | READY | 1 | ABC | P1.15, P4.15 |
 | P1.G | P1 qualification gate | PENDING | 1 | ABC | P1.01, P1.02, P1.03, P1.04, P1.05, P1.06, P1.07, P1.08, P1.09, P0.G |
-| P2.01 | Research Evidence Bus persistence and schema validation | READY | 3 | ABC | P0.13, P1.01 |
+| P2.01 | Research Evidence Bus persistence and schema validation | PENDING | 3 | ABC | P0.13, P1.01 |
 | P2.02 | Native PDF text extraction with page locators | PENDING | 2 | ABC | P2.01, P1.05 |
 | P2.03 | LaTeX source extraction (sections, equations, labels) | PENDING | 2 | ABC | P2.01, P1.05 |
 | P2.04 | Docling integration adapter | PENDING | 2 | ABC | P2.01, P0.10 |
@@ -82,7 +82,7 @@
 | P2.17 | V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids) | PASSED | 2 | ABC | P2.16 |
 | P2.18 | V2 Research Context Optimization Engine (section priority, task budgets, redundancy reduction) | READY | 1 | ABC | P2.17 |
 | P2.G | P2 qualification gate | PENDING | 1 | ABC | P2.01, P2.02, P2.03, P2.04, P2.06, P2.07, P2.08, P2.09, P2.10, P2.11, P1.G |
-| P3.01 | Repository discovery and commit pinning | READY | 2 | ABC | P1.01, P1.03 |
+| P3.01 | Repository discovery and commit pinning | PENDING | 2 | ABC | P1.01, P1.03 |
 | P3.02 | Python AST symbol and line-range index | PENDING | 2 | ABC | P3.01 |
 | P3.03 | Tree-sitter multi-language parsing | PENDING | 2 | ABC | P3.01 |
 | P3.04 | Dependency graph and configuration extraction | PENDING | 1 | ABC | P3.02 |
@@ -101,7 +101,7 @@
 | P3.18 | Qualified sandbox for untrusted model code (macOS Seatbelt, deny by default) | PASSED | 1 | ABC | P3.12 |
 | P3.19 | DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox | PASSED | 1 | ABC | P3.18 |
 | P3.20 | RF-DETR graph from the official roboflow/rf-detr code, run in the qualified sandbox | PASSED | 1 | ABC | P3.18 |
-| P3.21 | Conditional parity diagnostics and alignment audit | VALIDATING | 1 | ABC | P3.14 |
+| P3.21 | Conditional parity diagnostics and alignment audit | REVIEW_REQUIRED ⚠ uncertain | 1 | ABC | P3.14 |
 | P3.G | P3 qualification gate | PENDING | 1 | ABC | P3.01, P3.02, P3.03, P3.04, P3.05, P3.06, P3.07, P3.08, P2.G |
 | P4.01 | Hierarchical multi-label topic taxonomy | PENDING | 2 | ABC | P2.01 |
 | P4.02 | Scientific method representation and identity resolution | PENDING | 2 | ABC | P2.01 |
@@ -114,11 +114,11 @@
 | P4.09 | Topic classification macro F1 (target >= 0.85) | PENDING | 2 | ABC | P4.01 |
 | P4.10 | Historical consolidation (lineage, contradictions, comparability) | PENDING | 3 | ABC | P4.03, P1.06 |
 | P4.11 | Two-stage paper ranking with MMR diversity and exploration slot | PENDING | 2 | ABC | P4.01, P1.04 |
-| P4.12 | Evidence-linked detector graph and consolidation | VALIDATING | 1 | ABC | P2.14, P3.14 |
-| P4.13 | V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early) | PASSED | 2 | ABC | P1.01, P1.02 |
+| P4.12 | Evidence-linked detector graph and consolidation | REVIEW_REQUIRED ⚠ uncertain | 1 | ABC | P2.14, P3.14 |
+| P4.13 | V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early) | REVIEW_REQUIRED | 2 | ABC | P1.01, P1.02 |
 | P4.14 | V2 Exact shared artifact cache with dependency-aware invalidation and immutable versions | PASSED | 1 | ABC | P4.13 |
 | P4.15 | V2 Hybrid lexical and vector retrieval in PostgreSQL (full-text search + pgvector, local embeddings) | PASSED | 2 | ABC | P4.13 |
-| P4.16 | V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing | READY | 2 | ABC | P4.13, P2.17 |
+| P4.16 | V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing | PENDING | 2 | ABC | P4.13, P2.17 |
 | P4.17 | V2 Multi-hop retrieval (bounded traversal, Personalized PageRank, communities) and deterministic router | PENDING | 2 | ABC | P4.15, P4.16 |
 | P4.18 | V2 GraphRAG framework audit (Microsoft GraphRAG, LightRAG, HippoRAG, pgvector) | READY | 1 | ABC | - |
 | P4.G | P4 qualification gate | PENDING | 1 | ABC | P4.01, P4.02, P4.03, P4.05, P4.06, P4.08, P4.09, P4.10, P3.G |
@@ -160,7 +160,7 @@
 | P7.03 | FastAPI backend | PENDING | 2 | ABC | P4.05 |
 | P7.04 | Research dashboard | PENDING | 2 | ABC | P7.03 |
 | P7.05 | Book review interface | PENDING | 2 | ABC | P7.03, P6.09 |
-| P7.06 | Backups and restoration | READY | 2 | ABC | P1.01 |
+| P7.06 | Backups and restoration | PENDING | 2 | ABC | P1.01 |
 | P7.07 | Failure-injection tests | PENDING | 2 | ABC | P1.08, P6.09 |
 | P7.08 | Operational replay (0 duplicate publications) | PENDING | 2 | ABC | P7.07 |
 | P7.09 | Security audit | PENDING | 2 | ABC | P7.02, P7.03 |
@@ -169,7 +169,7 @@
 | P7.12 | Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02) | PASSED | 1 | A | P0.07, P0.09, P7.11 |
 | P7.13 | F04/F09 Visual paper blog with original figures beside the explanation, and reading modes | PASSED | 1 | ABC | P2.13, P7.12 |
 | P7.14 | F05/F07 Figure explorer and multi-model visual comparison in RIS Studio | PASSED | 1 | ABC | P2.13, P7.11 |
-| P7.15 | Living books research workspace and authenticated preferences | VALIDATING | 1 | ABC | P7.11 |
+| P7.15 | Living books research workspace and authenticated preferences | REVIEW_REQUIRED ⚠ uncertain | 1 | ABC | P7.11 |
 | P7.16 | V2 Multi-user authentication and scopes (global, team, personal) enforced on every query path | PASSED | 2 | ABC | P4.13 |
 | P7.17 | V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress) | PASSED | 2 | ABC | P1.03, P4.14 |
 | P7.18 | V2 RIS Online: search-first research workspace with shared-knowledge indicators | PASSED | 2 | ABC | P7.16, P1.15, P5.11 |
@@ -178,6 +178,7 @@
 | P7.21 | V2 Multi-user acceptance tests E-H (revision invalidation, isolation, crash recovery, backup and restore) | READY | 1 | ABC | P7.20 |
 | P7.22 | V2 Generalization acceptance on six unseen research domains | PENDING | 1 | ABC | P7.20, P6.14 |
 | P7.23 | V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments | PENDING | 1 | ABC | P7.20, P4.17, P2.18 |
+| P7.24 | V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default) | PASSED | 1 | ABC | P7.16, P7.18 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |
