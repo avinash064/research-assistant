@@ -44,13 +44,20 @@ def _braced(text: str, i: int) -> tuple[str, int]:
     return "", len(text)
 
 
-def macros(files: dict[str, str]) -> tuple[dict[str, str], set[str]]:
-    """Zero-argument macros (newcommand, def, DeclareMathOperator); also the names of macros that take arguments."""
-    defs, with_args = {}, set()
+def macros(files: dict[str, str]) -> tuple[dict[str, str], dict[str, tuple[int, str] | None]]:
+    """The paper's own macros: zero-argument ones (newcommand, def, DeclareMathOperator) as name -> body, and those
+    with arguments as name -> (number of arguments, body), or None when the first argument is optional (such a
+    macro is never expanded; equations using it are shown verbatim)."""
+    defs: dict[str, str] = {}
+    with_args: dict[str, tuple[int, str] | None] = {}
     for text in files.values():
-        for m in re.finditer(r"\\(?:re)?newcommand\*?\s*\{?\\([A-Za-z]+)\}?\s*(\[\d\])?\s*(?=\{)", text):
+        for m in re.finditer(r"\\(?:re)?newcommand\*?\s*\{?\\([A-Za-z]+)\}?\s*(?:\[(\d)\])?\s*(\[[^\]]*\])?\s*(?=\{)",
+                             text):
             body, _ = _braced(text, m.end())
-            (with_args.add if m.group(2) else lambda n: defs.setdefault(n, body))(m.group(1))
+            if m.group(2):
+                with_args.setdefault(m.group(1), None if m.group(3) else (int(m.group(2)), body))
+            else:
+                defs.setdefault(m.group(1), body)
         for m in re.finditer(r"\\def\\([A-Za-z]+)\s*(?=\{)", text):
             defs.setdefault(m.group(1), _braced(text, m.end())[0])
         for m in re.finditer(r"\\DeclareMathOperator(\*?)\s*\{\\([A-Za-z]+)\}\s*(?=\{)", text):
@@ -59,19 +66,82 @@ def macros(files: dict[str, str]) -> tuple[dict[str, str], set[str]]:
     return defs, with_args
 
 
-def expand(latex: str, defs: dict[str, str], with_args: set[str]) -> str | None:
-    """Expand the paper's zero-argument macros; None when a macro with arguments remains (shown verbatim)."""
+def _expand_once(tex: str, defs: dict[str, str], with_args: dict[str, tuple[int, str] | None]) -> str:
+    out, i = [], 0
+    for m in re.finditer(r"\\([A-Za-z]+)(?![A-Za-z])", tex):
+        if m.start() < i:  # inside arguments already consumed
+            continue
+        name = m.group(1)
+        if name in defs:
+            body = defs[name]
+            # an operator (\DeclareMathOperator) keeps its limits only when it is not wrapped in a group
+            out += [tex[i:m.start()], body if re.fullmatch(r"\\operatorname\*?\{[^{}]*\}", body) else "{" + body + "}"]
+            i = m.end()
+        elif with_args.get(name):
+            n, body = with_args[name]
+            args, j = [], m.end()
+            for _ in range(n):  # required arguments must be braced groups; anything else stays unexpanded
+                while j < len(tex) and tex[j] in " \t\n":
+                    j += 1
+                if j >= len(tex) or tex[j] != "{":
+                    break
+                arg, j = _braced(tex, j)
+                args.append(arg)
+            if len(args) == n:
+                out += [tex[i:m.start()], "{" + re.sub(r"#([1-9])", lambda a: args[int(a.group(1)) - 1]
+                                                       if int(a.group(1)) <= n else a.group(0), body) + "}"]
+                i = j
+    return "".join(out) + tex[i:]
+
+
+def expand(latex: str, defs: dict[str, str], with_args: dict[str, tuple[int, str] | None]) -> str | None:
+    """Expand the paper's own macros, with or without arguments; None when one remains that cannot be expanded
+    faithfully (an optional argument, an unbraced argument, or recursion past eight levels): shown verbatim."""
     out = latex
     for _ in range(8):
-        new = re.sub(r"\\([A-Za-z]+)(?![A-Za-z])", lambda m: "{" + defs[m.group(1)] + "}" if m.group(1) in defs
-                     else m.group(0), out)
+        new = _expand_once(out, defs, with_args)
         if new == out:
             break
         out = new
     left = set(re.findall(r"\\([A-Za-z]+)(?![A-Za-z])", out))
-    if left & (with_args | set(defs)):
+    if left & (set(with_args) | set(defs)):
         return None
-    return re.sub(r"\\bm(?![A-Za-z])", r"\\boldsymbol", out)  # \bm (bm package) is \boldsymbol in MathJax
+    out = re.sub(r"\\bm(?![A-Za-z])", r"\\boldsymbol", out)  # \bm (bm package) is \boldsymbol in MathJax
+    out = re.sub(r"\\mathds(?![A-Za-z])", r"\\mathbb", out)  # dsfont's indicator 1 is the double-struck 1
+    return _font_switches(out)
+
+
+_SWITCHES = {"cal": "mathcal", "rm": "mathrm", "bf": "mathbf", "it": "mathit", "sf": "mathsf", "tt": "mathtt"}
+_TEXT_ARG = re.compile(r"\\(?:text|textrm|textnormal|mbox)\s*$")
+
+
+def _font_switches(tex: str) -> str:
+    """Old font switches in a group become their maths commands: ``{\\cal L}`` -> ``{\\mathcal{L}}``,
+    ``{\\rm q}`` -> ``{\\mathrm{q}}``. Under unicode-math (the PDF) ``\\cal`` has no effect, and pandoc's MathML
+    converter (HTML, EPUB) rejects any equation that uses a switch. Inside a text argument (``\\text{\\rm x}``) the
+    text is already upright roman, so ``\\rm`` is dropped there and other switches are left alone."""
+    out, i = [], 0
+    for m in re.finditer(r"\{\s*\\(cal|rm|bf|it|sf|tt)(?![A-Za-z])\s*", tex):
+        if m.start() < i:
+            continue
+        content, end = _braced(tex, m.start())
+        inner = _font_switches(re.sub(r"^\s*\\[a-z]+\s*", "", content, count=1))
+        if _TEXT_ARG.search(tex[:m.start()]):
+            if m.group(1) != "rm":
+                continue
+            out += [tex[i:m.start()], "{" + inner + "}"]
+        else:
+            out += [tex[i:m.start()], "{\\" + _SWITCHES[m.group(1)] + "{" + inner + "}}"]
+        i = end
+    return "".join(out) + tex[i:]
+
+
+def trim(body: str) -> str:
+    """Drop the sentence punctuation that ends a displayed equation in running text, and any spacing before it, but
+    never the comma or period of a control symbol: ``\\right]\\,,`` becomes ``\\right]``, not ``\\right]\\``.
+    Blank lines inside the equation (left where comments were stripped) would end the maths in TeX; they go."""
+    body = re.sub(r"(?:[ \t]*\n){2,}", "\n", body)  # lines emptied when the authors' % comments were removed
+    return re.sub(r"(?:(?<!\\)[,.;]|\\[,;:! ]|\\q?quad(?![A-Za-z])|\s)+$", "", body.strip())
 
 
 def math_block(eq: dict, defs, with_args) -> str:
@@ -79,10 +149,11 @@ def math_block(eq: dict, defs, with_args) -> str:
     where = f"`{loc['file']}:{loc['line_start']}`" + (f" ({eq['label']})" if eq.get("label") else "")
     body = expand(eq["latex"], defs, with_args)
     if body is None:
-        return f"From the paper's LaTeX, {where}, verbatim (it uses macros with arguments):\n\n```latex\n{eq['latex']}\n```\n"
+        return (f"From the paper's LaTeX, {where}, verbatim (it uses a macro of the paper that cannot be expanded "
+                f"faithfully):\n\n```latex\n{eq['latex']}\n```\n")
     if eq["environment"].startswith(("align", "eqnarray", "multline", "gather")):
         body = "\\begin{aligned}" + body.replace("&=", "&=") + "\\end{aligned}"
-    return f"From the paper's LaTeX, {where}:\n\n$$\n{body.strip().rstrip(',.')}\n$$\n"
+    return f"From the paper's LaTeX, {where}:\n\n$$\n{trim(body)}\n$$\n"
 
 
 # ------------------------------------------------------------------------------------------- chapters

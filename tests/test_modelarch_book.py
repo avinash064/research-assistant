@@ -44,11 +44,16 @@ def test_macro_expansion_renders_or_falls_back_to_verbatim():
     defs, with_args = BK.macros({"m.tex": r"\newcommand{\mQ}{\bm{Q}} \newcommand{\lmatch}[2]{L(#1,#2)} "
                                            r"\DeclareMathOperator*{\argmin}{arg\,min}"})
     assert BK.expand(r"\text{softmax}(\mQ)", defs, with_args) == r"\text{softmax}({\boldsymbol{Q}})"
-    assert BK.expand(r"\argmin_\sigma x", defs, with_args) == r"{\operatorname*{arg\,min}}_\sigma x"
-    assert BK.expand(r"\lmatch{y}{\hat y}", defs, with_args) is None
-    eq = {"latex": r"\lmatch{a}{b}", "environment": "equation", "label": None,
+    assert BK.expand(r"\argmin_\sigma x", defs, with_args) == r"\operatorname*{arg\,min}_\sigma x"   # limits stay below
+    assert BK.expand(r"\lmatch{y}{\hat y}", defs, with_args) == r"{L(y,\hat y)}"     # macros with arguments expand
+    assert BK.expand(r"\lmatch{\lmatch{a}{b}}{c}", defs, with_args) == r"{L({L(a,b)},c)}"
+    assert BK.expand(r"\lmatch y", defs, with_args) is None                       # an unbraced argument stays source
+    defs2, with_args2 = BK.macros({"m.tex": r"\newcommand{\opt}[2][x]{#1+#2} \newcommand{\indic}[1]{\mathds{1}_{#1}}"})
+    assert with_args2["opt"] is None and BK.expand(r"\opt{a}", defs2, with_args2) is None  # optional argument
+    assert BK.expand(r"\indic{c}", defs2, with_args2) == r"{\mathbb{1}_{c}}"
+    eq = {"latex": r"\opt{a}", "environment": "equation", "label": None,
           "locator": {"file": "m.tex", "line_start": 3}}
-    assert "```latex" in BK.math_block(eq, defs, with_args)
+    assert "```latex" in BK.math_block(eq, defs2, with_args2)
 
 
 def test_qualification_counts_only_inspected_artifacts():
@@ -60,3 +65,36 @@ def test_qualification_counts_only_inspected_artifacts():
     assert not none["counted"] and not none["problems"]
     bad = Q.check_model("x", entry, {"results": []}, None, [{**renders[0], "ok": False}])
     assert bad["problems"] == ["an artifact did not open in Netron"]
+
+
+def test_paper_equations_are_vetted_before_typesetting():
+    from ris.living import pdf
+
+    assert pdf.vetted(r"{\operatorname*{arg\,min}}_{\sigma} \sum_i {{\cal L}_{\rm match}(y_i, {\hat{y}}_{\sigma(i)})}")
+    assert pdf.vetted(r"\begin{aligned} a &= b \\ c &= d \end{aligned}")
+    for bad in (r"\input{/etc/passwd}", r"\def\x{1} \x", r"\catcode`\@=11", r"x^^41", r"a % comment", r"#1",
+                r"\begin{verbatim} x \end{verbatim}", r"\unknownmacro{x}", r"{a", r"a}", r"$x$", r"a & b",
+                "∈", r"\immediate\write18{ls}", r"\openout1=x"):
+        assert not pdf.vetted(bad), bad
+    widths, lw = {"a + b": 50.0, "wide": 600.0, "huge": 2000.0}, 477.0
+    assert pdf.typeset_block("a +\n b", widths, lw) == "\n\n$$\na + b\n$$\n"
+    assert "resizebox" in pdf.typeset_block("wide", widths, lw)
+    assert "too wide" in pdf.typeset_block("huge", widths, lw) and "```latex" in pdf.typeset_block("huge", widths, lw)
+    assert "does not typeset" in pdf.typeset_block(r"\x", widths, lw)
+
+
+def test_trailing_punctuation_never_breaks_a_control_symbol():
+    assert BK.trim(r"\left[x\right]\,,") == r"\left[x\right]"      # DETR's Hungarian loss ends this way
+    assert BK.trim(r"\bigg(a\bigg)\,.") == r"\bigg(a\bigg)"        # and its IoU loss this way
+    assert BK.trim("x = y.\n") == "x = y" and BK.trim(r"f(x) \quad ,") == "f(x)"
+    assert BK.trim(r"a \\") == r"a \\" and BK.trim(r"\dot x") == r"\dot x"
+    assert BK.trim("\\begin{split}\n\n\n\na = b\n\\end{split}") == "\\begin{split}\na = b\n\\end{split}"  # RT-DETR
+
+
+def test_old_font_switches_become_math_commands():
+    defs, with_args = BK.macros({"m.tex": r"\newcommand{\lmatch}[1]{{\cal L}_{\rm match}(#1)}"})
+    assert BK.expand(r"\lmatch{y}", defs, with_args) == r"{{\mathcal{L}}_{\mathrm{match}}(y)}"
+    assert BK.expand(r"{\cal {A}_{1}} + {\cal B}", {}, {}) == r"{\mathcal{{A}_{1}}} + {\mathcal{B}}"
+    assert BK.expand(r"X_{\rm q} {\bf W}", {}, {}) == r"X_{\mathrm{q}} {\mathbf{W}}"
+    assert BK.expand(r"{\text{\rm mh-attn}}", {}, {}) == r"{\text{mh-attn}}"            # text is upright already
+    assert BK.expand(r"\text{\bf x}", {}, {}) == r"\text{\bf x}"                        # left alone in text

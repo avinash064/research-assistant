@@ -53,7 +53,9 @@ These are worked examples, not measured latency or accuracy.
 
 
 class Selection(BaseModel):
-    compiler_version: Literal["1.5"] = "1.5"
+    # 1.6: the papers' equations are typeset in the PDF after vetting and a trial run; macros with arguments expand.
+    # 1.5 selections stay valid so updates of earlier editions keep working.
+    compiler_version: Literal["1.5", "1.6"] = "1.6"
     model_config = ConfigDict(extra="forbid", str_max_length=200)
     field: str = "Computer Vision"
     subfield: str = "Object detection"

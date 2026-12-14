@@ -504,6 +504,15 @@ T("P7.22", "V2 Generalization acceptance on six unseen research domains",
   deps=["P7.20", "P6.14"], ev=["qualification"], w=1, role="Research Infrastructure Engineer", **_V)
 T("P7.23", "V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments",
   deps=["P7.20", "P4.17", "P2.18"], ev=["benchmark", "report"], w=1, role="Research Infrastructure Engineer", **_V)
+T("P6.15", "Book maths: the papers' equations typeset in PDF and rendered as MathML, not printed as LaTeX source",
+  deps=["P3.16"], ev=["test", "probe"], w=1, role="Research Infrastructure Engineer", mandatory=False,
+  desc="User request 2026-12-14: in the PDF the LaTeX formula is printed, not the actual formula",
+  acceptance=["every paper equation is typeset in the PDF, or printed as source with a note saying why",
+              "third-party TeX reaches XeLaTeX only after vetting (standard maths commands and environments) and a "
+              "trial run in the book's own class and packages",
+              "the papers' macros with arguments are expanded; old font switches become maths commands",
+              "every display equation in the HTML edition is MathML"],
+  watch=["src/ris/living/pdf.py", "src/ris/modelarch/book.py", "src/ris/living/mathcheck.py"])
 T("P7.24", "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
   deps=["P7.16", "P7.18"], ev=["test", "probe"], w=1, role="Research Infrastructure Engineer", mandatory=False,
   desc="User request 2026-12-14: merge the Research Workspace and RIS Online into one login",
