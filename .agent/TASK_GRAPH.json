@@ -709,6 +709,10 @@
       "to": "P4.17"
     },
     {
+      "from": "P2.17",
+      "to": "P4.19"
+    },
+    {
       "from": "P4.01",
       "to": "P4.G"
     },
@@ -845,6 +849,50 @@
       "to": "P5.16"
     },
     {
+      "from": "P5.11",
+      "to": "P5.17"
+    },
+    {
+      "from": "P5.12",
+      "to": "P5.17"
+    },
+    {
+      "from": "P7.12",
+      "to": "P5.17"
+    },
+    {
+      "from": "P2.17",
+      "to": "P5.18"
+    },
+    {
+      "from": "P5.11",
+      "to": "P5.18"
+    },
+    {
+      "from": "P5.12",
+      "to": "P5.19"
+    },
+    {
+      "from": "P2.17",
+      "to": "P5.19"
+    },
+    {
+      "from": "P6.15",
+      "to": "P5.19"
+    },
+    {
+      "from": "P2.17",
+      "to": "P5.20"
+    },
+    {
+      "from": "P5.18",
+      "to": "P5.21"
+    },
+    {
+      "from": "P2.18",
+      "to": "P5.21"
+    },
+    {
       "from": "P5.01",
       "to": "P5.G"
     },
@@ -971,6 +1019,14 @@
     {
       "from": "P3.16",
       "to": "P6.15"
+    },
+    {
+      "from": "P4.14",
+      "to": "P6.16"
+    },
+    {
+      "from": "P5.19",
+      "to": "P6.16"
     },
     {
       "from": "P6.01",
@@ -1197,6 +1253,42 @@
       "to": "P7.25"
     },
     {
+      "from": "P7.25",
+      "to": "P7.26"
+    },
+    {
+      "from": "P5.19",
+      "to": "P7.26"
+    },
+    {
+      "from": "P6.16",
+      "to": "P7.27"
+    },
+    {
+      "from": "P5.21",
+      "to": "P7.28"
+    },
+    {
+      "from": "P2.18",
+      "to": "P7.28"
+    },
+    {
+      "from": "P5.19",
+      "to": "P7.29"
+    },
+    {
+      "from": "P5.21",
+      "to": "P7.29"
+    },
+    {
+      "from": "P6.16",
+      "to": "P7.29"
+    },
+    {
+      "from": "P7.26",
+      "to": "P7.29"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -1241,7 +1333,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T15:17:11.432393Z",
+  "generated_utc": "2026-12-14T16:56:19.659040Z",
   "nodes": [
     {
       "acceptance": [
@@ -1262,7 +1354,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P0.01",
       "title": "Initialize engineering memory and Task Ledger (MTPA)",
       "weight": 3.0
@@ -2001,7 +2093,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P1.12",
       "title": "Developer tooling: Makefile, ruff, mypy, schema migrations, credential-free CI",
       "weight": 1.0
@@ -2528,7 +2620,7 @@
         "test",
         "probe"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P2.16",
       "title": "V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention",
       "weight": 2.0
@@ -2552,7 +2644,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P2.17",
       "title": "V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids)",
       "weight": 2.0
@@ -2576,7 +2668,7 @@
         "test",
         "benchmark"
       ],
-      "state": "READY",
+      "state": "PASSED",
       "task_id": "P2.18",
       "title": "V2 Research Context Optimization Engine (section priority, task budgets, redundancy reduction)",
       "weight": 1.0
@@ -3479,7 +3571,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P4.16",
       "title": "V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing",
       "weight": 2.0
@@ -3528,6 +3620,29 @@
       "state": "READY",
       "task_id": "P4.18",
       "title": "V2 GraphRAG framework audit (Microsoft GraphRAG, LightRAG, HippoRAG, pgvector)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "stable claim ids with locators and section hashes, ready for P4.16; GraphRAG not claimed"
+      ],
+      "depends_on": [
+        "P2.17"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P4",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PASSED",
+      "task_id": "P4.19",
+      "title": "PB10 GraphRAG readiness: blog sections and summary claims as evidence-linked concept records",
       "weight": 1.0
     },
     {
@@ -3864,7 +3979,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P5.13",
       "title": "V2 Scientific observation extraction (benchmark observations with conditions and provenance)",
       "weight": 2.0
@@ -3934,6 +4049,135 @@
       "state": "PENDING",
       "task_id": "P5.16",
       "title": "V2 Temporal scientific graph and trend intelligence (strict historical cutoffs; experimental forecasting)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "measured comparison of the existing artifacts, kept unchanged as the baseline",
+        "copied excerpts, repetition, unsupported interpretation and weak evidence associations identified"
+      ],
+      "depends_on": [
+        "P5.11",
+        "P5.12",
+        "P7.12"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "PASSED",
+      "task_id": "P5.17",
+      "title": "PB01 Audit of V1 Gemini blogs and V2 Plan C summaries and blogs (depth, maths, attribution, evidence)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "all three levels built from one parse and one representation per revision; no re-parsing per level"
+      ],
+      "depends_on": [
+        "P2.17",
+        "P5.11"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PASSED",
+      "task_id": "P5.18",
+      "title": "PB02 Summary levels S1 quick, S2 technical, S3 research from one canonical representation",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "each section present only with supporting evidence, else marked not applicable with the reason",
+        "no invented architecture, graph or runtime claim without an exported artifact",
+        "equations vetted and rendered as MathML; author equations kept apart from RIS explanations"
+      ],
+      "depends_on": [
+        "P5.12",
+        "P2.17",
+        "P6.15"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P5.19",
+      "title": "PB04-PB06 Technical Blog V3: 19 evidence-conditional sections, mathematics, original figures, IR and Netron",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "model variant, dataset, metric, value and conditions with locators; unknown fields stay unknown",
+        "feeds P5.13 and P5.14; no research alpha scores"
+      ],
+      "depends_on": [
+        "P2.17"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PASSED",
+      "task_id": "P5.20",
+      "title": "PB07 Structured benchmark observations from the papers' result tables and text (author-reported)",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "Plan A writes from selected sections only, behind the budget, with every number checked against them",
+        "Plan B only with an approved provider; no NVIDIA completions while the free-only restriction stands",
+        "extractive output is never labelled as scientific reasoning"
+      ],
+      "depends_on": [
+        "P5.18",
+        "P2.18"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "BLOCKED",
+      "task_id": "P5.21",
+      "title": "PB08 Provider-independent explanation: Plan C baseline, Plan A Gemini on the same representation, Plan B",
       "weight": 1.0
     },
     {
@@ -4309,6 +4553,32 @@
     },
     {
       "acceptance": [
+        "a new revision regenerates only blocks whose source sections changed; earlier versions stay readable",
+        "withdrawn or corrected papers flag their cached content"
+      ],
+      "depends_on": [
+        "P4.14",
+        "P5.19"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P6.16",
+      "title": "PB11 Dependency-aware summary and blog versions: section-level reuse on a new revision, history, rollback",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -4605,7 +4875,7 @@
         "test",
         "probe"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.12",
       "title": "Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02)",
       "weight": 1.0
@@ -4680,7 +4950,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.15",
       "title": "Living books research workspace and authenticated preferences",
       "weight": 1.0
@@ -4727,7 +4997,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.17",
       "title": "V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress)",
       "weight": 2.0
@@ -4751,7 +5021,7 @@
         "test",
         "probe"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.18",
       "title": "V2 RIS Online: search-first research workspace with shared-knowledge indicators",
       "weight": 2.0
@@ -4891,7 +5161,7 @@
         "test",
         "probe"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.24",
       "title": "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
       "weight": 1.0
@@ -4919,10 +5189,132 @@
         "test",
         "probe"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.25",
       "title": "V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)",
       "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "cached artifacts shown at once with coverage, generation mode and verification status",
+        "deeper analysis requested without repeating finished processing"
+      ],
+      "depends_on": [
+        "P7.25",
+        "P5.19"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.26",
+      "title": "PB12 Unified paper reader: summaries, blog, maths, figures, architecture, results, related, versions",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "no new scheduler; prior versions preserved; material corrections need review"
+      ],
+      "depends_on": [
+        "P6.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test"
+      ],
+      "state": "PASSED",
+      "task_id": "P7.27",
+      "title": "PB13 Paper subscriptions: revision checks as bounded jobs on the existing durable controller",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "measured token usage and latency per variant; automated proxies labelled as such",
+        "human review sheets prepared for P0.18 and P2.06, not filled on the owner's behalf; E07 only with GraphRAG"
+      ],
+      "depends_on": [
+        "P5.21",
+        "P2.18"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "benchmark",
+        "report"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.28",
+      "title": "PB14 Evaluation E00-E07: correctness proxies, coverage, maths, results, entailment, readability, tokens",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.19",
+        "P5.21",
+        "P6.16",
+        "P7.26"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.29",
+      "title": "PB15 Acceptance: three papers (vision, LLM, non-AI), S1-S3 and Blog V3, reuse by a second user, revision update",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "one card per visible paper, newly analysed blogs included automatically",
+        "five pinned V3 blogs and all 44 local original figures accessible without widening Studio permissions"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "VALIDATING",
+      "task_id": "P7.30",
+      "title": "One scope-filtered Paper Blog library and five illustrated detector upgrades",
+      "weight": 2.0
     },
     {
       "acceptance": [

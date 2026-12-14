@@ -209,3 +209,42 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Regression test: tests/test_modelarch_book.py (vetting, expansion, trim, font switches); ris.living.mathcheck on a built edition
 - Attempted: vetted commands + trial XeLaTeX run in the book's class; macro expansion with arguments; old font switches to maths commands; trim keeps control symbols; split as aligned. J-f05238c279324e47: PDF 16/16 typeset, 0 stray LaTeX; HTML 16 MathML, 0 source
 
+## F-21137519 [open] A terminally failed analysis job blocks its paper forever (same idempotency key returns the failed job)
+
+- Task: P7.17; categories: workflow_consistency
+- Reproduce: re-analyse arxiv:2310.02743v2 with a new pipeline: sections UniqueViolation (old parser's rows), job FAILED; every later request returns that job
+- Expected: a later request retries the analysis
+- Actual: submit() returns the existing FAILED job for the key
+- Root-cause hypothesis: the job key omits attempts; terminal jobs keep their key; sections.store deleted only the current parser's rows
+- Regression test: tests for retry after failure and for re-parsing a stored revision
+- Attempted: numbered retry key after a terminal failure (still single-flight); sections.store replaces a revision's sections whatever parser wrote them
+
+## F-fbd85595 [open] Plan A units truncated: thinking tokens used the whole output allowance; model under high demand
+
+- Task: P5.21; categories: provider
+- Reproduce: Plan A on arxiv:2207.07039: overview 1785/1800 and method 2185/2200 output tokens, finish MAX_TOKENS, 110 s and 316 s; then HTTP 503 'high demand'
+- Expected: complete JSON explanations within the budget
+- Actual: empty, truncated units cached; slow calls from retries
+- Root-cause hypothesis: Gemini counts thinking tokens as output; no thinking budget was set; provider overload
+- Regression test: unit test: a truncated unit is not kept
+- Attempted: thinkingConfig budget 1024 plus the answer allowance; non-STOP units raise UnitFailed and are never cached; truncated units invalidated; job cancelled
+
+## F-1eafd4d1 [open] Gemini free tier: 20 generation requests per day per model exhausted (HTTP 429)
+
+- Task: P5.21; categories: provider
+- Reproduce: blog acceptance 16:05-16:32 UTC: 4 Plan A units succeeded on gemini-3.8-flash, then every call 429; quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier, value 20, retry after 55617 s
+- Expected: Plan A for three papers and the E01-E06 evaluation
+- Actual: 18 of 24 Plan A units and the evaluation could not run today on this model
+- Root-cause hypothesis: the key is on the free tier (owner decision D2: Vertex/billing or the free key); earlier probes and the truncated attempt used today's requests
+- Fallback: Plan C (no model) is complete for all three papers
+- Attempted: units cached individually so only failed ones are retried; Plan A moved to gemini-3.7-flash (its own free quota) for the three current revisions; the v1 Plan A pass dropped
+
+## F-6c169c99 [open] Incomplete Plan A artifacts published; revision rule counted source-less sections as regenerated
+
+- Task: P5.19; categories: workflow_consistency
+- Reproduce: blog acceptance 16:32 UTC: Plan A blogs stored with 0 explained sections (all units 429) and labelled Plan A; revision v1->v2 reported 19/19 blocks regenerated
+- Expected: no Plan A artifact without its explanation; sections without section sources unchanged when identical
+- Actual: 16 misleading Plan A artifacts; 0 unchanged blocks
+- Regression test: tests in tests/test_blog_v3.py
+- Attempted: Plan A artifacts only when every unit succeeded (pipeline @2); content equality for source-less blocks; 16 artifacts invalidated
+

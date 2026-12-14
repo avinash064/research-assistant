@@ -1,0 +1,163 @@
+{
+  "plan": "Unify Paper Blog library, migrate five illustrated detectors via existing local V3 jobs, preserve scoped access",
+  "startup": {
+    "abandoned_sessions": [
+      "S-20261214T153351Z-4f6a29"
+    ],
+    "blocked": [
+      "P5.02L",
+      "P5.21"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "6b2343724d345f8a7a2d0a4a5fc2666712bd2d22",
+      "dirty": true,
+      "modified": [
+        "agent/BLOCKERS.md",
+        ".agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
+        ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
+        ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
+        ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
+        ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
+        ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
+        ".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log",
+        ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
+        ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
+        ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
+        ".agent/sessions/S-20261214T153351Z-4f6a29.json",
+        "docs/qualification/v2-blog-v3-acceptance.json",
+        "docs/qualification/v2-blog-v3-acceptance.md",
+        "docs/qualification/v2-blog-v3-plan-c.json",
+        "docs/qualification/v2-blog-v3-plan-c.md",
+        "docs/qualification/v2-context-benchmark.json",
+        "docs/qualification/v2-context-benchmark.md"
+      ]
+    },
+    "integrity": {
+      "events": 1266,
+      "evidence": 243,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06",
+      "P2.12"
+    ],
+    "readiness": {
+      "demoted": [
+        "P4.16",
+        "P5.13",
+        "P7.26"
+      ],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P2.16",
+      "P2.17",
+      "P7.12",
+      "P7.15",
+      "P7.17",
+      "P7.18",
+      "P7.24",
+      "P7.25"
+    ],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P2.16",
+      "P2.17",
+      "P3.15",
+      "P3.21",
+      "P4.12",
+      "P7.12",
+      "P7.15",
+      "P7.17",
+      "P7.18",
+      "P7.24",
+      "P7.25"
+    ],
+    "session_id": "S-20261214T165012Z-69849e"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T165619Z_S-20261214T165012Z-69849e.json",
+    "ended_utc": "2026-12-14T16:56:19.687792Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "ce87a24743910748c21eab7c36b8bf72a55d465a",
+      "dirty": true,
+      "modified": [
+        "agent/BLOCKERS.md",
+        ".agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T165619Z_S-20261214T165012Z-69849e.json",
+        ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
+        ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
+        ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
+        ".agent/evidence/probes/P7.30__probe__20261214T165502664999Z.log",
+        ".agent/evidence/probes/P7.30__probe__20261214T165549077679Z.log",
+        ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
+        ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
+        ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
+        ".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log",
+        ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
+        ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
+        ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
+        ".agent/evidence/tests/P7.30__test__20261214T165514480117Z.log",
+        ".agent/sessions/S-20261214T153351Z-4f6a29.json",
+        ".agent/sessions/S-20261214T165012Z-69849e.json",
+        "docs/qualification/v2-blog-v3-acceptance.json",
+        "docs/qualification/v2-blog-v3-acceptance.md",
+        "docs/qualification/v2-blog-v3-plan-c.json",
+        "docs/qualification/v2-blog-v3-plan-c.md",
+        "docs/qualification/v2-context-benchmark.json",
+        "docs/qualification/v2-context-benchmark.md"
+      ]
+    },
+    "integrity": {
+      "events": 1275,
+      "evidence": 246,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "Review P7.30 evidence with ris-mem show P7.30 && RIS_TEST_BLOG_LIBRARY=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py::test_illustrated_library_in_browser. Reconcile P7.25 and P7.18 review flags before any gate change.",
+    "summary": "P7.30 implemented and validating. Port 8770 serves 28 visible global papers including 8 V3. Five pinned Plan C upgrades succeeded, all five repeats cache hits. 44/44 original hashes matched. Full suite 207 passed, 10 skipped. Separate Chrome probe passed including automatic publication visibility and both navigation paths. Existing V3 qualification reports and probes from the prior session remain untouched. No paid calls or approval changes."
+  }
+}
