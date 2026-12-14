@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 16:56 UTC. Phase **P0**, profile **Plan C**, verified 28.8% / implemented 29.5% (weighted).
+Generated 2026-12-14 17:31 UTC. Phase **P0**, profile **Plan C**, verified 27.1% / implemented 28.6% (weighted).
 
-- Git: `main` @ `ce87a2474391`; dirty files: 30
-- Last session `S-20261214T165012Z-69849e` summary: P7.30 implemented and validating. Port 8770 serves 28 visible global papers including 8 V3. Five pinned Plan C upgrades succeeded, all five repeats cache hits. 44/44 original hashes matched. Full suite 207 passed, 10 skipped. Separate Chrome probe passed including automatic publication visibility and both navigation paths. Existing V3 qualification reports and probes from the prior session remain untouched. No paid calls or approval changes.
-- **Recorded next action:** Review P7.30 evidence with ris-mem show P7.30 && RIS_TEST_BLOG_LIBRARY=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py::test_illustrated_library_in_browser. Reconcile P7.25 and P7.18 review flags before any gate change.
+- Git: `main` @ `3e0e4edff4c5`; dirty files: 27
+- Last session `S-20261214T172636Z-305f23` summary: P7.31 implemented and validating. Packaged Studio on 8770 now shows 26 papers with 120 image entries (118 distinct hashes) and 80 additional captions. 28 architecture entries, 5 graph models and 5 more diagram papers. 208 tests passed, 10 skipped, separate isolated Chrome and access probes passed. No additional model execution or approvals.
+- **Recorded next action:** Review P7.31 with ris-mem show P7.31 && RIS_TEST_BLOG_LIBRARY=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k "illustrated_library or studio_collection". P7.30 and prior alignment reviews remain open.
 
 ## In flight (reconcile before resuming)
 
@@ -16,16 +16,21 @@ Generated 2026-12-14 16:56 UTC. Phase **P0**, profile **Plan C**, verified 28.8%
 - P1.13 REVIEW_REQUIRED (execution uncertain) — Personalized discovery on frozen snapshot and historical search
 - P2.16 REVIEW_REQUIRED — V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention
 - P2.17 REVIEW_REQUIRED — V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids)
+- P3.13 REVIEW_REQUIRED — N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer
 - P3.15 REVIEW_REQUIRED — N06 Paper-to-graph alignment (paper, equation, module, operator, source)
 - P3.21 REVIEW_REQUIRED (execution uncertain) — Conditional parity diagnostics and alignment audit
 - P4.12 REVIEW_REQUIRED (execution uncertain) — Evidence-linked detector graph and consolidation
+- P7.11 REVIEW_REQUIRED — RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04)
 - P7.12 REVIEW_REQUIRED — Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02)
+- P7.13 REVIEW_REQUIRED — F04/F09 Visual paper blog with original figures beside the explanation, and reading modes
+- P7.14 REVIEW_REQUIRED — F05/F07 Figure explorer and multi-model visual comparison in RIS Studio
 - P7.15 REVIEW_REQUIRED — Living books research workspace and authenticated preferences
 - P7.17 REVIEW_REQUIRED — V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress)
 - P7.18 REVIEW_REQUIRED — V2 RIS Online: search-first research workspace with shared-knowledge indicators
 - P7.24 REVIEW_REQUIRED — V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)
 - P7.25 REVIEW_REQUIRED — V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)
 - P7.30 VALIDATING — One scope-filtered Paper Blog library and five illustrated detector upgrades
+- P7.31 VALIDATING — Keep Studio figure and architecture explorers in sync with visible analyses
 
 ## Next READY tasks
 

@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **28.8%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **29.5%**
+- Verification completion (weighted PASSED): **27.1%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **28.6%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -16,11 +16,11 @@
 | P0 | 15 | 10 | 57.7% | no | PENDING |
 | P1 | 18 | 7 | 47.1% | no | PENDING |
 | P2 | 18 | 4 | 15.6% | no | PENDING |
-| P3 | 21 | 10 | 42.4% | no | PENDING |
+| P3 | 21 | 9 | 39.4% | no | PENDING |
 | P4 | 18 | 4 | 18.8% | no | PENDING |
 | P5 | 18 | 6 | 31.0% | no | PENDING |
 | P6 | 17 | 3 | 9.4% | no | PENDING |
-| P7 | 30 | 6 | 17.4% | no | PENDING |
+| P7 | 31 | 3 | 10.4% | no | PENDING |
 
 ## Tasks
 
@@ -93,7 +93,7 @@
 | P3.10 | N01 Netron source audit: pinned clone, parsers, server, formats, license, integration mechanism | PASSED | 1 | ABC | P0.05 |
 | P3.11 | N02 Paper-to-model discovery (official repo, HF repos, configs, checkpoints, ONNX, licenses, revisions) | PASSED | 2 | ABC | P0.09 |
 | P3.12 | N03 Model export and graph-extraction adapters (ONNX, PyTorch, torch.export, FX, TorchScript, TF, OpenVINO) | PASSED | 2 | ABC | P3.11 |
-| P3.13 | N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer | PASSED | 1 | ABC | P3.10, P7.11 |
+| P3.13 | N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer | REVIEW_REQUIRED | 1 | ABC | P3.10, P7.11 |
 | P3.14 | N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels) | PASSED | 2 | ABC | P0.13, P3.12 |
 | P3.15 | N06 Paper-to-graph alignment (paper, equation, module, operator, source) | REVIEW_REQUIRED | 2 | ABC | P3.14 |
 | P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | PASSED | 1 | ABC | P3.14, P0.11 |
@@ -173,10 +173,10 @@
 | P7.08 | Operational replay (0 duplicate publications) | PENDING | 2 | ABC | P7.07 |
 | P7.09 | Security audit | PENDING | 2 | ABC | P7.02, P7.03 |
 | P7.10 | Release qualification | PENDING | 2 | ABC | P7.08, P7.09 |
-| P7.11 | RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04) | PASSED | 1 | ABC | P0.01 |
+| P7.11 | RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04) | REVIEW_REQUIRED | 1 | ABC | P0.01 |
 | P7.12 | Paper blog: AI-written explainers with number checks (user-directed; slices of P5.01/P5.02) | REVIEW_REQUIRED | 1 | A | P0.07, P0.09, P7.11 |
-| P7.13 | F04/F09 Visual paper blog with original figures beside the explanation, and reading modes | PASSED | 1 | ABC | P2.13, P7.12 |
-| P7.14 | F05/F07 Figure explorer and multi-model visual comparison in RIS Studio | PASSED | 1 | ABC | P2.13, P7.11 |
+| P7.13 | F04/F09 Visual paper blog with original figures beside the explanation, and reading modes | REVIEW_REQUIRED | 1 | ABC | P2.13, P7.12 |
+| P7.14 | F05/F07 Figure explorer and multi-model visual comparison in RIS Studio | REVIEW_REQUIRED | 1 | ABC | P2.13, P7.11 |
 | P7.15 | Living books research workspace and authenticated preferences | REVIEW_REQUIRED | 1 | ABC | P7.11 |
 | P7.16 | V2 Multi-user authentication and scopes (global, team, personal) enforced on every query path | PASSED | 2 | ABC | P4.13 |
 | P7.17 | V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress) | REVIEW_REQUIRED | 2 | ABC | P1.03, P4.14 |
@@ -193,6 +193,7 @@
 | P7.28 | PB14 Evaluation E00-E07: correctness proxies, coverage, maths, results, entailment, readability, tokens | PENDING | 1 | ABC | P5.21, P2.18 |
 | P7.29 | PB15 Acceptance: three papers (vision, LLM, non-AI), S1-S3 and Blog V3, reuse by a second user, revision update | PENDING | 2 | ABC | P5.19, P5.21, P6.16, P7.26 |
 | P7.30 | One scope-filtered Paper Blog library and five illustrated detector upgrades | VALIDATING | 2 | ABC | - |
+| P7.31 | Keep Studio figure and architecture explorers in sync with visible analyses | VALIDATING | 2 | ABC | - |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

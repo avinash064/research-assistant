@@ -117,16 +117,14 @@
     "report.maturity.v2": "docs/reports/2026-12-14-progress-and-architecture-maturity.md updated with the V2 checkpoint at 6e7a830; figures from python -m ris.reports.figures"
   },
   "failed": [],
-  "generated_utc": "2026-12-14T16:56:19.658649Z",
+  "generated_utc": "2026-12-14T17:31:15.027621Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "ce87a24743910748c21eab7c36b8bf72a55d465a",
+    "commit": "3e0e4edff4c52e0e41a86df7a0b95c624795b294",
     "dirty": true,
     "modified": [
-      "agent/BLOCKERS.md",
-      ".agent/CURRENT_STATE.json",
-      ".agent/FAILED_APPROACHES.md",
+      "agent/CURRENT_STATE.json",
       ".agent/HANDOFF.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
@@ -134,12 +132,11 @@
       ".agent/ledger/tasks.sqlite"
     ],
     "untracked": [
-      ".agent/checkpoints/20261214T165619Z_S-20261214T165012Z-69849e.json",
+      ".agent/checkpoints/20261214T173115Z_S-20261214T172636Z-305f23.json",
       ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
       ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
       ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
-      ".agent/evidence/probes/P7.30__probe__20261214T165502664999Z.log",
-      ".agent/evidence/probes/P7.30__probe__20261214T165549077679Z.log",
+      ".agent/evidence/probes/P7.31__probe__20261214T173020621148Z.log",
       ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
       ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
       ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
@@ -147,9 +144,9 @@
       ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
       ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
       ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
-      ".agent/evidence/tests/P7.30__test__20261214T165514480117Z.log",
+      ".agent/evidence/tests/P7.31__test__20261214T173027458721Z.log",
       ".agent/sessions/S-20261214T153351Z-4f6a29.json",
-      ".agent/sessions/S-20261214T165012Z-69849e.json",
+      ".agent/sessions/S-20261214T172636Z-305f23.json",
       "docs/qualification/v2-blog-v3-acceptance.json",
       "docs/qualification/v2-blog-v3-acceptance.md",
       "docs/qualification/v2-blog-v3-plan-c.json",
@@ -199,6 +196,12 @@
       "execution_uncertain": false,
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
+      "task_id": "P3.13"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
       "task_id": "P3.15"
     },
     {
@@ -217,7 +220,25 @@
       "execution_uncertain": false,
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
+      "task_id": "P7.11"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.12"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
+      "task_id": "P7.13"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
+      "task_id": "P7.14"
     },
     {
       "execution_uncertain": false,
@@ -254,23 +275,29 @@
       "lease_owner": "S-20261214T165012Z-69849e",
       "state": "VALIDATING",
       "task_id": "P7.30"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": "S-20261214T172636Z-305f23",
+      "state": "VALIDATING",
+      "task_id": "P7.31"
     }
   ],
   "last_session": {
     "agent": "codex",
-    "dirty_files": "[\"agent/BLOCKERS.md\",\".agent/CURRENT_STATE.json\",\".agent/FAILED_APPROACHES.md\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log\",\".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log\",\".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log\",\".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log\",\".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log\",\".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log\",\".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log\",\".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log\",\".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log\",\".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log\",\".agent/sessions/S-20261214T153351Z-4f6a29.json\",\"docs/qualification/v2-blog-v3-acceptance.json\",\"docs/qualification/v2-blog-v3-acceptance.md\",\"docs/qualification/v2-blog-v3-plan-c.json\",\"docs/qualification/v2-blog-v3-plan-c.md\",\"docs/qualification/v2-context-benchmark.json\",\"docs/qualification/v2-context-benchmark.md\"]",
-    "ended_utc": "2026-12-14T16:56:19.596358Z",
+    "dirty_files": "[\".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log\",\".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log\",\".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log\",\".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log\",\".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log\",\".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log\",\".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log\",\".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log\",\".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log\",\".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log\",\".agent/sessions/S-20261214T153351Z-4f6a29.json\",\"docs/qualification/v2-blog-v3-acceptance.json\",\"docs/qualification/v2-blog-v3-acceptance.md\",\"docs/qualification/v2-blog-v3-plan-c.json\",\"docs/qualification/v2-blog-v3-plan-c.md\",\"docs/qualification/v2-context-benchmark.json\",\"docs/qualification/v2-context-benchmark.md\"]",
+    "ended_utc": "2026-12-14T17:31:14.964865Z",
     "git_branch": "main",
-    "git_commit_end": "ce87a24743910748c21eab7c36b8bf72a55d465a",
-    "git_commit_start": "6b2343724d345f8a7a2d0a4a5fc2666712bd2d22",
-    "next_action": "Review P7.30 evidence with ris-mem show P7.30 && RIS_TEST_BLOG_LIBRARY=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py::test_illustrated_library_in_browser. Reconcile P7.25 and P7.18 review flags before any gate change.",
-    "plan": "Unify Paper Blog library, migrate five illustrated detectors via existing local V3 jobs, preserve scoped access",
-    "session_id": "S-20261214T165012Z-69849e",
-    "started_utc": "2026-12-14T16:50:12.786397Z",
+    "git_commit_end": "3e0e4edff4c52e0e41a86df7a0b95c624795b294",
+    "git_commit_start": "91e77514a47b571863af60650213bb2ce58c51b3",
+    "next_action": "Review P7.31 with ris-mem show P7.31 && RIS_TEST_BLOG_LIBRARY=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k \"illustrated_library or studio_collection\". P7.30 and prior alignment reviews remain open.",
+    "plan": "Refresh Studio Figures and Architectures from visible shared blog analyses while keeping qualified model assets and original figures",
+    "session_id": "S-20261214T172636Z-305f23",
+    "started_utc": "2026-12-14T17:26:36.156345Z",
     "status": "ended",
-    "summary": "P7.30 implemented and validating. Port 8770 serves 28 visible global papers including 8 V3. Five pinned Plan C upgrades succeeded, all five repeats cache hits. 44/44 original hashes matched. Full suite 207 passed, 10 skipped. Separate Chrome probe passed including automatic publication visibility and both navigation paths. Existing V3 qualification reports and probes from the prior session remain untouched. No paid calls or approval changes."
+    "summary": "P7.31 implemented and validating. Packaged Studio on 8770 now shows 26 papers with 120 image entries (118 distinct hashes) and 80 additional captions. 28 architecture entries, 5 graph models and 5 more diagram papers. 208 tests passed, 10 skipped, separate isolated Chrome and access probes passed. No additional model execution or approvals."
   },
-  "ledger_event_seq": 1276,
+  "ledger_event_seq": 1290,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
@@ -299,7 +326,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 29.5,
+    "implementation_completion_pct": 28.6,
     "phases": {
       "P0": {
         "gate": {
@@ -386,9 +413,9 @@
           "qualifies": false,
           "required": 8
         },
-        "passed": 10,
+        "passed": 9,
         "tasks": 21,
-        "verified_weighted_pct": 42.4
+        "verified_weighted_pct": 39.4
       },
       "P4": {
         "gate": {
@@ -480,23 +507,23 @@
           "qualifies": false,
           "required": 10
         },
-        "passed": 6,
-        "tasks": 30,
-        "verified_weighted_pct": 17.4
+        "passed": 3,
+        "tasks": 31,
+        "verified_weighted_pct": 10.4
       }
     },
     "production_ready": false,
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 2,
-      "PASSED": 50,
+      "PASSED": 46,
       "PENDING": 72,
       "READY": 16,
-      "REVIEW_REQUIRED": 14,
-      "VALIDATING": 1
+      "REVIEW_REQUIRED": 18,
+      "VALIDATING": 2
     },
-    "total_weight": 264.0,
-    "verification_completion_pct": 28.8
+    "total_weight": 266.0,
+    "verification_completion_pct": 27.1
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

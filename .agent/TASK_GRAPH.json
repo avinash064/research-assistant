@@ -1333,7 +1333,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T16:56:19.659040Z",
+  "generated_utc": "2026-12-14T17:31:15.028032Z",
   "nodes": [
     {
       "acceptance": [
@@ -2980,7 +2980,7 @@
         "test",
         "probe"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P3.13",
       "title": "N04 Netron architecture explorer in RIS Studio (self-hosted) with local fallback viewer",
       "weight": 1.0
@@ -4847,7 +4847,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.11",
       "title": "RIS Studio read-only dashboard (user-directed early slice of P7.03/P7.04)",
       "weight": 1.0
@@ -4902,7 +4902,7 @@
         "test",
         "probe"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.13",
       "title": "F04/F09 Visual paper blog with original figures beside the explanation, and reading modes",
       "weight": 1.0
@@ -4927,7 +4927,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.14",
       "title": "F05/F07 Figure explorer and multi-model visual comparison in RIS Studio",
       "weight": 1.0
@@ -5314,6 +5314,29 @@
       "state": "VALIDATING",
       "task_id": "P7.30",
       "title": "One scope-filtered Paper Blog library and five illustrated detector upgrades",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "shared paper figures and captions are browsable alongside local originals",
+        "distinguish analysed papers from exported graphs and respect visibility and local engineer access"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "VALIDATING",
+      "task_id": "P7.31",
+      "title": "Keep Studio figure and architecture explorers in sync with visible analyses",
       "weight": 2.0
     },
     {
