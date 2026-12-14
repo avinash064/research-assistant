@@ -969,6 +969,10 @@
       "to": "P6.14"
     },
     {
+      "from": "P3.16",
+      "to": "P6.15"
+    },
+    {
       "from": "P6.01",
       "to": "P6.G"
     },
@@ -1229,7 +1233,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T05:14:39.880292Z",
+  "generated_utc": "2026-12-14T14:43:08.204411Z",
   "nodes": [
     {
       "acceptance": [
@@ -4192,7 +4196,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P6.11",
       "title": "F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)",
       "weight": 1.0
@@ -4267,6 +4271,33 @@
       "task_id": "P6.14",
       "title": "V2 Topic-independent living book compiler (concept table of contents from shared memory and GraphRAG)",
       "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "every paper equation is typeset in the PDF, or printed as source with a note saying why",
+        "third-party TeX reaches XeLaTeX only after vetting (standard maths commands and environments) and a trial run in the book's own class and packages",
+        "the papers' macros with arguments are expanded; old font switches become maths commands",
+        "every display equation in the HTML edition is MathML"
+      ],
+      "depends_on": [
+        "P3.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P6",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P6.15",
+      "title": "Book maths: the papers' equations typeset in PDF and rendered as MathML, not printed as LaTeX source",
+      "weight": 1.0
     },
     {
       "acceptance": [

@@ -199,3 +199,13 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Regression test: the harness now refuses an exhausted topic instead of crashing
 - Attempted: harness exits with 'topic exhausted' guidance instead of crashing; re-run on an unseen topic EV-e0536261be4d 7/7
 
+## F-9e90d2a4 [resolved] Book PDFs print the papers' equations as LaTeX source; HTML leaves DETR's equations as TeX
+
+- Task: P6.15; categories: architecture, publication
+- Reproduce: python -m ris.living.mathcheck J-56dae172ef344a83
+- Expected: the papers' equations typeset as mathematics
+- Actual: all 13 PDF editions: 189-230 LaTeX fragments in the printed text; HTML: DETR's equations with {\rm ...} left as TeX by pandoc's MathML; macro equations printed as code
+- Root-cause hypothesis: living/pdf.py turned every third-party $$ equation into a code block on purpose (unvetted TeX); book.py left macros with arguments unexpanded, stripped the comma of '\,' (dangling backslash) and kept comment-emptied lines; \cal has no effect under unicode-math; split cannot be measured in a box
+- Regression test: tests/test_modelarch_book.py (vetting, expansion, trim, font switches); ris.living.mathcheck on a built edition
+- Attempted: vetted commands + trial XeLaTeX run in the book's class; macro expansion with arguments; old font switches to maths commands; trim keeps control symbols; split as aligned. J-f05238c279324e47: PDF 16/16 typeset, 0 stray LaTeX; HTML 16 MathML, 0 source
+

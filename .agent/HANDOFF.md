@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 05:14 UTC. Phase **P0**, profile **Plan C**, verified 32.0% / implemented 32.0% (weighted).
+Generated 2026-12-14 14:43 UTC. Phase **P0**, profile **Plan C**, verified 31.9% / implemented 31.9% (weighted).
 
-- Git: `main` @ `74fb0b36695a`; dirty files: 21
-- Last session `S-20261214T051111Z-db6d76` summary: Re-validated after the one-login change: P0.01, P1.01, P4.13 (drift from V2 commits), P7.18 (live acceptance 7/7 on an unseen distributed-training topic, EV-e0536261be4d), P7.15 (full suite). Acceptance harness now refuses an exhausted topic instead of crashing (F-b6fbb9b5, resolved). RIS Online with the merged workspace runs on 127.0.0.1:8770, Studio on 8765.
-- **Recorded next action:** Update docs/reports/2026-12-14-progress-and-architecture-maturity.md with the V2 maturity rows and ledger-generated figures; then foundation conformance P2.01, P2.12, P1.10; then P4.16 typed graph. Owner: P0.03 sign-off, P3.15 link review, OpenAlex/Crossref contact email, figure reuse permissions.
+- Git: `main` @ `2d02b20acfe0`; dirty files: 16
+- Last session `S-20261214T144155Z-74db51` summary: P6.15 PASSED: book PDFs typeset the papers' equations (vetted + trial XeLaTeX), HTML renders them as MathML; new edition J-f05238c279324e47 for avinash (PDF 16/16 typeset, 0 stray LaTeX; was 209). F-9e90d2a4 resolved. Re-validated P0.01, P7.15, P3.17. P6.11 REVIEW_REQUIRED: its build evidence rebuilds reference-07, which awaits the owner's approval. Ledger integrity ok.
+- **Recorded next action:** Owner: decide whether reference-07 is rebuilt (or a reference-08 made) with typeset maths, then re-validate P6.11. Then maturity report V2 section; P2.01, P2.12, P1.10.
 
 ## In flight (reconcile before resuming)
 
@@ -16,6 +16,7 @@ Generated 2026-12-14 05:14 UTC. Phase **P0**, profile **Plan C**, verified 32.0%
 - P3.15 REVIEW_REQUIRED — N06 Paper-to-graph alignment (paper, equation, module, operator, source)
 - P3.21 REVIEW_REQUIRED (execution uncertain) — Conditional parity diagnostics and alignment audit
 - P4.12 REVIEW_REQUIRED (execution uncertain) — Evidence-linked detector graph and consolidation
+- P6.11 REVIEW_REQUIRED — F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)
 
 ## Next READY tasks
 

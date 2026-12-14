@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **32.0%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **32.0%**
+- Verification completion (weighted PASSED): **31.9%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **31.9%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -19,7 +19,7 @@
 | P3 | 21 | 10 | 42.4% | no | PENDING |
 | P4 | 17 | 3 | 16.1% | no | PENDING |
 | P5 | 13 | 2 | 17.4% | no | PENDING |
-| P6 | 15 | 1 | 3.3% | no | PENDING |
+| P6 | 16 | 1 | 3.2% | no | PENDING |
 | P7 | 24 | 9 | 34.2% | no | PENDING |
 
 ## Tasks
@@ -150,10 +150,11 @@
 | P6.08 | Quarto compilation (web, PDF, EPUB) | PENDING | 2 | ABC | P0.11, P6.02 |
 | P6.09 | Versioned publication, human approval, last-good rollback | PENDING | 3 | ABC | P6.08, P6.07 |
 | P6.10 | Qualification book on the 5-paper development subset | PENDING | 3 | ABC | P6.03, P6.04, P6.06, P6.09 |
-| P6.11 | F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready) | PASSED | 1 | ABC | P2.13, P0.11 |
+| P6.11 | F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready) | REVIEW_REQUIRED | 1 | ABC | P2.13, P0.11 |
 | P6.12 | Personalized detector book and edition checks | PENDING | 1 | ABC | P4.12, P6.11 |
 | P6.13 | Scoped reviewed updates and rollback | PENDING | 1 | ABC | P6.12 |
 | P6.14 | V2 Topic-independent living book compiler (concept table of contents from shared memory and GraphRAG) | PENDING | 2 | ABC | P4.17, P6.11 |
+| P6.15 | Book maths: the papers' equations typeset in PDF and rendered as MathML, not printed as LaTeX source | PASSED | 1 | ABC | P3.16 |
 | P6.G | P6 qualification gate | PENDING | 1 | ABC | P6.01, P6.02, P6.03, P6.04, P6.05, P6.06, P6.07, P6.08, P6.09, P6.10, P5.G |
 | P7.01 | Daily and weekly scheduling (durable) | READY | 2 | ABC | P1.03, P1.04 |
 | P7.02 | MCP tool gateway | PENDING | 2 | ABC | P5.01 |

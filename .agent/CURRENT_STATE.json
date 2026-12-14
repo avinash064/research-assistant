@@ -112,11 +112,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-14T05:14:39.879946Z",
+  "generated_utc": "2026-12-14T14:43:08.204056Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
+    "commit": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -126,22 +126,17 @@
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      ".agent/sessions/S-20261214T050234Z-db2207.json",
-      "docs/qualification/v2-milestone1.json",
-      "docs/qualification/v2-milestone1.md",
-      "src/ris/online/acceptance.py"
+      "docs/qualification/architecture-qualification-v1.json",
+      "docs/qualification/architecture-qualification-v1.md"
     ],
     "untracked": [
-      ".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json",
-      ".agent/checkpoints/20261214T051439Z_S-20261214T051111Z-db6d76.json",
-      ".agent/evidence/probes/P7.18__probe__20261214T051204459139Z.log",
-      ".agent/evidence/probes/P7.18__probe__20261214T051233191578Z.log",
-      ".agent/evidence/tests/P0.01__test__20261214T051146524620Z.log",
-      ".agent/evidence/tests/P1.01__test__20261214T051159935638Z.log",
-      ".agent/evidence/tests/P4.13__test__20261214T051200403175Z.log",
-      ".agent/evidence/tests/P7.15__test__20261214T051418170336Z.log",
-      ".agent/evidence/tests/P7.18__test__20261214T051202028329Z.log",
-      ".agent/sessions/S-20261214T051111Z-db6d76.json"
+      ".agent/checkpoints/20261214T144308Z_S-20261214T144155Z-74db51.json",
+      ".agent/evidence/probes/P6.15__probe__20261214T144248707621Z.log",
+      ".agent/evidence/qualification/P3.17__qualification__20261214T144249011169Z.log",
+      ".agent/evidence/tests/P0.01__test__20261214T144222185088Z.log",
+      ".agent/evidence/tests/P6.15__test__20261214T144209018786Z.log",
+      ".agent/evidence/tests/P7.15__test__20261214T144235292633Z.log",
+      ".agent/sessions/S-20261214T144155Z-74db51.json"
     ]
   },
   "in_flight": [
@@ -180,23 +175,29 @@
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
       "task_id": "P4.12"
+    },
+    {
+      "execution_uncertain": false,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
+      "task_id": "P6.11"
     }
   ],
   "last_session": {
     "agent": "claude-code",
-    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\".agent/sessions/S-20261214T050234Z-db2207.json\",\".agent/checkpoints/20261214T051111Z_S-20261214T050234Z-db2207.json\"]",
-    "ended_utc": "2026-12-14T05:14:39.826255Z",
+    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\"]",
+    "ended_utc": "2026-12-14T14:43:08.148390Z",
     "git_branch": "main",
-    "git_commit_end": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
-    "git_commit_start": "74fb0b36695abdd5ecde78c29ac8394ed12e0f42",
-    "next_action": "Update docs/reports/2026-12-14-progress-and-architecture-maturity.md with the V2 maturity rows and ledger-generated figures; then foundation conformance P2.01, P2.12, P1.10; then P4.16 typed graph. Owner: P0.03 sign-off, P3.15 link review, OpenAlex/Crossref contact email, figure reuse permissions.",
-    "plan": "Re-validate tasks reopened by the one-login change (P7.18, P7.15)",
-    "session_id": "S-20261214T051111Z-db6d76",
-    "started_utc": "2026-12-14T05:11:11.772867Z",
+    "git_commit_end": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
+    "git_commit_start": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
+    "next_action": "Owner: decide whether reference-07 is rebuilt (or a reference-08 made) with typeset maths, then re-validate P6.11. Then maturity report V2 section; P2.01, P2.12, P1.10.",
+    "plan": "Book maths fix (P6.15): record evidence; re-validate tasks whose watched files changed (P7.15, P3.17); P6.11 needs an owner decision on reference-07",
+    "session_id": "S-20261214T144155Z-74db51",
+    "started_utc": "2026-12-14T14:41:55.460455Z",
     "status": "ended",
-    "summary": "Re-validated after the one-login change: P0.01, P1.01, P4.13 (drift from V2 commits), P7.18 (live acceptance 7/7 on an unseen distributed-training topic, EV-e0536261be4d), P7.15 (full suite). Acceptance harness now refuses an exhausted topic instead of crashing (F-b6fbb9b5, resolved). RIS Online with the merged workspace runs on 127.0.0.1:8770, Studio on 8765."
+    "summary": "P6.15 PASSED: book PDFs typeset the papers' equations (vetted + trial XeLaTeX), HTML renders them as MathML; new edition J-f05238c279324e47 for avinash (PDF 16/16 typeset, 0 stray LaTeX; was 209). F-9e90d2a4 resolved. Re-validated P0.01, P7.15, P3.17. P6.11 REVIEW_REQUIRED: its build evidence rebuilds reference-07, which awaits the owner's approval. Ledger integrity ok."
   },
-  "ledger_event_seq": 1050,
+  "ledger_event_seq": 1077,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
@@ -220,7 +221,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 32.0,
+    "implementation_completion_pct": 31.9,
     "phases": {
       "P0": {
         "gate": {
@@ -376,8 +377,8 @@
           "required": 10
         },
         "passed": 1,
-        "tasks": 15,
-        "verified_weighted_pct": 3.3
+        "tasks": 16,
+        "verified_weighted_pct": 3.2
       },
       "P7": {
         "gate": {
@@ -412,10 +413,10 @@
       "PASSED": 48,
       "PENDING": 66,
       "READY": 20,
-      "REVIEW_REQUIRED": 6
+      "REVIEW_REQUIRED": 7
     },
-    "total_weight": 247.0,
-    "verification_completion_pct": 32.0
+    "total_weight": 248.0,
+    "verification_completion_pct": 31.9
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

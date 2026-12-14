@@ -1,0 +1,115 @@
+{
+  "plan": "Book maths fix (P6.15): record evidence; re-validate tasks whose watched files changed (P7.15, P3.17); P6.11 needs an owner decision on reference-07",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": []
+    },
+    "integrity": {
+      "events": 1058,
+      "evidence": 200,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06",
+      "P2.12"
+    ],
+    "readiness": {
+      "demoted": [
+        "P1.12"
+      ],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P0.01",
+      "P3.17",
+      "P6.11",
+      "P7.15"
+    ],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P3.15",
+      "P3.17",
+      "P3.21",
+      "P4.12",
+      "P6.11",
+      "P7.15"
+    ],
+    "session_id": "S-20261214T144155Z-74db51"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T144308Z_S-20261214T144155Z-74db51.json",
+    "ended_utc": "2026-12-14T14:43:08.231517Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "2d02b20acfe0a882c2142bce42218b3673a1bbae",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T144308Z_S-20261214T144155Z-74db51.json",
+        ".agent/evidence/probes/P6.15__probe__20261214T144248707621Z.log",
+        ".agent/evidence/qualification/P3.17__qualification__20261214T144249011169Z.log",
+        ".agent/evidence/tests/P0.01__test__20261214T144222185088Z.log",
+        ".agent/evidence/tests/P6.15__test__20261214T144209018786Z.log",
+        ".agent/evidence/tests/P7.15__test__20261214T144235292633Z.log",
+        ".agent/sessions/S-20261214T144155Z-74db51.json"
+      ]
+    },
+    "integrity": {
+      "events": 1076,
+      "evidence": 205,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "Owner: decide whether reference-07 is rebuilt (or a reference-08 made) with typeset maths, then re-validate P6.11. Then maturity report V2 section; P2.01, P2.12, P1.10.",
+    "summary": "P6.15 PASSED: book PDFs typeset the papers' equations (vetted + trial XeLaTeX), HTML renders them as MathML; new edition J-f05238c279324e47 for avinash (PDF 16/16 typeset, 0 stray LaTeX; was 209). F-9e90d2a4 resolved. Re-validated P0.01, P7.15, P3.17. P6.11 REVIEW_REQUIRED: its build evidence rebuilds reference-07, which awaits the owner's approval. Ledger integrity ok."
+  }
+}
