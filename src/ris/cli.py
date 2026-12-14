@@ -3,7 +3,8 @@
   ris discover hf --kind daily|weekly|monthly --period P [--rerun]
   ris jobs
   ris blog [--paper ID ...] [--arxiv ID ...] [--model M] [--force] [--dry-run] [--recheck]
-  ris studio [--port 8765] [--open]
+  ris up [--host 127.0.0.1] [--port 8770] [--open]     # one package: database + search, Workspace and Studio
+  ris studio [--port 8765] [--open]                     # the Studio alone (loopback), for the qualification tools
 """
 
 from __future__ import annotations
@@ -76,6 +77,30 @@ def cmd_studio(args) -> int:
     return 0
 
 
+def cmd_up(args) -> int:
+    """One package: start the shared-memory database (if it is not running) and serve search, the Research
+    Workspace and the Studio as one app behind one login."""
+    try:
+        import uvicorn
+
+        from ris.online.app import create_app
+        from ris.scimem import server
+    except ImportError as exc:
+        print(f"ris up needs the online extras (fastapi, uvicorn, psycopg): {exc}")
+        return 2
+    if not server.running():
+        server.start()
+    url = f"http://{args.host}:{args.port}/"
+    print(f"RIS on {url}  (search and shared memory: /  ·  Research Workspace: /workspace  ·  Studio: /studio/)")
+    if args.open:
+        import threading
+        import webbrowser
+
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+    uvicorn.run(create_app(subscriptions=True), host=args.host, port=args.port, log_level="warning")
+    return 0
+
+
 def cmd_blog(args) -> int:
     from ris.blog.run import DEFAULT_MODEL, BlogError, corpus_papers, fetch_arxiv, generate
     from ris.common.paths import repo_root
@@ -145,7 +170,12 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--dry-run", action="store_true", help="count tokens and show the budget reservation only")
     b.add_argument("--recheck", action="store_true", help="re-run the number checks on stored posts (no model call)")
     b.set_defaults(fn=cmd_blog)
-    st = sub.add_parser("studio", help="read-only local dashboard (RIS Studio)")
+    up = sub.add_parser("up", help="one package: database + search, Research Workspace and Studio on one address")
+    up.add_argument("--host", default="127.0.0.1")
+    up.add_argument("--port", type=int, default=8770)
+    up.add_argument("--open", action="store_true")
+    up.set_defaults(fn=cmd_up)
+    st = sub.add_parser("studio", help="read-only local dashboard (RIS Studio) on its own, for the qualification tools")
     st.add_argument("--host", default="127.0.0.1")
     st.add_argument("--port", type=int, default=8765)
     st.add_argument("--open", action="store_true", help="open the dashboard in the default browser")

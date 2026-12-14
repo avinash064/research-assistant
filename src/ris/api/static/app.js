@@ -2,12 +2,15 @@ import { cover, illustrate } from "./blog-images.js";
 // RIS Studio client. Read-only views over /api. Every value from the API is escaped before it reaches the DOM:
 // paper titles and repository links come from external sources and are untrusted.
 
+// The Studio runs at "/" on its own and at "/studio/" inside RIS Online: every URL is built from the page's base.
+const BASE = new URL(".", location.href.split("#")[0]).pathname;
+const at = (p) => BASE + String(p).replace(/^\//, "");
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
 const api = async (path) => {
-  const r = await fetch(path, { headers: { Accept: "application/json" } });
+  const r = await fetch(at(path), { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };
@@ -360,7 +363,7 @@ const routes = {
     if (!models.length) { view.innerHTML = `<div class="card"><p class="empty">No models yet. Run <code>python -m ris.modelarch.export</code>.</p></div>`; return; }
     view.innerHTML = `<div class="notice">Plan A opens an official or author-published artifact in Netron. Plan B is a graph exported by RIS
       with output parity checked against PyTorch. Plan C is a conceptual architecture from the paper only. Netron runs from a pinned local copy;
-      nothing is sent to external services.${a.book ? ` <a href="/arch-book/" target="_blank" rel="noopener">Read the generated book →</a>` : ""}</div>
+      nothing is sent to external services.${a.book ? ` <a href="${at("/arch-book/")}" target="_blank" rel="noopener">Read the generated book →</a>` : ""}</div>
       <div class="arch-grid">${models.map(archCard).join("")}</div>`;
   },
 
@@ -379,8 +382,8 @@ const routes = {
     const target = arg || "architecture:blueprint-reconciliation";
     document.querySelectorAll(".doc-list a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#/documents/${target}`));
     const pane = $("#doc-view");
-    if (target === "blueprint") pane.innerHTML = `<iframe class="viewer" src="/files/blueprint.pdf" title="RIS Engineering Blueprint 1.0"></iframe>`;
-    else if (target === "book") pane.innerHTML = `<p style="margin:0 0 10px"><a href="/book/" target="_blank" rel="noopener">Open the book in a new tab</a></p><iframe class="viewer" src="/book/" title="Quarto sample book"></iframe>`;
+    if (target === "blueprint") pane.innerHTML = `<iframe class="viewer" src="${at("/files/blueprint.pdf")}" title="RIS Engineering Blueprint 1.0"></iframe>`;
+    else if (target === "book") pane.innerHTML = `<p style="margin:0 0 10px"><a href="${at("/book/")}" target="_blank" rel="noopener">Open the book in a new tab</a></p><iframe class="viewer" src="${at("/book/")}" title="Quarto sample book"></iframe>`;
     else {
       const doc = await api(`/api/docs/${encodeURIComponent(target)}`).catch(() => null);
       pane.innerHTML = doc ? `<article class="prose">${md(doc.markdown)}</article>` : `<p class="empty">Document not found.</p>`;
@@ -399,7 +402,7 @@ const planChip = (m) => { const [c, i, l] = PLAN[m.status === "blocked" ? "block
   return `<span class="chip ${c}"><span class="ic" aria-hidden="true">${i}</span>${esc(l)}</span>`; };
 const fmtNum = (n) => (n == null ? "–" : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${n}`);
 const shortCls = (c) => (c ? String(c).split(".").pop() : "");
-const netronUrl = (a) => `/netron/index.html?url=${encodeURIComponent(`/models/${a.id}/${a.name}`)}&identifier=${encodeURIComponent(a.name)}`;
+const netronUrl = (a) => `${at("/netron/index.html")}?url=${encodeURIComponent(at(`/models/${a.id}/${a.name}`))}&identifier=${encodeURIComponent(a.name)}`;
 
 function archCard(m) {
   const s = m.ir_summary || {}, rs = s.runtime_shapes || {};

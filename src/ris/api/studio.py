@@ -81,11 +81,14 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
 
     @app.middleware("http")
     async def _headers(request, call_next):
+        # Standalone the Studio is served at "/"; inside RIS Online it is mounted at "/studio" (root_path). Read
+        # both before routing: entering the /netron mount rewrites root_path in the scope.
+        root, full = request.scope.get("root_path", ""), request.scope["path"]
+        path = full[len(root):] if root and full.startswith(root) else full
         resp = await call_next(request)
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
         resp.headers.setdefault("Cache-Control", "no-store")
-        path = request.url.path
         if path.startswith("/netron/"):
             # docs/architecture/netron-audit.md §4: the browser may fetch only from this origin (no telemetry,
             # ipinfo, GitHub or Hugging Face), and the page may be framed only by RIS Studio.
@@ -93,7 +96,7 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
             resp.headers["X-Frame-Options"] = "SAMEORIGIN"
             if path in ("/netron/", "/netron/index.html"):
                 # A pre-set consent cookie skips the ipinfo.io lookup and the blocking cookie dialog.
-                resp.headers.append("Set-Cookie", "consent=ris-local; Path=/netron; SameSite=Strict")
+                resp.headers.append("Set-Cookie", f"consent=ris-local; Path={root}/netron; SameSite=Strict")
         return resp
 
     # ------------------------------------------------------------------ ledger

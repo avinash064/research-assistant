@@ -120,14 +120,24 @@ What works today:
 
 ```bash
 brew install postgresql@18 pgvector
-python -m ris.scimem.server init                          # project-local, 127.0.0.1 only
+python -m ris.scimem.server init                          # once: project-local database, 127.0.0.1 only
 python -m ris.online.app adduser alice "Alice"            # password from a prompt
-python -m ris.online.app serve --studio-port 8786         # http://127.0.0.1:8770 (add --host for LAN access)
+python -m ris.online.app grant-role alice engineer        # optional: may open the Studio at /studio
+ris up --open                                             # everything at http://127.0.0.1:8770 (add --host for LAN)
 python -m ris.online.acceptance                           # the milestone 1 acceptance run
 ```
 
-Every API route requires a login, even on a LAN or Tailscale network. The read-only Engineering Console
-(`ris studio`) stays separate and loopback-only.
+**One package.** `ris up` starts the database and one app on one address, behind one login:
+
+| Where | What | Who |
+|---|---|---|
+| `/` | search, paper summaries and blogs, shared memory | every signed-in user |
+| `/workspace` | Research Workspace: fields, feed, library, books | every signed-in user (own data only) |
+| `/studio/` | the Studio (Engineering Console): ledger, Netron graphs, figures, docs | engineers, on this machine only |
+
+Every API route requires a login, even on a LAN or Tailscale network. The Studio stays private inside the package:
+it needs the engineer role and a client on this machine, and it is read-only. `ris studio` still serves it alone
+on loopback, for the qualification tools.
 
 ## How it works
 
@@ -232,10 +242,12 @@ the owner's approval is recorded (see [Sandboxed paper code](#sandboxed-paper-co
 ### Start the Studio
 
 ```bash
-ris studio --open        # http://127.0.0.1:8765 — read-only, this machine only
+ris up --open            # http://127.0.0.1:8770/studio/ (sign in with an engineer account)
+ris studio --open        # or the Studio alone: http://127.0.0.1:8765, read-only, this machine only
 ```
 
-Links to `127.0.0.1` in this README work only while the Studio runs on your machine.
+Links to `127.0.0.1` in this README work only while RIS runs on your machine; Studio links below assume
+`ris studio` (inside the package, prefix them with `/studio`).
 
 ## A tour of the Studio
 
@@ -440,13 +452,13 @@ original figures ([build and qualification record](docs/qualification/living-boo
 
 ## Personal research workspace
 
-The workspace is part of RIS Online and uses the same login: sign in once at http://127.0.0.1:8770 and open
-**Research Workspace** in the header, or go to `/workspace` (signed out, it sends you to the sign-in page first). The
-read-only Engineering Console stays a separate service that the workspace only links to.
+The workspace is part of the same package and login: sign in once at http://127.0.0.1:8770 and open
+**Research Workspace** in the header, or go to `/workspace` (signed out, it sends you to the sign-in page first).
+For engineers, its Engineering Console link and the library's paper, architecture and figure views open the Studio
+at `/studio/`, and Netron links in books open the Studio's viewer.
 
 ```bash
-ris studio --port 8786                                   # terminal 1: the read-only Engineering Console
-python -m ris.online.app serve --studio-port 8786        # terminal 2: search, shared memory and the workspace
+ris up                                                   # search, shared memory, the workspace and the Studio
 python -m ris.online.app import-workspace <user>         # once: move the earlier single-user workspace to an account
 ```
 
@@ -523,6 +535,9 @@ edition is published only with human approval, after the figure rights above are
 ```bash
 python -m pytest -q                                        # unit and contract tests
 RIS_TEST_STUDIO=http://127.0.0.1:8765 python -m pytest -q -m 'not network'   # plus browser checks (Studio running)
+# the package in a browser (ris up running; an engineer account):
+RIS_TEST_ONLINE=http://127.0.0.1:8770 RIS_TEST_USER=<user> RIS_TEST_PASSWORD=<password> \
+  python -m pytest -q tests/test_workspace_online.py -k in_browser
 ```
 
 With the Studio running: **166 passed, 4 skipped**. The skipped tests need locally built draft books. Live checks

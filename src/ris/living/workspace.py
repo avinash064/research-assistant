@@ -50,6 +50,8 @@ class Store(Protocol):
 
     def session_user(self, request: Request) -> str | None: ...
 
+    def roles(self, user: str) -> set[str]: ...
+
     def subscribers(self) -> list[tuple[str, Preferences]]: ...
 
 
@@ -122,6 +124,15 @@ def _edition_visible(store: Store, user: str, edition: str) -> bool:
     return False
 
 
+def _netron_links(html: str, console: str) -> str:
+    """Book pages link Netron as ``./netron/index.html?url=/models/...``. Point both at the Studio: a separate one
+    (``http://127.0.0.1:<port>``) or the one mounted in this app (``/studio``), where the model URL needs the prefix."""
+    html = re.sub(r'href="(?:\.)?/netron/', f'href="{console}/netron/', html)
+    if console.startswith("/"):
+        html = html.replace("url=%2Fmodels%2F", "url=" + console.replace("/", "%2F") + "%2Fmodels%2F")
+    return html
+
+
 def router(data: Path, store: Store, console: str) -> APIRouter:
     r = APIRouter()
 
@@ -144,7 +155,7 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
             user=me(request),
             fields=FIELDS,
             profile=store.preferences(me(request)),
-            studio=console,
+            studio=console if "engineer" in store.roles(me(request)) else None,  # the Studio, for engineers only
             papers={m: dict(title=SPECS[m]["label"], id=SPECS[m]["arxiv_id"]) for m in ORDER},
             selection=Selection(),
         )
@@ -249,7 +260,7 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
             ):
                 raise HTTPException(404)
             if file.suffix == ".html":
-                return HTMLResponse(file.read_text().replace('href="./netron/', f'href="{console}/netron/'))
+                return HTMLResponse(_netron_links(file.read_text(), console))
             return FileResponse(file)
         if not (folder / "manifest.json").is_file():
             raise HTTPException(404)
@@ -259,7 +270,7 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
             raise HTTPException(404)
         if file.is_relative_to((folder / "source/_book").resolve()):
             if file.suffix == ".html":
-                return HTMLResponse(re.sub(r'href="(?:\.)?/netron/', f'href="{console}/netron/', file.read_text()))
+                return HTMLResponse(_netron_links(file.read_text(), console))
             return FileResponse(file)
         if path in [m["file"] for m in manifest["outputs"].values()]:
             return FileResponse(file, filename=file.name)

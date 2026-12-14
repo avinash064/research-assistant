@@ -1,4 +1,8 @@
 // Only local artifacts are embedded. The paper link opens the cited version on demand.
+// The Studio runs at "/" on its own and at "/studio/" inside RIS Online: every URL is built from the page's base.
+const BASE = new URL(".", location.href.split("#")[0]).pathname;
+const at = (p) => BASE + String(p).replace(/^\//, "");
+
 export async function showFigures({ view, api, esc, arg }) {
   const { papers, label } = await api("/api/figures");
   const available = papers.filter(p => p.figures.length);
@@ -67,7 +71,7 @@ export async function showFigures({ view, api, esc, arg }) {
     box.onlostpointercapture = () => { drag = null; };
     function draw() {
       const r = doc.records[choose.selectedIndex];
-      box.innerHTML = r.display ? `<img draggable="false" alt="Figure ${esc(r.printed_number)}" src="/fig/${esc(r.display.sha256)}">` : "See source page";
+      box.innerHTML = r.display ? `<img draggable="false" alt="Figure ${esc(r.printed_number)}" src="${at("/fig/" + esc(r.display.sha256))}">` : "See source page";
       fit.click();
       const refs = r.architecture_ir_refs || [];
       const eqs = (graph?.equations || []).filter(e => r.related_equations?.includes(e.id));
@@ -75,7 +79,7 @@ export async function showFigures({ view, api, esc, arg }) {
       const src = `https://arxiv.org/pdf/${encodeURIComponent(p.arxiv_id)}${version ? "v"+version : ""}#page=${Number(r.page) || 1}`;
       col.querySelector(".fig-detail").innerHTML = `
         <p><a href="${src}" target="_blank" rel="noopener noreferrer">Source page ${esc(r.page)}</a>
-        ${(r.original_artifacts || []).map((a,i) => ` · <a href="/fig/${esc(a.sha256)}?download=1">Original ${i+1}</a>`).join("")}
+        ${(r.original_artifacts || []).map((a,i) => ` · <a href="${at("/fig/" + esc(a.sha256))}?download=1">Original ${i+1}</a>`).join("")}
         ${graph ? ` · <a href="#/arch/${mid}/ir">Graph IR</a> · <a href="#/arch/${mid}/netron">Netron</a>` : ""}</p>
         <p class="fig-caption">${esc(r.caption)}</p>
         ${refs.map(a => `<p><b>${esc(a.name)}</b> · ${esc(a.state)}<br>“${esc(a.evidence.caption_phrase)}” → <code>${esc(a.modules[0] || a.operators?.[0])}</code></p>`).join("") || '<p class="muted">No graph link supported by this caption.</p>'}

@@ -63,7 +63,7 @@ function literature(){
 async function library(i){
  const route=['','','blog/','blog/','arch/','figures/','figures/'][i];
  panel.innerHTML=`<div class="grid">${Object.entries(home.papers).map(([mid,p])=>`<section><small>arXiv ${p.id}</small>
- <h2>${esc(p.title)}</h2><a href="${home.studio}/#/${route}${i===4?mid:p.id}${i===6?'/'+(p.id==='2005.12872'?'2010.04159':'2005.12872'):''}" target="_blank" rel="noopener">Open ${esc(fields[i])} ↗</a>
+ <h2>${esc(p.title)}</h2>${home.studio?`<a href="${home.studio}/#/${route}${i===4?mid:p.id}${i===6?'/'+(p.id==='2005.12872'?'2010.04159':'2005.12872'):''}" target="_blank" rel="noopener">Open ${esc(fields[i])} ↗</a>`:'<p>Opens in the Studio, which needs the engineer role.</p>'}
  ${i===2?`${check('follow',mid,'Follow',profile.followed.includes(mid))}<label>Read (%)<input type="number" min="0" max="100" data-id="${mid}" value="${Math.round(100*(profile.progress[mid]||0))}"></label>`:''}</section>`).join('')}</div>`;
  if(i===2){
   panel.insertAdjacentHTML('beforeend','<button>Save library</button><h2>Bookmarks</h2><div id="saved"></div>');
@@ -123,7 +123,7 @@ function openView(i){
  window.scrollTo(0,0);
 }
 async function start(){
- home=await api('home');profile=home.profile;$('#console').href=home.studio;$('#who').textContent=home.user.toUpperCase();
+ home=await api('home');profile=home.profile;if(home.studio)$('#console').href=home.studio;else $('#console').remove();$('#who').textContent=home.user.toUpperCase();
  fields.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>openView(i);$('nav').append(b)});
  openView(0);
 }

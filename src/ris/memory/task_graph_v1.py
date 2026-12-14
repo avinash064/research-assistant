@@ -513,6 +513,15 @@ T("P6.15", "Book maths: the papers' equations typeset in PDF and rendered as Mat
               "the papers' macros with arguments are expanded; old font switches become maths commands",
               "every display equation in the HTML edition is MathML"],
   watch=["src/ris/living/pdf.py", "src/ris/modelarch/book.py", "src/ris/living/mathcheck.py"])
+T("P7.25", "V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)",
+  deps=["P7.24", "P7.16"], ev=["test", "probe"], w=1, role="Research Infrastructure Engineer", mandatory=False,
+  desc="User request 2026-12-14: integrate all 3 (RIS Online, Research Workspace, RIS Studio) in 1 package",
+  acceptance=["one command starts the database and one app serving search, the workspace and the Studio",
+              "the Studio (Engineering Console) stays private: login, an engineer role and a loopback client are "
+              "required, and it stays read-only",
+              "Studio pages, Netron, figures and books work under /studio; the standalone ris studio still works",
+              "book Netron links from the workspace open the integrated viewer"],
+  watch=["src/ris/api/studio.py", "src/ris/api/static/*", "src/ris/online/app.py"])
 T("P7.24", "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
   deps=["P7.16", "P7.18"], ev=["test", "probe"], w=1, role="Research Infrastructure Engineer", mandatory=False,
   desc="User request 2026-12-14: merge the Research Workspace and RIS Online into one login",

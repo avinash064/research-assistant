@@ -179,3 +179,100 @@ def test_legacy_import_goes_to_one_account_only(env):
 def test_the_key_locked_server_is_retired():
     with pytest.raises(SystemExit, match="part of RIS Online"):
         workspace.main()
+
+
+def test_studio_is_in_the_package_but_private(env, dsn):
+    """P7.25: the Studio is mounted at /studio behind the same login, for engineers on this machine, read-only."""
+    from ris.online.app import STUDIO_BOOK_CSP, create_app
+    from ris.api.studio import NETRON_CSP, NETRON_SOURCE
+
+    alice, bob, conn, data = env
+    (data / NETRON_SOURCE).mkdir(parents=True)
+    (data / NETRON_SOURCE / "index.html").write_text("<!doctype html><title>netron stub</title>")
+    anon = TestClient(alice.app)
+    r = anon.get("/studio/", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/?next=studio"
+    assert anon.get("/studio/api/overview").status_code == 401
+    assert alice.get("/studio/").status_code == 404                       # not an engineer
+    auth.grant_role(conn, "alice", "engineer")
+    assert alice.get("/studio/").status_code == 404                       # an engineer, but not on this machine
+    assert alice.get("/api/workspace/home").json()["studio"] == "/studio"
+    assert bob.get("/api/workspace/home").json()["studio"] is None        # no console link without the role
+    with TestClient(create_app(worker=False, dsn=dsn, studio_hosts=("testclient",))) as local:
+        assert local.post("/api/login", json={"user": "alice", "password": "alice-password-123"}).status_code == 200
+        assert "engineer" in local.get("/api/me").json()["roles"]
+        page = local.get("/studio/")
+        assert page.status_code == 200 and 'src="static/app.js"' in page.text  # relative: works at / and /studio/
+        csp = page.headers["content-security-policy"]
+        assert "frame-ancestors 'self'" in csp and "script-src 'self'" in csp and page.headers["x-frame-options"] == "SAMEORIGIN"
+        assert local.get("/studio/api/overview").status_code == 200
+        assert local.get("/studio/static/app.js").status_code == 200
+        assert local.post("/studio/api/overview", headers=W).status_code == 405   # read-only
+        netron = local.get("/studio/netron/index.html")                          # the Studio's own Netron policy
+        assert netron.headers["content-security-policy"] == NETRON_CSP
+        assert "Path=/studio/netron" in netron.headers.get("set-cookie", "")
+        assert local.get("/studio/arch-book/").headers["content-security-policy"] == STUDIO_BOOK_CSP
+        local.cookies.clear()
+        tok = local.post("/api/login", json={"user": "bob", "password": "bob-password-123"}).json()["token"]
+        assert local.get("/studio/api/overview", headers={"Authorization": f"Bearer {tok}"}).status_code == 404
+    with TestClient(create_app(worker=False, dsn=dsn, studio_port=8765)) as separate:   # a separate ris studio
+        separate.post("/api/login", json={"user": "alice", "password": "alice-password-123"})
+        assert separate.get("/studio/").status_code == 404
+        assert separate.get("/api/workspace/home").json()["studio"] == "http://127.0.0.1:8765"
+
+
+def test_book_netron_links_point_at_the_studio():
+    h = '<a href="./netron/index.html?url=%2Fmodels%2Fab%2Fx.onnx&amp;identifier=x">'
+    assert workspace._netron_links(h, "/studio") == \
+        '<a href="/studio/netron/index.html?url=%2Fstudio%2Fmodels%2Fab%2Fx.onnx&amp;identifier=x">'
+    assert workspace._netron_links(h, "http://127.0.0.1:8765") == \
+        '<a href="http://127.0.0.1:8765/netron/index.html?url=%2Fmodels%2Fab%2Fx.onnx&amp;identifier=x">'
+
+
+def test_one_package_in_browser():
+    """Live (P7.25): one sign-in opens the Studio at /studio; its views, all five Netron graphs and the original
+    figures work under the prefix. Needs RIS_TEST_ONLINE, and RIS_TEST_USER / RIS_TEST_PASSWORD of an engineer."""
+    import time
+
+    base, user, password = (os.getenv(k) for k in ("RIS_TEST_ONLINE", "RIS_TEST_USER", "RIS_TEST_PASSWORD"))
+    if not (base and user and password):
+        pytest.skip("live RIS Online and an engineer test account not configured")
+    from ris.modelarch.netron_render import PipeCDP, chrome
+
+    b = PipeCDP(chrome())
+
+    def wait(expr, tries=300):
+        for _ in range(tries):
+            if b.eval(expr):
+                return
+            time.sleep(0.2)
+        pytest.fail(expr)
+
+    def get(path):
+        return json.loads(b.eval("(()=>{const x=new XMLHttpRequest();x.open('GET'," + json.dumps(path)
+                                 + ",false);x.send();return x.responseText})()"))
+
+    try:
+        b.open(base + "/studio/")  # signed out: the Studio sends the browser to the shared sign-in first
+        wait("location.search==='?next=studio' && !!document.querySelector('#login')")
+        b.eval("document.querySelector('#u').value=" + json.dumps(user) + ";document.querySelector('#p').value="
+               + json.dumps(password) + ";document.querySelector('#login').requestSubmit()")
+        wait("location.pathname==='/studio/' && document.querySelectorAll('#nav a').length===11")
+        view = "(document.querySelector('#view')?.innerText||'')"
+        wait(f"{view}.length>300 && !/HTTP [45][0-9][0-9]/.test({view})")       # the overview, from /studio/api
+        graphs = [m["id"] for m in get("api/architectures")["models"] if any(a.get("graph") for a in m["artifacts"])]
+        assert len(graphs) == 5
+        nodes = "(()=>{const f=document.querySelector('iframe.netron');" \
+                "return f&&f.contentDocument?f.contentDocument.querySelectorAll('.graph-node').length:0})()"
+        counts = {}
+        for mid in graphs:
+            b.eval(f"location.hash='#/arch/{mid}'")
+            wait(f"{nodes}>100", tries=600)
+            counts[mid] = b.eval(nodes)
+        assert counts["detr-r50"] == 896, counts
+        b.eval("location.hash='#/figures/2005.12872'")
+        imgs = "[...document.querySelectorAll('#view img')]"
+        wait(f"{imgs}.length>0 && {imgs}.every(i=>i.complete && i.naturalWidth>0)")
+        assert b.eval(f"{imgs}.every(i=>new URL(i.src).pathname.startsWith('/studio/fig/'))")
+    finally:
+        b.close()

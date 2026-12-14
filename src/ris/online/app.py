@@ -3,15 +3,18 @@
 Run:
   python -m ris.online.app adduser <user_id> "<Display Name>"      # password from RIS_NEW_PASSWORD or a prompt
   python -m ris.online.app addteam <team_id> "<Team name>" <user_id>
-  python -m ris.online.app serve [--host 127.0.0.1] [--port 8770] [--studio-port 8786]
+  python -m ris.online.app serve [--host 127.0.0.1] [--port 8770] [--studio-port PORT]   # PORT: a separate ris studio
   python -m ris.online.app import-workspace <user_id>             # once: earlier single-user workspace -> this account
+  python -m ris.online.app grant-role <user_id> engineer          # may open the Studio (/studio); revoke-role undoes it
 
-One login opens search, shared memory and the Research Workspace (``/workspace``, P7.24).
+One login opens search, shared memory, the Research Workspace (``/workspace``, P7.24) and, for engineers on this
+machine, the read-only Studio (``/studio``, P7.25). ``ris up`` starts the database and this app together.
 
 Binds to 127.0.0.1 unless ``--host`` is given (for example a LAN or Tailscale address). Being on that network grants
 nothing: every API route except ``/api/login`` requires a token (``Authorization: Bearer`` or the HttpOnly session
 cookie). Cookie-authenticated writes must carry ``X-RIS-Request: 1`` (browsers cannot add it cross-site). The
-Engineering Console (``ris studio``) stays a separate, private, loopback-only service.
+Studio (Engineering Console) stays private inside the package: it needs a login, the engineer role and a client on
+this machine, and it is read-only. ``ris studio`` still serves it alone on loopback, for the qualification tools.
 """
 from __future__ import annotations
 
@@ -22,7 +25,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
 from ris.common.paths import data_dir
 from ris.living import workspace
@@ -39,16 +42,27 @@ PAPER = re.compile(r"^(arxiv|doi|openalex|s2):[\w./:-]{1,200}$")
 
 
 MAX_BODY = 65536
+LOOPBACK = ("127.0.0.1", "::1")
+# The Studio's own page: its client escapes every API value; inline style attributes are part of its layout.
+STUDIO_CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
+              "frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; object-src 'none'")
+# Quarto books inside the Studio quote paper text: no scripts or forms, framed only by the Studio.
+STUDIO_BOOK_CSP = workspace.EDITION_CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+
+
+def _in_studio(path: str) -> bool:
+    return path == "/studio" or path.startswith("/studio/")
 
 
 def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bool = False,
-               studio_port: int | None = None) -> FastAPI:
-    """``worker`` runs the shared analysis worker; ``subscriptions`` runs the workspace's 30-minute book subscription
-    check (only the serving process should). ``studio_port`` is where the workspace links to the Engineering Console."""
-    import os
-
+               studio_port: int | None = None, studio_hosts: tuple[str, ...] = LOOPBACK) -> FastAPI:
+    """One package (P7.25): search, shared memory, the Research Workspace and the Studio (Engineering Console, at
+    /studio) behind one login. ``worker`` runs the shared analysis worker; ``subscriptions`` runs the workspace's
+    30-minute book subscription check (only the serving process should). The Studio opens only for accounts with
+    the engineer role, from ``studio_hosts`` (this machine), and is read-only. ``studio_port`` links to a separate
+    ``ris studio`` instead of mounting it."""
     svc = AnalysisService(dsn=dsn)
-    studio = studio_port or int(os.getenv("RIS_STUDIO_PORT", "8786"))
+    console = f"http://127.0.0.1:{studio_port}" if studio_port else "/studio"
     limiter = auth.RateLimiter()
     stop = threading.Event()
     local = threading.local()
@@ -81,7 +95,23 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         path = request.url.path
         if request.method != "GET" and int(request.headers.get("content-length") or 0) > MAX_BODY:
             return JSONResponse({"error": "request too large"}, status_code=413)
-        if path.startswith("/api/") and path != "/api/login":
+        if _in_studio(path) and not studio_port:
+            header = request.headers.get("authorization", "")
+            bearer = header[7:] if header.lower().startswith("bearer ") else None
+            u = auth.authenticate(conn(), bearer or request.cookies.get(COOKIE))
+            if u is None:
+                if request.method == "GET" and path in ("/studio", "/studio/"):
+                    return RedirectResponse("/?next=studio", status_code=303)
+                return JSONResponse({"error": "authentication required"}, status_code=401)
+            client = request.client.host if request.client else ""
+            if client not in studio_hosts or "engineer" not in auth.roles(conn(), u):
+                return JSONResponse({"error": "not found"}, status_code=404)  # the same answer as for no Studio
+            if request.method not in ("GET", "HEAD"):
+                return JSONResponse({"error": "the Studio is read-only"}, status_code=405)
+            if path.startswith("/studio/api/") and not limiter.allow(u):
+                return JSONResponse({"error": "rate limit: 120 requests per minute"}, status_code=429)
+            request.state.user = u
+        elif path.startswith("/api/") and path != "/api/login":
             header = request.headers.get("authorization", "")
             bearer = header[7:] if header.lower().startswith("bearer ") else None
             token = bearer or request.cookies.get(COOKIE)
@@ -94,14 +124,24 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                 return JSONResponse({"error": "rate limit: 120 requests per minute"}, status_code=429)
             request.state.user = user
         resp = await call_next(request)
-        if path.startswith("/workspace/edition/"):  # generated book pages: sandboxed, no scripts
+        if _in_studio(path):
+            # Netron's own policy is set by the Studio; its books and its page get theirs here. Framing stays
+            # within this origin (the Studio frames Netron, the blueprint and the sample book).
+            if path.startswith(("/studio/book/", "/studio/arch-book/")):
+                resp.headers["Content-Security-Policy"] = STUDIO_BOOK_CSP
+            elif "content-security-policy" not in resp.headers and \
+                    resp.headers.get("content-type", "").startswith("text/html"):
+                resp.headers["Content-Security-Policy"] = STUDIO_CSP
+            resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+        elif path.startswith("/workspace/edition/"):  # generated book pages: sandboxed, no scripts
             resp.headers["Content-Security-Policy"] = workspace.EDITION_CSP
+            resp.headers["X-Frame-Options"] = "DENY"
         else:
             resp.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' data:; style-src 'self'; "
                                                        "script-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+            resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
-        resp.headers["X-Frame-Options"] = "DENY"
         if path.startswith(("/api/", "/workspace")):
             resp.headers["Cache-Control"] = "no-store"
         return resp
@@ -131,7 +171,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
     def me(request: Request):
         u = user(request)
         return {"user": u, "scopes": db.visible_scopes(conn(), u), "analyses_today": auth.analyses_today(conn(), u),
-                "daily_analyses": auth.DAILY_ANALYSES}
+                "daily_analyses": auth.DAILY_ANALYSES, "roles": sorted(auth.roles(conn(), u))}
 
     def indicators(c, paper_ids: list[str], scopes: list[str]) -> dict[str, dict]:
         out = {p: {"available": [], "in_progress": False} for p in paper_ids}
@@ -253,7 +293,12 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
             raise HTTPException(404, "not found")
         return FileResponse(STATIC / name, media_type="text/javascript" if name.endswith(".js") else "text/css")
 
-    app.include_router(workspace.router(data_dir(), store, f"http://127.0.0.1:{studio}"))
+    app.include_router(workspace.router(data_dir(), store, console))
+    if not studio_port:
+        from ris.api.studio import create_app as studio_app
+        from ris.common.paths import repo_root
+
+        app.mount("/studio", studio_app(repo_root(), data_dir()))
     return app
 
 
@@ -271,6 +316,11 @@ def main(argv: list[str] | None = None) -> None:
     elif cmd == "addteam":
         auth.add_to_team(db.connect(autocommit=True), argv[1], argv[2], argv[3])
         print(f"{argv[3]} added to {argv[1]}")
+    elif cmd in ("grant-role", "revoke-role"):
+        c = db.connect(autocommit=True)
+        db.migrate(db.connect())
+        (auth.grant_role if cmd == "grant-role" else auth.revoke_role)(c, argv[1], argv[2])
+        print(f"{argv[1]}: roles {sorted(auth.roles(c, argv[1])) or 'none'}")
     elif cmd == "import-workspace":
         from ris.online.workspace_store import import_legacy
 

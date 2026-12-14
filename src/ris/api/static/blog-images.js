@@ -9,13 +9,17 @@ const placements = {
 };
 const digest = s => /^[a-f0-9]{64}$/.test(s);
 
+// The Studio runs at "/" on its own and at "/studio/" inside RIS Online: every URL is built from the page's base.
+const BASE = new URL(".", location.href.split("#")[0]).pathname;
+const at = (p) => BASE + String(p).replace(/^\//, "");
+
 export function cover(index, paper, esc) {
   const doc = index?.papers.find(d => d.arxiv_id === paper.arxiv_id);
   const preferred = placements[paper.arxiv_id]?.[2]?.[0];
   const candidates = doc?.figures.filter(r => r.category === "architecture" && digest(r.display)) || [];
   const record = candidates.find(r => r.printed_number === preferred) || candidates[0];
   if (!record) return "";
-  return `<img class="paper-cover" src="/fig/${record.display}" alt="${esc(paper.title)} · Figure ${esc(record.printed_number)}">`;
+  return `<img class="paper-cover" src="${at("/fig/" + record.display)}" alt="${esc(paper.title)} · Figure ${esc(record.printed_number)}">`;
 }
 
 export async function illustrate({ view, p, api, esc, netronUrl }) {
@@ -45,7 +49,7 @@ export async function illustrate({ view, p, api, esc, netronUrl }) {
     if (!r) continue;
     const idx = layout?.findIndex(group => group.includes(number));
     const section = article.querySelector("#sec-" + idx) || figures;
-    const img = "/fig/" + r.display.sha256;
+    const img = at("/fig/" + r.display.sha256);
     const source = `https://arxiv.org/pdf/${aid}v${Number(p.version)}#page=${Number(r.page) || 1}`;
     const fig = document.createElement("figure");
     fig.className = "paper-figure";

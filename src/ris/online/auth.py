@@ -51,6 +51,27 @@ def add_to_team(conn, team_id: str, name: str, user_id: str) -> None:
         conn.execute("INSERT INTO team_members VALUES (%s,%s) ON CONFLICT DO NOTHING", (team_id, user_id))
 
 
+ROLES = ("engineer",)  # engineer: may open the Studio (Engineering Console) inside RIS Online, from this machine
+
+
+def grant_role(conn, user_id: str, role: str) -> None:
+    if role not in ROLES:
+        raise ValueError(f"unknown role {role!r}; roles: {', '.join(ROLES)}")
+    if conn.execute("SELECT 1 FROM users WHERE user_id=%s", (user_id,)).fetchone() is None:
+        raise ValueError(f"no such user: {user_id}")
+    conn.execute("INSERT INTO user_roles (user_id, role) VALUES (%s, %s) ON CONFLICT DO NOTHING", (user_id, role))
+
+
+def revoke_role(conn, user_id: str, role: str) -> None:
+    conn.execute("DELETE FROM user_roles WHERE user_id=%s AND role=%s", (user_id, role))
+
+
+def roles(conn, user_id: str | None) -> set[str]:
+    if not user_id:
+        return set()
+    return {r["role"] for r in conn.execute("SELECT role FROM user_roles WHERE user_id=%s", (user_id,))}
+
+
 def login(conn, user_id: str, password: str) -> str | None:
     row = conn.execute("SELECT password_hash, disabled FROM users WHERE user_id=%s", (user_id,)).fetchone()
     # same work whether or not the user exists, so timing does not reveal accounts

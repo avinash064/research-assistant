@@ -53,6 +53,9 @@ class PgStore:
         rows = self.conn().execute("SELECT job_id FROM workspace_books WHERE scope = ANY(%s)", (scopes,))
         return {r["job_id"] for r in rows}
 
+    def roles(self, user: str) -> set[str]:
+        return auth.roles(self.conn(), user)
+
     def session_user(self, request: Request) -> str | None:
         return auth.authenticate(self.conn(), request.cookies.get(COOKIE))
 
