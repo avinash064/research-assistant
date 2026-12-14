@@ -354,6 +354,7 @@ async function paperView(pid, full = false) {
   const supported = pid.startsWith("arxiv:");
   const engineer = (reader.me.roles || []).includes("engineer");
   const hasA = (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === "gemini");
+  const hasL = (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === "local-llm");
   let cov = "";
   if (blog) {
     const a = await artifact(blog.artifact_id);
@@ -364,12 +365,13 @@ async function paperView(pid, full = false) {
     <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>
     <div class="chips">${chipsFor(p.knowledge, false)}${cov}</div>
     <p class="loc">Verification: author quotations are located in the paper and not independently verified; RIS explanations had their numbers checked against the sections they used, not their reasoning.</p>
-    <p>${blog || !supported ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${supported && engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button> ` : ""}${supported ? '<button class="ghost" id="follow">Follow for new revisions</button>' : ''}</p>
+    <p>${blog || !supported ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${supported && !hasL ? `<button class="ghost" data-l="1" title="Explanations written by a model running on this Mac; nothing is sent out">Local model analysis (Plan L)</button> ` : ""}${supported && engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button> ` : ""}${supported ? '<button class="ghost" id="follow">Follow for new revisions</button>' : ''}</p>
     <div id="status" class="muted"></div></div>
     <div class="card"><div class="tabs">${READER_TABS.map(([k, l]) => `<button class="ghost" data-tab="${k}">${esc(l)}</button>`).join("")}</div><div id="tab"></div></div>`;
   view.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => readerTab(b.dataset.tab)));
   view.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => analyzeV3(pid, "c")));
   view.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => analyzeV3(pid, "a")));
+  view.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => analyzeV3(pid, "l")));
   if (supported) followButton(pid);
   await readerTab(full ? "blog" : blog ? "s1" : "paper");
 }
@@ -408,8 +410,13 @@ async function followButton(pid) {  // PB13: followed papers are checked for new
 async function analyzeV3(pid, plan) {
   const status = document.getElementById("status");
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`;
+  if (plan === "l") status.textContent = "Asking the local model… a first analysis takes a few minutes.";
   const r = await api(path, { kind: "blog.v3", plan });
   if (!status.isConnected) return;
+  if (r.fallback === "plan_l_unavailable") {  // Plan C answered: say so instead of passing it off as Plan L
+    status.innerHTML = `<span class="err">The local model is not running, so this is the Plan C analysis. Start it with <code>python -m ris.llm.engine start qwen3.5-4b</code> and try again.</span>`;
+    return;
+  }
   if (r.status === "ready") return paperView(pid, location.hash.startsWith("#/blog/"));
   const poll = async () => {
     const j = await api(`/api/jobs/${r.job_id}`);
