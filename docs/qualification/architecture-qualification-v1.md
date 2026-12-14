@@ -1,6 +1,6 @@
 # Architecture qualification (N08)
 
-Generated 2026-12-14T14:42:49.085056Z by `python -m ris.modelarch.qualify`.
+Generated 2026-12-14T15:08:00.465972Z by `python -m ris.modelarch.qualify`.
 
 A model counts only when an actual artifact was opened and inspected in the self-hosted Netron.
 

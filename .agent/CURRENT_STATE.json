@@ -112,11 +112,11 @@
     }
   },
   "failed": [],
-  "generated_utc": "2026-12-14T15:00:37.956387Z",
+  "generated_utc": "2026-12-14T15:08:50.818291Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
+    "commit": "2fa4bc26c6c59b5aef26c5a536ae3d3d843b2211",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
@@ -125,31 +125,24 @@
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      "docs/qualification/v2-milestone1.json",
-      "docs/qualification/v2-milestone1.md"
+      "docs/qualification/architecture-qualification-v1.json",
+      "docs/qualification/architecture-qualification-v1.md"
     ],
     "untracked": [
-      ".agent/checkpoints/20261214T145526Z_S-20261214T144920Z-fb3dae.json",
-      ".agent/checkpoints/20261214T150037Z_S-20261214T145526Z-a812d4.json",
-      ".agent/evidence/probes/P3.13__probe__20261214T145707596445Z.log",
-      ".agent/evidence/probes/P7.13__probe__20261214T145700705601Z.log",
-      ".agent/evidence/probes/P7.18__probe__20261214T145753346046Z.log",
-      ".agent/evidence/probes/P7.24__probe__20261214T145922428185Z.log",
-      ".agent/evidence/probes/P7.25__probe__20261214T150021856501Z.log",
-      ".agent/evidence/tests/P0.01__test__20261214T145604916669Z.log",
-      ".agent/evidence/tests/P3.13__test__20261214T145704909488Z.log",
-      ".agent/evidence/tests/P4.13__test__20261214T145621580824Z.log",
-      ".agent/evidence/tests/P7.11__test__20261214T145623558985Z.log",
-      ".agent/evidence/tests/P7.13__test__20261214T145645197914Z.log",
-      ".agent/evidence/tests/P7.14__test__20261214T145702158740Z.log",
-      ".agent/evidence/tests/P7.15__test__20261214T145629281800Z.log",
-      ".agent/evidence/tests/P7.16__test__20261214T145626383053Z.log",
-      ".agent/evidence/tests/P7.18__test__20261214T145747130520Z.log",
-      ".agent/evidence/tests/P7.24__test__20261214T145839544812Z.log",
-      ".agent/evidence/tests/P7.24__test__20261214T145942196618Z.log",
-      ".agent/evidence/tests/P7.25__test__20261214T150008122994Z.log",
-      ".agent/sessions/S-20261214T144920Z-fb3dae.json",
-      ".agent/sessions/S-20261214T145526Z-a812d4.json"
+      ".agent/checkpoints/20261214T150749Z_S-20261214T150503Z-db8de2.json",
+      ".agent/checkpoints/20261214T150850Z_S-20261214T150750Z-7d2a3f.json",
+      ".agent/evidence/probes/P6.11__probe__20261214T150650186496Z.log",
+      ".agent/evidence/probes/P6.11__probe__20261214T150650485031Z.log",
+      ".agent/evidence/probes/P6.15__probe__20261214T150814437243Z.log",
+      ".agent/evidence/probes/P7.24__probe__20261214T150842241952Z.log",
+      ".agent/evidence/qualification/P3.17__qualification__20261214T150800392897Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261214T150555599542Z.log",
+      ".agent/evidence/qualification/P6.11__build__20261214T150600555568Z.log",
+      ".agent/evidence/tests/P6.15__test__20261214T150800697413Z.log",
+      ".agent/evidence/tests/P7.15__test__20261214T150814739054Z.log",
+      ".agent/evidence/tests/P7.24__test__20261214T150828527657Z.log",
+      ".agent/sessions/S-20261214T150503Z-db8de2.json",
+      ".agent/sessions/S-20261214T150750Z-7d2a3f.json"
     ]
   },
   "in_flight": [
@@ -188,29 +181,23 @@
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
       "task_id": "P4.12"
-    },
-    {
-      "execution_uncertain": false,
-      "lease_owner": null,
-      "state": "REVIEW_REQUIRED",
-      "task_id": "P6.11"
     }
   ],
   "last_session": {
     "agent": "claude-code",
-    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\".agent/checkpoints/20261214T145526Z_S-20261214T144920Z-fb3dae.json\",\".agent/sessions/S-20261214T144920Z-fb3dae.json\"]",
-    "ended_utc": "2026-12-14T15:00:37.901235Z",
+    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\".agent/checkpoints/20261214T150749Z_S-20261214T150503Z-db8de2.json\",\".agent/evidence/probes/P6.11__probe__20261214T150650186496Z.log\",\".agent/evidence/probes/P6.11__probe__20261214T150650485031Z.log\",\".agent/evidence/qualification/P6.11__build__20261214T150555599542Z.log\",\".agent/evidence/qualification/P6.11__build__20261214T150600555568Z.log\",\".agent/sessions/S-20261214T150503Z-db8de2.json\"]",
+    "ended_utc": "2026-12-14T15:08:50.762901Z",
     "git_branch": "main",
-    "git_commit_end": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
-    "git_commit_start": "7f7f05bcc9522dec62579df0e95613db7d5a36cb",
-    "next_action": "Owner: decide reference-07 (rebuild with typeset maths or make reference-08) so P6.11 can be re-validated. Then the maturity report V2 section; P2.01, P2.12, P1.10.",
-    "plan": "P7.25 evidence; re-validate tasks whose watched files changed in 7f7f05b",
-    "session_id": "S-20261214T145526Z-a812d4",
-    "started_utc": "2026-12-14T14:55:26.371985Z",
+    "git_commit_end": "2fa4bc26c6c59b5aef26c5a536ae3d3d843b2211",
+    "git_commit_start": "2fa4bc26c6c59b5aef26c5a536ae3d3d843b2211",
+    "next_action": "Owner: approve reference-08 before any publication, review P3.15 links, P0.03 sign-off. Then the maturity report V2 section; P2.01, P2.12, P1.10.",
+    "plan": "Re-validate tasks reopened by the reference-08 work",
+    "session_id": "S-20261214T150750Z-7d2a3f",
+    "started_utc": "2026-12-14T15:07:50.033558Z",
     "status": "ended",
-    "summary": "P7.25 PASSED: one package (7f7f05b). ris up serves search (/), the Research Workspace (/workspace) and the Studio (/studio, engineers on this machine, read-only) behind one login; avinash has the engineer role. Re-validated P0.01, P4.13, P7.11, P7.16, P7.15, P7.13, P7.14, P3.13 (standalone ris studio still passes its live tests and the Netron render probe), P7.18 (live acceptance 7/7 on an unseen RLHF topic, 0 tokens), P7.24. Ledger integrity ok."
+    "summary": "reference-08 built on the current compiler (owner request): 44/44 figures, 10 vector diagrams, 16/16 paper equations typeset, 0 LaTeX in PDF text (reference-07: 230), HTML 16 MathML; reference-07 unchanged. P6.11 PASSED on reference-08. Books render HTML maths as MathML (the Studio's no-scripts book sandbox blocked MathJax: regression from P7.25, fixed; architecture book regenerated). reference-08 granted to avinash in the workspace. Re-validated P3.17, P6.15, P7.15, P7.24. Ledger integrity ok."
   },
-  "ledger_event_seq": 1143,
+  "ledger_event_seq": 1171,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
@@ -234,7 +221,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 32.1,
+    "implementation_completion_pct": 32.5,
     "phases": {
       "P0": {
         "gate": {
@@ -389,9 +376,9 @@
           "qualifies": false,
           "required": 10
         },
-        "passed": 1,
+        "passed": 2,
         "tasks": 16,
-        "verified_weighted_pct": 3.2
+        "verified_weighted_pct": 6.5
       },
       "P7": {
         "gate": {
@@ -423,13 +410,13 @@
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 1,
-      "PASSED": 49,
+      "PASSED": 50,
       "PENDING": 66,
       "READY": 20,
-      "REVIEW_REQUIRED": 7
+      "REVIEW_REQUIRED": 6
     },
     "total_weight": 249.0,
-    "verification_completion_pct": 32.1
+    "verification_completion_pct": 32.5
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

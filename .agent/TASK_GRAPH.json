@@ -1241,7 +1241,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T15:00:37.956761Z",
+  "generated_utc": "2026-12-14T15:08:50.818663Z",
   "nodes": [
     {
       "acceptance": [
@@ -4204,7 +4204,7 @@
       "required_evidence": [
         "build"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "PASSED",
       "task_id": "P6.11",
       "title": "F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)",
       "weight": 1.0

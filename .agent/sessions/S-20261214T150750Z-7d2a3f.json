@@ -1,0 +1,126 @@
+{
+  "plan": "Re-validate tasks reopened by the reference-08 work",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "2fa4bc26c6c59b5aef26c5a536ae3d3d843b2211",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T150749Z_S-20261214T150503Z-db8de2.json",
+        ".agent/evidence/probes/P6.11__probe__20261214T150650186496Z.log",
+        ".agent/evidence/probes/P6.11__probe__20261214T150650485031Z.log",
+        ".agent/evidence/qualification/P6.11__build__20261214T150555599542Z.log",
+        ".agent/evidence/qualification/P6.11__build__20261214T150600555568Z.log",
+        ".agent/sessions/S-20261214T150503Z-db8de2.json"
+      ]
+    },
+    "integrity": {
+      "events": 1156,
+      "evidence": 226,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.12",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P3.17",
+      "P6.15",
+      "P7.15",
+      "P7.24"
+    ],
+    "review_required": [
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P3.15",
+      "P3.17",
+      "P3.21",
+      "P4.12",
+      "P6.15",
+      "P7.15",
+      "P7.24"
+    ],
+    "session_id": "S-20261214T150750Z-7d2a3f"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T150850Z_S-20261214T150750Z-7d2a3f.json",
+    "ended_utc": "2026-12-14T15:08:50.844656Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "2fa4bc26c6c59b5aef26c5a536ae3d3d843b2211",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "docs/qualification/architecture-qualification-v1.json",
+        "docs/qualification/architecture-qualification-v1.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T150749Z_S-20261214T150503Z-db8de2.json",
+        ".agent/checkpoints/20261214T150850Z_S-20261214T150750Z-7d2a3f.json",
+        ".agent/evidence/probes/P6.11__probe__20261214T150650186496Z.log",
+        ".agent/evidence/probes/P6.11__probe__20261214T150650485031Z.log",
+        ".agent/evidence/probes/P6.15__probe__20261214T150814437243Z.log",
+        ".agent/evidence/probes/P7.24__probe__20261214T150842241952Z.log",
+        ".agent/evidence/qualification/P3.17__qualification__20261214T150800392897Z.log",
+        ".agent/evidence/qualification/P6.11__build__20261214T150555599542Z.log",
+        ".agent/evidence/qualification/P6.11__build__20261214T150600555568Z.log",
+        ".agent/evidence/tests/P6.15__test__20261214T150800697413Z.log",
+        ".agent/evidence/tests/P7.15__test__20261214T150814739054Z.log",
+        ".agent/evidence/tests/P7.24__test__20261214T150828527657Z.log",
+        ".agent/sessions/S-20261214T150503Z-db8de2.json",
+        ".agent/sessions/S-20261214T150750Z-7d2a3f.json"
+      ]
+    },
+    "integrity": {
+      "events": 1170,
+      "evidence": 232,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "Owner: approve reference-08 before any publication, review P3.15 links, P0.03 sign-off. Then the maturity report V2 section; P2.01, P2.12, P1.10.",
+    "summary": "reference-08 built on the current compiler (owner request): 44/44 figures, 10 vector diagrams, 16/16 paper equations typeset, 0 LaTeX in PDF text (reference-07: 230), HTML 16 MathML; reference-07 unchanged. P6.11 PASSED on reference-08. Books render HTML maths as MathML (the Studio's no-scripts book sandbox blocked MathJax: regression from P7.25, fixed; architecture book regenerated). reference-08 granted to avinash in the workspace. Re-validated P3.17, P6.15, P7.15, P7.24. Ledger integrity ok."
+  }
+}

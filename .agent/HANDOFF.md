@@ -2,11 +2,11 @@
 
 # Handoff
 
-Generated 2026-12-14 15:00 UTC. Phase **P0**, profile **Plan C**, verified 32.1% / implemented 32.1% (weighted).
+Generated 2026-12-14 15:08 UTC. Phase **P0**, profile **Plan C**, verified 32.5% / implemented 32.5% (weighted).
 
-- Git: `main` @ `7f7f05bcc952`; dirty files: 29
-- Last session `S-20261214T145526Z-a812d4` summary: P7.25 PASSED: one package (7f7f05b). ris up serves search (/), the Research Workspace (/workspace) and the Studio (/studio, engineers on this machine, read-only) behind one login; avinash has the engineer role. Re-validated P0.01, P4.13, P7.11, P7.16, P7.15, P7.13, P7.14, P3.13 (standalone ris studio still passes its live tests and the Netron render probe), P7.18 (live acceptance 7/7 on an unseen RLHF topic, 0 tokens), P7.24. Ledger integrity ok.
-- **Recorded next action:** Owner: decide reference-07 (rebuild with typeset maths or make reference-08) so P6.11 can be re-validated. Then the maturity report V2 section; P2.01, P2.12, P1.10.
+- Git: `main` @ `2fa4bc26c6c5`; dirty files: 22
+- Last session `S-20261214T150750Z-7d2a3f` summary: reference-08 built on the current compiler (owner request): 44/44 figures, 10 vector diagrams, 16/16 paper equations typeset, 0 LaTeX in PDF text (reference-07: 230), HTML 16 MathML; reference-07 unchanged. P6.11 PASSED on reference-08. Books render HTML maths as MathML (the Studio's no-scripts book sandbox blocked MathJax: regression from P7.25, fixed; architecture book regenerated). reference-08 granted to avinash in the workspace. Re-validated P3.17, P6.15, P7.15, P7.24. Ledger integrity ok.
+- **Recorded next action:** Owner: approve reference-08 before any publication, review P3.15 links, P0.03 sign-off. Then the maturity report V2 section; P2.01, P2.12, P1.10.
 
 ## In flight (reconcile before resuming)
 
@@ -16,7 +16,6 @@ Generated 2026-12-14 15:00 UTC. Phase **P0**, profile **Plan C**, verified 32.1%
 - P3.15 REVIEW_REQUIRED — N06 Paper-to-graph alignment (paper, equation, module, operator, source)
 - P3.21 REVIEW_REQUIRED (execution uncertain) — Conditional parity diagnostics and alignment audit
 - P4.12 REVIEW_REQUIRED (execution uncertain) — Evidence-linked detector graph and consolidation
-- P6.11 REVIEW_REQUIRED — F08 Original figures in the generated book (numbered, captioned, cross-referenced; HTML, EPUB, PDF-ready)
 
 ## Next READY tasks
 

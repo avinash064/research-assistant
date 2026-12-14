@@ -1,0 +1,97 @@
+{
+  "plan": "reference-08 with typeset maths (owner request); re-validate P6.11 on it",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "950de4f9d9d1f920c2dc96fab07a767d7bdb308f",
+      "dirty": true,
+      "modified": [
+        "agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": []
+    },
+    "integrity": {
+      "events": 1144,
+      "evidence": 222,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.12",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06"
+    ],
+    "readiness": {
+      "demoted": [],
+      "promoted": []
+    },
+    "revalidation_required": [],
+    "review_required": [
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P3.15",
+      "P3.21",
+      "P4.12",
+      "P6.11"
+    ],
+    "session_id": "S-20261214T150503Z-db8de2"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T150749Z_S-20261214T150503Z-db8de2.json",
+    "ended_utc": "2026-12-14T15:07:49.971967Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "2fa4bc26c6c59b5aef26c5a536ae3d3d843b2211",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T150749Z_S-20261214T150503Z-db8de2.json",
+        ".agent/evidence/probes/P6.11__probe__20261214T150650186496Z.log",
+        ".agent/evidence/probes/P6.11__probe__20261214T150650485031Z.log",
+        ".agent/evidence/qualification/P6.11__build__20261214T150555599542Z.log",
+        ".agent/evidence/qualification/P6.11__build__20261214T150600555568Z.log",
+        ".agent/sessions/S-20261214T150503Z-db8de2.json"
+      ]
+    },
+    "integrity": {
+      "events": 1150,
+      "evidence": 226,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "re-validate tasks reopened by 85e349d/3fa0300/2fa4bc2",
+    "summary": "reference-08 built with typeset maths; P6.11 PASSED on it"
+  }
+}
