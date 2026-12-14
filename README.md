@@ -188,6 +188,40 @@ edition needs human approval before it is published.
 
 ## Getting started
 
+### Mac desktop app
+
+Double-click **RIS Studio.app** on the Desktop and sign in with your existing RIS account. The native
+window opens **All Papers**. Filter by author, title, paper ID or blog availability. The local catalog
+on 14 December contains 216 paper records, 28 blogs and five interactive detector graphs. A catalog record
+can contain metadata alone. Use **Original Paper** to open the publisher or arXiv page when online.
+
+Use ⌘1 through ⌘7 for All Papers, Search, Paper Blog, Figures, Architectures, Workspace and Studio.
+Figures, Architectures and Studio require the local engineer role. External links open in the default browser. The desktop sign-in session is separate from
+your browser.
+
+This build is for this Mac. It bundles the native WebKit window, Python server source and frontend, and
+uses the existing project, sibling Python environment, PostgreSQL installation and live `var/` library.
+Keep those in place. The app reuses the service on 127.0.0.1 port 8770 or starts it automatically. Closing
+the window leaves the shared service available for background work. The app contains no account passwords
+or copied database. It is signed locally and has no Apple notarization.
+
+To rebuild after moving the project or changing the app, run from the RIS project on a Mac with Swift and
+the command-line developer tools installed. Quit the desktop window first, and restart any running RIS
+server when updating its code.
+
+```bash
+desktop/build.sh "$HOME/Desktop"
+open "$HOME/Desktop/RIS Studio.app"
+```
+
+The native integration test runs a disposable account against public paper data on an isolated database.
+
+```bash
+RIS_TEST_DESKTOP=1 ../.venv-grounding/bin/python -m pytest -qs tests/test_workspace_online.py -k 'mac_desktop or desktop_catalog'
+```
+
+### Command line
+
 ### Requirements
 
 | Need | Version used | For |

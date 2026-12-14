@@ -590,6 +590,12 @@ T("P7.31", "Keep Studio figure and architecture explorers in sync with visible a
               "distinguish analysed papers from exported graphs and respect visibility and local engineer access"],
   watch=["src/ris/online/studio_collection.py", "src/ris/api/static/figures.js"])
 
+T("P7.32", "Native macOS RIS app with shared papers and architectures",
+  ev=["test", "probe"], mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["launch packaged window from Finder, reuse existing service or start locally",
+              "account-scoped paper directory, blog, figures, architecture graphs and workspace"],
+  watch=["desktop/*"])
+
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):

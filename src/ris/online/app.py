@@ -230,14 +230,32 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         local = library.illustrated(data_dir()) if local_studio(request, u) else {}
         return {"posts": [{**r, "original": local.get(r["paper_id"])} for r in rows]}
 
+    @app.get("/api/catalog")
+    def catalog(request: Request):
+        c = conn()
+        scopes = db.visible_scopes(c, user(request))
+        # Include canonical metadata only when the account has a source or a live analysis.
+        return c.execute("""
+            WITH visible AS (
+                SELECT paper_id FROM provider_records WHERE scope = ANY(%s)
+                UNION SELECT paper_id FROM artifacts WHERE scope = ANY(%s) AND invalidated_utc IS NULL
+            )
+            SELECT p.paper_id, p.title, p.published, p.authors,
+                EXISTS (SELECT FROM artifacts a WHERE a.paper_id=p.paper_id AND a.scope = ANY(%s)
+                        AND a.kind IN ('blog','blog.v3') AND a.invalidated_utc IS NULL) AS analysed
+            FROM papers p JOIN visible USING (paper_id)
+            ORDER BY analysed DESC, p.published DESC NULLS LAST, p.paper_id
+        """, (scopes, scopes, scopes)).fetchall()
+
     @app.get("/api/papers/{paper_id:path}")
     def paper(paper_id: str, request: Request):
         if not PAPER.match(paper_id):
             raise HTTPException(404, "unknown paper")
         u, c = user(request), conn()
         scopes = db.visible_scopes(c, u)
-        p = c.execute("SELECT paper_id, title, abstract, authors, published, venue, links, license_url, retain_bytes "
-                      "FROM papers WHERE paper_id=%s", (paper_id,)).fetchone()
+        p = c.execute("SELECT paper_id, title, CASE WHEN abstract_scope=ANY(%s) THEN abstract END AS abstract, "
+                      "authors, published, venue, links, license_url, retain_bytes "
+                      "FROM papers WHERE paper_id=%s", (scopes, paper_id)).fetchone()
         if p is None:
             raise HTTPException(404, "unknown paper")
         arts = c.execute("""SELECT artifact_id, kind, created_utc, generation, cache_identity->>'revision' AS revision,

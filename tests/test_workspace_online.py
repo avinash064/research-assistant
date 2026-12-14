@@ -549,3 +549,68 @@ def test_studio_collection_access_and_revision(env, dsn):
         assert [f["caption"] for f in local.get(path).json()[0]["figures"]] == ["New"]
         cache.invalidate(c, "revision", "v2")
         assert local.get(path).json()[0]["revision"] == "v1"
+
+
+def test_desktop_catalog_visibility(env):
+    from ris.online import cache
+    from ris.online.jobs import identity
+
+    alice, bob, c, _ = env
+    pid = "arxiv:1234.56789"
+    c.execute("INSERT INTO papers(paper_id,title,abstract,abstract_scope) VALUES (%s,'Test','private','user:alice')",
+              (pid,))
+    assert TestClient(alice.app).get("/api/catalog").status_code == 401
+    cache.publish(c, identity("blog.v3", pid, "v1"), {}, scope="user:alice", paper_id=pid, created_by="alice")
+    assert alice.get("/api/catalog").json()[0]["analysed"]
+    assert bob.get("/api/catalog").json() == []
+    c.execute("INSERT INTO provider_records(provider,provider_id,paper_id,scope,payload) VALUES ('arxiv',%s,%s,'global','{}')",
+              (pid, pid))
+    assert not bob.get("/api/catalog").json()[0]["analysed"]
+    assert bob.get("/api/papers/" + pid).json()["abstract"] is None
+
+
+@pytest.mark.skipif(not os.getenv("RIS_TEST_DESKTOP"), reason="requires Mac desktop and built RIS resources")
+def test_mac_desktop(dsn, tmp_path):
+    """Run the native window against public data with a disposable local account and database."""
+    import secrets
+    import socket
+    import subprocess
+    import threading
+
+    import uvicorn
+
+    from ris.online import cache, library
+    from ris.online.app import create_app
+
+    exe = tmp_path / "check"
+    subprocess.run(["swiftc", "-swift-version", "5", "-D", "CHECK", "desktop/main.swift",
+                    "desktop/Check.swift", "-o", str(exe)], check=True)
+    password = secrets.token_hex(18)
+    with db.connect(dsn, autocommit=True) as dest, db.connect() as source:
+        auth.create_user(dest, "desktop_test", "Desktop Test", password)
+        auth.grant_role(dest, "desktop_test", "engineer")
+        posts = library.posts(source, ["global"])
+        papers = source.execute("""SELECT paper_id,title FROM papers WHERE paper_id IN
+                                 (SELECT paper_id FROM provider_records WHERE scope='global')""").fetchall()
+        for p in papers:
+            pid = p["paper_id"]
+            dest.execute("INSERT INTO papers(paper_id,title) VALUES (%s,%s)", (pid, p["title"]))
+            dest.execute("INSERT INTO provider_records(provider,provider_id,paper_id,payload) VALUES ('test',%s,%s,'{}')",
+                         (pid, pid))
+        for row in source.execute("""SELECT paper_id,cache_identity,content FROM artifacts WHERE scope='global'
+                                  AND invalidated_utc IS NULL AND kind IN ('blog','blog.v3') ORDER BY created_utc"""):
+            cache.publish(dest, row["cache_identity"], row["content"], scope="global", paper_id=row["paper_id"],
+                          created_by="desktop_test")
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        web = uvicorn.Server(uvicorn.Config(create_app(worker=False, dsn=dsn), log_level="error"))
+        thread = threading.Thread(target=web.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+        try:
+            print(len(papers), "catalog entries,", len(posts), "blogs")
+            subprocess.run([str(exe), str(sock.getsockname()[1]), str(len(papers)), str(len(posts))],
+                           input=password+"\n", text=True, check=True, timeout=85)
+        finally:
+            web.should_exit = True
+            thread.join(5)
+            sock.close()

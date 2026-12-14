@@ -216,8 +216,11 @@ async function readerTab(tab) {
   const box = document.getElementById("tab");
   const p = reader.paper;
   if (tab === "paper") {
+    const source = p.paper_id.startsWith("doi:") ? "https://doi.org/" + p.paper_id.slice(4)
+      : p.paper_id.startsWith("openalex:") ? "https://openalex.org/" + p.paper_id.slice(9) : null;
     const id = p.paper_id.startsWith("arxiv:") ? p.paper_id.slice(6) : null;
     box.innerHTML = `<p>${esc(p.abstract || "No abstract stored.")}</p>${id ? `<p><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener noreferrer">arXiv page</a> · <a href="https://arxiv.org/pdf/${esc(id)}" target="_blank" rel="noopener noreferrer">PDF</a></p>` : ""}`;
+    if (source) box.insertAdjacentHTML("beforeend", `<a href="${esc(source)}" target="_blank" rel="noopener">Open publication</a>`);
     return;
   }
   if (tab === "versions") {
@@ -259,6 +262,31 @@ async function readerTab(tab) {
     ((a.content.flags || []).includes("withdrawn") ? `<p class="err">The authors marked this paper as withdrawn.</p>` : "") +
     content;
   mountMath(box, slots);
+}
+
+async function catalogView() {
+  const [me, papers] = await Promise.all([api("/api/me"), api("/api/catalog")]);
+  if (location.hash !== "#/catalog") return;
+  showAccount(me);
+  view.innerHTML = `<section class="card"><h1>All Papers</h1>
+    <p class="muted">${papers.length} saved records · ${papers.filter(p => p.analysed).length} with technical blogs</p>
+    <div class="searchrow"><input id="catalog-query" type="text" aria-label="Filter saved papers" placeholder="Search by title, author or identifier">
+    <select id="catalog-type" aria-label="Filter papers"><option value="">All records</option><option value="blog">With blog</option>
+    <option value="paper">Without blog</option></select></div></section>
+    <section class="card" id="catalog-results"></section>`;
+  const q = view.querySelector("#catalog-query"), type = view.querySelector("#catalog-type");
+  function draw() {
+    const term = q.value.trim().toLowerCase();
+    const results = papers.filter(p => (!type.value || (p.analysed ? "blog" : "paper") === type.value) &&
+      [p.title, p.paper_id, ...p.authors].join(" ").toLowerCase().includes(term));
+    view.querySelector("#catalog-results").innerHTML = results.map(p => `<article class="hit">
+      <a class="title" href="#/paper/${encodeURIComponent(p.paper_id)}">${esc(p.title || p.paper_id)}</a>
+      ${p.analysed ? `<a class="chip ok" href="#/blog/${encodeURIComponent(p.paper_id)}">Read blog</a>` : ""}
+      <div class="muted">${esc([p.published, p.paper_id, ...p.authors.slice(0,3)].filter(Boolean).join(" · "))}</div>
+    </article>`).join("") || "No matching papers.";
+  }
+  q.oninput = type.onchange = draw;
+  draw();
 }
 
 async function libraryView() {
@@ -322,6 +350,7 @@ async function paperView(pid, full = false) {
   showAccount(reader.me);
   const p = reader.paper;
   const blog = chosen("blog.v3");
+  const supported = pid.startsWith("arxiv:");
   const engineer = (reader.me.roles || []).includes("engineer");
   const hasA = (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === "gemini");
   let cov = "";
@@ -334,13 +363,13 @@ async function paperView(pid, full = false) {
     <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>
     <div class="chips">${chipsFor(p.knowledge, false)}${cov}</div>
     <p class="loc">Verification: author quotations are located in the paper and not independently verified; RIS explanations had their numbers checked against the sections they used, not their reasoning.</p>
-    <p>${blog ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button> ` : ""}<button class="ghost" id="follow">Follow for new revisions</button></p>
+    <p>${blog || !supported ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${supported && engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button> ` : ""}${supported ? '<button class="ghost" id="follow">Follow for new revisions</button>' : ''}</p>
     <div id="status" class="muted"></div></div>
     <div class="card"><div class="tabs">${READER_TABS.map(([k, l]) => `<button class="ghost" data-tab="${k}">${esc(l)}</button>`).join("")}</div><div id="tab"></div></div>`;
   view.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => readerTab(b.dataset.tab)));
   view.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => analyzeV3(pid, "c")));
   view.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => analyzeV3(pid, "a")));
-  followButton(pid);
+  if (supported) followButton(pid);
   await readerTab(full ? "blog" : blog ? "s1" : "paper");
 }
 
@@ -379,7 +408,8 @@ async function analyzeV3(pid, plan) {
 async function route() {
   const h = location.hash || "#/search";
   try {
-    if (h === "#/blog") await libraryView();
+    if (h === "#/catalog") await catalogView();
+    else if (h === "#/blog") await libraryView();
     else if (h.startsWith("#/blog/")) await paperView(decodeURIComponent(h.slice(7)), true);
     else if (h.startsWith("#/paper/")) await paperView(decodeURIComponent(h.slice(8)));
     else await searchView();
