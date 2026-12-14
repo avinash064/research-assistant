@@ -111,6 +111,41 @@ The five original detector explainers remain available through **Read the origin
 
 </details>
 
+## Summaries, Blog V3 and local models
+
+Every analysed paper has three summary levels and a 19-section technical blog, all built from one parse of the paper
+and one shared scientific representation:
+
+- **Quick, technical and research summaries** (S1, S2, S3) differ in depth: S3 adds the training setup, ablations,
+  positioning and the evidence base.
+- **Blog V3** fills a section only when the paper supports it, for example motivation, formulation, equations with the
+  authors' variable definitions and stated shapes, original figures with the sentences that cite them, values from the
+  papers' result tables with their captions, limitations and directions. Other sections say why they are empty
+  ("no exported model graph", "the paper does not propose a neural architecture"). Equations are shown as MathML.
+- **The reader** (open a paper in RIS Online) has twelve tabs: the three summaries, the blog, the paper, mathematics,
+  figures, architecture and Netron, implementation, results, related research and version history. **Follow** checks
+  the paper for new arXiv revisions; a new revision regenerates only the sections whose sources changed.
+
+Who writes the explanations:
+
+| Plan | Engine | Status |
+|---|---|---|
+| C | none: the paper's own sentences, equations, figures and table values | default for everyone |
+| A | Gemini (hosted), engineers only | built; blocked by the free tier's 20 requests per day per model |
+| L | a local model on this Mac (Qwen3.5-4B, 4-bit, MLX-LM) | qualified on three papers (`docs/qualification/plan-l-qwen3.5-4b.md`) |
+| B | an approved hosted alternative | none approved |
+
+```bash
+python -m ris.llm.engine start qwen3.5-4b     # local engine on 127.0.0.1:8090 (separate MLX-LM environment)
+python -m ris.llm.qualify qwen3.5-4b          # qualification: units, speed, memory, reuse, fallback to Plan C
+python -m ris.llm.engine report               # model registry and task routing
+python -m ris.llm.engine stop                 # release the model's memory
+```
+
+Model explanations are labelled as such; every number in them must occur in the sections the model was given.
+Quality is measured with automatic proxies only until the human-reviewed evaluation set exists
+(ledger tasks P0.18 and P2.06). See ADR-0008 for the Plan L design and its open decisions.
+
 ## Figures and comparisons
 
 ![Two published detector diagrams and their linked model information](docs/images/studio/17-comparison.png)

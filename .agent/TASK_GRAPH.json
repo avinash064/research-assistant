@@ -893,6 +893,26 @@
       "to": "P5.21"
     },
     {
+      "from": "P5.21",
+      "to": "P5.22"
+    },
+    {
+      "from": "P5.22",
+      "to": "P5.23"
+    },
+    {
+      "from": "P5.18",
+      "to": "P5.24"
+    },
+    {
+      "from": "P2.18",
+      "to": "P5.24"
+    },
+    {
+      "from": "P5.24",
+      "to": "P5.25"
+    },
+    {
       "from": "P5.01",
       "to": "P5.G"
     },
@@ -1289,6 +1309,22 @@
       "to": "P7.29"
     },
     {
+      "from": "P5.22",
+      "to": "P7.36"
+    },
+    {
+      "from": "P5.19",
+      "to": "P7.36"
+    },
+    {
+      "from": "P5.24",
+      "to": "P7.37"
+    },
+    {
+      "from": "P5.19",
+      "to": "P7.37"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -1333,7 +1369,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T18:56:08.885506Z",
+  "generated_utc": "2026-12-14T19:52:09.565337Z",
   "nodes": [
     {
       "acceptance": [
@@ -4182,6 +4218,99 @@
     },
     {
       "acceptance": [
+        "engines outside the shared environment, loopback only; health before any request",
+        "structured JSON, streaming, timeouts, token telemetry, bounded concurrency, memory measured"
+      ],
+      "depends_on": [
+        "P5.21"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P5.22",
+      "title": "Plan L engines and provider: hardware discovery, MLX-LM and Splash on loopback, OpenAI-compatible adapter",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.22"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P5.23",
+      "title": "Plan L model registry and task routing from measured resources and quality",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "engines outside the shared environment, loopback only; health before any request",
+        "structured JSON, streaming, timeouts, token telemetry, bounded concurrency, memory measured"
+      ],
+      "depends_on": [
+        "P5.18",
+        "P2.18"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P5.24",
+      "title": "Plan L engines and provider: hardware discovery, MLX-LM and Splash on loopback, OpenAI-compatible adapter",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.24"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "report"
+      ],
+      "state": "PASSED",
+      "task_id": "P5.25",
+      "title": "Plan L model registry and task routing from measured resources and quality",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
         "every mandatory task applicable to the active profile is PASSED"
       ],
       "depends_on": [
@@ -5189,7 +5318,7 @@
         "test",
         "probe"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "VALIDATING",
       "task_id": "P7.25",
       "title": "V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)",
       "weight": 1.0
@@ -5407,6 +5536,73 @@
       "task_id": "P7.34",
       "title": "Custom Book Generator choices and discoverable build controls",
       "weight": 2.0
+    },
+    {
+      "acceptance": [
+        "Ground chapter explanations in public paper sections with verifiable source references",
+        "Protect private inputs, reuse shared results, stop on quota and report chapter coverage"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "IN_PROGRESS",
+      "task_id": "P7.35",
+      "title": "Gemini analysis for library book chapters from public evidence",
+      "weight": 2.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.22",
+        "P5.19"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "DEFERRED",
+      "task_id": "P7.36",
+      "title": "Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P5.24",
+        "P5.19"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PASSED",
+      "task_id": "P7.37",
+      "title": "Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed",
+      "weight": 1.0
     },
     {
       "acceptance": [

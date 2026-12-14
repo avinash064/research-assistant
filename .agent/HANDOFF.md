@@ -2,9 +2,10 @@
 
 # Handoff
 
-Generated 2026-12-14 18:56 UTC. Phase **P0**, profile **Plan C**, verified 26.5% / implemented 30.1% (weighted).
+Generated 2026-12-14 19:52 UTC. Phase **P0**, profile **Plan C**, verified 27.1% / implemented 31.0% (weighted).
 
-- Git: `main` @ `fea569cf794f`; dirty files: 39
+- Git: `main` @ `a11727e16281`; dirty files: 39
+- Active session: `S-20261214T185748Z-e9ec3e` (codex) — not yet ended
 - Last session `S-20261214T185027Z-0c08d3` summary: P7.34 implemented and validating. Rebuilt and relaunched Desktop app. Library collections support custom field, title, up to 50 ordered papers, selectable existing excerpts, figures and architecture, three exports. Native check saw 243 choices. Signed app served matching JS. 213 tests passed with 13 skips, four additional targeted checks passed. Temporary two-paper export included nine images. Detector synthesis remains separate.
 - **Recorded next action:** Review P7.34 evidence with ris-mem show P7.34
 
@@ -28,12 +29,13 @@ Generated 2026-12-14 18:56 UTC. Phase **P0**, profile **Plan C**, verified 26.5%
 - P7.17 REVIEW_REQUIRED — V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress)
 - P7.18 REVIEW_REQUIRED — V2 RIS Online: search-first research workspace with shared-knowledge indicators
 - P7.24 REVIEW_REQUIRED — V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)
-- P7.25 REVIEW_REQUIRED — V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)
+- P7.25 VALIDATING — V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)
 - P7.30 VALIDATING — One scope-filtered Paper Blog library and five illustrated detector upgrades
 - P7.31 VALIDATING — Keep Studio figure and architecture explorers in sync with visible analyses
 - P7.32 VALIDATING — Native macOS RIS app with shared papers and architectures
 - P7.33 VALIDATING — Workspace sync across the shared catalog, feeds, follows and book jobs
 - P7.34 VALIDATING — Custom Book Generator choices and discoverable build controls
+- P7.35 IN_PROGRESS — Gemini analysis for library book chapters from public evidence
 
 ## Next READY tasks
 
@@ -57,6 +59,7 @@ Generated 2026-12-14 18:56 UTC. Phase **P0**, profile **Plan C**, verified 26.5%
 - F-fbd85595 (provider): Plan A units truncated: thinking tokens used the whole output allowance; model under high demand
 - F-1eafd4d1 (provider): Gemini free tier: 20 generation requests per day per model exhausted (HTTP 429)
 - F-6c169c99 (workflow_consistency): Incomplete Plan A artifacts published; revision rule counted source-less sections as regenerated
+- F-7ef99e94 (provider): Free Gemini chapter probe returned HTTP 429
 
 ## Resume
 

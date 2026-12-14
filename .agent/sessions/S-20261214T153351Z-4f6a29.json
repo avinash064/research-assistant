@@ -1,0 +1,133 @@
+{
+  "plan": "PB01-PB15: Paper Summary and Technical Blog V3",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "d68303f40289c170f3830eb5ac384febe00f2b32",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        "src/ris/memory/task_graph_v1.py"
+      ],
+      "untracked": []
+    },
+    "integrity": {
+      "events": 1193,
+      "evidence": 232,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06",
+      "P2.12"
+    ],
+    "readiness": {
+      "demoted": [
+        "P1.12"
+      ],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P0.01"
+    ],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P3.15",
+      "P3.21",
+      "P4.12"
+    ],
+    "session_id": "S-20261214T153351Z-4f6a29"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261214T195209Z_S-20261214T153351Z-4f6a29.json",
+    "ended_utc": "2026-12-14T19:52:09.593079Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "a11727e16281ae208a0925a904a15036490205c9",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/KNOWN_ISSUES.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        ".env.example",
+        "README.md",
+        "docs/qualification/plan-l-qwen3.5-4b.json",
+        "docs/qualification/plan-l-qwen3.5-4b.md",
+        "src/ris/living/reader.py",
+        "src/ris/living/workspace.js",
+        "src/ris/living/workspace.py",
+        "src/ris/memory/task_graph_v1.py",
+        "src/ris/online/workspace_store.py"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261214T195209Z_S-20261214T153351Z-4f6a29.json",
+        ".agent/evidence/benchmarks/P2.18__benchmark__20261214T163716706584Z.log",
+        ".agent/evidence/probes/P5.19__probe__20261214T163734072179Z.log",
+        ".agent/evidence/probes/P5.24__probe__20261214T194453972418Z.log",
+        ".agent/evidence/probes/P6.16__probe__20261214T163738313552Z.log",
+        ".agent/evidence/probes/P7.25__probe__20261214T194920941778Z.log",
+        ".agent/evidence/probes/P7.26__probe__20261214T195035912088Z.log",
+        ".agent/evidence/qualification/P7.37__qualification__20261214T194509136216Z.log",
+        ".agent/evidence/tests/P2.18__test__20261214T163713709323Z.log",
+        ".agent/evidence/tests/P4.19__test__20261214T163710207174Z.log",
+        ".agent/evidence/tests/P5.18__test__20261214T163703224128Z.log",
+        ".agent/evidence/tests/P5.19__test__20261214T163731112120Z.log",
+        ".agent/evidence/tests/P5.20__test__20261214T163706674177Z.log",
+        ".agent/evidence/tests/P5.24__test__20261214T194452373288Z.log",
+        ".agent/evidence/tests/P6.16__test__20261214T163735338214Z.log",
+        ".agent/evidence/tests/P7.25__test__20261214T194905013533Z.log",
+        ".agent/evidence/tests/P7.26__test__20261214T194546999910Z.log",
+        ".agent/evidence/tests/P7.26__test__20261214T195032395192Z.log",
+        ".agent/evidence/tests/P7.27__test__20261214T163739133352Z.log",
+        ".agent/sessions/S-20261214T153351Z-4f6a29.json",
+        ".agent/sessions/S-20261214T185748Z-e9ec3e.json",
+        "src/ris/online/book_analysis.py"
+      ]
+    },
+    "integrity": {
+      "events": 1369,
+      "evidence": 263,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "After session S-20261214T185748Z-e9ec3e commits: re-run P7.24, P7.25 probes and pass P7.26 (engineer account needed; the avinash password from the chat no longer works). After the Gemini quota resets (~08:00 UTC): python -m ris.online.blog_acceptance and python -m ris.online.evaluate (P5.21, P7.28, P7.29). Owner: disk for larger local models; D2 billing.",
+    "summary": "Blog V3 (PB01-PB15): S1-S3 and 19-section blog on one representation, tables to observations, context engine, revision history, subscriptions, reader; Plan C acceptance passes; Plan A blocked by the Gemini free-tier quota (F-1eafd4d1). Plan L: MLX-LM + Qwen3.5-4B qualified on three papers (18/18 JSON, ~52 tok/s, 4.64 GiB, reuse without inference, Plan C fallback); Splash 1.8.1 installed, refuses small models (ADR-0008). P7.24/P7.25/P7.26 re-validation waits for the other session's workspace/Studio changes (I-1551d56f)."
+  }
+}

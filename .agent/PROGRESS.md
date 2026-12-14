@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **26.5%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **30.1%**
+- Verification completion (weighted PASSED): **27.1%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **31.0%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -18,9 +18,9 @@
 | P2 | 18 | 4 | 15.6% | no | PENDING |
 | P3 | 21 | 9 | 39.4% | no | PENDING |
 | P4 | 18 | 4 | 18.8% | no | PENDING |
-| P5 | 18 | 6 | 31.0% | no | PENDING |
+| P5 | 20 | 8 | 35.5% | no | PENDING |
 | P6 | 17 | 3 | 9.4% | no | PENDING |
-| P7 | 34 | 3 | 9.3% | no | PENDING |
+| P7 | 36 | 4 | 10.5% | no | PENDING |
 
 ## Tasks
 
@@ -145,6 +145,10 @@
 | P5.19 | PB04-PB06 Technical Blog V3: 19 evidence-conditional sections, mathematics, original figures, IR and Netron | PASSED | 2 | ABC | P5.12, P2.17, P6.15 |
 | P5.20 | PB07 Structured benchmark observations from the papers' result tables and text (author-reported) | PASSED | 1 | ABC | P2.17 |
 | P5.21 | PB08 Provider-independent explanation: Plan C baseline, Plan A Gemini on the same representation, Plan B | BLOCKED | 1 | ABC | P5.18, P2.18 |
+| P5.22 | Plan L engines and provider: hardware discovery, MLX-LM and Splash on loopback, OpenAI-compatible adapter | DEFERRED | 1 | ABC | P5.21 |
+| P5.23 | Plan L model registry and task routing from measured resources and quality | DEFERRED | 1 | ABC | P5.22 |
+| P5.24 | Plan L engines and provider: hardware discovery, MLX-LM and Splash on loopback, OpenAI-compatible adapter | PASSED | 1 | ABC | P5.18, P2.18 |
+| P5.25 | Plan L model registry and task routing from measured resources and quality | PASSED | 1 | ABC | P5.24 |
 | P5.G | P5 qualification gate | PENDING | 1 | ABC | P5.01, P5.07, P5.08, P5.09, P4.G |
 | P6.01 | Chapter claim manifest schema | READY | 2 | ABC | P0.13 |
 | P6.02 | Book outline and prerequisite dependency graph | PENDING | 2 | ABC | P6.01, P4.03 |
@@ -187,7 +191,7 @@
 | P7.22 | V2 Generalization acceptance on six unseen research domains | PENDING | 1 | ABC | P7.20, P6.14 |
 | P7.23 | V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments | PENDING | 1 | ABC | P7.20, P4.17, P2.18 |
 | P7.24 | V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default) | REVIEW_REQUIRED | 1 | ABC | P7.16, P7.18 |
-| P7.25 | V2 One package: Studio, search and Workspace in one app, one login, one command (ris up) | REVIEW_REQUIRED | 1 | ABC | P7.24, P7.16 |
+| P7.25 | V2 One package: Studio, search and Workspace in one app, one login, one command (ris up) | VALIDATING | 1 | ABC | P7.24, P7.16 |
 | P7.26 | PB12 Unified paper reader: summaries, blog, maths, figures, architecture, results, related, versions | PENDING | 1 | ABC | P7.25, P5.19 |
 | P7.27 | PB13 Paper subscriptions: revision checks as bounded jobs on the existing durable controller | PASSED | 1 | ABC | P6.16 |
 | P7.28 | PB14 Evaluation E00-E07: correctness proxies, coverage, maths, results, entailment, readability, tokens | PENDING | 1 | ABC | P5.21, P2.18 |
@@ -197,6 +201,9 @@
 | P7.32 | Native macOS RIS app with shared papers and architectures | VALIDATING | 2 | ABC | - |
 | P7.33 | Workspace sync across the shared catalog, feeds, follows and book jobs | VALIDATING | 2 | ABC | - |
 | P7.34 | Custom Book Generator choices and discoverable build controls | VALIDATING | 2 | ABC | - |
+| P7.35 | Gemini analysis for library book chapters from public evidence | IN_PROGRESS | 2 | ABC | - |
+| P7.36 | Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed | DEFERRED | 1 | ABC | P5.22, P5.19 |
+| P7.37 | Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed | PASSED | 1 | ABC | P5.24, P5.19 |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

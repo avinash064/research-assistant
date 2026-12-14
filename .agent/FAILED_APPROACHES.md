@@ -248,3 +248,19 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Regression test: tests in tests/test_blog_v3.py
 - Attempted: Plan A artifacts only when every unit succeeded (pipeline @2); content equality for source-less blocks; 16 artifacts invalidated
 
+## F-7ef99e94 [open] Free Gemini chapter probe returned HTTP 429
+
+- Task: P7.35; categories: provider
+- Reproduce: Public DETR v3 excerpts via GeminiText, retries=0, configured RIS_PLAN_A_MODEL
+- Actual: HTTP 429, no generation verified
+- Root-cause hypothesis: Free quota or rate limit reached
+- Fallback: Stop provider calls for this build, show cached or extractive coverage and explicit retry. No paid provider.
+
+## F-56ee9ea2 [resolved] Plan L: one invalid-JSON unit left a paper without its explanation, and its finished job blocked retries
+
+- Task: P5.24; categories: workflow_consistency
+- Reproduce: plan-l qualify 19:41 UTC: arxiv:2207.07039 overview INVALID_JSON after 269 tokens; job SUCCEEDED without Plan L artifacts; re-request returned that job
+- Expected: a retry, then a complete explanation
+- Actual: explanation missing for the vision paper; JSON validity 17/18
+- Attempted: free local providers retry invalid JSON once (json_retry recorded); a finished job whose artifact is missing starts a numbered fresh attempt; units already done are reused; rerun 5/5 checks
+
