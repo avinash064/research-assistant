@@ -7,13 +7,13 @@
     "5 Plan C answers when the engine is down": true
   },
   "concurrency": {
-    "first_s": 1.28,
+    "first_s": 1.27,
     "limit": 1,
-    "second_s": 2.37,
+    "second_s": 2.43,
     "second_waited": true
   },
   "engine": {
-    "idle_footprint_bytes": 2874146816,
+    "idle_footprint_bytes": 2869952512,
     "port": 8090,
     "ready_s": 1.1,
     "start_s": 1.4
@@ -23,11 +23,11 @@
     "fallback": "plan_l_unavailable",
     "plan": "c"
   },
-  "generated_utc": "2026-12-14T19:43:36.249470Z",
+  "generated_utc": "2026-12-14T19:45:23.868797Z",
   "measured": {
     "decode_tok_s_median": 51.8,
     "json_valid": "18/18",
-    "measured_utc": "2026-12-14T19:43:36.247335Z",
+    "measured_utc": "2026-12-14T19:45:23.868217Z",
     "peak_memory_gib": 4.64,
     "ttft_s_median": 1.38
   },
@@ -126,32 +126,18 @@
       "units_expected": 6
     },
     "vision": {
-      "cache": "miss",
+      "cache": "hit",
       "decode_tok_s_median": 52.25,
       "explained_sections": 8,
       "input_tokens": 16370,
-      "job_state": "SUCCEEDED",
+      "job_state": null,
       "json_invalid": 0,
       "json_valid": 6,
       "numbers_removed": 0,
       "output_tokens": 2455,
       "paper_id": "arxiv:2207.07039",
       "peak_memory_bytes": 4660920320,
-      "plan_l": {
-        "calls": 1,
-        "failed": [],
-        "generation": {
-          "generation_calls": 1,
-          "input_tokens": 2307,
-          "model": "qwen3.5-4b",
-          "output_tokens": 266,
-          "provider": "local-llm"
-        },
-        "input_tokens": 2307,
-        "output_tokens": 266,
-        "reused": 5,
-        "usd_estimate": 0.0
-      },
+      "plan_l": null,
       "prefill_tok_s_median": 1643.2,
       "quality_plan_c_E00": {
         "contribution_coverage": 1.0,
@@ -179,7 +165,7 @@
         "sentences_supported_50": 0.35,
         "words": 1448
       },
-      "seconds": 12.0,
+      "seconds": 1.2,
       "ttft_s_median": 1.3,
       "unit_seconds_total": 58.2,
       "units": 6,
