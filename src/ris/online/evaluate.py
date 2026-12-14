@@ -198,7 +198,9 @@ def main() -> None:
     from ris.common.env import load_env
 
     load_env(warn=False)
-    write(run(os.environ.get("RIS_PLAN_A_MODEL", "gemini-3.7-flash")))
+    from ris.online.jobs import PLAN_A_MODEL
+
+    write(run(os.environ.get("RIS_PLAN_A_MODEL", PLAN_A_MODEL)))  # the same model as Plan A in the jobs
 
 
 if __name__ == "__main__":

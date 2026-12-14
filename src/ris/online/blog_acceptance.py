@@ -70,8 +70,9 @@ def run() -> dict:
     steps: dict = {"papers": {}, "revision": {}, "reuse": {}}
     # 1. the earlier revision first, so the latest revision has a history to compare with
     pid, old = REVISION
-    for plan in ("c", "a"):
-        svc.request(conn, a_user, pid, "blog.v3", plan=plan, revision=old)
+    # Plan C only for the earlier revision: the free-tier quota (20 requests a day per model) covers Plan A for the
+    # three current revisions (18 units), not a second pass over v1. The revision check is on Plan C's sections.
+    svc.request(conn, a_user, pid, "blog.v3", plan="c", revision=old)
     steps["revision"]["base_jobs"] = [{k: j.get(k) for k in ("job_id", "state", "error")} | {"plan_a": (j.get("result") or {}).get("plan_a")}
                                       for j in _run_jobs(svc)]
     # 2. the latest revision of the three papers, Plan C then Plan A (one parse each)
@@ -135,7 +136,7 @@ def run() -> dict:
         "2 Plan A explanations added to every blog": all((p["plan_a_sections_explained"] or 0) > 0 for p in steps["papers"].values()),
         "3 second user: all cache hits, no new job, no model call": steps["reuse"]["misses"] == 0
             and steps["reuse"]["new_jobs"] == 0 and steps["reuse"]["new_model_calls"] == 0,
-        "4 revision update keeps unchanged sections and regenerates the rest": bool(rv["plan_c"]["unchanged_blocks"])
+        "4 revision update keeps unchanged sections and regenerates the rest (Plan C)": bool(rv["plan_c"]["unchanged_blocks"])
             and bool(rv["plan_c"]["regenerated_blocks"]) and rv["plan_c"]["previous_revision"] == REVISION[1],
         "5 earlier version preserved and readable": rv["old_version_readable"],
         "6 rendered pages written": all(len(p["pages"]) == 4 for p in steps["papers"].values()),

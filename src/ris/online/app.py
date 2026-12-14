@@ -82,7 +82,10 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         if t:
             t.start()
         if subscriptions:
+            from ris.online import updates
+
             threading.Thread(target=workspace.poll_subscriptions, args=(data_dir(), store, stop),
+                             kwargs={"extra": lambda: updates.check(conn(), svc)},
                              name="ris-workspace-subscriptions", daemon=True).start()
         yield
         stop.set()

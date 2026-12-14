@@ -98,12 +98,16 @@ def check_subscriptions(data: Path, store: Store, today=None, run: bool = True) 
     return granted
 
 
-def poll_subscriptions(data: Path, store: Store, stop: threading.Event, every: float = 1800) -> None:
+def poll_subscriptions(data: Path, store: Store, stop: threading.Event, every: float = 1800, extra=None) -> None:
+    """Every ``every`` seconds: book subscriptions, then ``extra`` (RIS Online passes its paper-revision check)."""
     while not stop.is_set():
-        try:
-            check_subscriptions(data, store)
-        except Exception as exc:  # a provider or build failure must not stop the server
-            logging.warning("Subscription check deferred (%s)", type(exc).__name__)
+        for step in (lambda: check_subscriptions(data, store), extra):
+            if step is None:
+                continue
+            try:
+                step()
+            except Exception as exc:  # a provider or build failure must not stop the server
+                logging.warning("Subscription check deferred (%s)", type(exc).__name__)
         stop.wait(every)
 
 

@@ -8,6 +8,7 @@ artifacts are published atomically by ``ris.online.cache``. The controller's lea
 """
 from __future__ import annotations
 
+import json
 import os
 import threading
 import time
@@ -187,9 +188,10 @@ class AnalysisService:
             if p.get("plan") == "a":  # PB08: explanation units by a model, reused per unit when their input is unchanged
                 ctx.save_checkpoint({"stage": "plan_a"})
                 explanation, plan_a = self._plan_a(conn, p, parsed, rep, scope)
-                a = self._publish_v3(conn, p, rep, paper, figs, related, lic, parsed, rep_row,
-                                     {**gen, **plan_a["generation"]}, plan="a", explanation=explanation)
-                out.update({f"{k}+a": v for k, v in a["artifacts"].items()})
+                if not plan_a["failed"]:  # a Plan A artifact is only ever complete; finished units stay cached
+                    a = self._publish_v3(conn, p, rep, paper, figs, related, lic, parsed, rep_row,
+                                         {**gen, **plan_a["generation"]}, plan="a", explanation=explanation)
+                    out.update({f"{k}+a": v for k, v in a["artifacts"].items()})
             return {"artifacts": out, "seconds": round(time.monotonic() - t0, 1), "sections": len(parsed.sections),
                     "retained": parsed.retained, "license": lic.get("name"), "figures": len(figs), **gen,
                     "revision": rev, "history": v3["history"], "plan_a": plan_a}
@@ -230,9 +232,12 @@ class AnalysisService:
             return {"previous": None}
         old = {b["id"]: b for b in prev["content"]["blocks"]}
         unchanged, regenerated = [], []
+        body = lambda b: json.dumps({k: v for k, v in b.items() if k != "revision_change"}, sort_keys=True)  # noqa: E731
         for b in blog["blocks"]:
             o = old.get(b["id"])
-            same = o is not None and b.get("source_sha256") and o.get("source_sha256") == b.get("source_sha256")
+            # unchanged: built from the same section texts, or (no section sources, e.g. links) identical content
+            same = o is not None and ((b.get("source_sha256") and o.get("source_sha256") == b.get("source_sha256"))
+                                      or (not b.get("source_sha256") and body(o) == body(b)))
             (unchanged if same else regenerated).append(b["id"])
             b["revision_change"] = "unchanged" if same else "regenerated"
         return {"previous": prev["artifact_id"], "previous_revision": prev["content"]["revision"],

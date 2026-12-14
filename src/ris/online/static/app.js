@@ -260,13 +260,29 @@ async function paperView(pid) {
     <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>
     <div class="chips">${chipsFor(p.knowledge, false)}${cov}</div>
     <p class="loc">Verification: author quotations are located in the paper and not independently verified; RIS explanations had their numbers checked against the sections they used, not their reasoning.</p>
-    <p>${blog ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button>` : ""}</p>
+    <p>${blog ? "" : `<button data-k="blog.v3">Analyse (Plan C)</button> `}${engineer && !hasA ? `<button class="ghost" data-a="1">Deeper analysis (Plan A)</button> ` : ""}<button class="ghost" id="follow">Follow for new revisions</button></p>
     <div id="status" class="muted"></div></div>
     <div class="card"><div class="tabs">${READER_TABS.map(([k, l]) => `<button class="ghost" data-tab="${k}">${esc(l)}</button>`).join("")}</div><div id="tab"></div></div>`;
   view.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => readerTab(b.dataset.tab)));
   view.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => analyzeV3(pid, "c")));
   view.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => analyzeV3(pid, "a")));
+  followButton(pid);
   readerTab(blog ? "s1" : "paper");
+}
+
+async function followButton(pid) {  // PB13: followed papers are checked for new arXiv revisions
+  const btn = document.getElementById("follow");
+  const home = await api("/api/workspace/home");
+  const label = () => { btn.textContent = home.profile.followed.includes(pid) ? "Following: new revisions are analysed" : "Follow for new revisions"; };
+  label();
+  btn.onclick = async () => {
+    const f = home.profile.followed;
+    home.profile.followed = f.includes(pid) ? f.filter((x) => x !== pid) : [...f, pid];
+    const r = await fetch("/api/workspace/preferences", { method: "PUT", credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-RIS-Request": "1" }, body: JSON.stringify(home.profile) });
+    if (r.ok) home.profile = await r.json();
+    label();
+  };
 }
 
 async function analyzeV3(pid, plan) {

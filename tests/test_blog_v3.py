@@ -136,3 +136,29 @@ def test_terminal_failure_does_not_block_a_paper(tmp_path, monkeypatch):
     retry = ctl.submit(J.JOB_KIND, {"x": 1}, idempotency_key="k#attempt2")
     assert retry != first and ctl.job(retry)["state"] == "PENDING"
     assert "#attempt" in open(J.__file__).read()                                    # request() uses numbered keys
+
+
+def test_revision_rule_keeps_identical_source_less_blocks():
+    import json as _j
+
+    from ris.online.jobs import AnalysisService
+
+    class Conn:
+        def __init__(self, prev):
+            self.prev = prev
+
+        def execute(self, *_a):
+            return self
+
+        def fetchone(self):
+            return self.prev
+
+    old = {"revision": "v1", "blocks": [
+        {"id": "netron", "status": "not_applicable", "reason": "r", "source_sha256": []},
+        {"id": "method", "author": [{"text": "a"}], "source_sha256": ["h1"]},
+        {"id": "results", "author": [{"text": "b"}], "source_sha256": ["h2"]}]}
+    new = {"blocks": [_j.loads(_j.dumps(b)) for b in old["blocks"]]}
+    new["blocks"][2]["source_sha256"] = ["h3"]
+    h = AnalysisService._history(Conn({"artifact_id": "A-1", "content": old}), "arxiv:1", "v2", new, "c")
+    assert h["unchanged_blocks"] == ["netron", "method"] and h["regenerated_blocks"] == ["results"]
+    assert h["review_required"] is True and h["previous_revision"] == "v1"

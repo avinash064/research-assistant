@@ -276,3 +276,87 @@ def test_one_package_in_browser():
         assert b.eval(f"{imgs}.every(i=>new URL(i.src).pathname.startsWith('/studio/fig/'))")
     finally:
         b.close()
+
+
+def test_paper_reader_in_browser():
+    """Live (P7.26): the reader opens a paper's cached summaries and blog at once; maths is real MathML, figures load,
+    Plan A text is labelled, and every stored version is listed. Needs RIS_TEST_ONLINE, RIS_TEST_USER and
+    RIS_TEST_PASSWORD, and RIS_TEST_PAPER (default arxiv:2207.07039) analysed beforehand."""
+    import time
+
+    base, user, password = (os.getenv(k) for k in ("RIS_TEST_ONLINE", "RIS_TEST_USER", "RIS_TEST_PASSWORD"))
+    if not (base and user and password):
+        pytest.skip("live RIS Online and a test account not configured")
+    paper = os.getenv("RIS_TEST_PAPER", "arxiv:2207.07039")
+    from ris.modelarch.netron_render import PipeCDP, chrome
+
+    b = PipeCDP(chrome())
+
+    def wait(expr, tries=200):
+        for _ in range(tries):
+            if b.eval(expr):
+                return
+            time.sleep(0.2)
+        pytest.fail(expr)
+
+    def tab(name):
+        b.eval(f"document.querySelector('[data-tab=\"{name}\"]').click()")
+
+    try:
+        b.open(base + "/")
+        wait("!!document.querySelector('#login')")
+        b.eval("document.querySelector('#u').value=" + json.dumps(user) + ";document.querySelector('#p').value="
+               + json.dumps(password) + ";document.querySelector('#login').requestSubmit()")
+        wait("!!document.querySelector('#q')")
+        b.eval("location.hash='#/paper/" + paper + "'")
+        wait("document.querySelectorAll('.tabs button').length===12 && !!document.querySelector('#tab h3')")
+        assert b.eval("document.querySelector('.chips').innerText.includes('of 19 sections with evidence')")
+        tab("s2")
+        wait("document.querySelectorAll('#tab h3').length===7")
+        tab("math")
+        wait("document.querySelectorAll('#tab math').length>=1")
+        assert b.eval("[...document.querySelectorAll('#tab math')].every(m=>m.namespaceURI==='http://www.w3.org/1998/Math/MathML')")
+        tab("figures")
+        wait("document.querySelectorAll('#tab figure').length>=1")
+        imgs = "[...document.querySelectorAll('#tab img')]"
+        if b.eval(f"{imgs}.length>0"):
+            wait(f"{imgs}.every(i=>i.complete && i.naturalWidth>0)")
+        tab("blog")
+        wait("document.querySelectorAll('#tab h3').length===19")
+        if b.eval("document.querySelector('.chips').innerText.includes('Plan A')"):
+            assert b.eval("document.querySelectorAll('#tab .ris').length>0")
+        tab("versions")
+        wait("document.querySelectorAll('#tab table tr').length>=5")
+    finally:
+        b.close()
+
+
+def test_followed_papers_queue_bounded_revision_updates(env):
+    """PB13: a followed paper with a newer arXiv revision becomes one Plan C job through the existing controller."""
+    from psycopg.types.json import Jsonb
+
+    from ris.online import updates
+
+    alice, bob, conn, _ = env
+    alice.put("/api/workspace/preferences", json={"followed": ["arxiv:2401.00001", "arxiv:2401.00002", "detr-r50"]},
+              headers=W)
+    for pid in ("arxiv:2401.00001", "arxiv:2401.00002"):
+        conn.execute("INSERT INTO papers(paper_id, title) VALUES (%s, 'x') ON CONFLICT DO NOTHING", (pid,))
+        conn.execute("""INSERT INTO artifacts(artifact_id, kind, cache_key, cache_identity, paper_id, scope, content,
+                        content_sha256, created_by) VALUES (%s, 'blog.v3', %s, '{}', %s, 'global', %s, %s, 'alice')""",
+                     ("A-" + pid[-5:], "k" + pid, pid, Jsonb({"revision": "v1"}), "s" + pid))
+    calls = []
+
+    class Svc:
+        def request(self, conn_, user, pid, kind, *, plan, revision):
+            calls.append((user, pid, kind, plan, revision))
+            return {"cache": "miss", "job_id": "J-" + "0" * 16}
+
+    assert updates.followed(conn) == {"arxiv:2401.00001": ["alice"], "arxiv:2401.00002": ["alice"]}  # detr-r50 ignored
+    q = updates.check(conn, Svc(), latest={"2401.00001": 2, "2401.00002": 1})
+    assert [x["paper_id"] for x in q] == ["arxiv:2401.00001"] and q[0]["to"] == "v2"
+    assert calls == [(updates.SYSTEM_USER, "arxiv:2401.00001", "blog.v3", "c", "v2")]   # Plan C only, never paid
+    assert updates.check(conn, Svc(), latest={"2401.00001": 3, "2401.00002": 4}, limit=1).__len__() == 1  # bounded
+    sys_user = conn.execute("SELECT password_hash FROM users WHERE user_id=%s", (updates.SYSTEM_USER,)).fetchone()
+    assert sys_user["password_hash"] == "!" and auth.roles(conn, updates.SYSTEM_USER) == set()
+    assert auth.login(conn, updates.SYSTEM_USER, "!") is None                       # the system account cannot log in

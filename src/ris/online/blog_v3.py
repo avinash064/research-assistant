@@ -10,7 +10,7 @@ drew on, so a new revision can regenerate only the blocks whose sources changed 
 """
 from __future__ import annotations
 
-PIPELINE = "ris.online.blog_v3@1"
+PIPELINE = "ris.online.blog_v3@2"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
 LEVELS = {"s1": "Quick summary", "s2": "Technical summary", "s3": "Research summary"}
 NOTICE_C = ("Built by RIS from the paper's own sentences, equations, figures and tables without a language model "
             "(Plan C). Quotations are the authors' claims, located in the paper; they are not independently verified.")
