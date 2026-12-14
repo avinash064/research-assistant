@@ -98,10 +98,6 @@ From the paper's LaTeX, `sec/method.tex:188` (equ:loss):
 
 $$
 \begin{split}
-
-
-
-
 \mathcal{L}(\hat{\mathbfcal{X}}, \hat{\mathbfcal{Y}}, \mathbfcal{Y}) = \mathcal{L}_{box}(\hat{\mathbf{b}}, \mathbf{b}) + \mathcal{L}_{cls}(\mathcal{U}(\hat{\mathbfcal{X}}), \hat{\mathbf{c}}, \mathbf{c})
 \end{split}
 $$
@@ -122,9 +118,7 @@ From the paper's LaTeX, `sec/method.tex:103` (equ:encoder):
 
 $$
 \begin{split}
-
     \mathbfcal{Q} & = \mathbfcal{K} = \mathbfcal{V} = \texttt{Flatten}(\mathbfcal{S}_5), \\
-     
     \mathbfcal{F}_5&=\texttt{Reshape}(\texttt{AIFI}(\mathbfcal{Q},\mathbfcal{K},\mathbfcal{V})), \\
     \mathbfcal{O} & = \texttt{CCFF}(\{\mathbfcal{S}_3,\mathbfcal{S}_4,\mathbfcal{F}_5\}),
 \end{split}
@@ -144,9 +138,7 @@ From the paper's LaTeX, `sec/method.tex:103` (equ:encoder):
 
 $$
 \begin{split}
-
     \mathbfcal{Q} & = \mathbfcal{K} = \mathbfcal{V} = \texttt{Flatten}(\mathbfcal{S}_5), \\
-     
     \mathbfcal{F}_5&=\texttt{Reshape}(\texttt{AIFI}(\mathbfcal{Q},\mathbfcal{K},\mathbfcal{V})), \\
     \mathbfcal{O} & = \texttt{CCFF}(\{\mathbfcal{S}_3,\mathbfcal{S}_4,\mathbfcal{F}_5\}),
 \end{split}
@@ -162,9 +154,7 @@ From the paper's LaTeX, `sec/method.tex:103` (equ:encoder):
 
 $$
 \begin{split}
-
     \mathbfcal{Q} & = \mathbfcal{K} = \mathbfcal{V} = \texttt{Flatten}(\mathbfcal{S}_5), \\
-     
     \mathbfcal{F}_5&=\texttt{Reshape}(\texttt{AIFI}(\mathbfcal{Q},\mathbfcal{K},\mathbfcal{V})), \\
     \mathbfcal{O} & = \texttt{CCFF}(\{\mathbfcal{S}_3,\mathbfcal{S}_4,\mathbfcal{F}_5\}),
 \end{split}

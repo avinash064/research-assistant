@@ -1,0 +1,710 @@
+{
+  "edition": "reference-08",
+  "editions": {
+    "epub_svg_diagrams": 10,
+    "netron_links": {
+      "epub": 0,
+      "html": 5,
+      "pdf": 0
+    },
+    "ok": true,
+    "pdf_vector_diagrams": [
+      {
+        "caption": "Figure 1.1: DETR (ResNet-50): main modules",
+        "forms": 1,
+        "images": 0,
+        "page": 8,
+        "paths": 40
+      },
+      {
+        "caption": "Figure 1.2: Operators of",
+        "forms": 1,
+        "images": 0,
+        "page": 9,
+        "paths": 108
+      },
+      {
+        "caption": "Figure 2.1: Deformable DETR: main modules",
+        "forms": 1,
+        "images": 0,
+        "page": 22,
+        "paths": 44
+      },
+      {
+        "caption": "Figure 2.2: Operators of",
+        "forms": 1,
+        "images": 0,
+        "page": 23,
+        "paths": 244
+      },
+      {
+        "caption": "Figure 3.1: DINO (4-scale, ResNet-50): main modules",
+        "forms": 1,
+        "images": 0,
+        "page": 33,
+        "paths": 70
+      },
+      {
+        "caption": "Figure 3.2: Operators of",
+        "forms": 1,
+        "images": 0,
+        "page": 34,
+        "paths": 90
+      },
+      {
+        "caption": "Figure 4.1: RT-DETR (ResNet-50-vd): main modules",
+        "forms": 1,
+        "images": 0,
+        "page": 43,
+        "paths": 54
+      },
+      {
+        "caption": "Figure 4.2: Operators of",
+        "forms": 1,
+        "images": 0,
+        "page": 44,
+        "paths": 104
+      },
+      {
+        "caption": "Figure 5.1: RF-DETR (base): main modules",
+        "forms": 1,
+        "images": 0,
+        "page": 56,
+        "paths": 32
+      },
+      {
+        "caption": "Figure 5.2: Operators of",
+        "forms": 1,
+        "images": 0,
+        "page": 57,
+        "paths": 124
+      }
+    ]
+  },
+  "figures": 44,
+  "generated_utc": "2026-12-14T15:06:50.275289Z",
+  "pages": 67,
+  "passed": 44,
+  "pdf": "editions/reference-08/_build/pdf/book.pdf",
+  "rows": [
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:1",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 11,
+      "printed_number": "1"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:2",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 12,
+      "printed_number": "2"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:3",
+      "hyphenated_words": [
+        "self-attention"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 12,
+      "printed_number": "3"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:4",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 13,
+      "printed_number": "4"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:5",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 14,
+      "printed_number": "5"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:6",
+      "hyphenated_words": [
+        "DETR-DC5"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 15,
+      "printed_number": "6"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:7",
+      "hyphenated_words": [
+        "1-by-1",
+        "color-coded",
+        "image-wide"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 15,
+      "printed_number": "7"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:8",
+      "hyphenated_words": [
+        "pixel-wise"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 16,
+      "printed_number": "8"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:9",
+      "hyphenated_words": [
+        "DETR-R101"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 16,
+      "printed_number": "9"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:10",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 17,
+      "printed_number": "10"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:11",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 18,
+      "printed_number": "11"
+    },
+    {
+      "arxiv_id": "2005.12872",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2005.12872v3:12",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 19,
+      "printed_number": "12"
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2010.04159v4:1",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 26,
+      "printed_number": "1"
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2010.04159v4:2",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 27,
+      "printed_number": "2"
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2010.04159v4:3",
+      "hyphenated_words": [
+        "DETR-DC5"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 28,
+      "printed_number": "3"
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2010.04159v4:4",
+      "hyphenated_words": [
+        "mult-scale"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 28,
+      "printed_number": "4"
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2010.04159v4:5",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 29,
+      "printed_number": "5"
+    },
+    {
+      "arxiv_id": "2010.04159",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2010.04159v4:6",
+      "hyphenated_words": [
+        "multi-scale"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 30,
+      "printed_number": "6"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:1",
+      "hyphenated_words": [
+        "ResNet-50",
+        "multi-scale",
+        "pre-training",
+        "test-dev"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 37,
+      "printed_number": "1"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:2",
+      "hyphenated_words": [
+        "top-K"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 37,
+      "printed_number": "2"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:3",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 38,
+      "printed_number": "3"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:4",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 38,
+      "printed_number": "4"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:5",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 39,
+      "printed_number": "5"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:6",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 39,
+      "printed_number": "6"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:7",
+      "hyphenated_words": [
+        "ResNet-50",
+        "multi-scale",
+        "state-of-the-art"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 40,
+      "printed_number": "7"
+    },
+    {
+      "arxiv_id": "2203.03605",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2203.03605v4:8",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 40,
+      "printed_number": "8"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:1",
+      "hyphenated_words": [
+        "RT-DETR",
+        "real-time",
+        "state-of-the-art"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 47,
+      "printed_number": "1"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:2",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 48,
+      "printed_number": "2"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:3",
+      "hyphenated_words": [
+        "cross-scale",
+        "multi-scale",
+        "single-scale"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 48,
+      "printed_number": "3"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:4",
+      "hyphenated_words": [
+        "Attention-based",
+        "CNN-based",
+        "Cross-scale",
+        "Intra-scale",
+        "RT-DETR",
+        "multi-scale",
+        "uncertainty-minimal"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 49,
+      "printed_number": "4"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:5",
+      "hyphenated_words": [],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 50,
+      "printed_number": "5"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:6",
+      "hyphenated_words": [
+        "uncertainty-minimal"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 51,
+      "printed_number": "6"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:A",
+      "hyphenated_words": [
+        "YOLOv8-L"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 52,
+      "printed_number": "A"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:B",
+      "hyphenated_words": [
+        "RT-DETR-R50"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 52,
+      "printed_number": "B"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:C",
+      "hyphenated_words": [
+        "RT-DETR-R101"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 53,
+      "printed_number": "C"
+    },
+    {
+      "arxiv_id": "2304.08069",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2304.08069v3:D",
+      "hyphenated_words": [
+        "RT-DETR-R101"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 53,
+      "printed_number": "D"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:1",
+      "hyphenated_words": [
+        "Accuracy-Latency",
+        "RF-DETR",
+        "RF100-VL",
+        "accuracy-latency",
+        "fine-tuning",
+        "test-set",
+        "val-set"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 59,
+      "printed_number": "1"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:2",
+      "hyphenated_words": [
+        "RF-DETR",
+        "cross-attention",
+        "non-windowed",
+        "pre-trained"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 60,
+      "printed_number": "2"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:3",
+      "hyphenated_words": [
+        "RF-DETR"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 61,
+      "printed_number": "3"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:4",
+      "hyphenated_words": [
+        "RF-DETR",
+        "inference-time",
+        "trading-off"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 62,
+      "printed_number": "4"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:5",
+      "hyphenated_words": [
+        "RF-DETR"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 63,
+      "printed_number": "5"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:6",
+      "hyphenated_words": [
+        "RF100-VL",
+        "object-centric"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 64,
+      "printed_number": "6"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:7",
+      "hyphenated_words": [
+        "COCO-optimized",
+        "LW-DETR",
+        "RF-DETR",
+        "RF100-VL",
+        "dataset-specific",
+        "fine-tuning"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 65,
+      "printed_number": "7"
+    },
+    {
+      "arxiv_id": "2511.09554",
+      "attribution": true,
+      "caption_verbatim": true,
+      "figure_id": "fig:arxiv:2511.09554v2:8",
+      "hyphenated_words": [
+        "LW-DETR",
+        "RF-DETR",
+        "RFDETR-Seg"
+      ],
+      "hyphens_kept": true,
+      "image_on_page": true,
+      "ok": true,
+      "pdf_page": 66,
+      "printed_number": "8"
+    }
+  ],
+  "schema": "ris.book-figure-check/1"
+}

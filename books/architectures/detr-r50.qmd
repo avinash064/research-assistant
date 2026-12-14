@@ -74,13 +74,13 @@ Source: `timm@v1.0.22 models/_features.py:345` (forward); `transformers@v4.57.1 
 From the paper's LaTeX, `preliminaries.tex:7`:
 
 $$
-{\text{\rm mh-attn}}:\underbrace{{X_{\rm q}}}_{{d}\times {N_{\rm q}}}, \underbrace{{X_{\rm kv}}}_{{d}\times {N_{\rm kv}}}, \underbrace{{T}}_{M\times 3\times {d'} \times {d}}, \underbrace{{L}}_{{d}\times {d}} \mapsto \underbrace{{\tilde{X}_{\rm q}}}_{{d}\times {N_{\rm q}}}
+{\text{mh-attn}}:\underbrace{{X_{\mathrm{q}}}}_{{d}\times {N_{\mathrm{q}}}}, \underbrace{{X_{\mathrm{kv}}}}_{{d}\times {N_{\mathrm{kv}}}}, \underbrace{{T}}_{M\times 3\times {d'} \times {d}}, \underbrace{{L}}_{{d}\times {d}} \mapsto \underbrace{{\tilde{X}_{\mathrm{q}}}}_{{d}\times {N_{\mathrm{q}}}}
 $$
 
 From the paper's LaTeX, `preliminaries.tex:24`:
 
 $$
-[{Q}; {K}; {V}] = [{T}'_1 ({X_{\rm q}}+{P_{\rm q}});{T}'_2 ({X_{\rm kv}}+{P_{\rm kv}}); {T}'_3 {X_{\rm kv}}]
+[{Q}; {K}; {V}] = [{T}'_1 ({X_{\mathrm{q}}}+{P_{\mathrm{q}}});{T}'_2 ({X_{\mathrm{kv}}}+{P_{\mathrm{kv}}}); {T}'_3 {X_{\mathrm{kv}}}]
 $$
 
 > attention module and a feed forward network (FFN). Since the transformer architecture is permutation-invariant, we supplement it with fixed positional encodings [31,3] that are added to the input of each attention layer. We defer to the supplementary material the detailed definition of the architect (p. 6)
@@ -127,17 +127,17 @@ Source: `transformers@v4.57.1 models/detr/modeling_detr.py:1221` (forward); `tra
 
 *not linked: training only.* runs during training only; an inference export contains no operators for it
 
-From the paper's LaTeX, `method.tex:19` (eq:matching), verbatim (it uses macros with arguments):
+From the paper's LaTeX, `method.tex:19` (eq:matching):
 
-```latex
-\hat{\sigma} = \argmin_{\sigma\in\Sigma_N} \sum_{i}^{N} \lmatch{y_i, \hy_{\sigma(i)}},
-```
+$$
+\hat{\sigma} = \operatorname*{arg\,min}_{\sigma\in{\mathfrak{S}}_N} \sum_{i}^{N} {{\mathcal{L}}_{\mathrm{match}}(y_i, {\hat{y}}_{\sigma(i)})}
+$$
 
-From the paper's LaTeX, `method.tex:32`, verbatim (it uses macros with arguments):
+From the paper's LaTeX, `method.tex:32`:
 
-```latex
-\hloss{y, \hy} = \sum_{i=1}^N \left[-\log  \hp_{\hat{\sigma}(i)}(c_{i}) + \indic{c_i\neq\noobject} \bloss{b_{i}, \hb_{\hat{\sigma}}(i)}\right]\,,
-```
+$$
+{{\mathcal{L}}_{\mathrm{Hungarian}}(y, {\hat{y}})} = \sum_{i=1}^N \left[-\log  {\hat{p}}_{\hat{\sigma}(i)}(c_{i}) + {\mathbb{1}_{\{c_i\neq{\varnothing}\}}} {{\mathcal{L}}_{\mathrm{box}}(b_{i}, {\hat{b}}_{\hat{\sigma}}(i))}\right]
+$$
 
 > main ingredients of the new framework, called DEtection TRansformer or DETR, are a set-based global loss that forces unique predictions via bipartite matching, and a transformer encoder-decoder architecture. Given a fixed small set of learned object queries, DETR reasons about the relations of the (p. 1)
 
@@ -145,10 +145,10 @@ From the paper's LaTeX, `method.tex:32`, verbatim (it uses macros with arguments
 
 *not linked: training only.* runs during training only; an inference export contains no operators for it
 
-From the paper's LaTeX, `preliminaries.tex:52`, verbatim (it uses macros with arguments):
+From the paper's LaTeX, `preliminaries.tex:52`:
 
-```latex
-\iouloss{b_{\sigma(i)}, \hb_i} = 1 - \bigg(\frac{ | b_{\sigma(i)}\cap \hb_i|}{|b_{\sigma(i)}\cup \hb_i|} - \frac{|B(b_{\sigma(i)},\hb_i)  \setminus b_{\sigma(i)} \cup \hb_i|}{|B(b_{\sigma(i)},\hb_i)|}\bigg)\,.
-```
+$$
+{{\mathcal{L}}_{\mathrm{iou}}(b_{\sigma(i)}, {\hat{b}}_i)} = 1 - \bigg(\frac{ | b_{\sigma(i)}\cap {\hat{b}}_i|}{|b_{\sigma(i)}\cup {\hat{b}}_i|} - \frac{|B(b_{\sigma(i)},{\hat{b}}_i)  \setminus b_{\sigma(i)} \cup {\hat{b}}_i|}{|B(b_{\sigma(i)},{\hat{b}}_i)|}\bigg)
+$$
 
 > small and large boxes even if their relative errors are similar. To mitigate this issue we use a linear combination of the `1 loss and the generalized IoU loss [38] Liou(·, ·) that is scale-invariant. Overall, our box loss is Lbox(bi , ˆbσ(i)) defined as λiouLiou(bi , ˆbσ(i)) + λL1||bi − ˆbσ(i (p. 6)
