@@ -29,8 +29,8 @@ function showLogin(msg) {
       body: JSON.stringify({ user: document.getElementById("u").value, password: document.getElementById("p").value }) });
     if (!r.ok) return showLogin("Invalid user or password.");
     const next = { workspace: "/workspace", studio: "/studio/" }[new URLSearchParams(location.search).get("next")];
-    if (next) location.href = next;
-    else { location.hash = "#/search"; route(); }
+    if (next) location.href = next + (next === "/studio/" && location.hash.startsWith("#/blog") ? location.hash : "");
+    else route();
   };
 }
 
@@ -41,11 +41,14 @@ const chipsFor = (k, isNew) => [
   isNew ? `<span class="chip new">New to shared memory</span>` : "",
 ].join("");
 
-async function searchView() {
-  const me = await api("/api/me");
+function showAccount(me) {
   document.getElementById("who").textContent = `${me.user} · ${me.analyses_today}/${me.daily_analyses} analyses today`;
   document.getElementById("signout").hidden = false;
   document.getElementById("studio").hidden = !(me.roles || []).includes("engineer");
+}
+
+async function searchView() {
+  showAccount(await api("/api/me"));
   view.innerHTML = `<div class="card"><form id="sf" class="searchrow">
       <input type="text" id="q" placeholder="Search any research topic, e.g. mixture of experts routing" required>
       <input type="date" id="from" title="Published from"><input type="text" id="author" placeholder="Author (optional)" style="width:170px">
@@ -109,6 +112,7 @@ async function analyze(pid, kind) {
   status.textContent = `Analysis job ${r.job_id}: ${r.status}`;
   const poll = async () => {
     const j = await api(`/api/jobs/${r.job_id}`);
+    if (!status.isConnected) return;
     status.textContent = `Job ${j.job_id}: ${j.state.toLowerCase()} · stage ${(j.checkpoint || {}).stage || "queued"} · ${j.requesters} requester(s)`;
     if (j.state === "SUCCEEDED") { const again = await api(`/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`, { kind }); return showArtifact(again.artifact_id, "Generated just now and stored in shared memory."); }
     if (j.state === "FAILED") { status.innerHTML = `<span class="err">Failed: ${esc(j.error)}</span>`; return; }
@@ -169,7 +173,7 @@ async function artifact(id) {
 function chosen(kind) {  // the newest revision's artifact, Plan A over Plan C when both exist
   const arts = (reader.paper.artifacts || []).filter((a) => a.kind === kind);
   const rev = (a) => parseInt(String(a.revision || "v0").slice(1), 10) || 0;
-  arts.sort((x, y) => rev(y) - rev(x) || (y.provider === "gemini") - (x.provider === "gemini"));
+  arts.sort((x, y) => rev(y) - rev(x) || (y.provider === "gemini") - (x.provider === "gemini") || y.created_utc.localeCompare(x.created_utc));
   return arts[0] || null;
 }
 
@@ -222,30 +226,100 @@ async function readerTab(tab) {
     box.querySelectorAll("[data-open]").forEach((b) => (b.onclick = async () => {
       const a = await artifact(b.dataset.open), slots = [];
       const v = document.getElementById("vbody");
-      v.innerHTML = `<h3>${esc(a.kind)} · ${esc(a.content.revision || "")}</h3>` + (a.content.blocks ? renderBlocks(a.content.blocks, slots) : `<pre>${esc(JSON.stringify(a.content, null, 1).slice(0, 4000))}</pre>`);
+      v.innerHTML = `<h3>${esc(a.kind)} · ${esc(a.content.revision || "")}</h3>` + (a.kind === "blog" ? renderBlog(a.content) : a.content.blocks ? renderBlocks(a.content.blocks, slots) : `<pre>${esc(JSON.stringify(a.content, null, 1).slice(0, 4000))}</pre>`);
       mountMath(v, slots);
     }));
     return;
   }
   const kind = { s1: "summary.s1", s2: "summary.s2", s3: "summary.s3" }[tab] || "blog.v3";
   const meta = chosen(kind);
+  if (!meta && tab === "blog" && chosen("blog")) {
+    const old = await artifact(chosen("blog").artifact_id);
+    box.innerHTML = "<h3>Technical blog · V2</h3>" + renderBlog(old.content);
+    return;
+  }
   if (!meta) { box.innerHTML = `<p class="na">Not analysed yet. Use “Analyse” above; existing results are reused.</p>`; return; }
   const a = await artifact(meta.artifact_id);
   let blocks = a.content.blocks || [];
   if (TAB_BLOCKS[tab]) blocks = blocks.filter((b) => TAB_BLOCKS[tab].includes(b.id));
+  const original = ["blog", "figures"].includes(tab) && p.original?.count ? p.original : null;
+  if (original && original.revision === meta.revision) {
+    // Keep V3 text and mentions. Show each original image once with its verified printed caption.
+    const images = new Set(original.figures.map(f => f.image));
+    blocks = blocks.map(b => b.figures ? {...b, figures: b.figures.map(f =>
+      images.has(f.image) ? {...f, image: null} : f)} : b);
+  }
   const slots = [];
   const hist = a.content.history || {};
+  const split = original ? blocks.findIndex(b => b.id === "arch_figures") : -1;
+  const content = split < 0 ? renderBlocks(blocks, slots) + (original ? originalGallery(original) : "")
+    : renderBlocks(blocks.slice(0, split), slots) + originalGallery(original) + renderBlocks(blocks.slice(split), slots);
   box.innerHTML = `<p class="notice">${esc(a.content.notice)}</p>` +
     (tab === "blog" && hist.previous ? `<p class="loc">Revision ${esc(a.content.revision)} after ${esc(hist.previous_revision)}: ${esc((hist.unchanged_blocks || []).length)} sections unchanged, ${esc((hist.regenerated_blocks || []).length)} regenerated${hist.review_required ? " · editorial review required" : ""}.</p>` : "") +
     ((a.content.flags || []).includes("withdrawn") ? `<p class="err">The authors marked this paper as withdrawn.</p>` : "") +
-    renderBlocks(blocks, slots);
+    content;
   mountMath(box, slots);
 }
 
-async function paperView(pid) {
+async function libraryView() {
+  const [me, data] = await Promise.all([api("/api/me"), api("/api/blog")]);
+  if (location.hash !== "#/blog") return;
+  showAccount(me);
+  view.innerHTML = `<section class="card"><h1>Paper Blog</h1>
+    <p class="muted">New analyses appear here automatically. Open a paper for the full blog and earlier versions.</p>
+    <div class="searchrow"><input id="filter" type="text" aria-label="Filter posts" placeholder="Filter by title or paper ID">
+    <select id="edition" aria-label="Edition"><option value="">All editions</option><option value="blog.v3">V3</option>
+    <option value="blog">V2</option></select></div></section>
+    <p id="count" aria-live="polite" class="muted"></p><div class="posts"></div>`;
+  const filter = view.querySelector("#filter"), edition = view.querySelector("#edition");
+  let posts = data.posts, retrying = false;
+  function draw() {
+    const visible = posts.filter(p => (!edition.value || edition.value === p.kind) &&
+      (p.title + " " + p.paper_id).toLowerCase().includes(filter.value.trim().toLowerCase()));
+    view.querySelector("#count").textContent = `${visible.length} of ${posts.length} papers · newest analyses first`;
+    view.querySelector(".posts").innerHTML = visible.map(p => `
+      <a class="card post" href="#/blog/${encodeURIComponent(p.paper_id)}">
+        ${p.original?.cover ? `<img src="/studio/fig/${esc(p.original.cover)}" alt="">` : ""}
+        <span><span class="chip ${p.kind === "blog.v3" ? "ok" : ""}">${p.kind === "blog.v3" ? "V3" : "V2"}</span>
+          ${p.original ? `<span class="chip">${p.original.count} original figures</span>` : ""}
+          <strong>${esc(p.title)}</strong>
+          <span class="muted">${esc(p.paper_id)} · ${esc(p.revision)} · ${esc(p.created_utc.slice(0, 10))}</span></span>
+      </a>`).join("") || '<p>No matching posts. <a href="#/search">Search for a paper</a></p>';
+  }
+  filter.oninput = edition.onchange = draw;
+  draw();
+  async function refresh() {
+    if (!filter.isConnected) return;
+    if (!document.hidden) {
+      try {
+        const next = await api("/api/blog");
+        if (!filter.isConnected) return;
+        if (retrying || JSON.stringify(next.posts) !== JSON.stringify(posts)) { posts = next.posts; retrying = false; draw(); }
+      } catch (err) {
+        retrying = true;
+        if (filter.isConnected) view.querySelector("#count").textContent = "Refresh failed. Retrying shortly.";
+      }
+    }
+    setTimeout(refresh, 15000);
+  }
+  setTimeout(refresh, 15000);
+}
+
+function originalGallery(o) {
+  return `<section class="originals"><h2>Original figures · ${esc(o.revision)}</h2>
+    <p class="loc">For local study. Captions and images come from the authors’ paper.
+    <a href="/studio/#/original/${esc(o.aid)}">Read the original illustrated explainer</a></p>
+    ${o.figures.map(f => `<figure><a href="/studio/fig/${esc(f.image)}">
+      <img src="/studio/fig/${esc(f.image)}" alt="Figure ${esc(f.printed_number)}"></a>
+      <figcaption>${esc(f.caption)}<br><span class="loc">${esc(f.attribution)}</span>
+      <a href="https://arxiv.org/pdf/${esc(o.aid)}${esc(o.revision)}#page=${esc(f.page)}">Page ${esc(f.page)}</a></figcaption></figure>`).join("")}</section>`;
+}
+
+async function paperView(pid, full = false) {
   reader.pid = pid; reader.cache = {};
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}`;
   [reader.paper, reader.me] = await Promise.all([api(path), api("/api/me")]);
+  showAccount(reader.me);
   const p = reader.paper;
   const blog = chosen("blog.v3");
   const engineer = (reader.me.roles || []).includes("engineer");
@@ -256,7 +330,7 @@ async function paperView(pid) {
     const c = a.content.coverage || {};
     cov = `<span class="chip ok">${esc(c.available)} of 19 sections with evidence</span><span class="chip">${esc(c.needs_plan_a)} need Plan A</span><span class="chip">${esc(c.not_applicable)} not applicable</span><span class="chip">${esc(blog.provider === "gemini" ? "Plan A · " + blog.model : "Plan C · no model")}</span><span class="chip">revision ${esc(blog.revision)}</span><span class="chip">${esc(a.content.license || "")}</span>`;
   }
-  view.innerHTML = `<div class="card"><a href="#/search">← Search</a><h2>${esc(p.title)}</h2>
+  view.innerHTML = `<div class="card"><a href="#/search">← Search</a> · <a href="#/blog">Paper Blog</a><h2>${esc(p.title)}</h2>
     <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>
     <div class="chips">${chipsFor(p.knowledge, false)}${cov}</div>
     <p class="loc">Verification: author quotations are located in the paper and not independently verified; RIS explanations had their numbers checked against the sections they used, not their reasoning.</p>
@@ -267,7 +341,7 @@ async function paperView(pid) {
   view.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => analyzeV3(pid, "c")));
   view.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => analyzeV3(pid, "a")));
   followButton(pid);
-  readerTab(blog ? "s1" : "paper");
+  await readerTab(full ? "blog" : blog ? "s1" : "paper");
 }
 
 async function followButton(pid) {  // PB13: followed papers are checked for new arXiv revisions
@@ -289,11 +363,13 @@ async function analyzeV3(pid, plan) {
   const status = document.getElementById("status");
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`;
   const r = await api(path, { kind: "blog.v3", plan });
-  if (r.status === "ready") return paperView(pid);
+  if (!status.isConnected) return;
+  if (r.status === "ready") return paperView(pid, location.hash.startsWith("#/blog/"));
   const poll = async () => {
     const j = await api(`/api/jobs/${r.job_id}`);
+    if (!status.isConnected) return;
     status.textContent = `Job ${j.job_id}: ${j.state.toLowerCase()} · stage ${(j.checkpoint || {}).stage || "queued"} · ${j.requesters} requester(s)`;
-    if (j.state === "SUCCEEDED") return paperView(pid);
+    if (j.state === "SUCCEEDED") return paperView(pid, location.hash.startsWith("#/blog/"));
     if (j.state === "FAILED") { status.innerHTML = `<span class="err">Failed: ${esc(j.error)}</span>`; return; }
     setTimeout(poll, 1500);
   };
@@ -303,7 +379,9 @@ async function analyzeV3(pid, plan) {
 async function route() {
   const h = location.hash || "#/search";
   try {
-    if (h.startsWith("#/paper/")) await paperView(decodeURIComponent(h.slice(8)));
+    if (h === "#/blog") await libraryView();
+    else if (h.startsWith("#/blog/")) await paperView(decodeURIComponent(h.slice(7)), true);
+    else if (h.startsWith("#/paper/")) await paperView(decodeURIComponent(h.slice(8)));
     else await searchView();
   } catch (err) { if (err.message !== "Please sign in") view.innerHTML = `<div class="card err">${esc(err.message)}</div>`; }
 }

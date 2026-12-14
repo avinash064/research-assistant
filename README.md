@@ -10,8 +10,7 @@ The first corpus is **modern transformer-based object detection**:
 evidence-gated Task Ledger, so a step counts as done only when a check confirms it, not because the code
 for it was written.
 
-> **Status (14 December 2026).** A working research prototype under the local Plan C profile. 29 tasks have passed
-> their evidence gates (22.8% of the weighted plan). The production release gate is still open. See
+> **Status (14 December 2026).** A working research prototype under the local Plan C profile. [Live progress](.agent/PROGRESS.md) lists the verified tasks. The production release gate is still open. See
 > [What remains](#status-and-what-remains).
 
 ## Contents
@@ -37,7 +36,7 @@ for it was written.
 
 | Capability | Verified result |
 |---|---|
-| **Paper blog** | Five plain-language posts. Every number in a post is checked against the paper's PDF. The 44 original figures sit beside the matching section, each with the authors' caption, page link and attribution. Six reading modes. |
+| **Paper blog** | One [Paper Blog library](http://127.0.0.1:8770/#/blog) for V3 and earlier analyses. All five detector posts have V3 editions. The original illustrated explainers and 44 figures remain available to local engineers. |
 | **Original figures** | All **44** printed figures of the five papers extracted from the authors' own LaTeX source files, the PDF region and a page render. **44/44** pass the qualification: caption re-found on its page, complete crop, resolution, recomputed hashes, shown in the blog and in the printed book. |
 | **Model graphs** | **5 of 5** detectors exported and opened in a self-hosted Netron. All **7,143** tensor shapes confirmed at runtime. ONNX matches PyTorch within 0.001 (DINO and RF-DETR with the top-k selection held fixed; see [results](#model-results)). |
 | **Paper-to-graph links** | Paper equations and concepts linked to graph modules, operators and source lines. Figure captions linked to the same graph components. Every link stays *proposed* until a named person reviews it. |
@@ -277,7 +276,25 @@ criteria and the evidence records (commands, exit codes, file hashes) behind its
 
 ### Paper blog
 
-![Paper blog](docs/images/studio/04-blog.png)
+Open [Paper Blog](http://127.0.0.1:8770/#/blog) from Search, the Research Workspace or the packaged
+Engineering Console. Filter by title, arXiv ID or edition. The signed-in library shows one entry per visible
+paper. It prefers V3 and opens an earlier V2 blog when that is the only edition. The active page checks for
+completed analyses every 15 seconds. Version History keeps earlier results accessible.
+
+![Unified Paper Blog showing the 28-paper collection in a test account](docs/images/studio/04-library.png)
+
+The December 14 local collection has **28 papers**, including **8 V3 editions**. The five detector editions
+use local Plan C analysis of the same revisions as the originals. In Full Technical Blog or Scientific Figures,
+local engineers can open all 44 original figures and follow the link to the original illustrated explainer
+shown below. Studio access and redistribution restrictions still apply.
+
+To repeat the five upgrades on an installation with the original corpus, start `ris up` and run
+`../.venv-grounding/bin/python -m ris.online.library --user YOUR_RIS_USERNAME` from this directory.
+The worker reuses matching analyses and queues missing ones without calling a hosted model.
+
+#### Original illustrated explainers
+
+![Standalone Studio archive](docs/images/studio/04-blog.png)
 
 A post opens with its architecture figure near the top. Select an image for full resolution, or follow its page
 link to the cited PDF version. The authors' captions and attribution are kept apart from the Gemini-written

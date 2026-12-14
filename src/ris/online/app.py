@@ -29,10 +29,10 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 
 from ris.common.paths import data_dir
 from ris.living import workspace
-from ris.online import auth, retrieval
-from ris.online.workspace_store import PgStore
+from ris.online import auth, library, retrieval
 from ris.online.jobs import KINDS, AnalysisService
 from ris.online.search import results, search_and_record
+from ris.online.workspace_store import PgStore
 from ris.scimem import db
 
 STATIC = Path(__file__).parent / "static"
@@ -211,6 +211,17 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
             h["knowledge"] = ind[h["paper_id"]]
         return {**rec, "hits": hits}
 
+    def local_studio(request, u):
+        return (not studio_port and request.client and request.client.host in studio_hosts
+                and "engineer" in auth.roles(conn(), u))
+
+    @app.get("/api/blog")
+    def blog_library(request: Request):
+        u, c = user(request), conn()
+        rows = library.posts(c, db.visible_scopes(c, u))
+        local = library.illustrated(data_dir()) if local_studio(request, u) else {}
+        return {"posts": [{**r, "original": local.get(r["paper_id"])} for r in rows]}
+
     @app.get("/api/papers/{paper_id:path}")
     def paper(paper_id: str, request: Request):
         if not PAPER.match(paper_id):
@@ -226,7 +237,8 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                                    cache_identity->>'pipeline' AS pipeline FROM artifacts WHERE paper_id=%s
                             AND scope = ANY(%s) AND invalidated_utc IS NULL AND kind <> 'explanation.unit'
                             ORDER BY kind, created_utc""", (paper_id, scopes)).fetchall()
-        return {**dict(p), "published": str(p["published"] or ""), "artifacts": [dict(a) for a in arts],
+        original = library.illustrated(data_dir(), paper_id).get(paper_id) if local_studio(request, u) else None
+        return {**dict(p), "original": original, "published": str(p["published"] or ""), "artifacts": [dict(a) for a in arts],
                 "knowledge": indicators(c, [paper_id], scopes)[paper_id],
                 "related": retrieval.related(c, paper_id, scopes)}
 

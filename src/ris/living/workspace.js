@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q), panel=$('article'), status=$('#status');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const array=s=>s.split(',').map(v=>v.trim()).filter(Boolean);
-const fields=['My Research Fields','Personalized Discovery Feed','Research Library','Paper Reader','Architecture Explorer','Scientific Figure Explorer','Research Comparison','Custom Book Generator','Research Assistant','Book Edition History'];
+const fields=['My Research Fields','Personalized Discovery Feed','Research Library','Paper Blog','Architecture Explorer','Scientific Figure Explorer','Research Comparison','Custom Book Generator','Research Assistant','Book Edition History'];
 let home,profile;
 async function api(path,data,method=data?'POST':'GET'){
  // One login with RIS Online: the HttpOnly session cookie authenticates; X-RIS-Request marks writes as same-site.
@@ -63,7 +63,7 @@ function literature(){
 async function library(i){
  const route=['','','blog/','blog/','arch/','figures/','figures/'][i];
  panel.innerHTML=`<div class="grid">${Object.entries(home.papers).map(([mid,p])=>`<section><small>arXiv ${p.id}</small>
- <h2>${esc(p.title)}</h2>${home.studio?`<a href="${home.studio}/#/${route}${i===4?mid:p.id}${i===6?'/'+(p.id==='2005.12872'?'2010.04159':'2005.12872'):''}" target="_blank" rel="noopener">Open ${esc(fields[i])} ↗</a>`:'<p>Opens in the Studio, which needs the engineer role.</p>'}
+ <h2>${esc(p.title)}</h2>${i===2?`<a href="/#/blog/arxiv:${encodeURIComponent(p.id)}">Read blog</a>`:home.studio?`<a href="${home.studio}/#/${route}${i===4?mid:p.id}${i===6?'/'+(p.id==='2005.12872'?'2010.04159':'2005.12872'):''}" target="_blank" rel="noopener">Open ${esc(fields[i])} ↗</a>`:'<p>Opens in the Studio, which needs the engineer role.</p>'}
  ${i===2?`${check('follow',mid,'Follow',profile.followed.includes(mid))}<label>Read (%)<input type="number" min="0" max="100" data-id="${mid}" value="${Math.round(100*(profile.progress[mid]||0))}"></label>`:''}</section>`).join('')}</div>`;
  if(i===2){
   panel.insertAdjacentHTML('beforeend','<button>Save library</button><h2>Bookmarks</h2><div id="saved"></div>');
@@ -117,6 +117,7 @@ async function editions(){
  }
 }
 function openView(i){
+ if(i===3){location.href='/#/blog';return}
  document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('active',k===i));
  $('h1').textContent=fields[i];panel.innerHTML='';status.textContent='';
  if(i===0)preferences();else if(i===1)literature();else if(i<7)library(i);else if(i===7)generator();else if(i===8)assistant();else editions();

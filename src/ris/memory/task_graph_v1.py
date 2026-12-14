@@ -578,6 +578,12 @@ T("P7.24", "V2 One login: Research Workspace inside RIS Online (per-user prefere
               "the legacy single-user preferences and books are imported to a named account, not shared"],
   watch=["src/ris/online/workspace_store.py", "src/ris/living/workspace.py", "src/ris/living/workspace.js"])
 
+T("P7.30", "One scope-filtered Paper Blog library and five illustrated detector upgrades",
+  ev=["test", "probe"], mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["one card per visible paper, newly analysed blogs included automatically",
+              "five pinned V3 blogs and all 44 local original figures accessible without widening Studio permissions"],
+  watch=["src/ris/online/library.py", "src/ris/online/static/app.js"])
+
 # --------------------------------------------------------------------------- gates
 PHASES = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7"]
 for i, ph in enumerate(PHASES):

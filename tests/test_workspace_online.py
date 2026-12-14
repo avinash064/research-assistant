@@ -360,3 +360,130 @@ def test_followed_papers_queue_bounded_revision_updates(env):
     sys_user = conn.execute("SELECT password_hash FROM users WHERE user_id=%s", (updates.SYSTEM_USER,)).fetchone()
     assert sys_user["password_hash"] == "!" and auth.roles(conn, updates.SYSTEM_USER) == set()
     assert auth.login(conn, updates.SYSTEM_USER, "!") is None                       # the system account cannot log in
+
+
+def test_paper_blog_library(env):
+    from ris.online import cache
+    from ris.online.jobs import identity
+
+    alice, bob, c, _ = env
+    pid = "arxiv:1234.56789"
+    c.execute("INSERT INTO papers(paper_id,title) VALUES (%s,'Example')", (pid,))
+
+    def publish(kind, revision, scope):
+        with c.transaction():
+            cache.publish(c, identity(kind, pid, revision), {}, scope=scope, paper_id=pid,
+                          created_by="alice", deps=[("revision", revision)])
+
+    def posts(client):
+        return [(p["paper_id"], p["kind"], p["revision"]) for p in client.get("/api/blog").json()["posts"]]
+
+    assert TestClient(alice.app).get("/api/blog").status_code == 401
+    publish("summary.s1", "v1", "global")
+    assert posts(alice) == []
+    publish("blog", "v1", "global")
+    assert posts(bob) == [(pid, "blog", "v1")]
+    publish("blog.v3", "v10", "user:alice")
+    publish("blog.v3", "v2", "global")
+    assert posts(alice) == [(pid, "blog.v3", "v10")]
+    assert posts(bob) == [(pid, "blog.v3", "v2")]
+    cache.invalidate(c, "revision", "v10")
+    assert posts(alice) == posts(bob) == [(pid, "blog.v3", "v2")]
+
+
+@pytest.mark.skipif(not os.getenv("RIS_TEST_BLOG_LIBRARY"), reason="requires local V3 corpus and Chrome")
+def test_illustrated_library_in_browser(dsn):
+    """Exercise the real assets and public analyses using an isolated account and disposable DB."""
+    import secrets
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+
+    from ris.common.paths import data_dir
+    from ris.modelarch.netron_render import PipeCDP, chrome
+    from ris.online import cache, library
+    from ris.online.app import create_app
+    from ris.online.jobs import identity
+
+    password = secrets.token_urlsafe()
+    originals = library.illustrated(data_dir())
+    assert len(originals) == 5
+    with db.connect(dsn, autocommit=True) as dest, db.connect() as source:
+        auth.create_user(dest, "tester", "Tester", password)
+        auth.grant_role(dest, "tester", "engineer")
+        posts = library.posts(source, ["global"])
+        for post in reversed(posts):
+            pid = post["paper_id"]
+            dest.execute("INSERT INTO papers(paper_id,title) VALUES (%s,%s)", (pid, post["title"]))
+            for row in source.execute("""SELECT cache_identity,content FROM artifacts WHERE paper_id=%s
+                                      AND scope='global' AND invalidated_utc IS NULL AND kind IN ('blog','blog.v3')
+                                      ORDER BY created_utc""", (pid,)):
+                cache.publish(dest, row["cache_identity"], row["content"], scope="global", paper_id=pid,
+                              created_by="tester")
+        print(len(posts), "distinct papers,", sum(p["kind"] == "blog.v3" for p in posts), "V3")
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        base = f"http://127.0.0.1:{sock.getsockname()[1]}"
+        app = create_app(worker=False, dsn=dsn)
+        web = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+        thread = threading.Thread(target=web.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+        b = PipeCDP(chrome())
+
+        def wait(expr, seconds=10):
+            for _ in range(seconds * 10):
+                if b.eval(expr):
+                    return
+                time.sleep(.1)
+            pytest.fail(expr + " " + str(b.eval("document.body.innerText.slice(0,200)")))
+
+        try:
+            b.open(base + "/#/blog")
+            wait("!!document.querySelector('#login')")
+            b.eval("document.querySelector('#u').value='tester';document.querySelector('#p').value="
+                   + json.dumps(password) + ";document.querySelector('#login').requestSubmit()")
+            wait(f"document.querySelectorAll('.post').length === {len(posts)}")
+            wait("document.querySelectorAll('.post img').length===5 && "
+                 "[...document.querySelectorAll('.post img')].every(i=>i.naturalWidth)")
+            if out := os.getenv("RIS_TEST_LIBRARY_SCREENSHOT"):
+                import base64
+                from pathlib import Path
+
+                Path(out).write_bytes(base64.b64decode(b.send("Page.captureScreenshot", {"format": "png"})["data"]))
+            b.eval("document.querySelector('#filter').value='2005.12872';document.querySelector('#filter').oninput()")
+            wait("document.querySelectorAll('.post').length===1")
+            b.eval("document.querySelector('.post').click()")
+            wait("document.querySelector('.originals a')?.href.endsWith('/2005.12872')")
+            for pid, orig in originals.items():
+                aid = orig["aid"]
+                b.eval(f"location.hash='#/blog/arxiv:{aid}'")
+                wait(f"document.querySelector('.originals a')?.href.endsWith('/{aid}')")
+                wait("document.querySelectorAll('#tab h3').length===19 && "
+                     "[...document.querySelectorAll('#tab img')].every(i=>i.naturalWidth)")
+                expected = [f["image"] for f in library.illustrated(data_dir(), pid)[pid]["figures"]]
+                actual = b.eval("[...document.querySelectorAll('.originals img')].map(i=>i.src.split('/').pop())")
+                assert actual == expected
+                print(pid, orig["revision"], len(actual), "original images")
+            assert sum(o["count"] for o in originals.values()) == 44
+            b.eval("document.querySelector('.originals a').click()")
+            wait("document.querySelectorAll('.paper-figure img').length>0")
+            b.eval("location.hash='#/blog'")
+            wait(f"document.querySelectorAll('.post').length === {len(posts)}")
+            pid = "arxiv:9999.12345"
+            dest.execute("INSERT INTO papers(paper_id,title) VALUES (%s,'New analysis')", (pid,))
+            cache.publish(dest, identity("blog.v3", pid, "v1"), {}, scope="global", paper_id=pid, created_by="tester")
+            wait(f"document.querySelectorAll('.post').length === {len(posts)+1}", 25)
+            b.eval("[...document.querySelectorAll('.post')].find(a=>a.querySelector('.chip').textContent==='V2').click()")
+            wait("document.querySelectorAll('#tab section').length>0")
+            b.eval("location.href='/workspace'")
+            wait("document.querySelectorAll('nav button').length>=4")
+            b.eval("document.querySelectorAll('nav button')[3].click()")
+            wait(f"document.querySelectorAll('.post').length === {len(posts)+1}")
+            print("Original explainer, Studio and Workspace links, title filter, automatic addition and V2 passed")
+        finally:
+            b.close()
+            web.should_exit = True
+            thread.join(5)
+            sock.close()

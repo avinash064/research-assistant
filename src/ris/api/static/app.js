@@ -334,7 +334,12 @@ const routes = {
       <td>${e.new_state ? chip(e.new_state) : ""}</td><td>${esc(e.reason).slice(0, 200)}</td></tr>`).join("")}</tbody></table></div>`;
   },
 
+  async original(arg) { return blogPost(decodeURIComponent(arg)); },
   async blog(arg) {
+    if (BASE === "/studio/") {
+      location.replace("/#/blog" + (arg ? "/" + encodeURIComponent("arxiv:" + decodeURIComponent(arg)) : ""));
+      return;
+    }
     if (arg) return blogPost(decodeURIComponent(arg));
     setHead("Paper blog", "Plain-language explainers of the corpus papers. AI-written; every number checked against the PDF");
     const [b, images] = await Promise.all([api("/api/blog"), api("/api/figures").catch(() => null)]);
