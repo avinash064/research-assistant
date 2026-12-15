@@ -111,6 +111,14 @@ running server on 8770 instead of starting its own.
 **Updating:** commit, then `deploy/ris-service.sh release && deploy/ris-service.sh restart server`. The services
 run a copy of the committed code (`var/deploy/releases/<commit>`), never the work tree.
 
+## After a power cut
+
+`deploy/power-recovery.sh status` shows each step that brings the server back by itself; `sudo
+deploy/power-recovery.sh enable` turns on what is missing: start after a power failure (`pmset autorestart 1`), no
+system sleep, and automatic login of this user (FileVault must be off), after which Tailscale, `com.ris.server` and
+`com.ris.llm` start at login. Automatic login gives anyone with physical access this user's session; `sudo
+deploy/power-recovery.sh disable` turns it off again.
+
 ## Rollback
 
 | To undo | Run |
