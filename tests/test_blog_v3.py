@@ -239,3 +239,42 @@ def test_code_labels_before_a_link_mark_the_authors_code():
            r"Repository & \url{https://github.com/lab/model2} \\ We compare with \url{https://github.com/x/baseline}.")
     got = {d["url"].split("github.com/")[1]: d["role"] for d in code_links(tex)}
     assert got == {"lab/model2": "official", "x/baseline": "cited"}
+
+
+def test_withdrawal_notice_falls_back_to_the_last_version_with_files():
+    from types import SimpleNamespace
+
+    from ris.sources.http import FetchError
+
+    blob = _tar({"main.tex": TEX})
+
+    class Client:
+        fetched = []
+
+        def metadata(self, ids, snapshot=False):
+            return [SimpleNamespace(latest_version=2, arxiv=SimpleNamespace(base="2606.00001"), primary_category="cs.CL",
+                                    categories=[], comment="This paper has been withdrawn by the authors")], None
+
+        def fetch(self, url, media):
+            self.fetched.append(url)
+            if url.endswith("v2"):
+                raise FetchError(f"HTTP 404 for {url}", status=404)
+            return blob, "application/x-eprint"
+
+    parsed, _ = sec.parse_arxiv("2606.00001", client=Client(), revision="v2")
+    assert parsed.revision == "v1" and Client.fetched[-1].endswith("v1")
+    assert "withdrawn" in parsed.flags and any(f.startswith("analysed v1: v2 has no files") for f in parsed.flags)
+    assert parsed.sections
+
+
+def test_a_withdrawn_paper_resolves_to_the_version_before_the_notice(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from ris.online import jobs
+
+    entry = SimpleNamespace(latest_version=3, comment="Withdrawn: an error in Table 2")
+    monkeypatch.setattr("ris.sources.arxiv.ArxivClient.metadata", lambda self, ids, snapshot=False: ([entry], None))
+    svc = jobs.AnalysisService(data=tmp_path)
+    assert svc._fetch_revision("arxiv:2606.00001") == "v2"
+    entry.comment = "12 pages"
+    assert svc._fetch_revision("arxiv:2606.00001") == "v3"

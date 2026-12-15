@@ -9,6 +9,7 @@ artifacts are published atomically by ``ris.online.cache``. The controller's lea
 from __future__ import annotations
 
 import json
+import re
 import os
 import threading
 import time
@@ -104,7 +105,10 @@ class AnalysisService:
         from ris.sources.arxiv import ArxivClient
 
         (entry,), _ = ArxivClient().metadata([paper_id.split(":", 1)[1]], snapshot=False)
-        return f"v{entry.latest_version}"
+        n = entry.latest_version
+        if n > 1 and re.search(r"\bwithdrawn\b", entry.comment or "", re.I):
+            return f"v{n - 1}"  # the newest version is the authors' withdrawal notice, which has no files
+        return f"v{n}"
 
     def _refresh_revision(self, paper_id: str) -> None:
         try:

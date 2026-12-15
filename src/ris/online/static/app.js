@@ -314,6 +314,7 @@ async function readerTab(tab) {
   box.innerHTML = `<p class="notice">${esc(a.content.notice)}</p>` +
     (tab === "blog" && hist.previous ? `<p class="loc">Revision ${esc(a.content.revision)} after ${esc(hist.previous_revision)}: ${esc((hist.unchanged_blocks || []).length)} sections unchanged, ${esc((hist.regenerated_blocks || []).length)} regenerated${hist.review_required ? " · editorial review required" : ""}.</p>` : "") +
     ((a.content.flags || []).includes("withdrawn") ? `<p class="err">The authors marked this paper as withdrawn.</p>` : "") +
+    (a.content.flags || []).filter((f) => f.startsWith("analysed ")).map((f) => `<p class="muted">${esc(f[0].toUpperCase() + f.slice(1))}.</p>`).join("") +
     content;
   mountMath(box, slots);
 }

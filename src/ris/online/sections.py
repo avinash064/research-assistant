@@ -277,7 +277,19 @@ def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None,
         raise ValueError(f"revision like v1 expected, got {revision!r}")
     revision = revision or f"v{entry.latest_version}"
     base = entry.arxiv.base
-    blob, media = client.fetch(f"https://arxiv.org/e-print/{base}{revision}", "application/x-eprint")
+    from ris.sources.http import FetchError
+
+    notes = []
+    while True:  # a withdrawal notice (or any version without files) has no source: use the version before it
+        try:
+            blob, media = client.fetch(f"https://arxiv.org/e-print/{base}{revision}", "application/x-eprint")
+            break
+        except FetchError as exc:
+            n = int(revision[1:])
+            if exc.status != 404 or n <= 1:
+                raise
+            notes.append(f"{revision} has no files on arXiv")
+            revision = f"v{n - 1}"
     keep = permissive(license_url)
     sections, eqs, figs, kind, tables, bib = [], [], [], "latex", [], 0
     if media != "application/pdf":
@@ -299,7 +311,8 @@ def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None,
                     sections=sections, equations=eqs, figures=figs, links=links, code_links=found_links,
                     tables=tables, bibliography=bib,
                     categories=[c for c in [entry.primary_category, *entry.categories] if c][:6],
-                    flags=["withdrawn"] if re.search(r"\bwithdrawn\b", entry.comment or "", re.I) else [])
+                    flags=(["withdrawn"] if re.search(r"\bwithdrawn\b", entry.comment or "", re.I) else [])
+                    + [f"analysed {revision}: " + "; ".join(notes)] * bool(notes))
     return parsed, raw
 
 
