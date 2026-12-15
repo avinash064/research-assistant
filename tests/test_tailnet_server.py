@@ -348,3 +348,16 @@ def test_remote_readers_open_public_papers_and_not_private_ones(dsn, conn):
         assert client.get("/api/papers/arxiv:2401.00002", headers=h).status_code == 404
         ha = _token(client, "alice")
         assert client.get("/api/papers/arxiv:2401.00002", headers=ha).status_code == 200
+
+
+def test_local_model_labels_name_the_model_not_its_folder():
+    from ris.online.app import model_label, tidy_labels
+
+    old = "local:/Users/someone/.cache/huggingface/hub/models--mlx-community--Qwen3.5-4B-4bit/snapshots/0e7ffd5c@0e7ffd5c629e"
+    assert model_label(old) == "local:Qwen3.5-4B-4bit@0e7ffd5c629e"
+    ext = "local:/Volumes/Expansion/RIS Studio/models/mlx-community/Qwen3.5-4B-4bit/0e7ffd5c629ef77@0e7ffd5c629e"
+    assert model_label(ext) == "local:Qwen3.5-4B-4bit@0e7ffd5c629e"
+    for same in ("local:qwen3.5-4b@0e7ffd5c629e", "gemini:gemini-3.8-flash", "plan-c-extractive"):
+        assert model_label(same) == same
+    out = tidy_labels({"blocks": [{"ris": [{"generator": old, "text": "/Users/x stays as text"}]}]})
+    assert out["blocks"][0]["ris"][0] == {"generator": "local:Qwen3.5-4B-4bit@0e7ffd5c629e", "text": "/Users/x stays as text"}

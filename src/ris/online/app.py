@@ -77,6 +77,32 @@ def _arch_redirect(path: str, query: str) -> str | None:
     return "/arch" + path[len("/studio"):] + (f"?{query}" if query else "")
 
 
+_LOCAL_PATH_MODEL = re.compile(r"^local:(/[^@]*)@(\w*)$")
+
+
+def model_label(generator: str) -> str:
+    """Explanations made before 2026-12-16 name the local model by its folder (``local:/Users/…/models--org--Name/
+    snapshots/<rev>@<rev12>``). Show the model's name instead: ``local:Name@<rev12>``. Other labels are unchanged."""
+    m = _LOCAL_PATH_MODEL.match(generator)
+    if not m:
+        return generator
+    parts = [x for x in m.group(1).split("/") if x]
+    name = next((x.split("--")[-1] for x in parts if x.startswith("models--")), None)
+    if name is None:  # an external folder such as …/models/org/Name/<rev>: the part before the revision folder
+        name = parts[-2] if len(parts) >= 2 and re.fullmatch(r"[0-9a-f]{3,40}", parts[-1]) else parts[-1]
+    return f"local:{name}@{m.group(2)}"
+
+
+def tidy_labels(value):
+    """Apply model_label to every ``generator`` field in an artifact's content."""
+    if isinstance(value, list):
+        return [tidy_labels(x) for x in value]
+    if isinstance(value, dict):
+        return {k: (model_label(v) if k == "generator" and isinstance(v, str) else tidy_labels(v))
+                for k, v in value.items()}
+    return value
+
+
 def reader_safe(value):
     """Keep engineering metadata and historical model paths off the remote reader."""
     if isinstance(value, list):
@@ -534,6 +560,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                       (artifact_id, row["cache_key"], u))
         result = {k: row[k] for k in ("artifact_id", "kind", "paper_id", "scope", "content", "generation", "created_utc",
                                      "invalidated_utc", "cache_identity")}
+        result["content"] = tidy_labels(result["content"])
         if remote:
             result = reader_safe(result)
         return result
