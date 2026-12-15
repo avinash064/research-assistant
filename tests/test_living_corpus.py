@@ -106,14 +106,22 @@ def test_workspace_in_browser():
         assert b.eval("document.querySelector('#who').textContent") == user.upper()
         assert b.eval("document.querySelectorAll('form section h2').length") == 10
         b.eval("document.querySelectorAll('nav button')[1].click()")
-        wait("document.querySelector('#rows')?.innerText.includes('398 papers')")
-        b.eval(
-            "document.querySelector('select').value='daily';document.querySelector('form').requestSubmit()"
-        )
-        wait("document.querySelector('#rows')?.innerText.includes('50 papers')")
-        b.eval(
-            "document.querySelectorAll('nav button')[7].click();document.querySelector('form').requestSubmit()"
-        )
+        # Discovery listings change daily. Compare displayed totals and the first card to the signed-in feed.
+        for cadence in ("weekly", "daily"):
+            if cadence == "daily":
+                b.eval("document.querySelector('#listing select').value='daily';"
+                       "document.querySelector('#listing').requestSubmit()")
+            wait("!!document.querySelector('#rows section h2') && "
+                 "!document.querySelector('#feed-status').innerText.includes('Checking')")
+            items = json.loads(b.eval("(()=>{const x=new XMLHttpRequest();x.open('GET',"
+                                      "'/api/workspace/feed?cadence="+cadence+"',false);x.send();"
+                                      "return x.responseText})()"))
+            assert items
+            wait(f"document.querySelector('#rows p').textContent.startsWith('{len(items)} papers')")
+            assert b.eval("document.querySelector('#rows section h2').textContent") == items[0]["title"]
+        b.eval("document.querySelectorAll('nav button')[7].click();"
+               "document.querySelectorAll('article button[aria-pressed]')[1].click();"
+               "document.querySelector('article form').requestSubmit()")
         wait("document.querySelectorAll('#plan li').length>=8")
         b.eval("document.querySelectorAll('nav button')[9].click()")
         wait("!!document.querySelector('#books a')")
