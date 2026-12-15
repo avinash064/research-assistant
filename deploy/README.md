@@ -32,8 +32,8 @@ the model: one generation at a time, at most 8 waiting, clients served in turn, 
 * **Two locks on every remote request.** Tailscale decides which devices may connect at all (use grants:
   [tailscale/policy-example.hujson](tailscale/policy-example.hujson)). RIS then requires its own sign-in (library)
   or API key (inference) and checks every paper, artifact, figure and book against the account's permissions.
-* **The Studio stays on the Mac.** On the research gateway there is no Studio, no admin page, no model loading and
-  accounts have no engineer role. Plan A needs a separate explicit grant. Figures licensed for reading on this Mac only
+* **The Studio stays on the Mac.** On the research gateway there is no Studio, no admin page and no model loading,
+  and accounts have no engineer role. Plan A (Gemini) needs a separate explicit grant. Figures licensed for reading on this Mac only
   are never sent. This is decided by which listener a request arrives on, not by its address or headers.
 * **Forged proxy headers lose privileges, never gain them.** Tailscale Serve connects from 127.0.0.1, so the local
   listener treats any request carrying `X-Forwarded-For`, `Forwarded`, `X-Real-IP` or `Tailscale-User-*` headers as
