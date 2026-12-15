@@ -34,6 +34,7 @@ import sys
 import threading
 import time
 
+import anyio
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -378,7 +379,10 @@ def create_gateway(*, dsn: str | None = None, served=None, transport: httpx.Asyn
             finally:
                 if not state["done"]:
                     state["done"] = True
-                    await run_in_threadpool(finish, state["status"], state["usage"], state["ttft"])
+                    # A client disconnect cancels Starlette's stream task. Free capacity before any await.
+                    sched.release(ticket)
+                    with anyio.CancelScope(shield=True):
+                        await run_in_threadpool(finish, state["status"], state["usage"], state["ttft"])
 
         def fallback():  # the response never started streaming: free the slot anyway (release is idempotent)
             if not state["done"]:

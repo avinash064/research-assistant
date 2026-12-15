@@ -59,3 +59,24 @@ def test_private_research(env, monkeypatch):
     monkeypatch.setattr(papers.weights,"root",lambda: data/"models")
     assert papers.snapshot(conn) == 0
     assert (data/"papers/catalog.jsonl").read_bytes() == b""
+
+
+def test_local_retry_still_requires_exact_evidence():
+    import json
+    from ris.online.book_analysis import local_points
+
+    calls = []
+    phrase = "the detector uses labels for its training examples"
+    sources = {"S3":{"text":phrase, "title":"Method"}}
+    def generate(*args, **kwargs):
+        calls.append(kwargs["max_output_tokens"])
+        point = dict(heading="Training", explanation="The labels provide supervision.", section="S3",
+                     phrase=phrase if len(calls)==2 else "an invented quote with no supporting evidence")
+        return SimpleNamespace(text=json.dumps({"points":[point]}), input_tokens=30, output_tokens=12,
+                               finish_reason="STOP")
+    provider = SimpleNamespace(generate=generate)
+    content, usage = local_points(sources, provider, "test")
+    assert calls == [1300,512] and usage["generation_calls"] == 2
+    assert usage["input_tokens"] == 60 and content["points"][0]["phrase"] == phrase
+    with pytest.raises(ValueError, match="grounded"):
+        local_points(sources, provider, "test")

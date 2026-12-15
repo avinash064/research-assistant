@@ -144,15 +144,29 @@ def local_points(passages, provider, model):
     # The local adapter needs the nested object shape in its prompt.
     system = SYSTEM + ('\nReturn JSON {"points":[{"heading":"...", "explanation":"...", "section":"S0", '
                        '"phrase":"..."}]}. Copy the section key and phrase exactly. Write three points.')
-    response = provider.generate(system, "<paper>"+json.dumps(passages)+"</paper>", schema=SCHEMA,
-                                 max_output_tokens=1300, temperature=0.1)
-    if response.finish_reason != "STOP":
-        raise ValueError("Incomplete local response")
-    points = validate(json.loads(response.text), passages)
-    if not points:
-        raise ValueError("No grounded local response")
-    return dict(points=points, model=model), dict(provider="local-llm", model=model, generation_calls=1,
-                                                input_tokens=response.input_tokens, output_tokens=response.output_tokens)
+    inputs = outputs = 0
+    for attempt in (1, 2):
+        if attempt == 2:
+            # A smaller, single-source prompt for malformed output or unmatched quotations.
+            section, source = next(iter(passages.items()))
+            passages = {section: {**source, "text": source["text"][:1200]}}
+            system = SYSTEM + ('\nWrite just one short point. Copy an exact 8-word phrase from the text. '
+                               'Return {"points":[{"heading":"...", "explanation":"...", "section":"'
+                               + section + '", "phrase":"..."}]}.')
+        response = provider.generate(system, "<paper>"+json.dumps(passages)+"</paper>", schema=SCHEMA,
+                                     max_output_tokens=1300 if attempt == 1 else 512, temperature=0)
+        inputs += response.input_tokens
+        outputs += response.output_tokens
+        if response.finish_reason != "STOP":
+            continue
+        try:
+            points = validate(json.loads(response.text), passages)
+        except json.JSONDecodeError:
+            continue
+        if points:
+            return dict(points=points, model=model), dict(provider="local-llm", model=model, generation_calls=attempt,
+                                                        input_tokens=inputs, output_tokens=outputs)
+    raise ValueError("No grounded local response")
 
 
 def explain(conn, user, job, pid, revision, passages, stopped, *, local_only=False):
@@ -166,7 +180,7 @@ def explain(conn, user, job, pid, revision, passages, stopped, *, local_only=Fal
         return hit["content"], "Cached Gemini", stopped
     lid = local_identity()
     if lid:
-        hit = cache.lookup(conn, dict(base, provider="local-llm", **lid), ["global"], user_id=user)
+        hit = cache.lookup(conn, dict(base, prompt="reader-local@2", provider="local-llm", **lid), ["global"], user_id=user)
         if hit:
             return hit["content"], "Cached Plan L", stopped
     if local_only:
@@ -199,7 +213,7 @@ def explain(conn, user, job, pid, revision, passages, stopped, *, local_only=Fal
                 lid = local_identity()
             if not lid:
                 return None, reason+" · Plan L unavailable", stopped
-            ident = dict(base, provider="local-llm", **lid)
+            ident = dict(base, prompt="reader-local@2", provider="local-llm", **lid)
             hit = cache.lookup(conn, ident, ["global"], user_id=user)
             if hit:
                 return hit["content"], "Cached Plan L", stopped

@@ -8,7 +8,7 @@ Steps, all measured in the run:
    throughput, peak engine memory, JSON validity, unsupported numbers removed;
 3. a second user retrieves every Plan L artifact: cache hits, no new job, no inference call;
 4. two concurrent requests through the bounded adapter: the second waits for the first (queue, not overload);
-5. the engine is stopped and a Plan L request falls back to Plan C, saying so;
+5. engine unavailability is simulated and a Plan L request falls back to Plan C, saying so;
 6. quality proxies of the Plan L explanations against the Plan C summary (E00): the evaluation's automatic measures,
    named as such. Scientific correctness needs the human-reviewed set (P0.18, P2.06), which does not exist yet.
 """
