@@ -219,7 +219,11 @@ Preferences, progress and subscriptions belong to your account. Identical book r
 3. Choose abstracts, Paper Blog excerpts and notes, scientific figures and architecture material independently. **Preview contents** shows the available excerpts and image counts for each paper. A paper with no selected material appears as a citation.
 4. Choose HTML, EPUB or PDF and select **Build draft**. Open the result in **Book Edition History**.
 
-This mode assembles existing material from your account into a private reading collection. The field and topic label the collection. No new analysis, provider request or model export runs during assembly. Image availability depends on the selected Paper Blog edition. Create another collection to change the selection or capture new material.
+By default the generator assembles saved material locally. The field and topic label the private collection. Image availability depends on the selected Paper Blog edition.
+
+**Gemini deep analysis** is optional for engineers on the local app. Preview uses saved material. Building can fetch public arXiv sections or look up a DOI in OpenAlex. RIS sends only public paper passages to Gemini. Your reading topic and private text stay local. Use only a key you have confirmed is free. RIS limits requests and estimated usage, but cannot determine your billing status.
+
+The generator checks each explanation against a short matching phrase and screens unsupported numbers. Verify interpretations in the paper. Book Edition History shows the evidence available for each chapter. A quota response stops further Gemini calls for that build. RIS can reuse cached results or run the installed local model (Plan L) and labels the source. **Retry missing analysis** creates a new draft. A paper without usable text can still appear as a citation. This mode does not invent diagrams or export new models.
 
 ### Detector study
 
@@ -402,6 +406,8 @@ flowchart TD
 The [shared-memory decision](docs/adr/ADR-0007-v2-shared-scientific-memory.md) explains the database and scope model. The [scholarly API audit](docs/architecture/v2-scholarly-api-audit.md) covers provider behavior and retention.
 
 ## Storage and backups
+
+On the configured Mac, new approved MLX downloads go to `/Volumes/Expansion/RIS Studio/models`. RIS checks a volume marker and keeps hashes in `var/llm/weights`. It verifies the selected snapshot at launch. Leave the drive connected while a model is loaded. If the drive is missing at startup, RIS can use an existing internal Hugging Face snapshot. New MLX downloads require reconnecting the configured drive. Splash uses its normal cache. Databases, account data and service configuration stay on the Mac.
 
 | Location | Contents |
 |---|---|

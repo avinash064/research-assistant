@@ -44,7 +44,7 @@ def dsn():
 @pytest.fixture()
 def env(dsn, tmp_path, monkeypatch):
     monkeypatch.setenv("RIS_DATA_DIR", str(tmp_path))
-    monkeypatch.setattr(workspace, "run_jobs", lambda: None)  # never build a real book in a unit test
+    monkeypatch.setattr(workspace, "run_jobs", lambda *args: None)  # never build a real book in a unit test
     c = db.connect(dsn, autocommit=True)
     for u in ("alice", "bob"):
         auth.create_user(c, u, u.title(), f"{u}-password-123")
@@ -888,3 +888,109 @@ def test_library_book_formats(tmp_path, monkeypatch):
     assert paths["pdf"].read_bytes().startswith(b"%PDF")
     with zipfile.ZipFile(paths["epub"]) as epub:
         assert any(name.endswith(".png") for name in epub.namelist())
+
+
+def test_current_revision_survives_v1_rebuild(env):
+    from ris.online import blog_acceptance, cache
+
+    _, _, conn, _ = env
+    pid = "arxiv:2310.02743"
+    conn.execute("INSERT INTO papers(paper_id,title) VALUES (%s,'Test')", (pid,))
+    for rev in ["v2", "v10", "v1"]:
+        ident = dict(paper_id=pid, revision=rev, kind="blog.v3", provider="local")
+        cache.publish(conn, ident, {"revision": rev, "blocks": []}, scope="global", paper_id=pid, created_by="alice")
+    assert blog_acceptance._latest(conn, pid, "blog.v3", "local")["content"]["revision"] == "v10"
+    assert blog_acceptance._latest(conn, pid, "blog.v3", "local", "v2")["content"]["revision"] == "v2"
+    assert PgStore(lambda: conn).reader_sources("alice", [pid])[0]["revision"] == "v10"
+
+
+def test_uncached_plan_l_unavailable(env, monkeypatch):
+    from ris.llm import engine
+    from ris.online.jobs import AnalysisService
+
+    _, _, conn, data = env
+    monkeypatch.setattr(engine, "ensure_running", lambda: False)
+    svc = AnalysisService(data)
+    job = svc.request(conn, "alice", "arxiv:2401.00001", "blog.v3", plan="l", revision="v2")
+    assert job["cache"] == "miss" and job["fallback"] == "plan_l_unavailable"
+    assert svc.controller().job(job["job_id"])["payload"]["plan"] == "c"
+
+
+def test_deep_book_quota_and_cache(env, monkeypatch):
+    from types import SimpleNamespace
+
+    from ris.llm import engine
+    from ris.online import book_analysis as ba
+
+    alice, bob, conn, _ = env
+    store = PgStore(lambda: conn)
+    auth.grant_role(conn, "alice", "engineer")
+    pids = ["doi:10.1111/abc", "doi:10.1111/def", "internal:private"]
+    phrase = "the model learns from annotated examples"
+    for i, pid in enumerate(pids):
+        scope = "user:alice" if i == 2 else "global"
+        conn.execute("INSERT INTO papers(paper_id,title,abstract,abstract_scope) VALUES (%s,%s,%s,%s)",
+                     (pid, "Private name", "Private data" if i == 2 else f"Here {phrase} in the dataset. " * 3, scope))
+        conn.execute("INSERT INTO provider_records(provider,provider_id,paper_id,payload,scope) VALUES ('openalex',%s,%s,'{}',%s)",
+                     (pid, pid, scope))
+    spec = dict(deep=True, field="Private field", topic="Private topic", papers=pids, formats=["html"])
+    attempts = []
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only")
+    monkeypatch.setattr(ba, "local_identity", lambda: dict(model="test"))
+
+    def unavailable(*args):
+        attempts.append("gemini")
+        raise ba.ProviderError("HTTP 429")
+
+    def local(system, prompt, **kwargs):
+        assert "Private" not in prompt
+        attempts.append("local")
+        point = dict(heading="Method", explanation="The examples provide supervision.", section="S0", phrase=phrase)
+        points = [point, dict(point, phrase="an invented citation does not match"), dict(point, explanation="Score 99.34")]
+        return SimpleNamespace(text=json.dumps(dict(points=points)), finish_reason="STOP", input_tokens=100, output_tokens=50)
+
+    monkeypatch.setattr(ba.GeminiText, "count_tokens", unavailable)
+    monkeypatch.setattr(engine, "provider", lambda: SimpleNamespace(generate=local, http=SimpleNamespace(close=lambda: None)))
+    path = "/api/workspace/reader/"
+    assert bob.post(path+"books", headers=W, json=spec).status_code == 403
+    assert alice.post(path+"plan", headers=W, json=spec).status_code == 200
+    assert not attempts
+    job = alice.post(path+"books", headers=W, json=spec).json()["job"]
+    c = controller()
+    try:
+        workspace.drain(c, store)
+        result = c.job(job)
+        assert result["state"] == "SUCCEEDED", result["error"]
+        assert attempts == ["gemini", "local", "local"]
+        assert [r["points"] for r in result["result"]["coverage"]] == [1, 1, 0]
+        assert bob.post(path+job+"/retry", headers=W).status_code == 404
+        again = alice.post(path+job+"/retry", headers=W).json()["job"]
+        workspace.drain(c, store)
+        assert again != job and c.job(again)["result"]["coverage"][0]["status"] == "Cached Plan L"
+        assert attempts == ["gemini", "local", "local"]
+        html = alice.get(f"/workspace/edition/{job}/source/_book/index.html").text
+        assert "Plan L" in html and phrase in html and "99.34" not in html
+    finally:
+        c.db.close()
+
+
+@pytest.mark.skipif(not os.getenv("RIS_TEST_DEEP_LOCAL"), reason="requires local Plan L server and public DETR sections")
+def test_uncached_local_chapter(dsn, monkeypatch, tmp_path):
+    from ris.llm import engine
+    from ris.online import book_analysis as ba
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert engine.running()
+    pid = "arxiv:2005.12872"
+    with db.connect() as src, db.connect(dsn, autocommit=True) as conn:
+        rows = src.execute("""SELECT ord,title,body,kind FROM sections WHERE scope='global' AND retained
+                              AND paper_id=%s AND revision='v3' ORDER BY ord""", (pid,)).fetchall()
+        passages = ba.select([{**r, "body": r["body"][:1400]} for r in rows[:4]])
+        assert passages
+        auth.create_user(conn, "local_test", "Test", uuid.uuid4().hex)
+        conn.execute("INSERT INTO papers(paper_id,title) VALUES (%s, 'DETR')", (pid,))
+        args = (conn, "local_test", "J-0000000000000000", pid, "v3", passages, None)
+        result, status, _ = ba.explain(*args)
+        assert status.startswith("Plan L") and result["points"], status
+        assert ba.explain(*args)[1] == "Cached Plan L"
+        print("Fresh local analysis and reuse", result["model"], len(result["points"]), "matched points")

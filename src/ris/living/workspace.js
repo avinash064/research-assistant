@@ -189,6 +189,7 @@ function buildControls(form,specification,reader=false){
     if(!reader)return '<li>'+esc(home.papers[ch]?.title||ch)+'</li>';
     const parts=[ch.abstract&&'Abstract',ch.notes&&ch.notes+' excerpts and notes',
       ch.figures&&ch.figures+' figures',ch.architecture&&ch.architecture+' architecture images'].filter(Boolean);
+    if(spec.deep)parts.push('Gemini source check at build time');
     return '<li>'+esc(ch.title)+'<br><small>'+esc(parts.join(' · ')||'Citation only')+'</small></li>';
    }).join('')+'</ol>';
   }catch(err){plan.textContent=err.message}
@@ -210,7 +211,9 @@ async function libraryGenerator(editor){
  <h3>Chapter order</h3><div id="chapters"></div>
  <h3>Include when available</h3><div class="grid">
  ${[['abstracts','Abstracts'],['analysis','Paper Blog excerpts and notes'],['figures','Scientific figures'],['architecture','Architecture images and notes']].map(([k,v])=>check(k,k,v,true)).join('')}</div>
- <p>Preview to check the available material. Papers without selected content get a citation entry. For interactive Netron graphs, use Detector study.</p>
+ ${home.studio?`<h3>Gemini deep analysis</h3>${check('deep','deep','Analyse selected papers with Gemini when building',false)}
+ <p>Uses public paper sections or abstracts. Your field, title and private notes stay local. Preview makes no calls. Builds reuse cached analysis. If Gemini is unavailable, RIS tries the installed local model (Plan L), then source excerpts. Check coverage in Book Edition History.</p>`:''}
+ <p>Preview shows saved material. Papers without usable evidence may remain citation only. For interactive Netron graphs, use Detector study.</p>
  <h3>Formats</h3>${['html','epub','pdf'].map(k=>check('formats',k,k.toUpperCase(),k==='html')).join('')}
  <div id="plan" role="status"></div></form>`;
  const form=$('#reader'),picker=$('#picker'),chapters=$('#chapters'),matches=$('#matches');
@@ -224,7 +227,7 @@ async function libraryGenerator(editor){
  buildControls(form,()=>{
   const f=new FormData(form);
   return {field:f.get('field')==='Custom field'?f.get('custom'):f.get('field'),topic:f.get('topic'),papers:[...selected.keys()],formats:f.getAll('formats'),
-   abstracts:f.has('abstracts'),analysis:f.has('analysis'),figures:f.has('figures'),architecture:f.has('architecture')};
+   deep:f.has('deep'),abstracts:f.has('abstracts'),analysis:f.has('analysis'),figures:f.has('figures'),architecture:f.has('architecture')};
  },true);
  let papers=[];
  function show(){
@@ -310,7 +313,7 @@ function editions(selected){
  function card(j){
   const section=document.createElement('section');
   section.dataset.job=j.job;
-  const label=j.kind==='library_book'?'Library collection':j.kind==='reference'?'Reference edition':j.kind==='living_patch'?
+  const label=j.kind==='deep_book'?'Deep analysis collection':j.kind==='library_book'?'Library collection':j.kind==='reference'?'Reference edition':j.kind==='living_patch'?
    'Chapter update · '+j.base+' · '+j.arxiv_id:'Study draft';
   const links=Object.entries(j.result?.outputs||{}).map(([k,v])=>{
    const file=v.file.split('/').map(encodeURIComponent).join('/');
@@ -320,6 +323,21 @@ function editions(selected){
    <h2>${esc(j.result?.title||j.topic||'Detector study edition')}</h2>
    <p><strong>${esc(j.state)}</strong> · ${esc(new Date(j.updated).toLocaleString())}</p>
    ${links.join(' · ')}`;
+  if(j.kind==='deep_book'){
+   const rows=j.result?.coverage||[];
+   if(j.state==='RUNNING'&&j.progress)section.insertAdjacentHTML('beforeend',`<p>Analysing chapter ${esc(j.progress.chapter)} of ${esc(j.progress.total)}</p>`);
+   if(rows.length){
+    const count=rows.filter(r=>r.points).length;
+    section.insertAdjacentHTML('beforeend',`<details><summary>Analysis coverage · ${count} of ${rows.length} chapters</summary>
+     <ol>${rows.map(r=>`<li>${esc(r.title)}<br><small>${esc(r.status)} · ${esc(r.source)} · ${esc(r.points)} points</small></li>`).join('')}</ol></details>`);
+   }
+   if(home.studio&&(j.state==='FAILED'||rows.some(r=>!r.points))){
+    const retry=document.createElement('button');
+    retry.textContent='Retry missing analysis';
+    retry.onclick=()=>submit(retry,'reader/'+j.job+'/retry',{});
+    section.append(retry);
+   }
+  }
   if(j.kind==='living_book'&&!['PENDING','RUNNING'].includes(j.state)){
    const button=document.createElement('button');
    button.textContent=j.state==='SUCCEEDED'?'Build next edition':'Retry build';

@@ -29,6 +29,7 @@ import httpx
 
 from ris.common.io import atomic_write_json
 from ris.common.paths import data_dir
+from ris.llm import weights as storage
 
 HUB = "https://huggingface.co"
 GB = 1e9
@@ -226,6 +227,9 @@ def catalog(*, refresh: bool = False) -> list[dict]:
                     "draft": {"repo": fam["draft_repo"], "revision": draft and draft["sha"], "bytes": dbytes,
                               "installed": d_inst, "files": [f["path"] for f in dfiles]},
                     "variants": variants})
+    external = storage.root()
+    if external:
+        mach = {**mach, "disk_free_bytes": shutil.disk_usage(external).free}
     for key, spec in engine.CANDIDATES.items():
         if spec["runtime"] != "mlx-lm":
             continue
@@ -245,7 +249,8 @@ def catalog(*, refresh: bool = False) -> list[dict]:
                 continue
             files = weight_files(info["files"])
             size = sum(f["size"] for f in files)
-            inst = _installed(repo, info["sha"], [f["path"] for f in files])
+            names = [f["path"] for f in files]
+            inst = bool(storage.installed(repo, info["sha"], names)) or _installed(repo, info["sha"], names)
             variants.append({"id": "4bit" if kind == "quantized" and "4bit" in repo else ("8bit" if kind == "quantized" else "BF16"),
                              "kind": kind, "repo": repo, "revision": info["sha"], "bytes": size,
                              "download_bytes": 0 if inst else size, "installed": inst, "suggested": kind == "quantized",
@@ -305,6 +310,9 @@ def download(key: str, variant: str, *, approved: bool) -> dict:
     parts = [(v.get("repo") or entry["repo"], v.get("revision") or entry["revision"], v["files"])]
     if entry["runtime"] == "splash" and entry["draft"]["repo"] and not entry["draft"]["installed"]:
         parts.append((entry["draft"]["repo"], entry["draft"]["revision"], entry["draft"]["files"]))
+    external = storage.target(*parts[0]) if entry["runtime"] == "mlx-lm" else None
+    if entry["runtime"] == "mlx-lm" and not external and (data_dir() / "llm/expansion.json").exists():
+        raise OSError("Reconnect the configured model drive before downloading")
     tag = f"{key}:{variant}"
     start = {repo: _cached_bytes(repo) for repo, _, _ in parts}
     with _lock:
@@ -314,14 +322,19 @@ def download(key: str, variant: str, *, approved: bool) -> dict:
 
     def watch():
         while not stop.wait(2):
-            done = sum(_cached_bytes(r) - start[r] for r, _, _ in parts)
+            done = (sum(f.stat().st_size for f in external.rglob("*") if f.is_file()) if external
+                    else sum(_cached_bytes(r) - start[r] for r, _, _ in parts))
             with _lock:
                 _progress[tag]["done_bytes"] = max(0, done)
 
     threading.Thread(target=watch, daemon=True).start()
     try:
         for repo, rev, files in parts:
-            snapshot_download(repo, revision=rev, allow_patterns=files)
+            if external:
+                snapshot_download(repo, revision=rev, allow_patterns=files, local_dir=external)
+                storage.record(repo, rev, files, external)
+            else:
+                snapshot_download(repo, revision=rev, allow_patterns=files)
     except Exception as exc:  # noqa: BLE001 - reported to the user, partial files stay resumable in the cache
         with _lock:
             _progress[tag].update(status="failed", error=f"{type(exc).__name__}: {exc}")

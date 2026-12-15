@@ -25,6 +25,11 @@ class PgStore:
     def __init__(self, conn: Callable[[], psycopg.Connection]):
         self.conn = conn  # returns an autocommit connection for the calling thread
 
+    def enrich_reader(self, ctx):
+        from ris.online.book_analysis import enrich
+
+        enrich(self.conn(), ctx)
+
     def reader_sources(self, user: str, papers: list[str]) -> list[dict]:
         c = self.conn()
         scopes = db.visible_scopes(c, user)
@@ -38,7 +43,8 @@ class PgStore:
               SELECT content->'blocks' AS blocks, cache_identity->>'revision' AS revision
               FROM artifacts WHERE paper_id=p.paper_id AND scope=ANY(%(scopes)s)
                 AND invalidated_utc IS NULL AND kind IN ('blog','blog.v3')
-              ORDER BY (kind='blog.v3') DESC,created_utc DESC,artifact_id LIMIT 1
+              ORDER BY substring(cache_identity->>'revision' from '^v([0-9]{1,9})$')::int DESC NULLS LAST,
+                       (kind='blog.v3') DESC,created_utc DESC,artifact_id LIMIT 1
             ) blog ON true
             WHERE EXISTS (SELECT FROM provider_records WHERE paper_id=p.paper_id AND scope=ANY(%(scopes)s))
                OR EXISTS (SELECT FROM artifacts WHERE paper_id=p.paper_id AND scope=ANY(%(scopes)s)

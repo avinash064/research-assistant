@@ -42,6 +42,8 @@ EDITION_CSP = ("sandbox allow-same-origin allow-popups allow-popups-to-escape-sa
 class Store(Protocol):
     """Per-user workspace data. RIS Online implements it on PostgreSQL (``ris.online.workspace_store``)."""
 
+    def enrich_reader(self, ctx) -> None: ...
+
     def reader_sources(self, user: str, papers: list[str]) -> list[dict]: ...
 
     def preferences(self, user: str) -> Preferences: ...
@@ -61,11 +63,25 @@ class Store(Protocol):
     def subscribers(self) -> list[tuple[str, Preferences]]: ...
 
 
-def run_jobs():
+def drain(c, store):
+    kinds = ["living_book", "living_patch", "library_book"]
+    if store is not None:
+        from ris.living.reader import render
+
+        def deep_book(ctx):
+            store.enrich_reader(ctx)
+            return render(ctx)
+
+        c.register("deep_book", deep_book)
+        kinds.append("deep_book")
+    c.run_until_idle(kinds)
+
+
+def run_jobs(store=None):
     with LOCK:
         c = controller()
         try:
-            c.run_until_idle(["living_book", "living_patch", "library_book"])
+            drain(c, store)
         finally:
             c.db.close()
 
@@ -98,7 +114,7 @@ def check_subscriptions(data: Path, store: Store, today=None, run: bool = True) 
                             store.grant(user, job, "living_patch", base=base, origin="subscription")
                             granted.append((user, job))
             if run:
-                c.run_until_idle(["living_book", "living_patch", "library_book"])
+                drain(c, store)
         finally:
             c.db.close()
     return granted
@@ -151,13 +167,14 @@ def book_history(data: Path, seen: set[str]) -> list[dict]:
                                                   outputs=outputs)))
             elif BOOK.fullmatch(job):
                 row = c.db.execute(
-                    "SELECT kind,state,updated_utc,payload,result FROM jobs WHERE job_id=? "
-                    "AND kind IN ('living_book','living_patch','library_book')", (job,)
+                    "SELECT kind,state,updated_utc,payload,result,checkpoint FROM jobs WHERE job_id=? "
+                    "AND kind IN ('living_book','living_patch','library_book','deep_book')", (job,)
                 ).fetchone()
                 if row:
-                    kind, state, updated, payload, result = row
+                    kind, state, updated, payload, result, checkpoint = row
                     args = json.loads(payload)
                     items.append(dict(job=job, kind=kind, state=state, updated=updated,
+                                      progress=json.loads(checkpoint) if kind == "deep_book" and checkpoint else None,
                                       topic=args.get("topic"), base=args.get("base"), arxiv_id=args.get("arxiv_id"),
                                       result=json.loads(result) if result else None))
     finally:
@@ -274,6 +291,8 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
         return sorted(passages, reverse=True)[:5]
 
     def chapters_for(user, spec):
+        if spec.deep and "engineer" not in store.roles(user):
+            raise HTTPException(403, "Gemini analysis requires an engineer account.")
         rows = store.reader_sources(user, spec.papers)
         if [r["paper_id"] for r in rows] != spec.papers:
             raise HTTPException(404, "A selected paper is unavailable. Refresh your library.")
@@ -286,18 +305,42 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
                      architecture=sum(im["architecture"] for im in ch["images"]))
                 for ch in chapters_for(me(request), spec)]
 
-    @r.post("/api/workspace/reader/books")
-    def submit_reader(spec: ReaderSpec, request: Request, bg: BackgroundTasks):
-        user = me(request)
+    def queue_reader(spec, user, bg, previous=None):
         payload = dict(topic=spec.topic, spec=spec.model_dump(), chapters=chapters_for(user, spec))
+        if spec.deep:
+            payload.update(requested_by=user, previous=previous)
         c = controller()
         try:
-            jid = c.submit("library_book", payload, max_attempts=2)
+            jid = c.submit("deep_book" if spec.deep else "library_book", payload,
+                           max_attempts=1 if spec.deep else 2)
         finally:
             c.db.close()
         store.grant(user, jid, "living_book")
-        bg.add_task(run_jobs)
+        if spec.deep:
+            bg.add_task(run_jobs, store)
+        else:
+            bg.add_task(run_jobs)
         return {"job": jid}
+
+    @r.post("/api/workspace/reader/books")
+    def submit_reader(spec: ReaderSpec, request: Request, bg: BackgroundTasks):
+        return queue_reader(spec, me(request), bg)
+
+    @r.post("/api/workspace/reader/{job}/retry")
+    def retry_reader(job: str, request: Request, bg: BackgroundTasks):
+        user = me(request)
+        if job not in store.visible(user):
+            raise HTTPException(404)
+        c = controller()
+        try:
+            row = c.db.execute("SELECT state,payload FROM jobs WHERE job_id=? AND kind='deep_book'", (job,)).fetchone()
+        finally:
+            c.db.close()
+        if not row:
+            raise HTTPException(404)
+        if row[0] in {"PENDING", "RUNNING"}:
+            raise HTTPException(409, "This draft is still building.")
+        return queue_reader(ReaderSpec.model_validate(json.loads(row[1])["spec"]), user, bg, job)
 
     @r.post("/api/workspace/plan")
     def preview(selection: Selection):

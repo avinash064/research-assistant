@@ -329,7 +329,7 @@ class AnalysisService:
         prev = conn.execute(
             """SELECT artifact_id, content FROM artifacts WHERE kind='blog.v3' AND paper_id=%s AND invalidated_utc IS NULL
                AND (regexp_replace(content->>'revision', '\\D', '', 'g'))::int < %s AND cache_identity->>'provider' = %s
-               ORDER BY (regexp_replace(content->>'revision', '\\D', '', 'g'))::int DESC LIMIT 1""",
+               ORDER BY (regexp_replace(content->>'revision', '\\D', '', 'g'))::int DESC, created_utc DESC, artifact_id LIMIT 1""",
             (paper_id, int(rev[1:]), {"a": "gemini", "l": "local-llm"}.get(plan, "local"))).fetchone()
         if not prev:
             return {"previous": None}

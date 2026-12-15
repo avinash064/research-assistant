@@ -637,6 +637,12 @@ T("P7.34", "Custom Book Generator choices and discoverable build controls",
               "Retain detector study controls and verify draft generation and account isolation"],
   watch=["src/ris/living/workspace.*", "src/ris/living/reader.py"])
 
+T("P7.35", "Gemini analysis for library book chapters from public evidence",
+  ev=["test", "probe"], mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["Ground chapter explanations in public paper sections with verifiable source references",
+              "Protect private inputs, reuse shared results, stop on quota and report chapter coverage"],
+  watch=["src/ris/living/reader.py", "src/ris/online/book_analysis.py", "src/ris/living/workspace.*"])
+
 _TS = dict(mandatory=False, role="Research Infrastructure Engineer",
            desc="User request 2026-12-15: Tailscale private research and local inference server (TS01-TS10)")
 T("P7.38", "Tailnet research gateway: remote mode with no Studio or engineer powers, /arch Netron and graph routes, "

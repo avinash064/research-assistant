@@ -154,7 +154,11 @@ def _launch(model_key: str, entry: dict, v: dict) -> tuple[list[str], dict]:
     if entry["runtime"] == "mlx-lm":
         from huggingface_hub import snapshot_download
 
-        path = snapshot_download(repo, revision=rev, allow_patterns=v["files"], local_files_only=True)
+        from ris.llm import weights
+
+        external = weights.installed(repo, rev, v["files"], verify=True)
+        path = str(external) if external else snapshot_download(
+            repo, revision=rev, allow_patterns=v["files"], local_files_only=True)
         py = data_dir() / "engines" / "mlx-lm" / "bin" / "python"
         cmd = [str(py), "-m", "mlx_lm.server", "--model", path, "--host", "127.0.0.1", "--port", str(PORT),
                "--chat-template-args", json.dumps({"enable_thinking": False})]

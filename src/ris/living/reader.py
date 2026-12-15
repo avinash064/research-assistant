@@ -20,6 +20,7 @@ class ReaderSpec(BaseModel):
     topic: str
     papers: list[str] = Field(min_length=1, max_length=50)
     formats: list[Literal["html", "pdf", "epub"]] = Field(min_length=1, max_length=3)
+    deep: bool = False
     abstracts: bool = True
     analysis: bool = True
     figures: bool = True
@@ -89,7 +90,15 @@ def render(ctx):
                     f'<small>{text(ch["id"])} · {text(ch["revision"])} · {text(ch["date"])}</small>')
         if ch["abstract"]:
             html.append(f'<h3>Abstract</h3><p>{text(ch["abstract"])}</p>')
-        if not (ch["abstract"] or ch["notes"] or ch["images"]):
+        analysis = ch.get("deep", {})
+        if analysis:
+            html.append(f'<h3>Deep analysis</h3><small>{text(analysis["status"])} · {text(analysis["coverage"])} '
+                        f'{text(analysis["revision"])} {text(analysis.get("model"))}</small>')
+            for point in analysis["points"]:
+                html.append(f'<h4>{text(point["heading"])}</h4><p>{text(point["explanation"])}</p>'
+                            f'<small>Source · {text(point["section"])} · {text(point["source"])} · '
+                            f'“{text(point["phrase"])}”</small>')
+        if not (ch["abstract"] or ch["notes"] or ch["images"] or analysis.get("points")):
             html.append('<p>Citation only. No additional selected material is available.</p>')
         for heading, label, value in ch["notes"]:
             html.append(f'<p><b>{text(heading)}</b> · {text(label)}</p><blockquote>{text(value)}</blockquote>')
@@ -120,5 +129,9 @@ def render(ctx):
         outputs[fmt] = dict(file=str(out.relative_to(folder)), sha256=sha256_file(out))
     result = dict(job=ctx.job_id, title=spec.topic, created=utc_now(), outputs=outputs,
                   status="editorial review required", papers=spec.papers)
+    if spec.deep:
+        result["coverage"] = [dict(title=ch["title"], status=ch["deep"]["status"],
+                                   source=ch["deep"]["coverage"], points=len(ch["deep"]["points"]))
+                              for ch in chapters]
     atomic_write_json(manifest, result)
     return result

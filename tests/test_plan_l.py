@@ -167,3 +167,25 @@ def test_a_tagged_model_must_be_the_papers_own():
                "Detection", {"fundamentalvision"}) is None
     assert own("TahaDouaji/detr-doc-table-detection", None, "End-to-End Object Detection with Transformers",
                {"facebookresearch"}) is None
+
+
+def test_removable_mlx_integrity(tmp_path, monkeypatch):
+    from ris.llm import weights
+
+    monkeypatch.setenv("RIS_DATA_DIR", str(tmp_path / "var"))
+    monkeypatch.setattr(weights, "root", lambda: tmp_path / "external")
+    repo, rev, names = "org/model", "c"*40, ["model.safetensors"]
+    path = weights.target(repo, rev, names)
+    path.mkdir(parents=True)
+    file = path / names[0]
+    file.write_bytes(b"good")
+    assert weights.installed(repo, rev, names) is None
+    weights.record(repo, rev, names, path)
+    assert weights.installed(repo, rev, names, verify=True) == path
+    file.write_bytes(b"oops")
+    with pytest.raises(RuntimeError):
+        weights.installed(repo, rev, names, verify=True)
+    with pytest.raises(ValueError):
+        weights.target(repo, rev, ["../model"])
+    monkeypatch.setattr(weights, "root", lambda: None)
+    assert weights.installed(repo, rev, names) is None

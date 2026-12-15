@@ -34,18 +34,18 @@ def _run_jobs(svc) -> list[dict]:
 def _latest(conn, pid: str, kind: str, provider: str, revision: str | None = None) -> dict | None:
     q = """SELECT artifact_id, content, generation, cache_identity FROM artifacts WHERE kind=%s AND paper_id=%s
            AND cache_identity->>'provider'=%s AND invalidated_utc IS NULL""" + (" AND content->>'revision'=%s" if revision else "") + \
-        " ORDER BY created_utc DESC LIMIT 1"
+        " ORDER BY substring(content->>'revision' from '^v([0-9]{1,9})$')::int DESC NULLS LAST, created_utc DESC, artifact_id LIMIT 1"
     return conn.execute(q, (kind, pid, provider, *([revision] if revision else []))).fetchone()
 
 
-def render_pages(conn, pid: str) -> dict:
+def render_pages(conn, pid: str, revision: str | None = None) -> dict:
     from ris.online import render
 
     out_dir = data_dir() / "blogs-v3" / pid.replace(":", "_")
     (out_dir / "figures").mkdir(parents=True, exist_ok=True)
     written = {}
     for kind in KINDS:
-        row = _latest(conn, pid, kind, "gemini") or _latest(conn, pid, kind, "local")
+        row = _latest(conn, pid, kind, "gemini", revision) or _latest(conn, pid, kind, "local", revision)
         if not row:
             continue
         doc = row["content"]
@@ -69,6 +69,7 @@ def run(plan_a: bool = True) -> dict:
     svc, conn = AnalysisService(), db.connect(autocommit=True)
     a_user, b_user = "avinash", "user_b"
     steps: dict = {"papers": {}, "revision": {}, "reuse": {}}
+    current = {pid: svc.revision(pid, conn) for pid in PAPERS.values()}
     # 1. the earlier revision first, so the latest revision has a history to compare with
     pid, old = REVISION
     # Plan C only for the earlier revision: the free-tier quota (20 requests a day per model) covers Plan A for the
@@ -80,28 +81,28 @@ def run(plan_a: bool = True) -> dict:
     for label, pid in PAPERS.items():
         t0 = time.monotonic()
         for plan in ("c", "a") if plan_a else ("c",):
-            svc.request(conn, a_user, pid, "blog.v3", plan=plan)
+            svc.request(conn, a_user, pid, "blog.v3", plan=plan, revision=current[pid])
         jobs = _run_jobs(svc)
         steps["papers"][label] = {"paper_id": pid, "seconds": round(time.monotonic() - t0, 1), "jobs": [
             {k: j.get(k) for k in ("job_id", "state")} | {k: (j.get("result") or {}).get(k) for k in
                                                           ("revision", "sections", "figures", "license", "plan_a", "history")}
             | {"error": (j.get("error") or "")[:300]} for j in jobs]}
-        blog_c, blog_a = _latest(conn, pid, "blog.v3", "local"), _latest(conn, pid, "blog.v3", "gemini")
+        blog_c, blog_a = _latest(conn, pid, "blog.v3", "local", current[pid]), _latest(conn, pid, "blog.v3", "gemini", current[pid])
         steps["papers"][label]["coverage_plan_c"] = blog_c and blog_c["content"]["coverage"]
         steps["papers"][label]["coverage_plan_a"] = blog_a and blog_a["content"]["coverage"]
         steps["papers"][label]["plan_a_sections_explained"] = blog_a and sum(
             1 for b in blog_a["content"]["blocks"] if b.get("ris"))
-        steps["papers"][label]["levels"] = {k: bool(_latest(conn, pid, k, "local")) for k in KINDS}
-        steps["papers"][label]["pages"] = render_pages(conn, pid)
+        steps["papers"][label]["levels"] = {k: bool(_latest(conn, pid, k, "local", current[pid])) for k in KINDS}
+        steps["papers"][label]["pages"] = render_pages(conn, pid, current[pid])
     # 3. a second user: every V3 artifact of every paper, both plans, with no new job and no generation
     jobs_before = conn.execute("SELECT count(DISTINCT job_id) n FROM job_requests").fetchone()["n"]
     calls_before = sum(1 for _ in open(data_dir() / "budget" / "usage.jsonl"))
     hits = misses = 0
     for pid in PAPERS.values():
         for kind in KINDS:
-            r = svc.request(conn, b_user, pid, kind, plan="c")
+            r = svc.request(conn, b_user, pid, kind, plan="c", revision=current[pid])
             hits, misses = hits + (r["cache"] == "hit"), misses + (r["cache"] != "hit")
-            row = _latest(conn, pid, kind, "gemini")  # Plan A artifacts are shared too; only creating them needs the role
+            row = _latest(conn, pid, kind, "gemini", current[pid])  # Plan A artifacts are shared too; only creating them needs the role
             if row:
                 conn.execute("INSERT INTO artifact_access(artifact_id, cache_key, user_id, hit) "
                              "SELECT artifact_id, cache_key, %s, true FROM artifacts WHERE artifact_id=%s",
@@ -112,8 +113,8 @@ def run(plan_a: bool = True) -> dict:
                       "new_model_calls": sum(1 for _ in open(data_dir() / "budget" / "usage.jsonl")) - calls_before}
     # 4. the revision update: blocks kept or regenerated, Plan A units reused, history preserved
     pid, old = REVISION
-    new_c, old_c = _latest(conn, pid, "blog.v3", "local"), _latest(conn, pid, "blog.v3", "local", old)
-    new_a = _latest(conn, pid, "blog.v3", "gemini")
+    new_c, old_c = _latest(conn, pid, "blog.v3", "local", current[pid]), _latest(conn, pid, "blog.v3", "local", old)
+    new_a = _latest(conn, pid, "blog.v3", "gemini", current[pid])
     hist_c, hist_a = (new_c or {}).get("content", {}).get("history", {}), (new_a or {}).get("content", {}).get("history", {})
     latest_job = next((j for j in steps["papers"]["llm"]["jobs"] if j.get("plan_a")), {})
     steps["revision"].update({
