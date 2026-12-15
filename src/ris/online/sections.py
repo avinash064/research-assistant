@@ -15,7 +15,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-PARSER = "ris.online.sections@4"  # @4: Greek letters and symbols kept in text; references resolved to numbers
+PARSER = "ris.online.sections@5"  # @5: code links read from the LaTeX (\\href, \\url, comments skipped) with their role
+# @4: Greek letters and symbols kept in text; references resolved to numbers
 # earlier: @2: tables, figure mentions, raw equation context, bibliography; @3: sentence ends
 PERMISSIVE = ("creativecommons.org/licenses/by/", "creativecommons.org/licenses/by-sa/",
               "creativecommons.org/publicdomain/zero/")
@@ -59,6 +60,7 @@ class Parsed:
     bibliography: int = 0                                # number of bibliography entries, when known
     categories: list[str] = field(default_factory=list)  # arXiv categories, primary first
     flags: list[str] = field(default_factory=list)       # e.g. "withdrawn", from the authors' arXiv comment
+    code_links: list[dict] = field(default_factory=list)  # {url, role: official | cited, context} from the source
 
 
 def kind_of(title: str) -> str:
@@ -71,6 +73,36 @@ def kind_of(title: str) -> str:
 
 def permissive(license_url: str | None) -> bool:
     return any(p in (license_url or "") for p in PERMISSIVE)
+
+
+CODE_CUE = re.compile(r"\b(our|the|all)\s+(source\s+)?(code|implementation|models?)\b.{0,60}\b(available|released?|public)"
+                      r"|\bcode\s+(and\s+[\w-]+\s+)?(is|are|will\s+be)\s+(made\s+)?(publicly\s+)?(available|released)"
+                      r"|\b(we|will)\s+(publicly\s+)?release\b|\bproject\s+page\b|\bopen[- ]sourced?\b"
+                      r"|\bavailable\s+(at|on|from)\b|\bcode\s*:|\bour\b[^.]{0,40}\brelease", re.I | re.S)
+# A label right before the link: "Code: ...", \metadata[Code]{\url{...}}, a "Repository & \url{...}" table row.
+CODE_LABEL = re.compile(r"\b(code|repository|repo|implementation|github)\b[^.\n]{0,25}$", re.I)
+GITHUB_URL = re.compile(r"https?://(?:www\.)?github\.com/[\w.-]+/[\w.-]+")
+
+
+def code_links(text: str, plain=None) -> list[dict]:
+    """GitHub links in a paper's LaTeX (or text), each with the sentence around it and its role: ``official`` when
+    the authors say it holds their code or release ("Our code is available at ..."), else ``cited`` (a tool, model
+    or dataset the paper uses). Commented-out LaTeX is skipped; \\href and \\url targets are read as links."""
+    body = re.sub(r"(?<!\\)%.*", "", text)
+    out: dict[str, dict] = {}
+    for m in GITHUB_URL.finditer(body):
+        url = re.sub(r"\.git$", "", m.group(0).rstrip(".")).rstrip(".")
+        before = body[max(0, m.start() - 300):m.start()]
+        ends = list(re.finditer(r"[.!?]\}?\s|\n\s*\n", before))  # the link's own sentence only
+        ctx = before[ends[-1].end():] if ends else before
+        ctx += body[m.start():m.end() + 120].split(". ")[0]
+        ctx = re.sub(r"\s+", " ", plain(ctx) if plain else ctx).strip()
+        label = body[max(0, m.start() - 40):m.start()]
+        role = "official" if CODE_CUE.search(ctx) or CODE_LABEL.search(label) else "cited"
+        key = "/".join(url.split("/")[3:5]).lower()
+        if key not in out or (role == "official" and out[key]["role"] != "official"):
+            out[key] = {"url": url, "role": role, "context": ctx[-260:]}
+    return sorted(out.values(), key=lambda d: d["role"] != "official")[:10]
 
 
 def from_latex(blob: bytes) -> tuple[list[Section], list[dict], list[dict]]:
@@ -149,7 +181,7 @@ def from_latex_full(blob: bytes) -> dict:
     tex, assets = lx.read_eprint(blob)
     main = lx.main_file(tex)
     if main is None:
-        return {"sections": [], "equations": [], "figures": [], "tables": [], "bibliography": 0}
+        return {"sections": [], "equations": [], "figures": [], "tables": [], "bibliography": 0, "code_links": []}
     doc = lx.expand(tex, main)
     sha = hashlib.sha256(blob).hexdigest()
     latex_figures = lx.figures(tex, assets)
@@ -199,7 +231,8 @@ def from_latex_full(blob: bytes) -> dict:
     spans = [(sec.locator["span"][0], sec.locator["span"][1], sec.title) for sec in sections if sec.locator.get("span")]
     tables = tb.extract(doc, plain, spans)
     bib = _bibliography(blob)
-    return {"sections": sections, "equations": eqs, "figures": figs, "tables": tables, "bibliography": bib}
+    return {"sections": sections, "equations": eqs, "figures": figs, "tables": tables, "bibliography": bib,
+            "code_links": code_links(doc, plain)}
 
 
 HEADING = re.compile(r"^(?:(\d+(?:\.\d+)*)\.?\s+)?([A-Z][A-Za-z0-9 ,:&()/-]{2,70})$")
@@ -251,16 +284,19 @@ def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None,
         full = from_latex_full(blob)
         sections, eqs, figs, tables, bib = (full["sections"], full["equations"], full["figures"], full["tables"],
                                             full["bibliography"])
+        found_links = full["code_links"]
     raw = {"eprint": blob, "eprint_media": media}
     if not sections:  # PDF-only submission or no usable LaTeX
         pdf = blob if media == "application/pdf" else client.fetch(f"https://arxiv.org/pdf/{base}{revision}",
                                                                    "application/pdf")[0]
         sections, kind, raw["pdf"] = from_pdf(pdf), "pdf", pdf
         blob = pdf
-    links = sorted(set(re.findall(r"https?://github\.com/[\w.-]+/[\w.-]+", " ".join(s.text for s in sections))))
+    if kind != "latex" or not sections:  # a PDF's text: the same roles from the words around each link
+        found_links = code_links(" ".join(s.text for s in sections))
+    links = [d["url"] for d in found_links]
     parsed = Parsed(paper_id=f"arxiv:{base}", revision=revision, source_kind=kind,
                     source_sha256=hashlib.sha256(blob).hexdigest(), retained=keep, license_url=license_url,
-                    sections=sections, equations=eqs, figures=figs, links=[l.rstrip(".") for l in links][:10],
+                    sections=sections, equations=eqs, figures=figs, links=links, code_links=found_links,
                     tables=tables, bibliography=bib,
                     categories=[c for c in [entry.primary_category, *entry.categories] if c][:6],
                     flags=["withdrawn"] if re.search(r"\bwithdrawn\b", entry.comment or "", re.I) else [])

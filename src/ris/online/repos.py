@@ -2,7 +2,9 @@
 
 Sources, most trusted first, each recorded with how it was found:
 
-* ``linked_in_paper``: a GitHub link in the paper's own text (the authors' pointer).
+* ``linked_in_paper``: a GitHub link the paper presents as its code or release ("Our code is available at ...").
+* ``cited_in_paper``: any other GitHub link in the paper: a tool, model or dataset it uses. Shown, never called the
+  paper's code, and it does not stop the search below.
 * ``listed_on_hugging_face``: the repository Hugging Face Papers lists for the arXiv ID (set by authors or the
   community).
 * ``search_candidate``: only when neither of the above names a repository, a GitHub repository whose README cites
@@ -82,7 +84,7 @@ def _cache(arxiv_id: str):
     return data_dir() / "online" / "repos" / f"{arxiv_id.replace('/', '_')}.json"
 
 
-def discover(arxiv_id: str, linked: list[str] | None = None, *, http: httpx.Client | None = None,
+def discover(arxiv_id: str, linked: list | None = None, *, http: httpx.Client | None = None,
              max_age_s: float | None = None) -> dict:
     """{repositories: [...], searched: {source: status}, checked_utc} for one arXiv paper."""
     path = _cache(arxiv_id)
@@ -94,11 +96,13 @@ def discover(arxiv_id: str, linked: list[str] | None = None, *, http: httpx.Clie
     http = http or _client()
     found: list[tuple[str, str]] = []          # (owner/name, source)
     searched: dict[str, str] = {}
-    for u in linked or []:
-        full = normalise(u)
+    for u in linked or []:  # a URL, or {url, role} from the parser (role official | cited)
+        url, role = (u, "official") if isinstance(u, str) else (u.get("url"), u.get("role", "official"))
+        full = normalise(url)
         if full and full.lower() not in {f.lower() for f, _ in found}:
-            found.append((full, "linked_in_paper"))
-    searched["paper"] = f"{len(found)} link(s)"
+            found.append((full, "linked_in_paper" if role == "official" else "cited_in_paper"))
+    own = sum(1 for _, s in found if s == "linked_in_paper")
+    searched["paper"] = f"{own} link(s) to its own code, {len(found) - own} to tools it uses"
     try:
         r = http.get(f"{HF}/{arxiv_id}", headers={"Accept": "application/json"})
         repo = r.json().get("githubRepo") if r.status_code == 200 else None
@@ -109,7 +113,7 @@ def discover(arxiv_id: str, linked: list[str] | None = None, *, http: httpx.Clie
     except (httpx.HTTPError, ValueError):
         searched["hugging_face_papers"] = "unreachable"
     partial = False
-    if found:
+    if any(s in ("linked_in_paper", "listed_on_hugging_face") for _, s in found):
         searched["github_search"] = "not needed: the paper or Hugging Face names the code"
     else:
         try:
@@ -137,8 +141,10 @@ def discover(arxiv_id: str, linked: list[str] | None = None, *, http: httpx.Clie
         except httpx.HTTPError:
             d = {"repository": full, "url": f"https://github.com/{full}", "commit": None, "note": "unreachable"}
         if d:
-            repos.append({**d, "source": source, "status": "official" if source == "linked_in_paper" else
-                          ("listed" if source == "listed_on_hugging_face" else "candidate")})
+            repos.append({**d, "source": source, "status": {"linked_in_paper": "official", "cited_in_paper": "cited",
+                                                            "listed_on_hugging_face": "listed"}.get(source, "candidate")})
+    order = {"official": 0, "listed": 1, "candidate": 2, "cited": 3}
+    repos.sort(key=lambda r: order.get(r["status"], 9))
     out = {"arxiv_id": arxiv_id, "repositories": repos, "searched": searched, "partial": partial,
            "checked": time.time(), "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -146,7 +152,9 @@ def discover(arxiv_id: str, linked: list[str] | None = None, *, http: httpx.Clie
     return out
 
 
-LABEL = {"linked_in_paper": "linked in the paper", "listed_on_hugging_face": "listed on Hugging Face Papers",
+LABEL = {"linked_in_paper": "the authors' code, linked in the paper",
+         "cited_in_paper": "cited in the paper as a tool or resource it uses, not its own code",
+         "listed_on_hugging_face": "listed on Hugging Face Papers",
          "search_candidate": "found by GitHub search: its README cites the paper; not confirmed as the authors' code"}
 
 

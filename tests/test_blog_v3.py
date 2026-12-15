@@ -219,3 +219,23 @@ def test_repository_discovery_labels_sources_and_skips_reading_lists(tmp_path, m
     assert "not confirmed as the authors' code" in _repo_links(rep)[0]["label"]
     empty = {"repositories": {"repositories": [], "searched": {"paper": "0 link(s)", "github_search": "0 README(s) cite arXiv:x"}}}
     assert _no_repo_reason(empty).startswith("No code repository found.")
+
+
+def test_code_links_tell_the_papers_own_code_from_tools_it_cites():
+    from ris.online.sections import code_links
+
+    tex = (r"Our code is available on \href{https://github.com/lab/our-model}{GitHub}. "
+           r"We time NMS with TensorRT\footnote{\url{https://github.com/NVIDIA/TensorRT/tree/main/plugin}}. "
+           "% Code at https://github.com/lab/hidden-old-link\n"
+           r"Weights from \url{https://github.com/other/weights.git}.")
+    got = {d["url"].split("github.com/")[1]: d["role"] for d in code_links(tex)}
+    assert got == {"lab/our-model": "official", "NVIDIA/TensorRT": "cited", "other/weights": "cited"}
+
+
+def test_code_labels_before_a_link_mark_the_authors_code():
+    from ris.online.sections import code_links
+
+    tex = (r"\metadata[Demo]{\url{https://demo.example}} \metadata[Code]{\url{https://github.com/lab/model2}} "
+           r"Repository & \url{https://github.com/lab/model2} \\ We compare with \url{https://github.com/x/baseline}.")
+    got = {d["url"].split("github.com/")[1]: d["role"] for d in code_links(tex)}
+    assert got == {"lab/model2": "official", "x/baseline": "cited"}

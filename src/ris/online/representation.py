@@ -156,7 +156,9 @@ def build(parsed: Parsed, *, title: str, abstract: str | None = None, macros=Non
         "equations": [{"latex": e["latex"][:600], "locator": e.get("locator"), "status": "as_written"}
                       for e in parsed.equations[:8]],
         "figures": [f for f in parsed.figures if f.get("caption")][:12],
-        "implementation": [{"url": u, "status": "linked_in_paper"} for u in parsed.links],
+        "implementation": [{"url": d["url"], "status": "linked_in_paper", "role": d["role"], "context": d["context"]}
+                           for d in (getattr(parsed, "code_links", None) or [{"url": u, "role": "official",
+                                                                              "context": ""} for u in parsed.links])],
         "sections": [{"ord": s.ord, "kind": s.kind, "title": s.title, "chars": len(s.text)} for s in parsed.sections],
         "license_url": parsed.license_url, "text_retained": parsed.retained,
     }

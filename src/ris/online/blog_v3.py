@@ -260,7 +260,7 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
                else [], status="available" if model else "not_applicable",
                reason=None if model else (no_graph if arch else no_arch)),
         _block(12, "code", "Source-code walkthrough", rep, links=_repo_links(rep), facts=_repo_facts(rep),
-               reason=_no_repo_reason(rep)),
+               status="available" if _repo_links(rep) else "not_applicable", reason=_no_repo_reason(rep)),
         _block(13, "training", "Training and inference methodology", rep,
                author=_q(rep.get("training", []) + rep.get("inference", []), 6),
                reason="No training or inference details found (expected for papers that train no model)."),

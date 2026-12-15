@@ -241,7 +241,7 @@ class AnalysisService:
             try:  # where the code is (no cloning or running): paper links, Hugging Face Papers, GitHub search
                 from ris.online import repos
 
-                rep["repositories"] = repos.discover(arxiv_id, [x["url"] for x in rep.get("implementation", [])])
+                rep["repositories"] = repos.discover(arxiv_id, rep.get("implementation", []))
             except Exception as exc:  # noqa: BLE001 - discovery never blocks an analysis
                 rep["repositories"] = {"repositories": [], "searched": {"discovery": f"failed: {type(exc).__name__}"}}
             ctx.save_checkpoint({"stage": "figures"})
