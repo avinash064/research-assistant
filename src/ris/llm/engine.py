@@ -14,6 +14,7 @@ Run: python -m ris.llm.engine start qwen3.5-4b                  # serve on 127.0
      python -m ris.llm.engine start splash:qwen3.8-27b UD-IQ3_XXS
      python -m ris.llm.engine catalog                            # every model and variant, and what fits
      python -m ris.llm.engine stop
+     python -m ris.llm.engine serve [model]                    # foreground, for launchd
      python -m ris.llm.engine status
 """
 from __future__ import annotations
@@ -126,6 +127,29 @@ def start(model_key: str, variant: str | None = None, *, download: bool = False,
         stop()  # one model at a time: never two models whose footprints together exceed the memory
     (data_dir() / "llm").mkdir(parents=True, exist_ok=True)
     log = open(data_dir() / "llm" / "engine.log", "ab")
+    cmd, st = _launch(model_key, entry, v)
+    proc = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
+    st["pid"] = proc.pid
+    atomic_write_json(state_path(), st)
+    path = st["model_path"]
+    probe = LocalOpenAI(path, base_url=f"http://127.0.0.1:{PORT}")
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < wait_s:
+        if proc.poll() is not None:
+            state_path().unlink(missing_ok=True)
+            raise SystemExit(f"engine exited with {proc.returncode}; see {data_dir() / 'llm' / 'engine.log'}")
+        if probe.healthy():
+            st["ready_s"] = round(time.monotonic() - t0, 1)
+            st["served_model"] = probe.models()[0]
+            atomic_write_json(state_path(), st)
+            return st
+        time.sleep(1)
+    stop()
+    raise SystemExit("engine did not become ready")
+
+
+def _launch(model_key: str, entry: dict, v: dict) -> tuple[list[str], dict]:
+    """The engine command for an installed variant, and its state record (without the pid). Never downloads."""
     repo, rev = v.get("repo") or entry["repo"], v.get("revision") or entry["revision"]
     if entry["runtime"] == "mlx-lm":
         from huggingface_hub import snapshot_download
@@ -142,25 +166,58 @@ def start(model_key: str, variant: str | None = None, *, download: bool = False,
         if entry["draft"]["revision"]:
             cmd += ["--draft-revision", entry["draft"]["revision"]]
         quant = f"GGUF {v['id']}"
-    proc = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
-    st = {"pid": proc.pid, "model_key": model_key, "variant": v["id"], "model_path": path, "port": PORT,
-          "runtime": entry["runtime"], "repo": repo, "revision": rev, "quantization": quant,
-          "started_utc": time.time()}
+    return cmd, {"model_key": model_key, "variant": v["id"], "model_path": path, "port": PORT,
+                 "runtime": entry["runtime"], "repo": repo, "revision": rev, "quantization": quant,
+                 "started_utc": time.time()}
+
+
+def serve_foreground(model_key: str | None = None) -> int:
+    """Run one installed model in the foreground, for a service manager (launchd: deploy/launchd). The engine runs
+    as a child in this process group; ``stop`` (which signals the group) or SIGTERM ends both and returns 0, so the
+    service is not restarted after a deliberate stop. If the engine dies on its own, its exit code is returned and
+    the service manager restarts it. A model that is not on this Mac is refused: nothing is downloaded."""
+    from ris.llm import catalog
+    from ris.llm.local import LocalOpenAI
+
+    last = json.loads(state_path().read_text()).get("model_key") if state_path().is_file() else None
+    key = model_key or os.environ.get("RIS_PLAN_L_MODEL") or last or DEFAULT_MODEL
+    if running():
+        print(f"an engine already runs ({running()['model_key']}); stop it first", file=sys.stderr)
+        return 3
+    entry, v = catalog.find(key, None)
+    if not v["installed"]:
+        print(f"{key} is not on this Mac; download it with approval first (python -m ris.llm.engine start {key})",
+              file=sys.stderr)
+        return 4
+    cmd, st = _launch(key, entry, v)
+    proc = subprocess.Popen(cmd)  # same process group as this wrapper
+    st["pid"] = proc.pid
     atomic_write_json(state_path(), st)
-    probe = LocalOpenAI(path, base_url=f"http://127.0.0.1:{PORT}")
-    t0 = time.monotonic()
-    while time.monotonic() - t0 < wait_s:
-        if proc.poll() is not None:
-            state_path().unlink(missing_ok=True)
-            raise SystemExit(f"engine exited with {proc.returncode}; see {data_dir() / 'llm' / 'engine.log'}")
+    stopping = []
+
+    def _term(signum, _frame):
+        stopping.append(signum)
+        if proc.poll() is None:
+            proc.terminate()
+
+    signal.signal(signal.SIGTERM, _term)
+    signal.signal(signal.SIGINT, _term)
+    probe, t0 = LocalOpenAI(st["model_path"], base_url=f"http://127.0.0.1:{PORT}"), time.monotonic()
+    while proc.poll() is None and not stopping:
         if probe.healthy():
-            st["ready_s"] = round(time.monotonic() - t0, 1)
-            st["served_model"] = probe.models()[0]
+            st["ready_s"], st["served_model"] = round(time.monotonic() - t0, 1), probe.models()[0]
             atomic_write_json(state_path(), st)
-            return st
+            print(f"{key} ready on 127.0.0.1:{PORT} after {st['ready_s']} s", flush=True)
+            break
         time.sleep(1)
-    stop()
-    raise SystemExit("engine did not become ready")
+    try:
+        code = proc.wait()
+    except KeyboardInterrupt:
+        code = proc.wait()
+    current = json.loads(state_path().read_text()) if state_path().is_file() else {}
+    if current.get("pid") == proc.pid:  # a model started since then keeps its own state
+        state_path().unlink(missing_ok=True)
+    return 0 if stopping else (code or 1)
 
 
 DEFAULT_MODEL = "qwen3.5-4b"
@@ -289,6 +346,8 @@ def main(argv: list[str] | None = None) -> None:
     elif cmd == "stop":
         stop()
         print("stopped")
+    elif cmd == "serve":  # foreground, for launchd: serve [model_key]
+        raise SystemExit(serve_foreground(argv[1] if len(argv) > 1 else None))
     elif cmd == "registry":
         print(json.dumps(registry(), indent=1))
     elif cmd == "report":

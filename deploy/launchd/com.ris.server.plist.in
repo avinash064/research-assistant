@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- RIS server: app on 127.0.0.1:8770, research gateway on :8771, inference gateway on :8780 (ris.online.serve).
+     Rendered by deploy/ris-service.sh install. No credentials here: RIS reads its keys from the project's .env. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.ris.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@PYTHON@</string><string>-B</string><string>-m</string><string>ris.online.serve</string>
+    <string>--port</string><string>8770</string>
+    <string>--remote-port</string><string>8771</string>
+    <string>--gateway-port</string><string>8780</string>
+  </array>
+  <key>WorkingDirectory</key><string>@PROJECT@</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PYTHONPATH</key><string>@PROJECT@/var/deploy/current/src</string>
+    <key>RIS_REPO_ROOT</key><string>@PROJECT@</string>
+    <key>RIS_DATA_DIR</key><string>@PROJECT@/var</string>
+    <key>PATH</key><string>@VENV_BIN@:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <!-- Restart after a crash; a deliberate stop (SIGTERM, graceful) exits 0 and stays stopped. -->
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>ExitTimeOut</key><integer>40</integer>
+  <!-- PostgreSQL, started by the server when it is not running, outlives a server restart. -->
+  <key>AbandonProcessGroup</key><true/>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>StandardOutPath</key><string>@PROJECT@/var/logs/server.log</string>
+  <key>StandardErrorPath</key><string>@PROJECT@/var/logs/server.log</string>
+</dict>
+</plist>

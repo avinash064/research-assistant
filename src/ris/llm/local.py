@@ -9,8 +9,9 @@ processes on loopback, never inside the shared research environment.
   checked. ``json_valid`` records the outcome; an invalid reply is a failed unit, never a cached one.
 * Streaming: tokens arrive as server-sent events, which gives time to first token and decode throughput. Closing the
   stream cancels the request.
-* Bounded concurrency: one semaphore per engine (default one request at a time) keeps PostgreSQL, parsing and the
-  web app responsive while a model runs.
+* Bounded concurrency: every call waits its turn in the engine's shared queue (``ris.llm.scheduler``; by default one
+  generation at a time), together with the inference gateway's clients, so PostgreSQL, parsing and the web app stay
+  responsive while a model runs.
 * Telemetry: prompt and completion tokens from the engine's usage report, time to first token, prefill and decode
   throughput, end-to-end latency, and the engine process's peak memory footprint sampled during the call.
 * Local inference costs nothing per token: no budget reservation is made (``paid = False``).
@@ -20,14 +21,10 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-import threading
 import time
 from dataclasses import dataclass, field
 
 import httpx
-
-_LOCKS: dict[str, threading.Semaphore] = {}
-
 
 class LocalUnavailable(RuntimeError):
     pass
@@ -75,7 +72,9 @@ class LocalOpenAI:
         self.revision, self.quantization, self.runtime_version = revision, quantization, runtime_version
         self.context_tokens, self.pid, self.timeout = context_tokens, pid, timeout
         self.extra_body = extra_body or {}
-        self.lock = _LOCKS.setdefault(self.base_url, threading.Semaphore(concurrency))
+        from ris.llm import scheduler
+
+        self.scheduler = scheduler.for_engine(self.base_url)  # shared with the inference gateway (TS05)
         self.http = client or httpx.Client(timeout=httpx.Timeout(timeout, connect=5.0))
 
     # -------------------------------------------------------------- discovery and health
@@ -112,7 +111,7 @@ class LocalOpenAI:
         body = {"model": self.model, "stream": True, "max_tokens": max_output_tokens, "temperature": temperature,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                 "stream_options": {"include_usage": True}, **self.extra_body}
-        with self.lock:
+        with self.scheduler.slot("ris"):
             t0 = time.monotonic()
             ttft, parts, usage, finish, peak = None, [], {}, None, _footprint(self.pid)
             with self.http.stream("POST", f"{self.base_url}/v1/chat/completions", json=body) as r:

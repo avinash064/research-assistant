@@ -2,6 +2,16 @@
 "use strict";
 const view = document.getElementById("view");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Netron and exported graphs for every signed-in reader, on this Mac or another device: /arch (older blogs stored
+// links into the engineers' Studio, which other readers cannot open). Only these two kinds of path are followed.
+function archPath(p) {
+  if (typeof p !== "string") return null;
+  const view = p.match(/^\/studio\/#\/arch\/([\w.-]+)$/);
+  if (view) return "/arch/view/" + view[1];
+  const m = p.match(/^\/(?:studio|arch)\/(netron\/index\.html\?|models\/)(.*)$/);
+  if (!m) return null;
+  return "/arch/" + m[1] + m[2].replace(/%2Fstudio%2Fmodels%2F/g, "%2Farch%2Fmodels%2F");
+}
 const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/.test(String(u || "")) ? u : null);
 
 async function api(path, body, method = "POST") {
@@ -249,7 +259,8 @@ function renderBlocks(blocks, eqSlots) {
     if ((b.observations || []).length) parts.push(`<table class="obs"><tr><th>Model or variant</th><th>Column</th><th>Value</th><th>Dataset</th><th>Table</th></tr>${b.observations.map((o) => `<tr><td>${esc(o.model_variant)}</td><td>${esc(o.column)}</td><td>${esc(o.value)}</td><td>${esc(o.dataset || "not stated")}</td><td>${esc(o.table)}</td></tr>`).join("")}</table><p class="loc">Author-reported values as printed; conditions are the table captions.</p>`);
     for (const p of b.papers || []) parts.push(`<div><a href="#/paper/${encodeURIComponent(p.paper_id)}">${esc(p.title)}</a> <span class="loc">${esc(p.paper_id)}</span></div>`);
     for (const l of b.links || []) {
-      if (l.studio_path && (reader.me.roles || []).includes("engineer")) parts.push(`<div><a href="${esc(l.studio_path)}">${esc(l.label)}</a></div>`);
+      const arch = archPath(l.path || l.studio_path);
+      if (arch) parts.push(`<div><a href="${esc(arch)}" target="_blank" rel="noopener">${esc(l.label.replace(" (Studio)", ""))}</a></div>`);
       else if (safeUrl(l.url)) parts.push(`<div><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></div>`);
     }
     for (const [k, v] of Object.entries(b.facts || {})) parts.push(`<div class="loc">${esc(k)}: ${esc(v)}</div>`);

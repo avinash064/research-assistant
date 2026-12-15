@@ -28,10 +28,11 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from ris.common.paths import data_dir
 from ris.living import workspace
-from ris.online import auth, library, retrieval, studio_collection
+from ris.online import arch, auth, library, retrieval, studio_collection
 from ris.online.jobs import KINDS, AnalysisService
 from ris.online.search import results, search_and_record
 from ris.online.workspace_store import PgStore
@@ -52,19 +53,45 @@ STUDIO_CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsaf
 STUDIO_BOOK_CSP = workspace.EDITION_CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 
 
+# A request that passed through a proxy (Tailscale Serve, or any other) is never "this machine", whatever address
+# it arrives from: these headers mark it. Forging one can only take privileges away.
+PROXY_HEADERS = ("x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-port", "forwarded",
+                 "x-real-ip", "tailscale-user-login", "tailscale-user-name", "tailscale-user-profile-pic",
+                 "tailscale-headers-info", "tailscale-app-capabilities")
+
+
 def _in_studio(path: str) -> bool:
     return path == "/studio" or path.startswith("/studio/")
 
 
+def _arch_redirect(path: str, query: str) -> str | None:
+    """Netron and model links that point into the Studio (older blogs, book pages), for readers who cannot open the
+    Studio: the same files from the readers' /arch routes."""
+    if not path.startswith(("/studio/netron/", "/studio/models/")):
+        return None
+    query = query.replace("%2Fstudio%2Fmodels%2F", "%2Farch%2Fmodels%2F").replace("url=/studio/models/",
+                                                                                  "url=/arch/models/")
+    return "/arch" + path[len("/studio"):] + (f"?{query}" if query else "")
+
+
 def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bool = False,
-               studio_port: int | None = None, studio_hosts: tuple[str, ...] = LOOPBACK) -> FastAPI:
+               studio_port: int | None = None, studio_hosts: tuple[str, ...] = LOOPBACK, remote: bool = False,
+               allowed_hosts: tuple[str, ...] | None = None, migrate: bool = True) -> FastAPI:
     """One package (P7.25): search, shared memory, the Research Workspace and the Studio (Engineering Console, at
     /studio) behind one login. ``worker`` runs the shared analysis worker; ``subscriptions`` runs the workspace's
     30-minute book subscription check (only the serving process should). The Studio opens only for accounts with
     the engineer role, from ``studio_hosts`` (this machine), and is read-only. ``studio_port`` links to a separate
-    ``ris studio`` instead of mounting it."""
+    ``ris studio`` instead of mounting it.
+
+    ``remote=True`` is the research gateway for other devices (TS02; served on its own port behind Tailscale Serve).
+    There nothing is "this machine", whatever address or header a request carries: no Studio, no admin pages or
+    model loading, no Gemini, no figures licensed for reading on this Mac only, and accounts have no engineer role.
+    Readers get Netron, exported graphs and Architecture IR from /arch instead. ``allowed_hosts`` limits the Host
+    header (the Mac's tailnet name and loopback)."""
     svc = AnalysisService(dsn=dsn)
-    console = f"http://127.0.0.1:{studio_port}" if studio_port else "/studio"
+    if remote:
+        studio_port = None
+    console = "/arch" if remote else (f"http://127.0.0.1:{studio_port}" if studio_port else "/studio")
     limiter = auth.RateLimiter()
     stop = threading.Event()
     local = threading.local()
@@ -77,9 +104,10 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
 
     @asynccontextmanager
     async def lifespan(_app):
-        c = db.connect(dsn)
-        db.migrate(c)
-        c.close()
+        if migrate:
+            c = db.connect(dsn)
+            db.migrate(c)
+            c.close()
         t = threading.Thread(target=svc.work, args=(stop,), name="ris-online-worker", daemon=True) if worker else None
         if t:
             t.start()
@@ -94,12 +122,29 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
 
     app = FastAPI(title="RIS Online", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     store = PgStore(conn)
+    if remote:  # the workspace hides the Studio and Gemini options when the account has no engineer role
+        all_roles = store.roles
+        store.roles = lambda u: all_roles(u) - {"engineer"}
+
+    def is_local(request: Request) -> bool:
+        """This machine: a loopback (studio_hosts) client on the local listener, with no proxy headers."""
+        if remote or request.client is None or request.client.host not in studio_hosts:
+            return False
+        return not any(h in request.headers for h in PROXY_HEADERS)
+
+    def roles(u: str) -> set[str]:
+        r = auth.roles(conn(), u)
+        return r - {"engineer"} if remote else r
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
         path = request.url.path
         if request.method != "GET" and int(request.headers.get("content-length") or 0) > MAX_BODY:
             return JSONResponse({"error": "request too large"}, status_code=413)
+        if remote and _in_studio(path):  # the Studio does not exist here; its Netron links lead to /arch
+            target = _arch_redirect(path, request.url.query)
+            return RedirectResponse(target, status_code=307) if target else \
+                JSONResponse({"error": "not found"}, status_code=404)
         if _in_studio(path) and not studio_port:
             header = request.headers.get("authorization", "")
             bearer = header[7:] if header.lower().startswith("bearer ") else None
@@ -108,14 +153,27 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                 if request.method == "GET" and path in ("/studio", "/studio/"):
                     return RedirectResponse("/?next=studio", status_code=303)
                 return JSONResponse({"error": "authentication required"}, status_code=401)
-            client = request.client.host if request.client else ""
-            if client not in studio_hosts or "engineer" not in auth.roles(conn(), u):
+            if not is_local(request) or "engineer" not in roles(u):
+                target = _arch_redirect(path, request.url.query)
+                if target:
+                    return RedirectResponse(target, status_code=307)
                 return JSONResponse({"error": "not found"}, status_code=404)  # the same answer as for no Studio
             if request.method not in ("GET", "HEAD"):
                 return JSONResponse({"error": "the Studio is read-only"}, status_code=405)
             if path.startswith("/studio/api/") and not limiter.allow(u):
                 return JSONResponse({"error": "rate limit: 120 requests per minute"}, status_code=429)
             request.state.user = u
+        elif path.startswith("/arch/"):  # Netron, exported graphs and Architecture IR: any signed-in reader
+            header = request.headers.get("authorization", "")
+            bearer = header[7:] if header.lower().startswith("bearer ") else None
+            user = auth.authenticate(conn(), bearer or request.cookies.get(COOKIE))
+            if user is None:
+                return JSONResponse({"error": "authentication required"}, status_code=401)
+            if request.method not in ("GET", "HEAD"):
+                return JSONResponse({"error": "read-only"}, status_code=405)
+            if not limiter.allow(user):
+                return JSONResponse({"error": "rate limit: 120 requests per minute"}, status_code=429)
+            request.state.user = user
         elif path.startswith("/api/") and path != "/api/login":
             header = request.headers.get("authorization", "")
             bearer = header[7:] if header.lower().startswith("bearer ") else None
@@ -138,6 +196,13 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                     resp.headers.get("content-type", "").startswith("text/html"):
                 resp.headers["Content-Security-Policy"] = STUDIO_CSP
             resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+        elif path.startswith("/arch/netron/"):  # the pinned Netron: fetches from this origin only
+            from ris.api.studio import NETRON_CSP
+
+            resp.headers["Content-Security-Policy"] = NETRON_CSP
+            resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+            if path in ("/arch/netron/", "/arch/netron/index.html"):  # skips Netron's consent dialog and lookup
+                resp.headers.append("Set-Cookie", "consent=ris-local; Path=/arch/netron; SameSite=Strict")
         elif path.startswith("/workspace/edition/"):  # generated book pages: sandboxed, no scripts
             resp.headers["Content-Security-Policy"] = workspace.EDITION_CSP
             resp.headers["X-Frame-Options"] = "DENY"
@@ -161,7 +226,8 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         if token is None:
             return JSONResponse({"error": "invalid credentials"}, status_code=401)
         resp = JSONResponse({"token": token, "user": body.get("user")})
-        resp.set_cookie(COOKIE, token, httponly=True, samesite="strict", max_age=auth.TOKEN_HOURS * 3600)
+        resp.set_cookie(COOKIE, token, httponly=True, samesite="strict", max_age=auth.TOKEN_HOURS * 3600,
+                        secure=remote)  # the remote gateway is reached only over Tailscale Serve's HTTPS
         return resp
 
     @app.post("/api/logout")
@@ -176,12 +242,12 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
     def me(request: Request):
         u = user(request)
         return {"user": u, "scopes": db.visible_scopes(conn(), u), "analyses_today": auth.analyses_today(conn(), u),
-                "daily_analyses": auth.daily_limit(conn(), u), "roles": sorted(auth.roles(conn(), u))}
+                "daily_analyses": auth.daily_limit(conn(), u), "roles": sorted(roles(u)),
+                "remote": remote}
 
     def admin(request: Request) -> str:  # engineers on this machine manage limits; anyone else gets "not found"
         u = user(request)
-        client = request.client.host if request.client else ""
-        if client not in studio_hosts or "engineer" not in auth.roles(conn(), u):
+        if not is_local(request) or "engineer" not in roles(u):
             raise HTTPException(404, "not found")
         return u
 
@@ -325,10 +391,9 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         return {**rec, "hits": hits}
 
     def local_studio(request, u):
-        return (not studio_port and request.client and request.client.host in studio_hosts
-                and "engineer" in auth.roles(conn(), u))
+        return not studio_port and is_local(request) and "engineer" in roles(u)
 
-    if not studio_port:
+    if not studio_port and not remote:
         @app.get("/studio/api/collection")
         def studio_papers(request: Request):
             c = conn()
@@ -388,6 +453,8 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         if kind not in KINDS or not PAPER.match(paper_id) or plan not in ("a", "c", "l") or \
                 (revision is not None and not re.fullmatch(r"v\d{1,3}", str(revision))):
             raise HTTPException(400, "bad request")
+        if remote and plan == "a":
+            raise HTTPException(403, "Gemini analysis (Plan A) can be started only on the Mac")
         try:  # on a worker thread with its own connection: starting a local model must not stall other requests
             from starlette.concurrency import run_in_threadpool
 
@@ -439,7 +506,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         u = auth.authenticate(conn(), token)
         if u is None or not SHA.match(sha):
             raise HTTPException(404, "not found")
-        local = bool(request.client and request.client.host in studio_hosts)
+        local = is_local(request)
         keys = ['"image"'] + (['"local_image"'] if local else [])  # local_image: figures licensed for reading here only
         ok = conn().execute("""SELECT 1 FROM artifacts WHERE kind IN ('blog', 'blog.v3') AND scope = ANY(%s)
                                AND invalidated_utc IS NULL
@@ -461,7 +528,14 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         return FileResponse(STATIC / name, media_type="text/javascript" if name.endswith(".js") else "text/css")
 
     app.include_router(workspace.router(data_dir(), store, console))
-    if not studio_port:
+    app.include_router(arch.router(data_dir()))
+    app.mount("/arch/netron", StaticFiles(directory=data_dir() / arch.NETRON_SOURCE, html=True, check_dir=False),
+              name="arch-netron")
+    if remote and allowed_hosts:
+        from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
+    if not studio_port and not remote:
         from ris.api.studio import create_app as studio_app
         from ris.common.paths import repo_root
 

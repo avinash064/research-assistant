@@ -69,14 +69,14 @@ def _hf_graph_links(rep: dict) -> list[dict]:
     g = rep.get("hf_graph")
     if not g:
         return []
-    url = quote(f"/studio/models/{g['id']}/{g['name']}", safe="")
-    links = [{"label": f"{g['repo']} in Netron (Studio): architecture only, random weights", "url": None,
-              "studio_path": f"/studio/netron/index.html?url={url}&identifier={quote(g['name'], safe='')}"}]
+    url = quote(f"/arch/models/{g['id']}/{g['name']}", safe="")
+    links = [{"label": f"{g['repo']} in Netron: architecture only, random weights", "url": None,
+              "path": f"/arch/netron/index.html?url={url}&identifier={quote(g['name'], safe='')}"}]
     tr = g.get("trained_render") or {}
     if tr.get("status") == "rendered":
         links.append({"label": f"Graph drawn by Netron from the trained model (SVG, {tr['svg']['bytes'] / 1e6:.1f} MB; "
                                "the weights and ONNX were deleted after drawing)", "url": None,
-                      "studio_path": f"/studio/models/{tr['svg']['id']}/{tr['svg']['name']}"})
+                      "path": f"/arch/models/{tr['svg']['id']}/{tr['svg']['name']}"})
     return links
 
 
@@ -288,8 +288,8 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
                facts={f"{d['symbol']} ({d['equation']})": d["shape"] for d in dims},
                reason="The paper states no tensor shapes or complexity RIS could read."),
         _block(11, "netron", "Netron computational graph", rep,
-               links=([{"label": f"{a['name']} in Netron (Studio)", "url": None, "studio_path":
-                        f"/studio/#/arch/{model['model_id']}"} for a in model["artifacts"] if a.get("graph")] if model
+               links=([{"label": f"{a['name']} in Netron", "url": None, "path":
+                        f"/arch/view/{model['model_id']}"} for a in model["artifacts"] if a.get("graph")] if model
                       else _hf_graph_links(rep)),
                facts={} if model else _hf_graph_facts(rep),
                status="available" if model or rep.get("hf_graph") else "not_applicable",

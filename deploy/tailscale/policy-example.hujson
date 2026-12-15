@@ -1,0 +1,47 @@
+// Example Tailscale access policy (grants) for the RIS server on the Mac mini. Paste the parts you need into the
+// tailnet policy file (admin console -> Access controls) and replace the example identities. Tailscale cannot be
+// configured from RIS: this file is not applied by any script.
+//
+// What it allows, and nothing else:
+//   * group:researchers -> the Mac, TCP 443  (RIS research gateway: library, reader, Workspace, Netron)
+//   * group:llm-clients -> the Mac, TCP 8443 (OpenAI-compatible local inference gateway)
+//   * your own devices keep full access to each other (needed to administer the Mac)
+//
+// RIS still requires its own sign-in (research) or API key (inference) on top of these grants, and checks every
+// artifact's permissions itself. Do not combine this with an allow-all grant ("src": ["*"], "dst": ["*"], "ip":
+// ["*"]): the default policy of a new tailnet is allow-all, so replace it rather than append to it.
+{
+  "groups": {
+    "group:admins":      ["you@example.com"],
+    "group:researchers": ["you@example.com", "colleague@example.com"],
+    "group:llm-clients": ["you@example.com"]
+  },
+
+  "tagOwners": {
+    "tag:ris-server": ["group:admins"]
+  },
+
+  // Tag the Mac mini once (admin console -> Machines -> the Mac -> Edit ACL tags -> tag:ris-server), or run on the
+  // Mac: tailscale up --advertise-tags=tag:ris-server (this re-authenticates the Mac as a tagged device).
+  "grants": [
+    // The administrators' own devices: full access to one another (SSH, screen sharing, and so on).
+    {"src": ["group:admins"], "dst": ["autogroup:self"], "ip": ["*"]},
+    // Administrators reach the tagged Mac on every port they need.
+    {"src": ["group:admins"], "dst": ["tag:ris-server"], "ip": ["*"]},
+
+    // Research library over HTTPS (Tailscale Serve, port 443).
+    {"src": ["group:researchers"], "dst": ["tag:ris-server"], "ip": ["tcp:443"]},
+
+    // Local inference gateway over HTTPS (Tailscale Serve, port 8443).
+    {"src": ["group:llm-clients"], "dst": ["tag:ris-server"], "ip": ["tcp:8443"]}
+
+    // Nothing grants 8770, 8771, 8780, 8090 or 54329: those listen on the Mac's loopback only and are not reachable
+    // over the tailnet in any case. Funnel (public internet) is not used: no "funnel" node attribute is granted.
+  ],
+
+  // Optional: check the policy with tests before saving it.
+  "tests": [
+    {"src": "colleague@example.com", "accept": ["tag:ris-server:443"], "deny": ["tag:ris-server:8443", "tag:ris-server:22"]},
+    {"src": "you@example.com", "accept": ["tag:ris-server:443", "tag:ris-server:8443"]}
+  ]
+}

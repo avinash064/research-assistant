@@ -305,26 +305,9 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
 
     def artifact_index() -> dict[str, tuple[dict, Path]]:
         """Opaque artifact id -> (record, path). Only files listed in the registry and inside the data dir."""
-        out = {}
-        models_dir = (data / "models").resolve()
-        for m in registry()["models"].values():
-            for a in m.get("artifacts", []):
-                p = (data / a["path"]).resolve() if not Path(a["path"]).is_absolute() else Path(a["path"]).resolve()
-                if p.is_file() and p.is_relative_to(models_dir):
-                    out[a["id"]] = (a, p)
-        hf_index = data / "models" / "hf-graphs" / "index.json"   # graphs built from Hugging Face configs
-        if hf_index.is_file():
-            for g in json.loads(hf_index.read_text()).get("graphs", {}).values():
-                p = (data / g["path"]).resolve()
-                if p.is_file() and p.is_relative_to(models_dir):
-                    out[g["id"]] = ({"name": g["name"]}, p)
-                tr = g.get("trained_render") or {}
-                for kind in ("svg", "png"):  # Netron's drawing of the trained model (served as a download)
-                    f = tr.get(kind)
-                    p = (data / f["path"]).resolve() if f else None
-                    if p and p.is_file() and p.is_relative_to(models_dir):
-                        out[f["id"]] = ({"name": f["name"]}, p)
-        return out
+        from ris.online.arch import model_artifacts  # shared with the readers' /arch routes
+
+        return model_artifacts(data)
 
     @app.get("/api/architectures")
     def architectures() -> dict:

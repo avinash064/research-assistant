@@ -151,8 +151,8 @@ def test_blog_links_a_hugging_face_graph_with_its_limits():
                         "label": "built from config.json with random weights", "note": "image model only",
                         "nodes": 10, "parameters": 2e6, "inputs": ["pixel_values"]}}
     link = _hf_graph_links(rep)[0]
-    assert "random weights" in link["label"] and link["studio_path"].startswith("/studio/netron/index.html?url=")
-    assert "%2Fstudio%2Fmodels%2Fabababababababab%2Fm.onnx" in link["studio_path"]
+    assert "random weights" in link["label"] and link["path"].startswith("/arch/netron/index.html?url=")
+    assert "%2Farch%2Fmodels%2Fabababababababab%2Fm.onnx" in link["path"]
     assert "weights shown as shapes only" in _hf_graph_facts(rep)["Size"] and _hf_graph_links({}) == []
 
 
