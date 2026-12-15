@@ -1,6 +1,6 @@
 # Paper summaries and Technical Blog V3: acceptance (PB15), Plan C only
 
-Generated 2026-12-14T16:37:38.542682Z by `python -m ris.online.blog_acceptance`. Every number was measured in this run.
+Generated 2026-12-15T19:16:55.979299Z by `python -m ris.online.blog_acceptance`. Every number was measured in this run.
 
 | Check | Result |
 |---|---|
@@ -19,12 +19,12 @@ Plan A usage in this run: {'calls': 0, 'input_tokens': 0, 'output_tokens': 0, 'u
  "papers": {
   "vision": {
    "paper_id": "arxiv:2207.07039",
-   "seconds": 0.1,
+   "seconds": 0.0,
    "jobs": [],
    "coverage_plan_c": {
-    "available": 15,
+    "available": 16,
     "needs_plan_a": 1,
-    "not_applicable": 3
+    "not_applicable": 2
    },
    "coverage_plan_a": null,
    "plan_a_sections_explained": null,
@@ -46,9 +46,9 @@ Plan A usage in this run: {'calls': 0, 'input_tokens': 0, 'output_tokens': 0, 'u
    "seconds": 0.0,
    "jobs": [],
    "coverage_plan_c": {
-    "available": 15,
+    "available": 16,
     "needs_plan_a": 1,
-    "not_applicable": 3
+    "not_applicable": 2
    },
    "coverage_plan_a": null,
    "plan_a_sections_explained": null,
@@ -100,8 +100,7 @@ Plan A usage in this run: {'calls': 0, 'input_tokens': 0, 'output_tokens': 0, 'u
    "unchanged_blocks": [
     "formulation",
     "math_steps",
-    "reconstructed",
-    "netron"
+    "reconstructed"
    ],
    "regenerated_blocks": [
     "motivation",
@@ -111,6 +110,7 @@ Plan A usage in this run: {'calls': 0, 'input_tokens': 0, 'output_tokens': 0, 'u
     "arch_figures",
     "figure_reading",
     "dimensions",
+    "netron",
     "code",
     "training",
     "results",
@@ -137,7 +137,7 @@ Plan A usage in this run: {'calls': 0, 'input_tokens': 0, 'output_tokens': 0, 'u
    "usd_estimate": null
   },
   "old_version_readable": true,
-  "old_artifact": "A-4d27e61d34fe4dcf"
+  "old_artifact": "A-415952f65d864b0c"
  },
  "reuse": {
   "requests": 12,

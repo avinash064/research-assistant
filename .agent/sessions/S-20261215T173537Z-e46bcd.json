@@ -1,0 +1,187 @@
+{
+  "plan": "TS01-TS10: tailnet research and inference server; record evidence for P5.26, P7.38, P7.39; re-verify reopened tasks",
+  "startup": {
+    "abandoned_sessions": [],
+    "blocked": [
+      "P5.02L",
+      "P5.21"
+    ],
+    "current_phase": "P0",
+    "execution_uncertain": [
+      "P2.16",
+      "P7.30",
+      "P7.31",
+      "P7.32",
+      "P7.33",
+      "P7.34",
+      "P7.35"
+    ],
+    "failed": [],
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "765207b4882cfbc4feac420cc50a790910e1ed2c",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/HANDOFF.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        ".env.example",
+        "src/ris/living/reader.py",
+        "src/ris/living/workspace.js",
+        "src/ris/living/workspace.py",
+        "src/ris/memory/task_graph_v1.py",
+        "src/ris/online/workspace_store.py"
+      ],
+      "untracked": [
+        "src/ris/online/book_analysis.py"
+      ]
+    },
+    "integrity": {
+      "events": 1409,
+      "evidence": 266,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "jsonl_events_repaired": 0,
+    "next_ready": [
+      "P1.10",
+      "P1.06",
+      "P1.07",
+      "P1.16",
+      "P1.17",
+      "P2.01",
+      "P2.06",
+      "P2.12"
+    ],
+    "readiness": {
+      "demoted": [
+        "P5.26",
+        "P7.19"
+      ],
+      "promoted": []
+    },
+    "revalidation_required": [
+      "P3.17",
+      "P4.13",
+      "P5.18",
+      "P5.19",
+      "P5.24",
+      "P7.16"
+    ],
+    "review_required": [
+      "P0.01",
+      "P0.03",
+      "P0.16",
+      "P1.13",
+      "P2.16",
+      "P2.17",
+      "P3.13",
+      "P3.15",
+      "P3.17",
+      "P3.21",
+      "P4.12",
+      "P4.13",
+      "P5.18",
+      "P5.19",
+      "P5.24",
+      "P7.11",
+      "P7.12",
+      "P7.13",
+      "P7.14",
+      "P7.15",
+      "P7.16",
+      "P7.17",
+      "P7.18",
+      "P7.24",
+      "P7.25",
+      "P7.30",
+      "P7.31",
+      "P7.32",
+      "P7.33",
+      "P7.34",
+      "P7.35"
+    ],
+    "session_id": "S-20261215T173537Z-e46bcd"
+  },
+  "termination": {
+    "checkpoint": ".agent/checkpoints/20261215T192324Z_S-20261215T173537Z-e46bcd.json",
+    "ended_utc": "2026-12-15T19:23:24.223599Z",
+    "git": {
+      "available": true,
+      "branch": "main",
+      "commit": "3c43d0cf11ea2e7ca4bffc2cf0017e6a5f785e26",
+      "dirty": true,
+      "modified": [
+        "agent/CURRENT_STATE.json",
+        ".agent/FAILED_APPROACHES.md",
+        ".agent/HANDOFF.md",
+        ".agent/KNOWN_ISSUES.md",
+        ".agent/PROGRESS.md",
+        ".agent/TASK_GRAPH.json",
+        ".agent/ledger/events.jsonl",
+        ".agent/ledger/tasks.sqlite",
+        ".env.example",
+        "docs/qualification/plan-l-qwen3.5-4b.json",
+        "docs/qualification/plan-l-qwen3.5-4b.md",
+        "docs/qualification/v2-blog-v3-plan-c.json",
+        "docs/qualification/v2-blog-v3-plan-c.md"
+      ],
+      "untracked": [
+        ".agent/checkpoints/20261215T192324Z_S-20261215T173537Z-e46bcd.json",
+        ".agent/evidence/probes/P2.16__probe__20261215T173808034385Z.log",
+        ".agent/evidence/probes/P5.19__probe__20261215T173742810644Z.log",
+        ".agent/evidence/probes/P5.19__probe__20261215T191655744517Z.log",
+        ".agent/evidence/probes/P5.24__probe__20261215T173759399091Z.log",
+        ".agent/evidence/probes/P5.24__probe__20261215T191656236310Z.log",
+        ".agent/evidence/probes/P5.26__probe__20261215T173839573530Z.log",
+        ".agent/evidence/probes/P5.26__probe__20261215T192201137307Z.log",
+        ".agent/evidence/probes/P7.18__probe__20261215T191841810817Z.log",
+        ".agent/evidence/probes/P7.24__probe__20261215T192156544844Z.log",
+        ".agent/evidence/probes/P7.25__probe__20261215T173831323641Z.log",
+        ".agent/evidence/probes/P7.38__probe__20261215T173854371283Z.log",
+        ".agent/evidence/probes/P7.38__probe__20261215T192216883124Z.log",
+        ".agent/evidence/probes/P7.38__probe__20261215T192218450863Z.log",
+        ".agent/evidence/probes/P7.39__probe__20261215T173900576022Z.log",
+        ".agent/evidence/probes/P7.39__probe__20261215T192228150670Z.log",
+        ".agent/evidence/qualification/P3.17__qualification__20261215T173807096306Z.log",
+        ".agent/evidence/tests/P2.16__test__20261215T173807494746Z.log",
+        ".agent/evidence/tests/P2.17__test__20261215T191655145658Z.log",
+        ".agent/evidence/tests/P4.13__test__20261215T173727573020Z.log",
+        ".agent/evidence/tests/P5.18__test__20261215T173731432525Z.log",
+        ".agent/evidence/tests/P5.19__test__20261215T173737232753Z.log",
+        ".agent/evidence/tests/P5.24__test__20261215T173750865894Z.log",
+        ".agent/evidence/tests/P5.26__test__20261215T173835789356Z.log",
+        ".agent/evidence/tests/P5.26__test__20261215T192157268376Z.log",
+        ".agent/evidence/tests/P7.16__test__20261215T173717238676Z.log",
+        ".agent/evidence/tests/P7.18__test__20261215T191835604118Z.log",
+        ".agent/evidence/tests/P7.24__test__20261215T192133875269Z.log",
+        ".agent/evidence/tests/P7.25__test__20261215T173809423613Z.log",
+        ".agent/evidence/tests/P7.38__test__20261215T173847639974Z.log",
+        ".agent/evidence/tests/P7.38__test__20261215T192209703266Z.log",
+        ".agent/evidence/tests/P7.39__test__20261215T173855652620Z.log",
+        ".agent/evidence/tests/P7.39__test__20261215T192222778172Z.log",
+        ".agent/sessions/S-20261215T173537Z-e46bcd.json"
+      ]
+    },
+    "integrity": {
+      "events": 1497,
+      "evidence": 313,
+      "ok": true,
+      "problems": [],
+      "superseded_file_evidence_changed": [
+        "EV-e8d2a781fe4a: hash mismatch docs/adr/README.md",
+        "EV-257e930af25e: hash mismatch docs/qualification/book-figures-reference-07.md"
+      ]
+    },
+    "next_action": "Retry P7.18 probe with a fresh topic once arXiv stops answering 429 (issue I-fef1e5ba), then pass P7.24, P7.25, P7.38, P7.39; run deploy/tailnet_browser_check.py and deploy/llm_client_check.py from another tailnet device for P7.40",
+    "summary": "TS01-TS10 tailnet server: one process with app 8770, research gateway 8771 (remote mode, /arch, forged proxy headers never local) and OpenAI-compatible inference gateway 8780 with a shared fair queue; launchd services com.ris.server and com.ris.llm; releases and rollback; Tailscale Serve on 443 and 8443 (no Funnel) after 23 access-control tests. Measured over Serve from the Mac: catalog, blogs with 0 new jobs, 21/21 figures, Netron DETR 896 nodes, 55 tok/s, 6 concurrent served one at a time. Fixed: TERM for the Tailscale CLI under launchd, model service restart loop, remote papers 404 (zero-column existence check). Passed: P2.16, P2.17, P4.13, P5.18, P5.19, P5.24, P5.26, P7.16. Independent device test not done."
+  }
+}

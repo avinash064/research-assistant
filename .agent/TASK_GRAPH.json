@@ -913,6 +913,10 @@
       "to": "P5.25"
     },
     {
+      "from": "P5.24",
+      "to": "P5.26"
+    },
+    {
       "from": "P5.01",
       "to": "P5.G"
     },
@@ -1325,6 +1329,26 @@
       "to": "P7.37"
     },
     {
+      "from": "P7.25",
+      "to": "P7.38"
+    },
+    {
+      "from": "P7.16",
+      "to": "P7.38"
+    },
+    {
+      "from": "P7.38",
+      "to": "P7.39"
+    },
+    {
+      "from": "P5.26",
+      "to": "P7.39"
+    },
+    {
+      "from": "P7.39",
+      "to": "P7.40"
+    },
+    {
       "from": "P7.01",
       "to": "P7.G"
     },
@@ -1369,7 +1393,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-14T19:52:09.565337Z",
+  "generated_utc": "2026-12-15T19:23:24.193191Z",
   "nodes": [
     {
       "acceptance": [
@@ -2656,7 +2680,7 @@
         "test",
         "probe"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "PASSED",
       "task_id": "P2.16",
       "title": "V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention",
       "weight": 2.0
@@ -2680,7 +2704,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "PASSED",
       "task_id": "P2.17",
       "title": "V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids)",
       "weight": 2.0
@@ -3119,7 +3143,7 @@
       "required_evidence": [
         "qualification"
       ],
-      "state": "PASSED",
+      "state": "VALIDATING",
       "task_id": "P3.17",
       "title": "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
       "weight": 2.0
@@ -3607,7 +3631,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P4.16",
       "title": "V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing",
       "weight": 2.0
@@ -4015,7 +4039,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PENDING",
+      "state": "READY",
       "task_id": "P5.13",
       "title": "V2 Scientific observation extraction (benchmark observations with conditions and provenance)",
       "weight": 2.0
@@ -4307,6 +4331,32 @@
       "state": "PASSED",
       "task_id": "P5.25",
       "title": "Plan L model registry and task routing from measured resources and quality",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "hashed bearer keys, per-key daily quotas, allowlisted model aliases; requests cannot load models",
+        "validated fields only, context and output limits, streaming, telemetry without prompt content",
+        "one generation at a time, bounded queue answering 429, round-robin between clients, RIS reserved"
+      ],
+      "depends_on": [
+        "P5.24"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P5",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PASSED",
+      "task_id": "P5.26",
+      "title": "OpenAI-compatible local inference gateway with keys, allowlisted models, quotas and one shared model queue",
       "weight": 1.0
     },
     {
@@ -5150,7 +5200,7 @@
         "test",
         "probe"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "VALIDATING",
       "task_id": "P7.18",
       "title": "V2 RIS Online: search-first research workspace with shared-knowledge indicators",
       "weight": 2.0
@@ -5290,7 +5340,7 @@
         "test",
         "probe"
       ],
-      "state": "REVIEW_REQUIRED",
+      "state": "VALIDATING",
       "task_id": "P7.24",
       "title": "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
       "weight": 1.0
@@ -5440,7 +5490,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.30",
       "title": "One scope-filtered Paper Blog library and five illustrated detector upgrades",
       "weight": 2.0
@@ -5463,7 +5513,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.31",
       "title": "Keep Studio figure and architecture explorers in sync with visible analyses",
       "weight": 2.0
@@ -5486,7 +5536,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.32",
       "title": "Native macOS RIS app with shared papers and architectures",
       "weight": 2.0
@@ -5509,7 +5559,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.33",
       "title": "Workspace sync across the shared catalog, feeds, follows and book jobs",
       "weight": 2.0
@@ -5532,7 +5582,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.34",
       "title": "Custom Book Generator choices and discoverable build controls",
       "weight": 2.0
@@ -5555,7 +5605,7 @@
         "test",
         "probe"
       ],
-      "state": "IN_PROGRESS",
+      "state": "VALIDATING",
       "task_id": "P7.35",
       "title": "Gemini analysis for library book chapters from public evidence",
       "weight": 2.0
@@ -5603,6 +5653,104 @@
       "task_id": "P7.37",
       "title": "Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed",
       "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "remote listener: no Studio, admin, model loading or Plan A; no engineer role; no this-Mac-only figures",
+        "forged X-Forwarded-For, Forwarded, X-Real-IP and Tailscale-User-* headers never make a request local",
+        "signed-in readers get Netron, exported ONNX graphs and drawings, Architecture IR; never checkpoints"
+      ],
+      "depends_on": [
+        "P7.25",
+        "P7.16"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.38",
+      "title": "Tailnet research gateway: remote mode with no Studio or engineer powers, /arch Netron and graph routes, proxy headers never local",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "services restart after a crash, stay stopped after a deliberate stop, run committed code only",
+        "all listeners on loopback; PostgreSQL and the engine unreachable from the LAN and tailnet",
+        "serve-on refuses unless the access-control tests pass; serve-off removes only RIS entries"
+      ],
+      "depends_on": [
+        "P7.38",
+        "P5.26"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.39",
+      "title": "launchd services, releases and rollback, Tailscale Serve (never Funnel) behind regression checks",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [],
+      "depends_on": [
+        "P7.39"
+      ],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "qualification"
+      ],
+      "state": "PENDING",
+      "task_id": "P7.40",
+      "title": "Cross-device acceptance over the tailnet (TS09): library, figures, Netron, books, inference, denial",
+      "weight": 1.0
+    },
+    {
+      "acceptance": [
+        "Verify authorization boundaries, policy selection and private evidence",
+        "Check runtime and storage, recovery and independent client readiness"
+      ],
+      "depends_on": [],
+      "mandatory": false,
+      "owner_role": "Research Infrastructure Engineer",
+      "phase_id": "P7",
+      "profiles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "required_evidence": [
+        "test",
+        "probe"
+      ],
+      "state": "VALIDATING",
+      "task_id": "P7.41",
+      "title": "Private research server and unified Plan C, Plan A and Plan L policies",
+      "weight": 2.0
     },
     {
       "acceptance": [

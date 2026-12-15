@@ -4,8 +4,8 @@
 
 - Active profile: **Plan C**
 - Current phase: **P0**
-- Verification completion (weighted PASSED): **27.1%**
-- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **31.0%**
+- Verification completion (weighted PASSED): **27.6%**
+- Implementation completion (weighted IMPLEMENTED/VALIDATING/PASSED): **31.1%**
 - Production ready (P7 release gate PASSED): **no**
 - Basis: weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile
 
@@ -15,12 +15,12 @@
 |---|---|---|---|---|---|
 | P0 | 15 | 10 | 57.7% | no | PENDING |
 | P1 | 18 | 7 | 47.1% | no | PENDING |
-| P2 | 18 | 4 | 15.6% | no | PENDING |
-| P3 | 21 | 9 | 39.4% | no | PENDING |
+| P2 | 18 | 6 | 28.1% | no | PENDING |
+| P3 | 21 | 8 | 33.3% | no | PENDING |
 | P4 | 18 | 4 | 18.8% | no | PENDING |
-| P5 | 20 | 8 | 35.5% | no | PENDING |
+| P5 | 21 | 9 | 37.5% | no | PENDING |
 | P6 | 17 | 3 | 9.4% | no | PENDING |
-| P7 | 36 | 4 | 10.5% | no | PENDING |
+| P7 | 40 | 4 | 9.7% | no | PENDING |
 
 ## Tasks
 
@@ -78,8 +78,8 @@
 | P2.13 | F01-F03 Figure intelligence engine: original figures from LaTeX (A), PDF regions (B), page crops (C) | PASSED | 2 | ABC | P0.09, P0.10 |
 | P2.14 | F06 Paper-to-figure-to-graph alignment (section, figure, component, equation, IR node, operator, source) | PASSED | 1 | ABC | P2.13, P3.14 |
 | P2.15 | F10 Figure qualification on the five-paper detector corpus | PASSED | 1 | ABC | P2.13, P7.13, P6.11 |
-| P2.16 | V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention | REVIEW_REQUIRED | 2 | ABC | P1.05 |
-| P2.17 | V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids) | REVIEW_REQUIRED | 2 | ABC | P2.16 |
+| P2.16 | V2 Section-aware local parsing of arbitrary papers (PDF, LaTeX, HTML) with license-based retention | PASSED | 2 | ABC | P1.05 |
+| P2.17 | V2 Canonical scientific representation (problem, motivation, contributions, methods, equations, figures, results, limitations, claims, evidence ids) | PASSED | 2 | ABC | P2.16 |
 | P2.18 | V2 Research Context Optimization Engine (section priority, task budgets, redundancy reduction) | PASSED | 1 | ABC | P2.17 |
 | P2.G | P2 qualification gate | PENDING | 1 | ABC | P2.01, P2.02, P2.03, P2.04, P2.06, P2.07, P2.08, P2.09, P2.10, P2.11, P1.G |
 | P3.01 | Repository discovery and commit pinning | READY | 2 | ABC | P1.01, P1.03 |
@@ -97,7 +97,7 @@
 | P3.14 | N05 Architecture IR (operators, tensors, shapes, dtypes, attributes, source, provenance levels) | PASSED | 2 | ABC | P0.13, P3.12 |
 | P3.15 | N06 Paper-to-graph alignment (paper, equation, module, operator, source) | REVIEW_REQUIRED | 2 | ABC | P3.14 |
 | P3.16 | N07 Book integration: architecture diagrams, Netron links, shapes, maths, code references | PASSED | 1 | ABC | P3.14, P0.11 |
-| P3.17 | N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR | PASSED | 2 | ABC | P3.12, P3.13, P3.14 |
+| P3.17 | N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR | VALIDATING | 2 | ABC | P3.12, P3.13, P3.14 |
 | P3.18 | Qualified sandbox for untrusted model code (macOS Seatbelt, deny by default) | PASSED | 1 | ABC | P3.12 |
 | P3.19 | DINO graph from the official IDEA-Research/DINO code, run in the qualified sandbox | PASSED | 1 | ABC | P3.18 |
 | P3.20 | RF-DETR graph from the official roboflow/rf-detr code, run in the qualified sandbox | PASSED | 1 | ABC | P3.18 |
@@ -118,7 +118,7 @@
 | P4.13 | V2 Central scientific database: PostgreSQL 17 + pgvector with versioned migrations (delivers P4.04 early) | PASSED | 2 | ABC | P1.01, P1.02 |
 | P4.14 | V2 Exact shared artifact cache with dependency-aware invalidation and immutable versions | PASSED | 1 | ABC | P4.13 |
 | P4.15 | V2 Hybrid lexical and vector retrieval in PostgreSQL (full-text search + pgvector, local embeddings) | PASSED | 2 | ABC | P4.13 |
-| P4.16 | V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing | PENDING | 2 | ABC | P4.13, P2.17 |
+| P4.16 | V2 Typed scientific graph in PostgreSQL with evidence-linked relationships and incremental indexing | READY | 2 | ABC | P4.13, P2.17 |
 | P4.17 | V2 Multi-hop retrieval (bounded traversal, Personalized PageRank, communities) and deterministic router | PENDING | 2 | ABC | P4.15, P4.16 |
 | P4.18 | V2 GraphRAG framework audit (Microsoft GraphRAG, LightRAG, HippoRAG, pgvector) | READY | 1 | ABC | - |
 | P4.19 | PB10 GraphRAG readiness: blog sections and summary claims as evidence-linked concept records | PASSED | 1 | ABC | P2.17 |
@@ -136,7 +136,7 @@
 | P5.10 | Gemini Notebook MCP client adapter (bounded, approval-gated uploads) | PENDING | 2 | A | P5.01, P0.14 |
 | P5.11 | V2 Paper Summary Engine (quick and extended; Plan C extractive, Plan A cached Gemini) | PASSED | 2 | ABC | P2.17, P4.14 |
 | P5.12 | V2 Technical paper blog for arbitrary papers (figures by license, IR and Netron when available) | PASSED | 2 | ABC | P5.11, P2.13 |
-| P5.13 | V2 Scientific observation extraction (benchmark observations with conditions and provenance) | PENDING | 2 | ABC | P2.17 |
+| P5.13 | V2 Scientific observation extraction (benchmark observations with conditions and provenance) | READY | 2 | ABC | P2.17 |
 | P5.14 | V2 Scientific meta-analysis (matched comparisons, ablations, Pareto fronts; no causal claims) | PENDING | 1 | ABC | P5.13 |
 | P5.15 | V2 Research Alpha Learning (residual against matched baselines, with uncertainty; experimental) | PENDING | 1 | ABC | P5.14 |
 | P5.16 | V2 Temporal scientific graph and trend intelligence (strict historical cutoffs; experimental forecasting) | PENDING | 1 | ABC | P4.16 |
@@ -149,6 +149,7 @@
 | P5.23 | Plan L model registry and task routing from measured resources and quality | DEFERRED | 1 | ABC | P5.22 |
 | P5.24 | Plan L engines and provider: hardware discovery, MLX-LM and Splash on loopback, OpenAI-compatible adapter | PASSED | 1 | ABC | P5.18, P2.18 |
 | P5.25 | Plan L model registry and task routing from measured resources and quality | PASSED | 1 | ABC | P5.24 |
+| P5.26 | OpenAI-compatible local inference gateway with keys, allowlisted models, quotas and one shared model queue | PASSED | 1 | ABC | P5.24 |
 | P5.G | P5 qualification gate | PENDING | 1 | ABC | P5.01, P5.07, P5.08, P5.09, P4.G |
 | P6.01 | Chapter claim manifest schema | READY | 2 | ABC | P0.13 |
 | P6.02 | Book outline and prerequisite dependency graph | PENDING | 2 | ABC | P6.01, P4.03 |
@@ -184,26 +185,30 @@
 | P7.15 | Living books research workspace and authenticated preferences | REVIEW_REQUIRED | 1 | ABC | P7.11 |
 | P7.16 | V2 Multi-user authentication and scopes (global, team, personal) enforced on every query path | PASSED | 2 | ABC | P4.13 |
 | P7.17 | V2 Single-flight shared analysis jobs on the durable controller (claim, leases, retries, recovery, progress) | REVIEW_REQUIRED | 2 | ABC | P1.03, P4.14 |
-| P7.18 | V2 RIS Online: search-first research workspace with shared-knowledge indicators | REVIEW_REQUIRED | 2 | ABC | P7.16, P1.15, P5.11 |
+| P7.18 | V2 RIS Online: search-first research workspace with shared-knowledge indicators | VALIDATING | 2 | ABC | P7.16, P1.15, P5.11 |
 | P7.19 | V2 Docker Compose deployment (prepared for LAN and Tailscale; no public exposure without approval) | READY | 1 | ABC | P7.16 |
 | P7.20 | V2 Milestone 1 acceptance: users A, B, C on an unseen topic; reuse without generation; measured cache and tokens | PASSED | 2 | ABC | P7.18, P7.17, P5.12, P4.15 |
 | P7.21 | V2 Multi-user acceptance tests E-H (revision invalidation, isolation, crash recovery, backup and restore) | READY | 1 | ABC | P7.20 |
 | P7.22 | V2 Generalization acceptance on six unseen research domains | PENDING | 1 | ABC | P7.20, P6.14 |
 | P7.23 | V2 Token-optimization (T00-T07) and GraphRAG (G00-G07) experiments | PENDING | 1 | ABC | P7.20, P4.17, P2.18 |
-| P7.24 | V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default) | REVIEW_REQUIRED | 1 | ABC | P7.16, P7.18 |
-| P7.25 | V2 One package: Studio, search and Workspace in one app, one login, one command (ris up) | VALIDATING | 1 | ABC | P7.24, P7.16 |
+| P7.24 | V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default) | VALIDATING | 1 | ABC | P7.16, P7.18 |
+| P7.25 | V2 One package: Studio, search and Workspace in one app, one login, one command (ris up) | VALIDATING ⚠ uncertain | 1 | ABC | P7.24, P7.16 |
 | P7.26 | PB12 Unified paper reader: summaries, blog, maths, figures, architecture, results, related, versions | PENDING | 1 | ABC | P7.25, P5.19 |
 | P7.27 | PB13 Paper subscriptions: revision checks as bounded jobs on the existing durable controller | PASSED | 1 | ABC | P6.16 |
 | P7.28 | PB14 Evaluation E00-E07: correctness proxies, coverage, maths, results, entailment, readability, tokens | PENDING | 1 | ABC | P5.21, P2.18 |
 | P7.29 | PB15 Acceptance: three papers (vision, LLM, non-AI), S1-S3 and Blog V3, reuse by a second user, revision update | PENDING | 2 | ABC | P5.19, P5.21, P6.16, P7.26 |
-| P7.30 | One scope-filtered Paper Blog library and five illustrated detector upgrades | VALIDATING | 2 | ABC | - |
-| P7.31 | Keep Studio figure and architecture explorers in sync with visible analyses | VALIDATING | 2 | ABC | - |
-| P7.32 | Native macOS RIS app with shared papers and architectures | VALIDATING | 2 | ABC | - |
-| P7.33 | Workspace sync across the shared catalog, feeds, follows and book jobs | VALIDATING | 2 | ABC | - |
-| P7.34 | Custom Book Generator choices and discoverable build controls | VALIDATING | 2 | ABC | - |
-| P7.35 | Gemini analysis for library book chapters from public evidence | IN_PROGRESS | 2 | ABC | - |
+| P7.30 | One scope-filtered Paper Blog library and five illustrated detector upgrades | REVIEW_REQUIRED ⚠ uncertain | 2 | ABC | - |
+| P7.31 | Keep Studio figure and architecture explorers in sync with visible analyses | REVIEW_REQUIRED ⚠ uncertain | 2 | ABC | - |
+| P7.32 | Native macOS RIS app with shared papers and architectures | REVIEW_REQUIRED ⚠ uncertain | 2 | ABC | - |
+| P7.33 | Workspace sync across the shared catalog, feeds, follows and book jobs | REVIEW_REQUIRED ⚠ uncertain | 2 | ABC | - |
+| P7.34 | Custom Book Generator choices and discoverable build controls | REVIEW_REQUIRED ⚠ uncertain | 2 | ABC | - |
+| P7.35 | Gemini analysis for library book chapters from public evidence | VALIDATING ⚠ uncertain | 2 | ABC | - |
 | P7.36 | Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed | DEFERRED | 1 | ABC | P5.22, P5.19 |
 | P7.37 | Plan L acceptance: three papers, reuse without inference, fallback to Plan C, measured quality and speed | PASSED | 1 | ABC | P5.24, P5.19 |
+| P7.38 | Tailnet research gateway: remote mode with no Studio or engineer powers, /arch Netron and graph routes, proxy headers never local | PENDING | 1 | ABC | P7.25, P7.16 |
+| P7.39 | launchd services, releases and rollback, Tailscale Serve (never Funnel) behind regression checks | PENDING | 1 | ABC | P7.38, P5.26 |
+| P7.40 | Cross-device acceptance over the tailnet (TS09): library, figures, Netron, books, inference, denial | PENDING | 1 | ABC | P7.39 |
+| P7.41 | Private research server and unified Plan C, Plan A and Plan L policies | VALIDATING | 2 | ABC | - |
 | P7.G | P7 qualification gate | PENDING | 1 | ABC | P7.01, P7.02, P7.03, P7.04, P7.05, P7.06, P7.07, P7.08, P7.09, P7.10, P6.G |
 | P8.01 | Open Notebook integration | DEFERRED | 1 | ABC | - |
 | P8.02 | Gemini Notebook / NotebookLM synchronization of published editions | DEFERRED | 1 | ABC | - |

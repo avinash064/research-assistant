@@ -248,13 +248,15 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Regression test: tests in tests/test_blog_v3.py
 - Attempted: Plan A artifacts only when every unit succeeded (pipeline @2); content equality for source-less blocks; 16 artifacts invalidated
 
-## F-7ef99e94 [open] Free Gemini chapter probe returned HTTP 429
+## F-7ef99e94 [resolved] Free Gemini chapter probe returned HTTP 429
 
 - Task: P7.35; categories: provider
 - Reproduce: Public DETR v3 excerpts via GeminiText, retries=0, configured RIS_PLAN_A_MODEL
 - Actual: HTTP 429, no generation verified
 - Root-cause hypothesis: Free quota or rate limit reached
 - Fallback: Stop provider calls for this build, show cached or extractive coverage and explicit retry. No paid provider.
+- Regression test: test_deep_book_quota_and_cache
+- Attempted: After day rollover one public DETR excerpt probe returned 5 grounded points, 1202 input tokens and 579 output tokens. No paid fallback.
 
 ## F-56ee9ea2 [resolved] Plan L: one invalid-JSON unit left a paper without its explanation, and its finished job blocked retries
 
@@ -263,4 +265,12 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Expected: a retry, then a complete explanation
 - Actual: explanation missing for the vision paper; JSON validity 17/18
 - Attempted: free local providers retry invalid JSON once (json_retry recorded); a finished job whose artifact is missing starts a numbered fresh attempt; units already done are reused; rerun 5/5 checks
+
+## F-5953faa6 [open] Tailnet Serve requires administrator activation
+
+- Task: P7.41; categories: network
+- Reproduce: deploy/ris-service.sh serve-on
+- Actual: Serve is disabled on the personal tailnet. No HTTPS listener is available.
+- Root-cause hypothesis: Account administrator must enable Serve before HTTPS can be configured.
+- Fallback: Use authenticated loopback, keep Funnel off, repeat remote browser and inference probes once enabled.
 

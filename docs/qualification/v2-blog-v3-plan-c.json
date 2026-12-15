@@ -6,7 +6,7 @@
     "5 earlier version preserved and readable": true,
     "6 rendered pages written": true
   },
-  "generated_utc": "2026-12-14T16:37:38.542682Z",
+  "generated_utc": "2026-12-15T19:16:55.979299Z",
   "passed": true,
   "plan_a": false,
   "schema": "ris.blog-v3-acceptance/1",
@@ -15,9 +15,9 @@
       "llm": {
         "coverage_plan_a": null,
         "coverage_plan_c": {
-          "available": 15,
+          "available": 16,
           "needs_plan_a": 1,
-          "not_applicable": 3
+          "not_applicable": 2
         },
         "jobs": [],
         "levels": {
@@ -63,9 +63,9 @@
       "vision": {
         "coverage_plan_a": null,
         "coverage_plan_c": {
-          "available": 15,
+          "available": 16,
           "needs_plan_a": 1,
-          "not_applicable": 3
+          "not_applicable": 2
         },
         "jobs": [],
         "levels": {
@@ -82,7 +82,7 @@
         },
         "paper_id": "arxiv:2207.07039",
         "plan_a_sections_explained": null,
-        "seconds": 0.1
+        "seconds": 0.0
       }
     },
     "reuse": {
@@ -95,7 +95,7 @@
     "revision": {
       "base_jobs": [],
       "from": "v1",
-      "old_artifact": "A-4d27e61d34fe4dcf",
+      "old_artifact": "A-415952f65d864b0c",
       "old_version_readable": true,
       "paper_id": "arxiv:2310.02743",
       "plan_a": {
@@ -122,6 +122,7 @@
           "arch_figures",
           "figure_reading",
           "dimensions",
+          "netron",
           "code",
           "training",
           "results",
@@ -135,8 +136,7 @@
         "unchanged_blocks": [
           "formulation",
           "math_steps",
-          "reconstructed",
-          "netron"
+          "reconstructed"
         ]
       },
       "to": "v2"
