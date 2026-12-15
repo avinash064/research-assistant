@@ -22,6 +22,12 @@ DETR, REWARD, PROX = "arxiv:2005.12872", "arxiv:2310.02743", "arxiv:2609.07229"
 VIEW_READY = "(() => { const v = document.querySelector('#view'); const t = v ? v.innerText : '';" \
              " return t.length > 120 && !/Loading…|Searching…/.test(t); })()"
 
+SCROLL_FIG = "document.querySelector('#tab figure')?.scrollIntoView();window.scrollBy(0,-70)"
+SCROLL_NETRON = ("[...document.querySelectorAll('#tab h2,#tab h3')].find(h=>/Netron/.test(h.textContent))"
+                 "?.scrollIntoView();window.scrollBy(0,-90)")
+
+CLIP = {"11-architecture": "[...document.querySelectorAll('#tab h2,#tab h3')].find(h=>/Netron/.test(h.textContent))"}
+
 # name, base ("local" or "remote"), steps. A step is (kind, arg): open (path), hash, click (CSS selector),
 # wait (JS expression), js (statement), sleep (seconds).
 SHOTS = [
@@ -32,18 +38,16 @@ SHOTS = [
                             ("wait", "document.querySelectorAll('#out .hit').length>3"), ("sleep", 2)]),
     ("03-all-papers", "local", [("hash", "#/catalog"), ("wait", "document.querySelectorAll('#view .title').length>10")]),
     ("04-paper-page", "local", [("hash", f"#/paper/{REWARD}"), ("wait", VIEW_READY)]),
-    ("05-quick-summary", "local", [("hash", f"#/blog/{REWARD}"), ("wait", "!!document.querySelector('[data-tab=s1]')"),
-                                   ("click", "[data-tab=s1]"), ("sleep", 1.5)]),
-    ("06-research-summary", "local", [("click", "[data-tab=s3]"), ("sleep", 1.5)]),
-    ("07-full-blog", "local", [("click", "[data-tab=blog]"), ("sleep", 2)]),
+    ("07-full-blog", "local", [("hash", f"#/blog/{REWARD}"), ("wait", "!!document.querySelector('[data-tab=blog]')"),
+                               ("click", "[data-tab=blog]"), ("sleep", 2)]),
     ("08-figures", "local", [("click", "[data-tab=figures]"),
                              ("wait", "[...document.querySelectorAll('#tab figure img')].some(i=>i.naturalWidth>0)"),
                              ("sleep", 1)]),
     ("09-versions", "local", [("click", "[data-tab=versions]"), ("sleep", 1.5)]),
     ("10-mathematics", "local", [("hash", f"#/blog/{DETR}"), ("wait", "!!document.querySelector('[data-tab=math]')"),
                                  ("click", "[data-tab=math]"), ("sleep", 2)]),
-    ("11-architecture", "local", [("click", "[data-tab=arch]"), ("sleep", 1.5)]),
-    ("12-implementation", "local", [("click", "[data-tab=code]"), ("sleep", 1.5)]),
+    ("11-architecture", "local", [("click", "[data-tab=arch]"), ("sleep", 1.5), ("js", SCROLL_NETRON), ("sleep", 1)]),
+    ("12-implementation", "local", [("js", "window.scrollTo(0,0)"), ("click", "[data-tab=code]"), ("sleep", 1.5)]),
     ("13-results", "local", [("click", "[data-tab=results]"), ("sleep", 1.5)]),
     ("14-netron", "local", [("open", "/arch/view/detr-r50"),
                             ("wait", "document.querySelectorAll('.graph-node').length>100"), ("sleep", 2)]),
@@ -63,9 +67,11 @@ SHOTS = [
     ("24-phone-figures", "remote", [("hash", f"#/blog/{REWARD}"), ("wait", "!!document.querySelector('[data-tab=figures]')"),
                                     ("click", "[data-tab=figures]"),
                                     ("wait", "[...document.querySelectorAll('#tab figure img')].some(i=>i.naturalWidth>0)"),
-                                    ("sleep", 1)]),
+                                    ("js", SCROLL_FIG), ("sleep", 1)]),
     ("25-phone-mac-only", "remote", [("hash", f"#/blog/{PROX}"), ("wait", "!!document.querySelector('[data-tab=figures]')"),
-                                     ("click", "[data-tab=figures]"), ("sleep", 2)]),
+                                     ("click", "[data-tab=figures]"), ("sleep", 2),
+                                     ("js", "document.querySelector('#tab h2,#tab h3')?.scrollIntoView();window.scrollBy(0,-70)"),
+                                     ("sleep", 1)]),
 ]
 
 
@@ -122,7 +128,12 @@ def capture(base: str, user: str, password: str, remote: str | None, out: Path, 
             time.sleep(0.8)
             if only is None or name in only:
                 png = out / f"{name}.png"
-                png.write_bytes(base64.b64decode(b.send("Page.captureScreenshot", {"format": "png"})["data"]))
+                shot = {"format": "png"}
+                if name in CLIP:  # a section below the fold: capture a window's height starting just above it
+                    top = b.eval(f"(()=>{{const e={CLIP[name]};return e?e.getBoundingClientRect().top+scrollY-700:0}})()")
+                    shot.update(captureBeyondViewport=True, clip={"x": 0, "y": max(0, top or 0), "width": 1440,
+                                                                    "height": 900, "scale": 1})
+                png.write_bytes(base64.b64decode(b.send("Page.captureScreenshot", shot)["data"]))
                 done.append({"file": png.name, "ready": ok})
                 print(f"  {png.name:28} {'ok' if ok else 'TIMED OUT waiting'}", flush=True)
             if b is not sessions[where]:

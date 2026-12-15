@@ -4,6 +4,8 @@ Research Intelligence Studio (RIS) is a macOS app for reading scientific papers,
 
 **Already installed?** Open **RIS Studio.app** on your Desktop and sign in with your RIS account. Start in **All Papers**. If the local service is running, you can also open the [paper catalog](http://127.0.0.1:8770/#/catalog) in a browser.
 
+**New to RIS?** The [user manual](docs/USER_MANUAL.md) walks through every page with screenshots, on the Mac and on a phone.
+
 **First time setting up the project?** See [Installation](#installation). The Mac app uses the original project folder, its Python environment and the local database. Keep those in place.
 
 ![RIS Studio showing published architecture diagrams beside an exported detector model](docs/images/studio/architecture-library.png)
