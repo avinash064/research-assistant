@@ -636,3 +636,27 @@ T("P7.34", "Custom Book Generator choices and discoverable build controls",
   acceptance=["Choose visible library papers and preview the ordered chapters",
               "Retain detector study controls and verify draft generation and account isolation"],
   watch=["src/ris/living/workspace.*", "src/ris/living/reader.py"])
+
+_TS = dict(mandatory=False, role="Research Infrastructure Engineer",
+           desc="User request 2026-12-15: Tailscale private research and local inference server (TS01-TS10)")
+T("P7.38", "Tailnet research gateway: remote mode with no Studio or engineer powers, /arch Netron and graph routes, "
+  "proxy headers never local",
+  deps=["P7.25", "P7.16"], ev=["test", "probe"], w=1, **_TS,
+  acceptance=["remote listener: no Studio, admin, model loading or Plan A; no engineer role; no this-Mac-only figures",
+              "forged X-Forwarded-For, Forwarded, X-Real-IP and Tailscale-User-* headers never make a request local",
+              "signed-in readers get Netron, exported ONNX graphs and drawings, Architecture IR; never checkpoints"],
+  watch=["src/ris/online/app.py", "src/ris/online/arch.py", "src/ris/online/serve.py"])
+T("P5.26", "OpenAI-compatible local inference gateway with keys, allowlisted models, quotas and one shared model queue",
+  deps=["P5.24"], ev=["test", "probe"], w=1, **_TS,
+  acceptance=["hashed bearer keys, per-key daily quotas, allowlisted model aliases; requests cannot load models",
+              "validated fields only, context and output limits, streaming, telemetry without prompt content",
+              "one generation at a time, bounded queue answering 429, round-robin between clients, RIS reserved"],
+  watch=["src/ris/llm/gateway.py", "src/ris/llm/scheduler.py", "src/ris/llm/local.py"])
+T("P7.39", "launchd services, releases and rollback, Tailscale Serve (never Funnel) behind regression checks",
+  deps=["P7.38", "P5.26"], ev=["test", "probe"], w=1, **_TS,
+  acceptance=["services restart after a crash, stay stopped after a deliberate stop, run committed code only",
+              "all listeners on loopback; PostgreSQL and the engine unreachable from the LAN and tailnet",
+              "serve-on refuses unless the access-control tests pass; serve-off removes only RIS entries"],
+  watch=["deploy/ris-service.sh", "deploy/launchd/com.ris.server.plist.in", "deploy/launchd/com.ris.llm.plist.in"])
+T("P7.40", "Cross-device acceptance over the tailnet (TS09): library, figures, Netron, books, inference, denial",
+  deps=["P7.39"], ev=["qualification"], w=1, **_TS)

@@ -259,7 +259,9 @@ def test_one_package_in_browser():
                + json.dumps(password) + ";document.querySelector('#login').requestSubmit()")
         wait("location.pathname==='/studio/' && document.querySelectorAll('#nav a').length===11")
         view = "(document.querySelector('#view')?.innerText||'')"
-        wait(f"{view}.length>300 && !/HTTP [45][0-9][0-9]/.test({view})")       # the overview, from /studio/api
+        # The overview, from /studio/api. A failed request shows as "<path>: HTTP <code>" (static/app.js); ledger text
+        # quoted on the page (a blocker mentioning HTTP 429, say) is not an error.
+        wait(f"{view}.length>300 && !/api\\/[\\w\\/.-]*: HTTP [45][0-9][0-9]/.test({view})")
         graphs = [m["id"] for m in get("api/architectures")["models"] if any(a.get("graph") for a in m["artifacts"])]
         assert len(graphs) == 5
         nodes = "(()=>{const f=document.querySelector('iframe.netron');" \
