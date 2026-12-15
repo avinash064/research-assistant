@@ -130,3 +130,5 @@ The database change (migration 0007: `llm_api_keys`, `llm_usage`) is additive; o
 * Model management stays on the Mac. Remote Plan A requires both an engineer account on the host and membership in the JSON array in `var/online/remote-gemini.json`. Remove the entry to revoke it.
 * Figures whose paper license allows reading on this Mac only appear on the Mac only.
 * The research gateway needs HTTPS (its cookie is `Secure`): use the `https://…ts.net` address, not the plain port.
+
+See [storage, recovery and local verification](OPERATIONS.md) for the Expansion layout and restore drill.
