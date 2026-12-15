@@ -238,6 +238,12 @@ class AnalysisService:
 
             rep["math_rendered"] = render.prepare_math(rep)
             rep["flags"] = list(parsed.flags)
+            try:  # where the code is (no cloning or running): paper links, Hugging Face Papers, GitHub search
+                from ris.online import repos
+
+                rep["repositories"] = repos.discover(arxiv_id, [x["url"] for x in rep.get("implementation", [])])
+            except Exception as exc:  # noqa: BLE001 - discovery never blocks an analysis
+                rep["repositories"] = {"repositories": [], "searched": {"discovery": f"failed: {type(exc).__name__}"}}
             ctx.save_checkpoint({"stage": "figures"})
             figs = self._figures(parsed, raw, lic, paper, store)
             related = retrieval.related(conn, paper_id, ["global"])

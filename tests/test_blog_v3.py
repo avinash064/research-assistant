@@ -184,3 +184,38 @@ def test_model_label_names_the_plan():
     assert model_label(local) == "the local model Qwen3.5-4B-4bit (Plan L, run on this Mac)"
     assert model_label("gemini:gemini-3.8-flash") == "gemini:gemini-3.8-flash (Plan A)"
     assert model_label(None) is None
+
+
+def test_repository_discovery_labels_sources_and_skips_reading_lists(tmp_path, monkeypatch):
+    import httpx
+
+    from ris.online import repos
+
+    monkeypatch.setattr(repos, "data_dir", lambda: tmp_path)
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        u = str(req.url)
+        if "huggingface.co" in u:
+            return httpx.Response(404, json={})
+        if "/search/repositories" in u:
+            return httpx.Response(200, json={"total_count": 3, "items": [
+                {"full_name": "someone/awesome-detection", "description": "Awesome list"},
+                {"full_name": "fan/model-pytorch", "description": "PyTorch reimplementation"},
+                {"full_name": "x/paper-weekly", "description": ""}]})
+        if "/commits/" in u:
+            return httpx.Response(200, json={"sha": "c" * 40, "commit": {"committer": {"date": "2026-01-01T00:00:00Z"}}})
+        name = u.split("/repos/")[1]
+        return httpx.Response(200, json={"full_name": name, "html_url": f"https://github.com/{name}", "default_branch":
+                                         "main", "license": {"spdx_id": "MIT"}, "stargazers_count": 5, "archived": False})
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    linked = repos.discover("2401.00001", ["https://github.com/authors/official-code.git"], http=http)
+    assert [(r["repository"], r["status"]) for r in linked["repositories"]] == [("authors/official-code", "official")]
+    assert linked["searched"]["github_search"].startswith("not needed") and linked["repositories"][0]["commit"] == "c" * 40
+    found = repos.discover("2401.00002", [], http=http)
+    assert [(r["repository"], r["status"]) for r in found["repositories"]] == [("fan/model-pytorch", "candidate")]
+
+    from ris.online.blog_v3 import _no_repo_reason, _repo_links
+    rep = {"repositories": found}
+    assert "not confirmed as the authors' code" in _repo_links(rep)[0]["label"]
+    empty = {"repositories": {"repositories": [], "searched": {"paper": "0 link(s)", "github_search": "0 README(s) cite arXiv:x"}}}
+    assert _no_repo_reason(empty).startswith("No code repository found.")

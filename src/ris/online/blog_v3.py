@@ -10,8 +10,9 @@ drew on, so a new revision can regenerate only the blocks whose sources changed 
 """
 from __future__ import annotations
 
-PIPELINE = "ris.online.blog_v3@3"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
+PIPELINE = "ris.online.blog_v3@4"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
 # @3: figures of non-redistributable papers shown on this Mac only (local_image); model named with its plan
+# @4: code repositories discovered (paper links, Hugging Face Papers, GitHub search), pinned at a commit
 LEVELS = {"s1": "Quick summary", "s2": "Technical summary", "s3": "Research summary"}
 NOTICE_C = ("Built by RIS from the paper's own sentences, equations, figures and tables without a language model "
             "(Plan C). Quotations are the authors' claims, located in the paper; they are not independently verified.")
@@ -58,6 +59,43 @@ def _block(n, bid, heading, rep, *, author=(), ris=(), reason=None, status=None,
             "reason": (reason or "Nothing in the paper's text supports this section.")
             if (status and status != "available") or not has else None,
             "author": author, "ris": list(ris), "sources": ords, "source_sha256": shas, **extra}
+
+
+def _repos(rep: dict) -> list[dict]:
+    disc = rep.get("repositories")
+    if disc:
+        return disc.get("repositories", [])
+    return [{"url": u["url"], "repository": u["url"].split("github.com/")[-1], "source": "linked_in_paper",
+             "status": "official"} for u in rep.get("implementation", [])]
+
+
+def _repo_links(rep: dict) -> list[dict]:
+    from ris.online.repos import LABEL
+
+    out = []
+    for r in _repos(rep):
+        bits = [r["repository"], LABEL.get(r["source"], r["source"])]
+        if r.get("commit"):
+            bits.append(f"pinned at commit {r['commit'][:10]}")
+        if r.get("license"):
+            bits.append(f"license {r['license']}")
+        out.append({"label": " · ".join(bits) + " (not cloned or run)", "url": r["url"], "status": r.get("status")})
+    return out
+
+
+def _repo_facts(rep: dict) -> dict:
+    disc = rep.get("repositories") or {}
+    return {f"Searched ({disc.get('checked_utc', '')[:10]})": "; ".join(f"{k.replace('_', ' ')}: {v}"
+                                                                         for k, v in disc.get("searched", {}).items())} \
+        if disc.get("searched") else {}
+
+
+def _no_repo_reason(rep: dict) -> str:
+    disc = rep.get("repositories") or {}
+    if disc.get("searched"):
+        return ("No code repository found. " + "; ".join(f"{k.replace('_', ' ')}: {v}" for k, v in
+                                                         disc["searched"].items()) + ". Nothing is cloned or run.")
+    return "The paper links no code repository; nothing is inspected or run without approval."
 
 
 def _ris(explanation: dict | None, unit: str, key: str) -> list[dict]:
@@ -173,8 +211,11 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
     arch_figs = [f for f in fig_records if f["kind"] == "architecture"]
     no_arch = ("The paper does not propose a neural architecture (" + (rep.get("paper_type") or "unknown").replace("_", " ")
                + " paper); RIS does not invent one.")
-    no_graph = ("No exported model graph exists for this paper. A graph needs its official code to run in the "
-                "qualified sandbox after approval; RIS never draws a graph it has not executed.")
+    code = [r for r in _repos(rep) if r.get("status") in ("official", "listed")]
+    no_graph = (("Code was found (" + ", ".join(r["repository"] for r in code) + "), but no model graph has been "
+                 "exported from it: exporting runs that code, which needs approval to run it in the sandbox. ")
+                if code else "No exported model graph exists for this paper, and no official code was found. ") + \
+        "RIS never draws a graph it has not executed."
     lic_note = ("Original figures shown under the paper's license (" + (license_info.get("name") or "") + ")."
                 if license_info.get("publication_allowed") else
                 "The paper's license (" + (license_info.get("name") or "unknown") + ") does not allow RIS to "
@@ -218,10 +259,8 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
                        f"/studio/#/arch/{model['model_id']}"} for a in model["artifacts"] if a.get("graph")] if model
                else [], status="available" if model else "not_applicable",
                reason=None if model else (no_graph if arch else no_arch)),
-        _block(12, "code", "Source-code walkthrough", rep,
-               links=[{"label": "Code linked in the paper (not inspected or run)", "url": u["url"]}
-                      for u in rep.get("implementation", [])],
-               reason="The paper links no code repository; nothing is inspected or run without approval."),
+        _block(12, "code", "Source-code walkthrough", rep, links=_repo_links(rep), facts=_repo_facts(rep),
+               reason=_no_repo_reason(rep)),
         _block(13, "training", "Training and inference methodology", rep,
                author=_q(rep.get("training", []) + rep.get("inference", []), 6),
                reason="No training or inference details found (expected for papers that train no model)."),
