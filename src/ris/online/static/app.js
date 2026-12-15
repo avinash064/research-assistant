@@ -65,11 +65,11 @@ async function runFromList(btn) {
   const st = box.querySelector("[data-st]"), buttons = [...box.querySelectorAll("button")];
   const open = () => { reader.pendingPlan = { c: "local", l: "local-llm", a: "gemini" }[plan]; location.hash = "#/blog/" + encodeURIComponent(pid); };
   buttons.forEach((b) => (b.disabled = true));
-  st.textContent = plan === "l" ? "Asking the local model… a first analysis takes a few minutes." : "Starting…";
+  st.textContent = plan === "l" ? "Starting the local model if needed… a first analysis takes a few minutes." : "Starting…";
   try {
     const r = await api(`/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`, { kind: "blog.v3", plan });
     if (r.fallback === "plan_l_unavailable") {
-      st.innerHTML = `The local model is not running, so Plan C answered. Start it on the Models page or with <code>python -m ris.llm.engine start qwen3.5-4b</code>.`;
+      st.innerHTML = `No local model could be started (none is downloaded, or it failed to load), so Plan C answered. Download or load one on the Models page.`;
       return;
     }
     if (r.status === "ready") return open();
@@ -474,11 +474,11 @@ async function analyzeV3(pid, plan) {
   const status = document.getElementById("status");
   reader.plan = { c: "local", l: "local-llm", a: "gemini" }[plan];  // show this plan's result when it is ready
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`;
-  if (plan === "l") status.textContent = "Asking the local model… a first analysis takes a few minutes.";
+  if (plan === "l") status.textContent = "Starting the local model if needed… a first analysis takes a few minutes.";
   const r = await api(path, { kind: "blog.v3", plan });
   if (!status.isConnected) return;
   if (r.fallback === "plan_l_unavailable") {  // Plan C answered: say so instead of passing it off as Plan L
-    status.innerHTML = `<span class="err">The local model is not running, so this is the Plan C analysis. Start it with <code>python -m ris.llm.engine start qwen3.5-4b</code> and try again.</span>`;
+    status.innerHTML = `<span class="err">No local model could be started (none is downloaded, or it failed to load), so this is the Plan C analysis. An engineer can download or load one on the Models page.</span>`;
     return;
   }
   if (r.status === "ready") return paperView(pid, location.hash.startsWith("#/blog/"));

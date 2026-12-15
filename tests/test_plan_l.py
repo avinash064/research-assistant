@@ -96,3 +96,25 @@ def test_download_is_refused_without_approval():
 
     with pytest.raises(PermissionError):
         catalog.download("splash:anything", "UD-IQ3_XXS", approved=False)
+
+
+def test_plan_l_starts_an_installed_model_on_demand_and_never_downloads(monkeypatch, tmp_path):
+    from ris.llm import engine
+
+    monkeypatch.setattr(engine, "state_path", lambda: tmp_path / "engine.json")
+    (tmp_path / "engine.json").write_text('{"model_key": "splash:big"}')   # last model: not downloaded
+    running = {"on": False}
+    monkeypatch.setattr(engine, "provider", lambda model_key=None: object() if running["on"] else None)
+    calls = []
+
+    def fake_start(key, variant=None, *, download=False, wait_s=0):
+        calls.append((key, download))
+        if key == "splash:big":
+            raise engine.NeedsDownload.__new__(engine.NeedsDownload)
+        running["on"] = True
+        return {}
+    monkeypatch.setattr(engine, "start", fake_start)
+    monkeypatch.delenv("RIS_PLAN_L_MODEL", raising=False)
+    assert engine.ensure_running() is True
+    assert calls == [("splash:big", False), (engine.DEFAULT_MODEL, False)]     # skipped, then the installed default
+    assert engine.ensure_running() is True and len(calls) == 2                 # already running: nothing started

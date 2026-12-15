@@ -388,8 +388,10 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         if kind not in KINDS or not PAPER.match(paper_id) or plan not in ("a", "c", "l") or \
                 (revision is not None and not re.fullmatch(r"v\d{1,3}", str(revision))):
             raise HTTPException(400, "bad request")
-        try:
-            out = svc.request(c, u, paper_id, kind, plan=plan, revision=revision)
+        try:  # on a worker thread with its own connection: starting a local model must not stall other requests
+            from starlette.concurrency import run_in_threadpool
+
+            out = await run_in_threadpool(lambda: svc.request(conn(), u, paper_id, kind, plan=plan, revision=revision))
         except auth.BudgetExceeded as exc:  # checked before submission: no job was started
             raise HTTPException(429, str(exc)) from None
         except PermissionError as exc:

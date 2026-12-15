@@ -153,10 +153,10 @@ class AnalysisService:
         if plan == "a" and "engineer" not in auth.roles(conn, user_id):
             raise PermissionError("Plan A uses paid inference: it needs the engineer role")
         fallback = None
-        if plan == "l":  # Plan L needs a ready local engine; without one, Plan C answers and says so
+        if plan == "l":  # Plan L starts an installed local model on demand; without one, Plan C answers and says so
             from ris.llm import engine
 
-            if engine.provider() is None:
+            if not engine.ensure_running():
                 plan, fallback = "c", "plan_l_unavailable"
         if not conn.autocommit:  # psycopg: a transaction block inside an implicit transaction is only a savepoint
             raise RuntimeError("request() needs an autocommit connection (db.connect(autocommit=True))")

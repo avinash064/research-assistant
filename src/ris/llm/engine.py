@@ -163,6 +163,33 @@ def start(model_key: str, variant: str | None = None, *, download: bool = False,
     raise SystemExit("engine did not become ready")
 
 
+DEFAULT_MODEL = "qwen3.5-4b"
+_start_lock = __import__("threading").Lock()
+
+
+def ensure_running(key: str | None = None) -> bool:
+    """Plan L on demand: when no model runs, start one that is already on this Mac (RIS_PLAN_L_MODEL, else the last
+    one loaded, else the default). Never downloads: a model that is not installed is skipped. True when ready."""
+    if provider() is not None:
+        return True
+    with _start_lock:
+        if provider() is not None:
+            return True
+        last = json.loads(state_path().read_text()).get("model_key") if state_path().is_file() else None
+        tried = set()
+        for k in (key, os.environ.get("RIS_PLAN_L_MODEL"), last, DEFAULT_MODEL):
+            if not k or k in tried:
+                continue
+            tried.add(k)
+            try:
+                start(k, wait_s=180)
+                if provider() is not None:
+                    return True
+            except (NeedsDownload, SystemExit, KeyError, OSError):
+                continue
+    return False
+
+
 def stop() -> None:
     st = running()
     if st:
