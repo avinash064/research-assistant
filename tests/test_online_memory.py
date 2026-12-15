@@ -310,3 +310,35 @@ def test_models_page_asks_before_downloading(dsn, conn, monkeypatch):
             break
         time.sleep(0.05)
     assert started == [(("splash:m", "UD-IQ3_XXS"), {"download": True})]
+
+
+def test_known_revision_answers_without_waiting_for_arxiv(dsn, conn, tmp_path, monkeypatch):
+    import threading
+    import time
+
+    from ris.online.jobs import AnalysisService
+
+    with conn.transaction():
+        conn.execute("INSERT INTO paper_revisions VALUES ('arxiv:2401.00001', 'v2', 'latex', %s, false)", ("b" * 64,))
+    svc = AnalysisService(data=tmp_path, dsn=dsn)
+    gate, asked = threading.Event(), []
+
+    def slow_arxiv(pid):
+        asked.append(pid)
+        gate.wait(5)           # arXiv answering slowly
+        return "v3"
+    monkeypatch.setattr(svc, "_fetch_revision", slow_arxiv)
+    t0 = time.monotonic()
+    assert svc.revision("arxiv:2401.00001", conn) == "v2"    # shared memory answers at once
+    assert time.monotonic() - t0 < 1
+    for _ in range(50):
+        if asked:
+            break
+        time.sleep(0.02)
+    assert asked == ["arxiv:2401.00001"]                     # arXiv is asked in the background
+    gate.set()
+    for _ in range(100):
+        if svc._revisions["arxiv:2401.00001"] == "v3":
+            break
+        time.sleep(0.02)
+    assert svc.revision("arxiv:2401.00001", conn) == "v3"    # the newer revision is used from then on

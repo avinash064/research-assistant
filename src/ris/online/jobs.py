@@ -87,7 +87,9 @@ class AnalysisService:
         self.jobs_db = self.data / "online" / "jobs.sqlite"
         self.jobs_db.parent.mkdir(parents=True, exist_ok=True)
         self._local = threading.local()
-        self._revisions: dict[str, str] = {}
+        self._revisions: dict[str, str] = {}   # newest revision known per paper
+        self._checked: dict[str, float] = {}    # when arXiv was last asked (absent: set by hand, never re-asked)
+        self._refreshing: set[str] = set()
 
     def controller(self) -> Controller:
         if getattr(self._local, "ctl", None) is None:
@@ -96,15 +98,48 @@ class AnalysisService:
             self._local.ctl = ctl
         return self._local.ctl
 
-    def revision(self, paper_id: str) -> str:
-        if paper_id not in self._revisions:
-            from ris.sources.arxiv import ArxivClient
+    REVISION_RECHECK_S = 6 * 3600
 
-            if not paper_id.startswith("arxiv:"):
-                raise ValueError("V2 milestone 1 analyses arXiv papers; other sources come with P2.16 extensions")
-            (entry,), _ = ArxivClient().metadata([paper_id.split(":", 1)[1]], snapshot=False)
-            self._revisions[paper_id] = f"v{entry.latest_version}"
-        return self._revisions[paper_id]
+    def _fetch_revision(self, paper_id: str) -> str:
+        from ris.sources.arxiv import ArxivClient
+
+        (entry,), _ = ArxivClient().metadata([paper_id.split(":", 1)[1]], snapshot=False)
+        return f"v{entry.latest_version}"
+
+    def _refresh_revision(self, paper_id: str) -> None:
+        try:
+            rev = self._fetch_revision(paper_id)
+            if int(rev[1:]) >= int(self._revisions.get(paper_id, "v0")[1:]):
+                self._revisions[paper_id] = rev
+            self._checked[paper_id] = time.time()
+        except Exception:  # noqa: BLE001 - arXiv unreachable: keep the known revision, ask again next time
+            pass
+        finally:
+            self._refreshing.discard(paper_id)
+
+    def revision(self, paper_id: str, conn=None) -> str:
+        """The paper's newest revision. Answers at once from what is already known (this process, else the
+        revisions stored in shared memory) and asks arXiv in the background, so a press of Analyse does not wait
+        15 to 20 s for arXiv's API; a newer revision found that way is used from the next request on. Only a
+        paper never seen before waits for arXiv."""
+        if not paper_id.startswith("arxiv:"):
+            raise ValueError("V2 milestone 1 analyses arXiv papers; other sources come with P2.16 extensions")
+        known = self._revisions.get(paper_id)
+        if known is None and conn is not None:
+            row = conn.execute("""SELECT revision FROM paper_revisions WHERE paper_id=%s AND revision ~ '^v[0-9]+$'
+                                  ORDER BY substring(revision from 2)::int DESC LIMIT 1""", (paper_id,)).fetchone()
+            if row:
+                known = self._revisions[paper_id] = row["revision"]
+                self._checked[paper_id] = 0.0
+        if known is None:
+            self._revisions[paper_id] = self._fetch_revision(paper_id)
+            self._checked[paper_id] = time.time()
+            return self._revisions[paper_id]
+        stale = paper_id in self._checked and time.time() - self._checked[paper_id] > self.REVISION_RECHECK_S
+        if stale and paper_id not in self._refreshing:
+            self._refreshing.add(paper_id)
+            threading.Thread(target=self._refresh_revision, args=(paper_id,), daemon=True).start()
+        return known
 
     # ---------------------------------------------------------------- requests (any user, any thread)
     def request(self, conn, user_id: str, paper_id: str, kind: str = "summary.quick", *, plan: str = "c",
@@ -126,7 +161,7 @@ class AnalysisService:
         if not conn.autocommit:  # psycopg: a transaction block inside an implicit transaction is only a savepoint
             raise RuntimeError("request() needs an autocommit connection (db.connect(autocommit=True))")
         scopes = db.visible_scopes(conn, user_id)
-        rev = revision or self.revision(paper_id)
+        rev = revision or self.revision(paper_id, conn)
         ident = identity(kind, paper_id, rev, plan)
         with conn.transaction():
             hit = cache.lookup(conn, ident, scopes, user_id=user_id, partial=True)
