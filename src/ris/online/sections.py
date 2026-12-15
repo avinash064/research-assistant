@@ -15,7 +15,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-PARSER = "ris.online.sections@6"  # @6: withdrawal detected by the newest version having no files
+PARSER = "ris.online.sections@7"  # @7: "\\\\[1.5mm]" line breaks no longer read as display maths
+# @6: withdrawal detected by the newest version having no files
 # @5: code links read from the LaTeX (\\href, \\url, comments skipped) with their role
 # @4: Greek letters and symbols kept in text; references resolved to numbers
 # earlier: @2: tables, figure mentions, raw equation context, bibliography; @3: sentence ends

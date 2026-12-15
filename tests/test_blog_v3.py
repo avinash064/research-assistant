@@ -302,3 +302,14 @@ def test_analysing_the_version_before_a_withdrawal_still_says_withdrawn(monkeypa
     monkeypatch.setattr(httpx, "head", lambda url, **k: SimpleNamespace(status_code=404 if url.endswith("v2") else 200))
     parsed, _ = sec.parse_arxiv("2606.00001", client=Client(), revision="v1")
     assert parsed.revision == "v1" and "withdrawn" in parsed.flags
+
+
+def test_line_break_spacing_is_not_display_math():
+    from ris.modelarch.align import equations
+
+    tex = ("\\author{\\textbf{A. One} \\\\[1.5mm] \\textbf{B. Two}}\n\\begin{document}\n\\maketitle\n"
+           "\\section{Method}\nThe loss is\n\\[ L = \\sum_i \\ell_i \\]\nand a row break \\\\[2pt] in text.\n"
+           "\\begin{align} a &= b \\\\[3pt] c &= d \\end{align}\n\\end{document}\n")
+    eqs = equations({"main.tex": tex}, "x")
+    assert sorted(e["latex"] for e in eqs) == sorted(["a &= b \\\\[3pt] c &= d", "L = \\sum_i \\ell_i"])
+    assert not any("author" in e["latex"] or "One" in e["latex"] for e in eqs)

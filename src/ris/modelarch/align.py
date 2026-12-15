@@ -134,7 +134,10 @@ def tex_files(blob: bytes) -> dict[str, str]:
 
 
 _ENV = re.compile(r"\\begin\{(equation\*?|align\*?|eqnarray\*?|gather\*?|multline\*?)\}(.*?)\\end\{\1\}", re.S)
-_DISPLAY = re.compile(r"\\\[(.*?)\\\]", re.S)
+# \[ ... \] display maths; "\\[1.5mm]" (a line break with spacing) is not, so a backslash before it is excluded
+_DISPLAY = re.compile(r"(?<!\\)\\\[(.*?)(?<!\\)\\\]", re.S)
+# Structure that never sits inside an equation: a match containing it is a mis-paired delimiter, not maths
+_NOT_MATH = re.compile(r"\\(begin\{document\}|(sub)*section\*?\{|author\{|maketitle|title\{|chapter\{)")
 _SECTION = re.compile(r"\\(?:sub)*section\*?\{([^}]*)\}")
 _COMMENT = re.compile(r"(?<!\\)%.*")
 
@@ -153,6 +156,8 @@ def equations(files: dict[str, str], eprint_sha256: str) -> list[dict]:
         spans += [(m.start(), m.end(), m.group(1), "display") for m in _DISPLAY.finditer(text)]
         prev_end = 0
         for start, end, body, env in sorted(spans):
+            if _NOT_MATH.search(body) or body.count("\n") > 80:
+                continue
             window_start, prev_end = max(prev_end, start - 500), end  # context belongs to this equation only
             label = re.search(r"\\label\{([^}]*)\}", body)
             sections = _SECTION.findall(text[:start])
