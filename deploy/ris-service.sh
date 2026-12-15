@@ -27,6 +27,7 @@ PY="$VENV_BIN/python"
 AGENTS="$HOME/Library/LaunchAgents"
 DOMAIN="gui/$(id -u)"
 TS="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+export TERM="${TERM:-xterm}"  # the app bundle's binary acts as the command-line tool only when TERM is set
 command -v tailscale >/dev/null 2>&1 && [ ! -x "$TS" ] && TS="$(command -v tailscale)"
 DEPLOY="$PROJECT/var/deploy"
 SERVICES="server llm"

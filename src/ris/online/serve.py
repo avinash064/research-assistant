@@ -36,7 +36,10 @@ def tailnet_names() -> list[str]:
         if not (os.path.exists(exe) or shutil.which(exe)):
             continue
         try:
-            out = subprocess.run([exe, "status", "--json"], capture_output=True, text=True, timeout=10).stdout
+            # The app bundle's binary acts as the command-line tool only when TERM is set (launchd sets none).
+            env = {**os.environ, "TERM": os.environ.get("TERM") or "xterm"}
+            out = subprocess.run([exe, "status", "--json"], capture_output=True, text=True, timeout=10,
+                                 env=env).stdout
             me = json.loads(out).get("Self") or {}
         except (OSError, subprocess.TimeoutExpired, ValueError):
             continue
