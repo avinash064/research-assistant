@@ -288,8 +288,8 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
                facts={f"{d['symbol']} ({d['equation']})": d["shape"] for d in dims},
                reason="The paper states no tensor shapes or complexity RIS could read."),
         _block(11, "netron", "Netron computational graph", rep,
-               links=([{"label": f"{a['name']} in Netron", "url": None, "path":
-                        f"/arch/view/{model['model_id']}"} for a in model["artifacts"] if a.get("graph")] if model
+               links=([{"label": "Exported ONNX graph in Netron", "url": None, "path": f"/arch/view/{model['model_id']}"}]
+                      if model and any(a.get("graph") for a in model["artifacts"]) else [] if model
                       else _hf_graph_links(rep)),
                facts={} if model else _hf_graph_facts(rep),
                status="available" if model or rep.get("hf_graph") else "not_applicable",

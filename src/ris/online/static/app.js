@@ -258,9 +258,13 @@ function renderBlocks(blocks, eqSlots) {
     for (const f of b.figures || []) parts.push(`<figure>${f.image || f.local_image ? `<img src="/fig/${esc(f.image || f.local_image)}" alt="${esc(f.caption)}">` : ""}${!f.image && f.local_image ? `<div class="loc">Shown for reading on this Mac only (license)</div>` : ""}<figcaption>${esc(f.caption)} ${f.attribution ? `<span class="loc">${esc(f.attribution)}</span>` : ""}${f.page_url && safeUrl(f.page_url) ? ` <a href="${esc(f.page_url)}" target="_blank" rel="noopener noreferrer">page</a>` : ""}</figcaption>${(f.mentions || []).map((m) => `<blockquote>${esc(m)}</blockquote>`).join("")}</figure>`);
     if ((b.observations || []).length) parts.push(`<table class="obs"><tr><th>Model or variant</th><th>Column</th><th>Value</th><th>Dataset</th><th>Table</th></tr>${b.observations.map((o) => `<tr><td>${esc(o.model_variant)}</td><td>${esc(o.column)}</td><td>${esc(o.value)}</td><td>${esc(o.dataset || "not stated")}</td><td>${esc(o.table)}</td></tr>`).join("")}</table><p class="loc">Author-reported values as printed; conditions are the table captions.</p>`);
     for (const p of b.papers || []) parts.push(`<div><a href="#/paper/${encodeURIComponent(p.paper_id)}">${esc(p.title)}</a> <span class="loc">${esc(p.paper_id)}</span></div>`);
+    const shown = new Set();
     for (const l of b.links || []) {
       const arch = archPath(l.path || l.studio_path);
-      if (arch) parts.push(`<div><a href="${esc(arch)}" target="_blank" rel="noopener">${esc(l.label.replace(" (Studio)", ""))}</a></div>`);
+      if (arch && shown.has(arch)) continue;  // older blogs list one Studio link per exported file: one graph here
+      if (arch) shown.add(arch);
+      const label = arch && arch.startsWith("/arch/view/") ? "Exported ONNX graph in Netron" : String(l.label).replace(" (Studio)", "");
+      if (arch) parts.push(`<div><a href="${esc(arch)}" target="_blank" rel="noopener">${esc(label)}</a></div>`);
       else if (safeUrl(l.url)) parts.push(`<div><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></div>`);
     }
     for (const [k, v] of Object.entries(b.facts || {})) parts.push(`<div class="loc">${esc(k)}: ${esc(v)}</div>`);
