@@ -403,7 +403,7 @@ class AnalysisService:
         if not g:
             return None
         return {k: g.get(k) for k in ("id", "name", "repo", "revision", "label", "note", "nodes", "parameters",
-                                      "inputs", "outputs", "sha256", "netron")}
+                                      "inputs", "outputs", "sha256", "netron", "trained_render")}
 
     def _figures(self, parsed, raw, lic: dict, paper: dict, store: ArtifactStore) -> list[dict]:
         """Original figures from the paper's own source. Under a license that permits redistribution the image is

@@ -154,3 +154,16 @@ def test_blog_links_a_hugging_face_graph_with_its_limits():
     assert "random weights" in link["label"] and link["studio_path"].startswith("/studio/netron/index.html?url=")
     assert "%2Fstudio%2Fmodels%2Fabababababababab%2Fm.onnx" in link["studio_path"]
     assert "weights shown as shapes only" in _hf_graph_facts(rep)["Size"] and _hf_graph_links({}) == []
+
+
+def test_a_tagged_model_must_be_the_papers_own():
+    from ris.modelarch.hf_graph import is_the_papers_model as own
+
+    assert own("facebook/sam2.1-hiera-large", None, "SAM 2: Segment Anything in Images and Videos", set())
+    assert own("tlc4418/pythia_1.4b_sft_policy", None, "Reward Model Ensembles Help Mitigate Overoptimization",
+               {"tlc4418"})
+    # Hugging Face tags every model whose card cites the paper: these only cite it
+    assert own("OpenGVLab/pvt_v2_b0", None, "Deformable DETR: Deformable Transformers for End-to-End Object "
+               "Detection", {"fundamentalvision"}) is None
+    assert own("TahaDouaji/detr-doc-table-detection", None, "End-to-End Object Detection with Transformers",
+               {"facebookresearch"}) is None

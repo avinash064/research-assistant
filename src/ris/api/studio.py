@@ -318,6 +318,12 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
                 p = (data / g["path"]).resolve()
                 if p.is_file() and p.is_relative_to(models_dir):
                     out[g["id"]] = ({"name": g["name"]}, p)
+                tr = g.get("trained_render") or {}
+                for kind in ("svg", "png"):  # Netron's drawing of the trained model (served as a download)
+                    f = tr.get(kind)
+                    p = (data / f["path"]).resolve() if f else None
+                    if p and p.is_file() and p.is_relative_to(models_dir):
+                        out[f["id"]] = ({"name": f["name"]}, p)
         return out
 
     @app.get("/api/architectures")

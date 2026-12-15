@@ -10,10 +10,11 @@ drew on, so a new revision can regenerate only the blocks whose sources changed 
 """
 from __future__ import annotations
 
-PIPELINE = "ris.online.blog_v3@5"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
+PIPELINE = "ris.online.blog_v3@6"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
 # @3: figures of non-redistributable papers shown on this Mac only (local_image); model named with its plan
 # @4: code repositories discovered (paper links, Hugging Face Papers, GitHub search), pinned at a commit
 # @5: model graphs built from Hugging Face configurations (ris.modelarch.hf_graph) shown in the Netron section
+# @6: Netron's drawing of the trained model (weights loaded, then deleted) linked beside the interactive graph
 LEVELS = {"s1": "Quick summary", "s2": "Technical summary", "s3": "Research summary"}
 NOTICE_C = ("Built by RIS from the paper's own sentences, equations, figures and tables without a language model "
             "(Plan C). Quotations are the authors' claims, located in the paper; they are not independently verified.")
@@ -69,8 +70,14 @@ def _hf_graph_links(rep: dict) -> list[dict]:
     if not g:
         return []
     url = quote(f"/studio/models/{g['id']}/{g['name']}", safe="")
-    return [{"label": f"{g['repo']} in Netron (Studio): architecture only, random weights", "url": None,
-             "studio_path": f"/studio/netron/index.html?url={url}&identifier={quote(g['name'], safe='')}"}]
+    links = [{"label": f"{g['repo']} in Netron (Studio): architecture only, random weights", "url": None,
+              "studio_path": f"/studio/netron/index.html?url={url}&identifier={quote(g['name'], safe='')}"}]
+    tr = g.get("trained_render") or {}
+    if tr.get("status") == "rendered":
+        links.append({"label": f"Graph drawn by Netron from the trained model (SVG, {tr['svg']['bytes'] / 1e6:.1f} MB; "
+                               "the weights and ONNX were deleted after drawing)", "url": None,
+                      "studio_path": f"/studio/models/{tr['svg']['id']}/{tr['svg']['name']}"})
+    return links
 
 
 def _hf_graph_facts(rep: dict) -> dict:
@@ -80,7 +87,11 @@ def _hf_graph_facts(rep: dict) -> dict:
     return {"Model repository": f"{g['repo']} at commit {g['revision'][:10]}",
             "Built from": g["label"], "Scope": g["note"],
             "Size": f"{g['nodes']} operators, {g['parameters'] / 1e6:.0f}M parameters (weights shown as shapes only)",
-            "Inputs": ", ".join(g["inputs"])}
+            "Inputs": ", ".join(g["inputs"]),
+            **({"Trained model": f"{tr['weights']['file']} (sha256 {tr['weights']['sha256'][:12]}), "
+                                f"{tr['weights']['loaded']} of {tr['weights']['model_weights']} weights loaded; "
+                                f"exported, drawn by Netron ({tr['netron']['nodes_drawn']} nodes), then deleted"}
+               if (tr := g.get("trained_render") or {}).get("status") == "rendered" else {})}
 
 
 def _repos(rep: dict) -> list[dict]:

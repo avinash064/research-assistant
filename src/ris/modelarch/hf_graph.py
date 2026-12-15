@@ -228,14 +228,63 @@ def netron_check(graph: dict, base: str) -> dict:
             "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+
+def _method_names(title: str) -> set[str]:
+    """Short names a model of this paper would carry: the part of the title before a colon (e.g. "SAM 2",
+    "Deformable DETR"), its words, and acronyms in capitals."""
+    head = title.split(":")[0] if ":" in title else ""
+    names = {_norm(head)} if 2 < len(_norm(head)) <= 24 else set()
+    names |= {_norm(w) for w in re.findall(r"\b[A-Z][A-Za-z0-9]*[A-Z0-9][A-Za-z0-9-]*\b", title)}
+    return {n for n in names if len(n) >= 3}
+
+
+def is_the_papers_model(repo: str, model_type: str | None, title: str, code_owners: set[str]) -> str | None:
+    """Why a tagged model may be taken as the paper's own (None: it only cites the paper). Hugging Face tags a
+    model with every arXiv ID its card mentions, so a tag alone is not enough."""
+    owner, name = repo.split("/", 1)
+    if owner.lower() in code_owners:
+        return f"published by {owner}, who also publishes the paper's code"
+    hay = _norm(name) + " " + _norm(model_type or "")
+    hit = next((n for n in _method_names(title) if n in hay), None)
+    return f"its name matches the method ({hit})" if hit else None
+
+
 def for_paper(arxiv_id: str, *, max_models: int = 3) -> dict:
     """Try the paper's most-downloaded tagged models until one graph is built; record every outcome."""
+    from ris.modelarch.specs import SPECS
+
     idx = index()
     outcomes = []
     built = None
+    if any(s.get("arxiv_id") == arxiv_id for s in SPECS.values()):
+        idx["papers"][arxiv_id] = {"graph": None, "tried": [], "qualified": "a qualified detector graph exists",
+                                   "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        atomic_write_json(root() / "index.json", idx)
+        return idx["papers"][arxiv_id]
+    title, owners = "", set()
+    try:
+        from ris.scimem.db import connect
+
+        row = connect().execute("SELECT title FROM papers WHERE paper_id=%s", (f"arxiv:{arxiv_id}",)).fetchone()
+        title = row["title"] if row else ""
+    except Exception:  # noqa: BLE001 - without the title only the owner rule applies
+        pass
+    disc = data_dir() / "online" / "repos" / f"{arxiv_id}.json"
+    if disc.is_file():
+        owners = {r["repository"].split("/")[0].lower() for r in json.loads(disc.read_text()).get("repositories", [])
+                  if r.get("status") in ("official", "listed")}
     for m in tagged_models(arxiv_id):
         if len(outcomes) >= max_models:
             break
+        why = is_the_papers_model(m["id"], None, title, owners)
+        if why is None:
+            outcomes.append({"repo": m["id"], "status": "skipped",
+                             "reason": "tagged with the paper but not its model: the name does not match the method "
+                                       "and the publisher is not the authors"})
+            continue
         if m["library"] not in (None, "transformers"):
             outcomes.append({"repo": m["id"], "status": "skipped", "reason": f"{m['library']} model, not transformers"})
             continue
@@ -245,6 +294,7 @@ def for_paper(arxiv_id: str, *, max_models: int = 3) -> dict:
             rec = {"repo": m["id"], "status": "failed", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
         outcomes.append({k: rec.get(k) for k in ("repo", "revision", "status", "reason", "architecture")})
         if rec["status"] == "built":
+            rec["why_this_model"] = why
             idx["graphs"][rec["id"]] = rec
             built = rec
             break
@@ -262,6 +312,105 @@ def for_arxiv(arxiv_id: str) -> dict | None:
     return idx["graphs"].get(gid) if gid else None
 
 
+def _load_trained(model, repo: str, revision: str, folder: Path) -> dict:
+    """Download the trained weights to ``folder`` and load them into the model built from the configuration.
+    safetensors is plain data; a pickled PyTorch file is read with weights_only=True (tensors only), never fully
+    unpickled. Returns what matched."""
+    import torch
+    from huggingface_hub import HfApi, hf_hub_download
+
+    names = {s.rfilename for s in HfApi().model_info(repo, revision=revision).siblings or []}
+    if "model.safetensors" in names:
+        from safetensors.torch import load_file
+
+        f = Path(hf_hub_download(repo, "model.safetensors", revision=revision, local_dir=folder))
+        state = load_file(str(f))
+    elif "pytorch_model.bin" in names:
+        f = Path(hf_hub_download(repo, "pytorch_model.bin", revision=revision, local_dir=folder))
+        state = torch.load(str(f), map_location="cpu", weights_only=True)
+    else:
+        raise FileNotFoundError("no single-file weights (model.safetensors or pytorch_model.bin)")
+    target = model.state_dict()
+    usable = {k: v for k, v in state.items() if k in target and tuple(v.shape) == tuple(target[k].shape)}
+    model.load_state_dict(usable, strict=False)
+    return {"file": f.name, "bytes": f.stat().st_size, "sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+            "loaded": len(usable), "model_weights": len(target),
+            "missing": sorted(k for k in target if k not in usable)[:20],
+            "missing_count": sum(1 for k in target if k not in usable),
+            "unused_count": sum(1 for k in state if k not in usable)}
+
+
+def render_trained(graph_id: str, base: str) -> dict:
+    """For a built graph: download the trained weights, load them, export ONNX with them, open it in Netron (served
+    by the Studio at ``base``), save Netron's drawing (SVG, plus a PNG of the first screen), then delete the weights
+    and that ONNX. Only the drawings and this record remain."""
+    import shutil
+
+    import torch
+    import transformers as tf
+    from huggingface_hub import hf_hub_download
+
+    from ris.modelarch.netron_render import chrome, netron_url, render_live
+
+    idx = index()
+    g = idx["graphs"][graph_id]
+    folder = root() / f"{g['repo'].replace('/', '__')}@{g['revision'][:12]}"
+    work = root() / "_trained" / graph_id
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    rec = {"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "transformers": tf.__version__}
+    tmp_id = None
+    try:
+        cfg = json.loads(Path(hf_hub_download(g["repo"], "config.json", revision=g["revision"])).read_text())
+        torch.manual_seed(0)
+        with torch.no_grad():
+            model, wrapped, args, ins, outs, _ = builder_for(cfg)(cfg)
+            rec["weights"] = _load_trained(model, g["repo"], g["revision"], work / "download")
+            if rec["weights"]["missing_count"]:
+                raise ValueError(f"{rec['weights']['missing_count']} model weights not in the checkpoint: "
+                                 f"{rec['weights']['missing'][:5]}")
+            onnx_path = work / g["name"]
+            big = sum(p.numel() for p in model.parameters()) * 4 > 1.8e9
+            torch.onnx.export(wrapped, args, str(onnx_path), opset_version=OPSET, dynamo=False, input_names=ins,
+                              output_names=outs, external_data=big)
+        import onnx
+
+        onnx.checker.check_model(str(onnx_path), full_check=False)
+        rec["onnx"] = {"bytes": sum(f.stat().st_size for f in work.glob(g["name"] + "*")) +
+                       sum(f.stat().st_size for f in work.glob("*.data")),
+                       "sha256": hashlib.sha256(onnx_path.read_bytes()).hexdigest(),
+                       "nodes": len(onnx.load(str(onnx_path), load_external_data=False).graph.node),
+                       "external_weights": big}
+        tmp_id = "t" + rec["onnx"]["sha256"][:15]
+        idx["graphs"][tmp_id] = {"id": tmp_id, "name": g["name"], "path": str(onnx_path.relative_to(data_dir())),
+                                 "repo": g["repo"], "temporary": True}
+        atomic_write_json(root() / "index.json", idx)
+        svg, png = folder / "graph-trained.svg", folder / "graph-trained-first-screen.png"
+        state = render_live(chrome(), netron_url(base, {"id": tmp_id, "name": g["name"]}), png=png, svg=svg,
+                            timeout_s=1800)
+        if not state.get("svg"):
+            raise RuntimeError(f"Netron did not finish drawing the graph: {state}")
+        rec["netron"] = {"nodes_drawn": state.get("nodes"), "seconds": state.get("seconds")}
+        rec["svg"] = {"name": svg.name, "path": str(svg.relative_to(data_dir())), "bytes": svg.stat().st_size,
+                      "sha256": hashlib.sha256(svg.read_bytes()).hexdigest(), "id": "s" + graph_id[:15]}
+        rec["png"] = {"name": png.name, "path": str(png.relative_to(data_dir())), "bytes": png.stat().st_size,
+                      "sha256": hashlib.sha256(png.read_bytes()).hexdigest(), "id": "p" + graph_id[:15],
+                      "note": "the first screen of the drawing only; the SVG holds the whole graph"}
+        rec["status"] = "rendered"
+    except Exception as exc:  # noqa: BLE001 - recorded; the clean-up below still runs
+        rec["status"], rec["error"] = "failed", f"{type(exc).__name__}: {str(exc)[:300]}"
+    finally:
+        shutil.rmtree(work, ignore_errors=True)   # the trained weights and the ONNX that holds them
+        rec["deleted"] = {"weights_and_onnx": not work.exists()}
+        idx = index()
+        if tmp_id:
+            idx["graphs"].pop(tmp_id, None)
+        idx["graphs"][graph_id]["trained_render"] = rec | {
+            "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        atomic_write_json(root() / "index.json", idx)
+    return rec
+
+
 def check_all(base: str) -> dict:
     """Open every built graph in Netron (served by the Studio at ``base``) and record the outcome in the index."""
     idx = index()
@@ -276,6 +425,10 @@ if __name__ == "__main__":
 
     if sys.argv[1:2] == ["--check"]:
         print(json.dumps(check_all(sys.argv[2]), indent=1))
+    elif sys.argv[1:2] == ["--render-trained"]:  # --render-trained BASE [graph ids]
+        ids = sys.argv[3:] or list(index()["graphs"])
+        for gid in ids:
+            print(gid, json.dumps(render_trained(gid, sys.argv[2]), indent=1))
     else:
         for a in sys.argv[1:]:
             print(a, json.dumps(for_paper(a), indent=1))
