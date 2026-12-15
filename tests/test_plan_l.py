@@ -118,3 +118,39 @@ def test_plan_l_starts_an_installed_model_on_demand_and_never_downloads(monkeypa
     assert engine.ensure_running() is True
     assert calls == [("splash:big", False), (engine.DEFAULT_MODEL, False)]     # skipped, then the installed default
     assert engine.ensure_running() is True and len(calls) == 2                 # already running: nothing started
+
+
+def test_hf_config_graph_exports_structure_without_weight_values(tmp_path):
+    import onnx
+    import torch
+
+    from ris.modelarch import hf_graph
+
+    cfg = {"model_type": "gpt_neox", "architectures": ["GPTNeoXForCausalLM"], "vocab_size": 128, "hidden_size": 32,
+           "num_hidden_layers": 2, "num_attention_heads": 4, "intermediate_size": 64}
+    assert hf_graph.builder_for(cfg) is hf_graph._causal_lm
+    assert hf_graph.builder_for({"model_type": "sam2_video", "architectures": ["Sam2VideoModel"]}) is hf_graph._sam2
+    assert hf_graph.builder_for({"model_type": "x", "architectures": ["XForTokenClassification"]}) is None
+    model, wrapped, args, ins, outs, _ = hf_graph._causal_lm(cfg)
+    path = tmp_path / "g.onnx"
+    with torch.no_grad():
+        torch.onnx.export(wrapped, args, str(path), opset_version=hf_graph.OPSET, dynamo=False, input_names=ins,
+                          output_names=outs, export_params=False, keep_initializers_as_inputs=True)
+    nodes, weights = hf_graph._weights_as_shapes(path, ins)
+    g = onnx.load(str(path))
+    assert nodes > 50 and weights == len(list(model.parameters()))
+    assert [i.name for i in g.graph.input] == ["input_ids"]                      # weights are not inputs
+    assert all(not t.raw_data and list(t.dims) for t in g.graph.initializer)     # shapes kept, values dropped
+    assert path.stat().st_size < 200_000
+
+
+def test_blog_links_a_hugging_face_graph_with_its_limits():
+    from ris.online.blog_v3 import _hf_graph_facts, _hf_graph_links
+
+    rep = {"hf_graph": {"id": "ab" * 8, "name": "m.onnx", "repo": "org/m", "revision": "c" * 40,
+                        "label": "built from config.json with random weights", "note": "image model only",
+                        "nodes": 10, "parameters": 2e6, "inputs": ["pixel_values"]}}
+    link = _hf_graph_links(rep)[0]
+    assert "random weights" in link["label"] and link["studio_path"].startswith("/studio/netron/index.html?url=")
+    assert "%2Fstudio%2Fmodels%2Fabababababababab%2Fm.onnx" in link["studio_path"]
+    assert "weights shown as shapes only" in _hf_graph_facts(rep)["Size"] and _hf_graph_links({}) == []

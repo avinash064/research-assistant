@@ -312,6 +312,12 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
                 p = (data / a["path"]).resolve() if not Path(a["path"]).is_absolute() else Path(a["path"]).resolve()
                 if p.is_file() and p.is_relative_to(models_dir):
                     out[a["id"]] = (a, p)
+        hf_index = data / "models" / "hf-graphs" / "index.json"   # graphs built from Hugging Face configs
+        if hf_index.is_file():
+            for g in json.loads(hf_index.read_text()).get("graphs", {}).values():
+                p = (data / g["path"]).resolve()
+                if p.is_file() and p.is_relative_to(models_dir):
+                    out[g["id"]] = ({"name": g["name"]}, p)
         return out
 
     @app.get("/api/architectures")

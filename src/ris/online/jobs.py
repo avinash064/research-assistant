@@ -244,6 +244,7 @@ class AnalysisService:
                 rep["repositories"] = repos.discover(arxiv_id, rep.get("implementation", []))
             except Exception as exc:  # noqa: BLE001 - discovery never blocks an analysis
                 rep["repositories"] = {"repositories": [], "searched": {"discovery": f"failed: {type(exc).__name__}"}}
+            rep["hf_graph"] = self._hf_graph(arxiv_id)
             ctx.save_checkpoint({"stage": "figures"})
             figs = self._figures(parsed, raw, lic, paper, store)
             related = retrieval.related(conn, paper_id, ["global"])
@@ -383,6 +384,26 @@ class AnalysisService:
                                             "model": lid["model"] if lid else provider.model,
                                             "generation_calls": usage["calls"], "input_tokens": usage["input_tokens"],
                                             "output_tokens": usage["output_tokens"]}, **usage}
+
+    def _hf_graph(self, arxiv_id: str) -> dict | None:
+        """A model graph from the paper's Hugging Face model, built once per paper in a separate process (library
+        code only, configuration only, never the repository's code; ris.modelarch.hf_graph)."""
+        import subprocess
+        import sys
+
+        from ris.modelarch import hf_graph
+
+        if arxiv_id not in hf_graph.index()["papers"]:
+            try:
+                subprocess.run([sys.executable, "-m", "ris.modelarch.hf_graph", arxiv_id], capture_output=True,
+                               timeout=600, check=False)
+            except (OSError, subprocess.TimeoutExpired):
+                return None
+        g = hf_graph.for_arxiv(arxiv_id)
+        if not g:
+            return None
+        return {k: g.get(k) for k in ("id", "name", "repo", "revision", "label", "note", "nodes", "parameters",
+                                      "inputs", "outputs", "sha256", "netron")}
 
     def _figures(self, parsed, raw, lic: dict, paper: dict, store: ArtifactStore) -> list[dict]:
         """Original figures from the paper's own source. Under a license that permits redistribution the image is

@@ -10,9 +10,10 @@ drew on, so a new revision can regenerate only the blocks whose sources changed 
 """
 from __future__ import annotations
 
-PIPELINE = "ris.online.blog_v3@4"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
+PIPELINE = "ris.online.blog_v3@5"  # @2: Plan A artifacts only when every unit succeeded; content-equal blocks unchanged
 # @3: figures of non-redistributable papers shown on this Mac only (local_image); model named with its plan
 # @4: code repositories discovered (paper links, Hugging Face Papers, GitHub search), pinned at a commit
+# @5: model graphs built from Hugging Face configurations (ris.modelarch.hf_graph) shown in the Netron section
 LEVELS = {"s1": "Quick summary", "s2": "Technical summary", "s3": "Research summary"}
 NOTICE_C = ("Built by RIS from the paper's own sentences, equations, figures and tables without a language model "
             "(Plan C). Quotations are the authors' claims, located in the paper; they are not independently verified.")
@@ -59,6 +60,27 @@ def _block(n, bid, heading, rep, *, author=(), ris=(), reason=None, status=None,
             "reason": (reason or "Nothing in the paper's text supports this section.")
             if (status and status != "available") or not has else None,
             "author": author, "ris": list(ris), "sources": ords, "source_sha256": shas, **extra}
+
+
+def _hf_graph_links(rep: dict) -> list[dict]:
+    from urllib.parse import quote
+
+    g = rep.get("hf_graph")
+    if not g:
+        return []
+    url = quote(f"/studio/models/{g['id']}/{g['name']}", safe="")
+    return [{"label": f"{g['repo']} in Netron (Studio): architecture only, random weights", "url": None,
+             "studio_path": f"/studio/netron/index.html?url={url}&identifier={quote(g['name'], safe='')}"}]
+
+
+def _hf_graph_facts(rep: dict) -> dict:
+    g = rep.get("hf_graph")
+    if not g:
+        return {}
+    return {"Model repository": f"{g['repo']} at commit {g['revision'][:10]}",
+            "Built from": g["label"], "Scope": g["note"],
+            "Size": f"{g['nodes']} operators, {g['parameters'] / 1e6:.0f}M parameters (weights shown as shapes only)",
+            "Inputs": ", ".join(g["inputs"])}
 
 
 def _repos(rep: dict) -> list[dict]:
@@ -255,10 +277,12 @@ def blog(rep: dict, paper: dict, *, figures: list[dict], related: list[dict], li
                facts={f"{d['symbol']} ({d['equation']})": d["shape"] for d in dims},
                reason="The paper states no tensor shapes or complexity RIS could read."),
         _block(11, "netron", "Netron computational graph", rep,
-               links=[{"label": f"{a['name']} in Netron (Studio)", "url": None, "studio_path":
-                       f"/studio/#/arch/{model['model_id']}"} for a in model["artifacts"] if a.get("graph")] if model
-               else [], status="available" if model else "not_applicable",
-               reason=None if model else (no_graph if arch else no_arch)),
+               links=([{"label": f"{a['name']} in Netron (Studio)", "url": None, "studio_path":
+                        f"/studio/#/arch/{model['model_id']}"} for a in model["artifacts"] if a.get("graph")] if model
+                      else _hf_graph_links(rep)),
+               facts={} if model else _hf_graph_facts(rep),
+               status="available" if model or rep.get("hf_graph") else "not_applicable",
+               reason=None if model or rep.get("hf_graph") else (no_graph if arch else no_arch)),
         _block(12, "code", "Source-code walkthrough", rep, links=_repo_links(rep), facts=_repo_facts(rep),
                status="available" if _repo_links(rep) else "not_applicable", reason=_no_repo_reason(rep)),
         _block(13, "training", "Training and inference methodology", rep,
