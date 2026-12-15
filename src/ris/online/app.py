@@ -459,8 +459,8 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         u, c = user(request), conn()
         scopes = db.visible_scopes(c, u)
         if remote and not c.execute("""
-                SELECT FROM provider_records WHERE paper_id=%s AND scope=ANY(%s)
-                UNION ALL SELECT FROM artifacts WHERE paper_id=%s AND scope=ANY(%s) AND invalidated_utc IS NULL
+                SELECT 1 FROM provider_records WHERE paper_id=%s AND scope=ANY(%s)
+                UNION ALL SELECT 1 FROM artifacts WHERE paper_id=%s AND scope=ANY(%s) AND invalidated_utc IS NULL
                 LIMIT 1""", (paper_id, scopes, paper_id, scopes)).fetchone():
             raise HTTPException(404, "unknown paper")
         p = c.execute("SELECT paper_id, title, CASE WHEN abstract_scope=ANY(%s) THEN abstract END AS abstract, "
@@ -489,8 +489,8 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         if remote and plan == "a" and "gemini" not in roles(u):
             raise HTTPException(403, "Without a remote grant, Plan A is available only on the Mac")
         if remote and not c.execute("""
-                SELECT FROM provider_records WHERE paper_id=%s AND scope='global'
-                UNION ALL SELECT FROM artifacts WHERE paper_id=%s AND scope='global' AND invalidated_utc IS NULL
+                SELECT 1 FROM provider_records WHERE paper_id=%s AND scope='global'
+                UNION ALL SELECT 1 FROM artifacts WHERE paper_id=%s AND scope='global' AND invalidated_utc IS NULL
                 LIMIT 1""", (paper_id, paper_id)).fetchone():
             raise HTTPException(404, "Unknown public paper")
         try:  # on a worker thread with its own connection: starting a local model must not stall other requests

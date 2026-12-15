@@ -15,7 +15,7 @@ Research Intelligence Studio (RIS) is a macOS app for reading scientific papers,
 - [What is in the library](#what-is-in-the-library) · [Desktop controls](#desktop-controls) · [First walkthrough](#first-walkthrough)
 - [Search and analysis](#search-and-analysis) · [Paper Blog](#paper-blog) · [Figures and comparisons](#figures-and-comparisons)
 - [Architecture and Netron](#architecture-and-netron) · [Research Workspace](#research-workspace) · [Books and editions](#books-and-editions)
-- [Installation](#installation) · [Accounts and access](#accounts-and-access) · [Configuration](#configuration)
+- [Installation](#installation) · [Accounts and access](#accounts-and-access) · [Other devices on your tailnet](#other-devices-on-your-tailnet) · [Configuration](#configuration)
 - [How RIS works](#how-ris-works) · [Storage and backups](#storage-and-backups) · [Troubleshooting](#troubleshooting)
 - [Testing and evidence](#testing-and-evidence) · [Development](#development) · [Limitations](#limitations) · [Licenses and credits](#licenses-and-credits)
 
@@ -352,6 +352,20 @@ python -m ris.online.app revoke-role reader engineer
 ```
 
 The earlier single-user workspace can be imported once for a named owner with `python -m ris.online.app import-workspace USER_ID`. Verify the destination account before importing private books or preferences.
+
+## Other devices on your tailnet
+
+The Mac can serve the library and its local language model to your other devices over Tailscale, privately (Tailscale
+Serve, never Funnel). The full guide is [deploy/README.md](deploy/README.md).
+
+- **Library:** `https://<mac>.<tailnet>.ts.net/` with your RIS account: search, All Papers, summaries, blogs,
+  permitted figures, Netron and exported graphs, Architecture IR, the Workspace and your books. The Studio, admin
+  pages, model loading and Gemini analysis stay on the Mac.
+- **Local model:** an OpenAI-compatible API at `https://<mac>.<tailnet>.ts.net:8443/v1`, with a per-device API key
+  (`python -m ris.llm.gateway add-key <device> --save <file>`), model `qwen3.5-4b`.
+- **Services:** `deploy/ris-service.sh install` runs RIS and the model as login services (they restart after a crash);
+  `serve-on` turns on Tailscale Serve only after the access-control tests pass; `status`, `health`, `logs`,
+  `rollback`, `serve-off` and `uninstall` undo or inspect each part.
 
 ## Configuration
 

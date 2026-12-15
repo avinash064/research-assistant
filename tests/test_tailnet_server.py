@@ -328,3 +328,23 @@ def test_scheduler_withdraws_a_waiting_ticket():
     assert waiting.cancelled and s.snapshot()["waiting"] == {}
     s.release(running)
     assert s.snapshot()["running"] == 0
+
+
+def test_remote_readers_open_public_papers_and_not_private_ones(dsn, conn):
+    """An existence check that selects no columns returns an empty row, which is falsy: every paper looked unknown
+    on the remote listener. Public papers must open; papers only in another user's scope must not."""
+    from ris.online.app import create_app
+
+    with conn.transaction():
+        cache.publish(conn, {"kind": "blog.v3", "paper_id": "arxiv:2401.00001", "revision": "v1"},
+                      {"blocks": []}, scope="global", paper_id="arxiv:2401.00001", created_by="alice")
+        conn.execute("INSERT INTO papers(paper_id, title, abstract) VALUES ('arxiv:2401.00002', 'Private', 'x')")
+        cache.publish(conn, {"kind": "blog.v3", "paper_id": "arxiv:2401.00002", "revision": "v1"},
+                      {"blocks": []}, scope="user:alice", paper_id="arxiv:2401.00002", created_by="alice")
+    with TestClient(create_app(worker=False, dsn=dsn, remote=True)) as client:
+        h = _token(client, "bob")
+        r = client.get("/api/papers/arxiv:2401.00001", headers=h)
+        assert r.status_code == 200 and r.json()["title"] == "Sparse Experts"
+        assert client.get("/api/papers/arxiv:2401.00002", headers=h).status_code == 404
+        ha = _token(client, "alice")
+        assert client.get("/api/papers/arxiv:2401.00002", headers=ha).status_code == 200
