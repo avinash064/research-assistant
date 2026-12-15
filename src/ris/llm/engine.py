@@ -181,9 +181,9 @@ def serve_foreground(model_key: str | None = None) -> int:
 
     last = json.loads(state_path().read_text()).get("model_key") if state_path().is_file() else None
     key = model_key or os.environ.get("RIS_PLAN_L_MODEL") or last or DEFAULT_MODEL
-    if running():
-        print(f"an engine already runs ({running()['model_key']}); stop it first", file=sys.stderr)
-        return 3
+    if running():  # started outside the service (Models page, Plan L on demand): leave it; exit 0, so no restart loop
+        print(f"an engine already runs ({running()['model_key']}); the service leaves it alone", flush=True)
+        return 0
     entry, v = catalog.find(key, None)
     if not v["installed"]:
         print(f"{key} is not on this Mac; download it with approval first (python -m ris.llm.engine start {key})",
