@@ -253,7 +253,7 @@ def test_withdrawal_notice_falls_back_to_the_last_version_with_files():
 
         def metadata(self, ids, snapshot=False):
             return [SimpleNamespace(latest_version=2, arxiv=SimpleNamespace(base="2606.00001"), primary_category="cs.CL",
-                                    categories=[], comment="This paper has been withdrawn by the authors")], None
+                                    categories=[], comment="There's a minor error in Eq. (4)")], None
 
         def fetch(self, url, media):
             self.fetched.append(url)
@@ -272,9 +272,33 @@ def test_a_withdrawn_paper_resolves_to_the_version_before_the_notice(tmp_path, m
 
     from ris.online import jobs
 
-    entry = SimpleNamespace(latest_version=3, comment="Withdrawn: an error in Table 2")
+    import httpx
+
+    entry = SimpleNamespace(latest_version=3, comment="There's a minor error in Eq. (4)")   # no word "withdrawn"
     monkeypatch.setattr("ris.sources.arxiv.ArxivClient.metadata", lambda self, ids, snapshot=False: ([entry], None))
+    no_files = {"v3"}
+    monkeypatch.setattr(httpx, "head", lambda url, **k: SimpleNamespace(status_code=404 if url[-2:] in no_files else 200))
     svc = jobs.AnalysisService(data=tmp_path)
-    assert svc._fetch_revision("arxiv:2606.00001") == "v2"
-    entry.comment = "12 pages"
+    assert svc._fetch_revision("arxiv:2606.00001") == "v2"          # v3 is the withdrawal notice
+    no_files.clear()
     assert svc._fetch_revision("arxiv:2606.00001") == "v3"
+
+
+def test_analysing_the_version_before_a_withdrawal_still_says_withdrawn(monkeypatch):
+    from types import SimpleNamespace
+
+    import httpx
+
+    blob = _tar({"main.tex": TEX})
+
+    class Client:
+        def metadata(self, ids, snapshot=False):
+            return [SimpleNamespace(latest_version=2, arxiv=SimpleNamespace(base="2606.00001"), primary_category="cs.CL",
+                                    categories=[], comment="minor error")], None
+
+        def fetch(self, url, media):
+            return blob, "application/x-eprint"
+
+    monkeypatch.setattr(httpx, "head", lambda url, **k: SimpleNamespace(status_code=404 if url.endswith("v2") else 200))
+    parsed, _ = sec.parse_arxiv("2606.00001", client=Client(), revision="v1")
+    assert parsed.revision == "v1" and "withdrawn" in parsed.flags

@@ -104,10 +104,22 @@ class AnalysisService:
     def _fetch_revision(self, paper_id: str) -> str:
         from ris.sources.arxiv import ArxivClient
 
-        (entry,), _ = ArxivClient().metadata([paper_id.split(":", 1)[1]], snapshot=False)
+        import httpx
+
+        aid = paper_id.split(":", 1)[1]
+        (entry,), _ = ArxivClient().metadata([aid], snapshot=False)
         n = entry.latest_version
-        if n > 1 and re.search(r"\bwithdrawn\b", entry.comment or "", re.I):
-            return f"v{n - 1}"  # the newest version is the authors' withdrawal notice, which has no files
+        # A withdrawal is a new version with no files (its comment holds the authors' reason, which need not say
+        # "withdrawn"): the paper itself is the newest version that has files.
+        while n > 1:
+            try:
+                r = httpx.head(f"https://arxiv.org/e-print/{aid}v{n}", follow_redirects=True, timeout=20.0,
+                               headers={"User-Agent": "ris-research-assistant"})
+            except httpx.HTTPError:
+                break
+            if r.status_code != 404:
+                break
+            n -= 1
         return f"v{n}"
 
     def _refresh_revision(self, paper_id: str) -> None:

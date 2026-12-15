@@ -15,7 +15,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-PARSER = "ris.online.sections@5"  # @5: code links read from the LaTeX (\\href, \\url, comments skipped) with their role
+PARSER = "ris.online.sections@6"  # @6: withdrawal detected by the newest version having no files
+# @5: code links read from the LaTeX (\\href, \\url, comments skipped) with their role
 # @4: Greek letters and symbols kept in text; references resolved to numbers
 # earlier: @2: tables, figure mentions, raw equation context, bibliography; @3: sentence ends
 PERMISSIVE = ("creativecommons.org/licenses/by/", "creativecommons.org/licenses/by-sa/",
@@ -290,6 +291,16 @@ def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None,
                 raise
             notes.append(f"{revision} has no files on arXiv")
             revision = f"v{n - 1}"
+    if not notes and int(revision[1:]) < entry.latest_version:  # an older version: is the newest a withdrawal?
+        import httpx
+
+        try:
+            r = httpx.head(f"https://arxiv.org/e-print/{base}v{entry.latest_version}", follow_redirects=True,
+                           timeout=20.0, headers={"User-Agent": "ris-research-assistant"})
+            if r.status_code == 404:
+                notes.append(f"v{entry.latest_version} has no files on arXiv")
+        except httpx.HTTPError:
+            pass
     keep = permissive(license_url)
     sections, eqs, figs, kind, tables, bib = [], [], [], "latex", [], 0
     if media != "application/pdf":
@@ -311,7 +322,9 @@ def parse_arxiv(arxiv_id: str, *, client=None, license_url: str | None = None,
                     sections=sections, equations=eqs, figures=figs, links=links, code_links=found_links,
                     tables=tables, bibliography=bib,
                     categories=[c for c in [entry.primary_category, *entry.categories] if c][:6],
-                    flags=(["withdrawn"] if re.search(r"\bwithdrawn\b", entry.comment or "", re.I) else [])
+                    # the newest version having no files is how arXiv records a withdrawal
+                    flags=(["withdrawn"] if re.search(r"\bwithdrawn\b", entry.comment or "", re.I)
+                           or (notes and notes[0].startswith(f"v{entry.latest_version} ")) else [])
                     + [f"analysed {revision}: " + "; ".join(notes)] * bool(notes))
     return parsed, raw
 
