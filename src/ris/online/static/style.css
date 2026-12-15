@@ -36,3 +36,4 @@ table.obs { border-collapse:collapse; font-size:13px; margin:8px 0; } table.obs 
 .originals img { display:block; margin:24px auto 10px; max-height:70vh; object-fit:contain; }
 
 label.opt { display: inline-block; margin: 4px 0; }
+.plans { margin-top: 6px; } .plans button { margin-right: 4px; }

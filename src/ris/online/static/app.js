@@ -50,7 +50,43 @@ const chipsFor = (k, isNew, pid) => [
   isNew ? `<span class="chip new">New to shared memory</span>` : "",
 ].join("");
 
+// Plan buttons for a paper in a list (All Papers, Search): start or reuse an analysis in place, then open the blog.
+let account = null;
+function planRow(pid) {
+  if (!analysable(pid)) return "";
+  const eng = (account?.roles || []).includes("engineer");
+  return `<div class="plans" data-pid="${esc(pid)}"><button class="ghost" data-run="c" title="Extractive, no model">Analyse · Plan C</button>
+    <button class="ghost" data-run="l" title="Model running on this Mac; nothing is sent out">Plan L · local model</button>
+    ${eng ? '<button class="ghost" data-run="a" title="Gemini, within the budget">Plan A · Gemini</button>' : ""}
+    <span class="loc" data-st></span></div>`;
+}
+async function runFromList(btn) {
+  const box = btn.closest("[data-pid]"), pid = box.dataset.pid, plan = btn.dataset.run;
+  const st = box.querySelector("[data-st]"), buttons = [...box.querySelectorAll("button")];
+  const open = () => { reader.pendingPlan = { c: "local", l: "local-llm", a: "gemini" }[plan]; location.hash = "#/blog/" + encodeURIComponent(pid); };
+  buttons.forEach((b) => (b.disabled = true));
+  st.textContent = plan === "l" ? "Asking the local model… a first analysis takes a few minutes." : "Starting…";
+  try {
+    const r = await api(`/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`, { kind: "blog.v3", plan });
+    if (r.fallback === "plan_l_unavailable") {
+      st.innerHTML = `The local model is not running, so Plan C answered. Start it on the Models page or with <code>python -m ris.llm.engine start qwen3.5-4b</code>.`;
+      return;
+    }
+    if (r.status === "ready") return open();
+    for (;;) {
+      await new Promise((res) => setTimeout(res, 1500));
+      if (!st.isConnected) return;
+      const j = await api(`/api/jobs/${r.job_id}`);
+      st.textContent = `${j.state.toLowerCase()} · ${(j.checkpoint || {}).stage || "queued"}`;
+      if (j.state === "SUCCEEDED") { st.innerHTML = `Done · <a href="#/blog/${encodeURIComponent(pid)}">Read blog</a>`; return; }
+      if (["FAILED", "CANCELLED", "DEADLINE_EXCEEDED"].includes(j.state)) { st.textContent = `Failed: ${j.error || j.state}`; return; }
+    }
+  } catch (err) { st.textContent = err.message; } finally { buttons.forEach((b) => (b.disabled = false)); }
+}
+view.addEventListener("click", (e) => { const b = e.target.closest("[data-run]"); if (b) runFromList(b); });
+
 function showAccount(me) {
+  account = me;
   document.getElementById("who").textContent = `${me.user} · ${me.analyses_today}/${me.daily_analyses} analyses today`;
   document.getElementById("signout").hidden = false;
   document.getElementById("studio").hidden = !(me.roles || []).includes("engineer");
@@ -80,7 +116,7 @@ async function searchView() {
         <p class="muted">${esc(r.results)} works · ${esc(r.new_to_memory)} new to shared memory · ${esc(r.seconds)} s</p>
         ${r.hits.map((h) => `<div class="hit"><a class="title" href="#/paper/${encodeURIComponent(h.paper_id)}">${esc(h.title)}</a>
           <div class="muted">${esc(h.paper_id)} · ${esc(h.published)} · relevance ${esc(h.signals.relevance.score)} via ${esc(h.signals.relevance.providers.join(", "))}${h.signals.popularity.citations != null ? ` · ${esc(h.signals.popularity.citations)} citations` : ""}</div>
-          <div class="chips">${chipsFor(h.knowledge, h.new_to_memory, h.paper_id)}</div></div>`).join("")}</div>`;
+          <div class="chips">${chipsFor(h.knowledge, h.new_to_memory, h.paper_id)}</div>${planRow(h.paper_id)}</div>`).join("")}</div>`;
     } catch (err) { out.innerHTML = `<div class="card err">${esc(err.message)}</div>`; }
   };
   document.getElementById("rf").onsubmit = async (e) => {
@@ -301,6 +337,7 @@ async function catalogView() {
       <a class="title" href="#/paper/${encodeURIComponent(p.paper_id)}">${esc(p.title || p.paper_id)}</a>
       ${p.analysed ? `<a class="chip ok" href="#/blog/${encodeURIComponent(p.paper_id)}">Read blog</a>` : ""}
       <div class="muted">${esc([p.published, p.paper_id, ...p.authors.slice(0,3)].filter(Boolean).join(" · "))}</div>
+      ${analysable(p.paper_id) ? planRow(p.paper_id) : `<span class="chip" title="RIS analyses papers from their arXiv source">No arXiv source: cannot be analysed yet</span>`}
     </article>`).join("") || "No matching papers.";
   }
   q.oninput = type.onchange = draw;
@@ -362,7 +399,8 @@ function originalGallery(o) {
 }
 
 async function paperView(pid, full = false) {
-  if (reader.pid !== pid) reader.plan = null;
+  if (reader.pid !== pid) reader.plan = reader.pendingPlan || null;
+  reader.pendingPlan = null;
   reader.pid = pid; reader.cache = {};
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}`;
   [reader.paper, reader.me] = await Promise.all([api(path), api("/api/me")]);
