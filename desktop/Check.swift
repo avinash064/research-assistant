@@ -18,7 +18,7 @@ extension Studio {
             ("Netron rf-detr-base", "document.querySelector('iframe.netron')?.contentDocument?.querySelectorAll('.graph-node').length===880", "location.href='/workspace'"),
             ("workspace", "document.querySelectorAll('nav button').length>=4", "document.querySelectorAll('nav button')[2].click()"),
             ("workspace catalog sync", "document.querySelector('#total')?.innerText.includes('\(CommandLine.arguments[2]) catalog records')", "document.querySelectorAll('nav button')[7].click()"),
-            ("custom book choices", "document.querySelectorAll('#picker input').length===\(CommandLine.arguments[2]) && !!document.querySelector('#reader input[name=architecture]') && !!document.querySelector('#reader input[name=deep]') && !!document.querySelector('#build')", "document.querySelectorAll('nav button')[9].click()"),
+            ("custom book choices", "document.querySelectorAll('#picker input').length===\(CommandLine.arguments[2]) && !!document.querySelector('#reader input[name=architecture]') && !!document.querySelector('#reader select[name=policy] option[value=HYBRID]') && !!document.querySelector('#build')", "document.querySelectorAll('nav button')[9].click()"),
             ("workspace book history", "document.querySelectorAll('#books a').length===3 && document.querySelector('#books').innerText.includes('reference-08')", "document.querySelectorAll('nav button')[5].click()"),
             ("workspace figures", "document.querySelector('.fig-window img')?.naturalWidth>0", "void 0")
         ]

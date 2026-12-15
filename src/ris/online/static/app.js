@@ -64,7 +64,7 @@ const chipsFor = (k, isNew, pid) => [
 let account = null;
 function planRow(pid) {
   if (!analysable(pid)) return "";
-  const eng = (account?.roles || []).includes("engineer");
+  const eng = (account?.roles || []).some(r=>["engineer","gemini"].includes(r));
   return `<div class="plans" data-pid="${esc(pid)}"><button class="ghost" data-run="c" title="Extractive, no model">Analyse · Plan C</button>
     <button class="ghost" data-run="l" title="Model running on this Mac; nothing is sent out">Plan L · local model</button>
     ${eng ? '<button class="ghost" data-run="a" title="Gemini, within the budget">Plan A · Gemini</button>' : ""}
@@ -78,7 +78,7 @@ async function runFromList(btn) {
   st.textContent = plan === "l" ? "Starting the local model if needed… a first analysis takes a few minutes." : "Starting…";
   try {
     const r = await api(`/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}/analyze`, { kind: "blog.v3", plan });
-    if (r.fallback === "plan_l_unavailable") {
+    if (r.status === "ready" && r.fallback === "plan_l_unavailable") {
       st.innerHTML = `No local model could be started (none is downloaded, or it failed to load), so Plan C answered. Download or load one on the Models page.`;
       return;
     }
@@ -415,11 +415,13 @@ function originalGallery(o) {
 }
 
 async function paperView(pid, full = false) {
-  if (reader.pid !== pid) reader.plan = reader.pendingPlan || null;
+  const opened=reader.pid!==pid;
+  if (opened) reader.plan = reader.pendingPlan || null;
   reader.pendingPlan = null;
   reader.pid = pid; reader.cache = {};
   const path = `/api/papers/${encodeURIComponent(pid).replace(/%3A/gi, ":")}`;
   [reader.paper, reader.me] = await Promise.all([api(path), api("/api/me")]);
+  if(opened)api("/api/workspace/preferences",{history:{[pid]:new Date().toISOString()}},"PATCH").catch(()=>{});
   showAccount(reader.me);
   const p = reader.paper;
   const blog = chosen("blog.v3");
@@ -428,7 +430,7 @@ async function paperView(pid, full = false) {
   const has = (prov) => (p.artifacts || []).some((a) => a.kind === "blog.v3" && a.provider === prov);
   const planButtons = !supported ? "" : PLANS.map(([prov, shown, start, code]) => {
     if (has(prov)) return `<button class="${blog && blog.provider === prov ? "" : "ghost"}" data-show="${prov}" title="Show this analysis">${esc(shown)}</button> `;
-    if (code === "a" && !engineer) return "";
+    if (code === "a" && !engineer && !reader.me.roles.includes("gemini")) return "";
     return `<button class="ghost" data-plan="${code}" title="${code === "l" ? "Written by a model running on this Mac; nothing is sent out" : code === "a" ? "Uses Gemini within the budget" : "Extractive, no model"}">${esc(start)}</button> `;
   }).join("");
   let cov = "";
@@ -493,7 +495,8 @@ async function analyzeV3(pid, plan) {
   if (plan === "l") status.textContent = "Starting the local model if needed… a first analysis takes a few minutes.";
   const r = await api(path, { kind: "blog.v3", plan });
   if (!status.isConnected) return;
-  if (r.fallback === "plan_l_unavailable") {  // Plan C answered: say so instead of passing it off as Plan L
+  if (r.fallback === "plan_l_unavailable") reader.plan="local";
+  if (r.status === "ready" && r.fallback === "plan_l_unavailable") {  // Plan C answered: say so instead of passing it off as Plan L
     status.innerHTML = `<span class="err">No local model could be started (none is downloaded, or it failed to load), so this is the Plan C analysis. An engineer can download or load one on the Models page.</span>`;
     return;
   }
@@ -502,7 +505,11 @@ async function analyzeV3(pid, plan) {
     const j = await api(`/api/jobs/${r.job_id}`);
     if (!status.isConnected) return;
     status.textContent = `Job ${j.job_id}: ${j.state.toLowerCase()} · stage ${(j.checkpoint || {}).stage || "queued"} · ${j.requesters} requester(s)`;
-    if (j.state === "SUCCEEDED") return paperView(pid, location.hash.startsWith("#/blog/"));
+    if (j.state === "SUCCEEDED") {
+      const fallback=j.result?.plan_a?.fallback;
+      if(fallback)reader.plan=fallback==="extractive"?"local":"local-llm";
+      return paperView(pid, location.hash.startsWith("#/blog/"));
+    }
     if (j.state === "FAILED") { status.innerHTML = `<span class="err">Failed: ${esc(j.error)}</span>`; return; }
     setTimeout(poll, 1500);
   };

@@ -228,7 +228,7 @@ class AnalysisService:
         paper_id, rev, scope = p["paper_id"], p["revision"], p["scope"]
         arxiv_id = paper_id.split(":", 1)[1]
         t0 = time.monotonic()
-        store = ArtifactStore(self.data / "artifacts")
+        store = ArtifactStore(self.data / "artifacts", paper=True)
         conn = db.connect(self.dsn, autocommit=True)  # every `with conn.transaction()` below really commits
         try:
             ctx.save_checkpoint({"stage": "license"})
@@ -243,6 +243,8 @@ class AnalysisService:
                 emb = retrieval.index_paper(conn, paper_id, [(f"{paper_id}{rev}#s{s.ord}", f"{s.title}. {s.text}")
                                                              for s in parsed.sections])
             paper = dict(conn.execute("SELECT * FROM papers WHERE paper_id=%s", (paper_id,)).fetchone())
+            if paper.get("abstract_scope") != "global":
+                paper["abstract"] = None
             macros = None
             if parsed.source_kind == "latex":
                 from ris.modelarch import book as bk
@@ -290,11 +292,25 @@ class AnalysisService:
             plan_a = None
             if p.get("plan") in ("a", "l"):  # explanation units by a model, reused per unit when their input is unchanged
                 ctx.save_checkpoint({"stage": "plan_" + p["plan"]})
-                explanation, plan_a = self._plan_a(conn, p, parsed, rep, scope, local=p["plan"] == "l")
+                actual = p["plan"]
+                try:
+                    explanation, plan_a = self._plan_a(conn, p, parsed, rep, scope, local=actual == "l")
+                except (ValueError, RuntimeError, OSError):
+                    explanation, plan_a = {"units": {}}, {"failed": ["Provider unavailable"]}
+                if actual == "a" and plan_a["failed"]:
+                    from ris.llm import engine
+                    ctx.heartbeat()
+                    ctx.save_checkpoint({"stage": "plan_l_fallback"})
+                    if engine.ensure_running():
+                        actual = "l"
+                        explanation, plan_a = self._plan_a(conn, p, parsed, rep, scope, local=True)
+                        plan_a["fallback"] = "gemini_unavailable"
+                if plan_a["failed"]:
+                    plan_a["fallback"] = "extractive"
                 if not plan_a["failed"] and explanation["units"]:  # only complete explanations are published
                     a = self._publish_v3(conn, p, rep, paper, figs, related, lic, parsed, rep_row,
-                                         {**gen, **plan_a["generation"]}, plan=p["plan"], explanation=explanation)
-                    out.update({f"{k}+{p['plan']}": v for k, v in a["artifacts"].items()})
+                                         {**gen, **plan_a["generation"]}, plan=actual, explanation=explanation)
+                    out.update({f"{k}+{actual}": v for k, v in a["artifacts"].items()})
             return {"artifacts": out, "seconds": round(time.monotonic() - t0, 1), "sections": len(parsed.sections),
                     "retained": parsed.retained, "license": lic.get("name"), "figures": len(figs), **gen,
                     "revision": rev, "history": v3["history"], "plan_a": plan_a}
@@ -364,7 +380,7 @@ class AnalysisService:
         else:
             from ris.providers.gemini_text import GeminiText
 
-            provider, lid = GeminiText(PLAN_A_MODEL), None
+            provider, lid = GeminiText(PLAN_A_MODEL, retries=0, timeout=100), None
         budget = Budget(self.data / "budget" / "usage.jsonl")
         units, usage = {}, {"calls": 0, "reused": 0, "failed": [], "input_tokens": 0, "output_tokens": 0,
                             "usd_estimate": 0.0}
@@ -380,9 +396,13 @@ class AnalysisService:
                 continue
             try:
                 rec = plan_a.explain_unit(unit, parsed, rep, provider, budget)
-            except plan_a.UnitFailed as exc:  # one unit failing leaves the others, and nothing half-done is cached
-                usage["failed"].append(str(exc))
+            except (RuntimeError, ValueError, OSError) as exc:
+                usage["failed"].append(f"{unit}: {type(exc).__name__}")
+                if not local and ("429" in str(exc) or not isinstance(exc, plan_a.UnitFailed)):
+                    break
                 continue
+            if lid:
+                rec["generator"] = "local:" + lid["model"] + "@" + (lid.get("model_revision") or "")[:12]
             usage["calls"] += 1
             for k in ("input_tokens", "output_tokens", "usd_estimate"):
                 usage[k] += rec[k]

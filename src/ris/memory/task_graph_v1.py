@@ -666,3 +666,9 @@ T("P7.39", "launchd services, releases and rollback, Tailscale Serve (never Funn
   watch=["deploy/ris-service.sh", "deploy/launchd/com.ris.server.plist.in", "deploy/launchd/com.ris.llm.plist.in"])
 T("P7.40", "Cross-device acceptance over the tailnet (TS09): library, figures, Netron, books, inference, denial",
   deps=["P7.39"], ev=["qualification"], w=1, **_TS)
+
+T("P7.41", "Private research server and unified Plan C, Plan A and Plan L policies",
+  ev=["test", "probe"], mandatory=False, role="Research Infrastructure Engineer",
+  acceptance=["Verify authorization boundaries, policy selection and private evidence",
+              "Check runtime and storage, recovery and independent client readiness"],
+  watch=["src/ris/online/app.py", "src/ris/living/workspace.*", "src/ris/llm/scheduler.py"])

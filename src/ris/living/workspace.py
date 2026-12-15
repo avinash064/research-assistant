@@ -175,6 +175,7 @@ def book_history(data: Path, seen: set[str]) -> list[dict]:
                     args = json.loads(payload)
                     items.append(dict(job=job, kind=kind, state=state, updated=updated,
                                       progress=json.loads(checkpoint) if kind == "deep_book" and checkpoint else None,
+                                      policy=(args.get("spec") or {}).get("policy"),
                                       topic=args.get("topic"), base=args.get("base"), arxiv_id=args.get("arxiv_id"),
                                       result=json.loads(result) if result else None))
     finally:
@@ -229,6 +230,7 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
         return dict(
             user=me(request),
             fields=FIELDS,
+            gemini=bool(store.roles(me(request)) & {"engineer", "gemini"}),
             profile=store.preferences(me(request)),
             studio=console if "engineer" in store.roles(me(request)) else None,  # the Studio, for engineers only
             papers={m: dict(title=SPECS[m]["label"], id=SPECS[m]["arxiv_id"]) for m in ORDER},
@@ -291,7 +293,7 @@ def router(data: Path, store: Store, console: str) -> APIRouter:
         return sorted(passages, reverse=True)[:5]
 
     def chapters_for(user, spec):
-        if spec.deep and "engineer" not in store.roles(user):
+        if spec.policy == "HYBRID" and not store.roles(user) & {"engineer", "gemini"}:
             raise HTTPException(403, "Gemini analysis requires an engineer account.")
         rows = store.reader_sources(user, spec.papers)
         if [r["paper_id"] for r in rows] != spec.papers:

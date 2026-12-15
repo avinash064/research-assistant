@@ -20,6 +20,8 @@ this machine, and it is read-only. ``ris studio`` still serves it alone on loopb
 from __future__ import annotations
 
 import re
+import json
+from ris.artifacts.papers import object_path
 import sys
 import threading
 from contextlib import asynccontextmanager
@@ -36,6 +38,7 @@ from ris.online import arch, auth, library, retrieval, studio_collection
 from ris.online.jobs import KINDS, AnalysisService
 from ris.online.search import results, search_and_record
 from ris.online.workspace_store import PgStore
+from ris.online import assistant
 from ris.scimem import db
 
 STATIC = Path(__file__).parent / "static"
@@ -74,6 +77,18 @@ def _arch_redirect(path: str, query: str) -> str | None:
     return "/arch" + path[len("/studio"):] + (f"?{query}" if query else "")
 
 
+def reader_safe(value):
+    """Keep engineering metadata and historical model paths off the remote reader."""
+    if isinstance(value, list):
+        return [reader_safe(x) for x in value]
+    if isinstance(value, dict):
+        return {k: reader_safe(v) for k, v in value.items()
+                if k not in {"local_image", "local_path", "model_path", "error", "traceback"}}
+    if isinstance(value, str) and any(x in value for x in ("/Users/", "/Volumes/", "/private/tmp/")):
+        return "Local resource"
+    return value
+
+
 def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bool = False,
                studio_port: int | None = None, studio_hosts: tuple[str, ...] = LOOPBACK, remote: bool = False,
                allowed_hosts: tuple[str, ...] | None = None, migrate: bool = True) -> FastAPI:
@@ -85,7 +100,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
 
     ``remote=True`` is the research gateway for other devices (TS02; served on its own port behind Tailscale Serve).
     There nothing is "this machine", whatever address or header a request carries: no Studio, no admin pages or
-    model loading, no Gemini, no figures licensed for reading on this Mac only, and accounts have no engineer role.
+    model loading, allowlisted Gemini, no figures licensed for reading on this Mac only, and accounts have no engineer role.
     Readers get Netron, exported graphs and Architecture IR from /arch instead. ``allowed_hosts`` limits the Host
     header (the Mac's tailnet name and loopback)."""
     svc = AnalysisService(dsn=dsn)
@@ -112,6 +127,9 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         if t:
             t.start()
         if subscriptions:
+            from ris.artifacts import papers
+            if papers.configured():
+                threading.Thread(target=papers.sync, args=(stop, dsn), name="ris-paper-snapshot", daemon=True).start()
             from ris.online import updates
 
             threading.Thread(target=workspace.poll_subscriptions, args=(data_dir(), store, stop),
@@ -122,9 +140,19 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
 
     app = FastAPI(title="RIS Online", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     store = PgStore(conn)
-    if remote:  # the workspace hides the Studio and Gemini options when the account has no engineer role
+    if remote:  # Plan A is a separate capability. Never project the engineer role onto this listener.
         all_roles = store.roles
-        store.roles = lambda u: all_roles(u) - {"engineer"}
+        def remote_roles(u):
+            granted = all_roles(u)
+            result = granted - {"engineer"}
+            try:
+                allowed = json.loads((data_dir() / "online/remote-gemini.json").read_text())
+            except (OSError, ValueError):
+                allowed = []
+            if "engineer" in granted and isinstance(allowed, list) and u in allowed:
+                result.add("gemini")
+            return result
+        store.roles = remote_roles
 
     def is_local(request: Request) -> bool:
         """This machine: a loopback (studio_hosts) client on the local listener, with no proxy headers."""
@@ -133,8 +161,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         return not any(h in request.headers for h in PROXY_HEADERS)
 
     def roles(u: str) -> set[str]:
-        r = auth.roles(conn(), u)
-        return r - {"engineer"} if remote else r
+        return store.roles(u)
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -273,7 +300,8 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         from ris.llm import catalog, engine
 
         st = engine.running()
-        return {"machine": catalog.machine(), "running": st and {k: st.get(k) for k in
+        from ris.artifacts.papers import health
+        return {"storage": health(), "registry": engine.registry(), "machine": catalog.machine(), "running": st and {k: st.get(k) for k in
                                                                   ("model_key", "variant", "runtime", "quantization")},
                 "task": dict(model_task), "downloads": catalog.progress(),
                 "models": [{**e, "variants": [{k: v for k, v in x.items() if k != "files"} for x in e["variants"]],
@@ -430,6 +458,11 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
             raise HTTPException(404, "unknown paper")
         u, c = user(request), conn()
         scopes = db.visible_scopes(c, u)
+        if remote and not c.execute("""
+                SELECT FROM provider_records WHERE paper_id=%s AND scope=ANY(%s)
+                UNION ALL SELECT FROM artifacts WHERE paper_id=%s AND scope=ANY(%s) AND invalidated_utc IS NULL
+                LIMIT 1""", (paper_id, scopes, paper_id, scopes)).fetchone():
+            raise HTTPException(404, "unknown paper")
         p = c.execute("SELECT paper_id, title, CASE WHEN abstract_scope=ANY(%s) THEN abstract END AS abstract, "
                       "authors, published, venue, links, license_url, retain_bytes "
                       "FROM papers WHERE paper_id=%s", (scopes, paper_id)).fetchone()
@@ -453,8 +486,13 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         if kind not in KINDS or not PAPER.match(paper_id) or plan not in ("a", "c", "l") or \
                 (revision is not None and not re.fullmatch(r"v\d{1,3}", str(revision))):
             raise HTTPException(400, "bad request")
-        if remote and plan == "a":
-            raise HTTPException(403, "Gemini analysis (Plan A) can be started only on the Mac")
+        if remote and plan == "a" and "gemini" not in roles(u):
+            raise HTTPException(403, "Without a remote grant, Plan A is available only on the Mac")
+        if remote and not c.execute("""
+                SELECT FROM provider_records WHERE paper_id=%s AND scope='global'
+                UNION ALL SELECT FROM artifacts WHERE paper_id=%s AND scope='global' AND invalidated_utc IS NULL
+                LIMIT 1""", (paper_id, paper_id)).fetchone():
+            raise HTTPException(404, "Unknown public paper")
         try:  # on a worker thread with its own connection: starting a local model must not stall other requests
             from starlette.concurrency import run_in_threadpool
 
@@ -475,8 +513,14 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                 (job_id, db.visible_scopes(c, user(request)))).fetchone():
             raise HTTPException(404, "unknown job")
         j = svc.job(job_id)
+        if remote:
+            if j.get("error"):
+                j["error"] = "Analysis unavailable. Retry later."
+            usage = (j.get("result") or {}).get("plan_a")
+            if usage and usage.get("failed"):
+                usage["failed"] = ["Explanation unavailable"] * len(usage["failed"])
         waiting = c.execute("SELECT count(DISTINCT user_id) n FROM job_requests WHERE job_id=%s", (job_id,)).fetchone()
-        return {**j, "requesters": waiting["n"]}
+        return {**(reader_safe(j) if remote else j), "requesters": waiting["n"]}
 
     @app.get("/api/artifacts/{artifact_id}")
     def artifact(artifact_id: str, request: Request):
@@ -488,8 +532,15 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         with c.transaction():
             c.execute("INSERT INTO artifact_access(artifact_id, cache_key, user_id, hit) VALUES (%s,%s,%s,true)",
                       (artifact_id, row["cache_key"], u))
-        return {k: row[k] for k in ("artifact_id", "kind", "paper_id", "scope", "content", "generation", "created_utc",
-                                    "invalidated_utc", "cache_identity")}
+        result = {k: row[k] for k in ("artifact_id", "kind", "paper_id", "scope", "content", "generation", "created_utc",
+                                     "invalidated_utc", "cache_identity")}
+        if remote:
+            result = reader_safe(result)
+        return result
+
+    @app.post("/api/workspace/question")
+    def question(q: assistant.Question, request: Request):
+        return assistant.answer(store, user(request), q)
 
     @app.get("/api/retrieve")
     def retrieve(q: str, request: Request):
@@ -497,7 +548,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
             raise HTTPException(400, "query must be 2-300 characters")
         u, c = user(request), conn()
         scopes = db.visible_scopes(c, u)
-        return {"query": q, "passages": retrieval.hybrid(c, q, scopes), "papers": retrieval.papers_hybrid(c, q),
+        return {"query": q, "passages": retrieval.hybrid(c, q, scopes), "papers": retrieval.papers_hybrid(c, q, scopes=scopes),
                 "note": "From shared memory only; combine with /api/search for newly published literature."}
 
     @app.get("/fig/{sha}")
@@ -512,7 +563,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
                                AND invalidated_utc IS NULL
                                AND content::text LIKE ANY(%s) LIMIT 1""",
                             (db.visible_scopes(conn(), u), [f'%{k}: "{sha}"%' for k in keys])).fetchone()
-        path = data_dir() / "artifacts" / "objects" / sha[:2] / sha[2:4] / sha
+        path = object_path(data_dir() / "artifacts", sha, verify=True)
         if not ok or not path.is_file():  # only images a visible blog shows, which licenses allowed it to show
             raise HTTPException(404, "not found")
         return FileResponse(path, media_type="image/png" if path.read_bytes()[:4] == b"\x89PNG" else "image/jpeg")
@@ -528,7 +579,7 @@ def create_app(*, worker: bool = True, dsn: str | None = None, subscriptions: bo
         return FileResponse(STATIC / name, media_type="text/javascript" if name.endswith(".js") else "text/css")
 
     app.include_router(workspace.router(data_dir(), store, console))
-    app.include_router(arch.router(data_dir()))
+    app.include_router(arch.router(data_dir(), lambda obj: reader_safe(arch.redact_obj(obj))) if remote else arch.router(data_dir()))
     app.mount("/arch/netron", StaticFiles(directory=data_dir() / arch.NETRON_SOURCE, html=True, check_dir=False),
               name="arch-netron")
     if remote and allowed_hosts:

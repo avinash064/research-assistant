@@ -9,6 +9,7 @@ Every number in the report is measured in the run.
 from __future__ import annotations
 
 import json
+from ris.artifacts.papers import object_path
 import shutil
 import time
 
@@ -52,7 +53,7 @@ def render_pages(conn, pid: str, revision: str | None = None) -> dict:
         for b in doc.get("blocks", []):
             for f in b.get("figures", []):
                 if f.get("image"):
-                    src = data_dir() / "artifacts" / "objects" / f["image"][:2] / f["image"][2:4] / f["image"]
+                    src = object_path(data_dir() / "artifacts", f["image"], verify=True)
                     if src.is_file():
                         shutil.copyfile(src, out_dir / "figures" / f["image"])
         name = {"summary.s1": "s1", "summary.s2": "s2", "summary.s3": "s3", "blog.v3": "blog"}[kind]

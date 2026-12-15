@@ -6,7 +6,7 @@ let home,profile,active=-1,refreshView=null,saving=0,dirty=false,generation=0;
 let pending=Promise.resolve();
 async function api(path,data,method=data?'POST':'GET'){
  // One login with RIS Online: the HttpOnly session cookie authenticates; X-RIS-Request marks writes as same-site.
- const r=await fetch(path.startsWith('/api/')?path:'/api/workspace/'+path,{method,credentials:'same-origin',headers:{'X-RIS-Request':'1','Content-Type':'application/json'},body:JSON.stringify(data)});
+ const r=await fetch(path.startsWith('/')?path:'/api/workspace/'+path,{method,credentials:'same-origin',headers:{'X-RIS-Request':'1','Content-Type':'application/json'},body:JSON.stringify(data)});
  if(r.status===401){location.href='/?next=workspace';throw Error('Please sign in');}
  const json=await r.json();
  if(!r.ok) throw Error(typeof json.detail==='string'?json.detail:'Review the selected fields and values.');
@@ -27,16 +27,21 @@ async function save(change){
   status.textContent='Saved to your account';
  }finally{saving--;generation++}
 }
+function policies(){
+ const opts=[["EXTRACTIVE","Plan C · Extractive"],["LOCAL_ONLY","Plan L · Local only"]];
+ if(home.gemini)opts.push(["HYBRID","Plan A · Gemini with local fallback"]);
+ return '<select name="policy" aria-label="Reasoning policy">'+opts.map(([key,label])=>`<option value="${key}" ${key===profile.policy?'selected':''}>${label}</option>`).join('')+'</select>';
+}
 function preferences(){
  panel.innerHTML=`<p>Choose any combination of fields and subfields. Custom topics and exclusions refine your local feed.</p>
  <form><div class="grid">${Object.entries(home.fields).map(([field,children])=>`<section><h2>${check('interest',field,field,profile.interests.includes(field))}</h2>${children.map(c=>check('interest',c,c,profile.interests.includes(c))).join('')}</section>`).join('')}</div>
  ${input('topics','Custom topics, comma separated',profile.topics)}${input('excluded','Excluded topics',profile.excluded)}
  ${input('content','Preferred content, e.g. code, experiments',profile.content)}${input('subscriptions','Book subscription job IDs, comma separated',profile.subscriptions)}
- Reading depth ${choice('depth',depth,profile.depth)} <button>Save interests</button></form>`;
+ Reading depth ${choice('depth',depth,profile.depth)} <p>Preferred book policy ${policies()}</p><button>Save interests</button></form>`;
  panel.querySelector('form').oninput=()=>{dirty=true};
  panel.querySelector('form').onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target);
-  const changes={interests:f.getAll('interest'),depth:f.get('depth')};
+  const changes={interests:f.getAll('interest'),depth:f.get('depth'),policy:f.get('policy')};
   for(const k of ['topics','excluded','content','subscriptions'])changes[k]=array(f.get(k));
   for(const k of Object.keys(changes))if(JSON.stringify(changes[k])===JSON.stringify(profile[k]))delete changes[k];
   const form=e.target;
@@ -103,7 +108,7 @@ function literature(){
 function library(){
  panel.innerHTML=`<form id="filters"><input type="search" placeholder="Title, author or paper ID" aria-label="Search library">
  <select aria-label="Library filter"><option value="all">All papers</option><option value="blog">With analysis</option>
- <option value="follow">Following</option><option value="pin">Bookmarks</option></select>
+ <option value="follow">Following</option><option value="pin">Bookmarks</option><option value="recent">Recently read</option></select>
  <p id="total"></p></form><div id="library" class="grid"></div><button id="show-more">Show more</button>`;
  const grid=$('#library'),total=$('#total'),more=$('#show-more'),q=$('#filters input'),filter=$('#filters select');
  const aliases=new Map(Object.entries(home.papers).map(([mid,p])=>['arxiv:'+p.id,mid]));
@@ -112,9 +117,10 @@ function library(){
  function draw(){
   const visible=papers.filter(p=>{
    const pid=p.paper_id;
-   const match={all:true,blog:p.analysed,follow:follows(pid),pin:profile.bookmarks.includes(pid)};
+   const match={recent:!!profile.history?.[pid],all:true,blog:p.analysed,follow:follows(pid),pin:profile.bookmarks.includes(pid)};
    return match[filter.value] && [p.title,pid,...(p.authors||[])].join(' ').toLowerCase().includes(q.value.trim().toLowerCase());
   });
+  if(filter.value==="recent")visible.sort((a,b)=>profile.history[b.paper_id].localeCompare(profile.history[a.paper_id]));
   total.textContent=`${visible.length} matching · ${papers.filter(p=>p.catalog).length} catalog records · ${papers.filter(p=>p.analysed).length} blogs · ${profile.bookmarks.length} bookmarks`;
   grid.innerHTML=visible.slice(0,limit).map(p=>{
    const pid=p.paper_id,aid=pid.startsWith('arxiv:')?pid.slice(6):null;
@@ -124,6 +130,8 @@ function library(){
    ${p.analysed?` · <a href="/#/blog/${encodeURIComponent(pid)}">Read blog</a>`:''}
    ${aid && p.catalog?check('follow',pid,'Follow revisions',follows(pid)):''}
    ${check('pin',pid,'Bookmark',profile.bookmarks.includes(pid))}
+   <label>Private note<textarea name="notes" maxlength="300">${esc(profile.notes?.[pid])}</textarea></label>
+   <label>Collection<input name="collections" maxlength="80" value="${esc(profile.collections?.[pid])}"></label>
    <label>Read (%)<input type="number" name="progress" min="0" max="100" value="${Math.round(progress*100)}"></label></section>`;
   }).join('')||'<p>No matching papers.</p>';
   more.hidden=limit>=visible.length;
@@ -134,7 +142,7 @@ function library(){
  grid.onchange=async e=>{
   const el=e.target,pid=el.closest('section').dataset.paper;
   if(!el.reportValidity())return;
-  const change=el.name==='progress'?{progress:{[pid]:Number(el.value)/100}}:
+  const change=['notes','collections'].includes(el.name)?{[el.name]:{[pid]:el.value}}:el.name==='progress'?{progress:{[pid]:Number(el.value)/100}}:
    el.name==='pin'?{bookmarks:{[pid]:el.checked}}:{followed:{[pid]:el.checked}};
   if(change.followed && aliases.has(pid))change.followed[aliases.get(pid)]=false;
   try{await save(change)}finally{if(grid.isConnected)draw()}
@@ -143,7 +151,7 @@ function library(){
   const id=++serial;
   const [catalog,titles]=await Promise.all([api('/api/catalog'),api('bookmarks')]);
   if(id!==serial||!grid.isConnected||saving||grid.contains(document.activeElement))return;
-  const next=JSON.stringify([catalog,titles,profile.bookmarks,profile.followed,profile.progress]);
+  const next=JSON.stringify([catalog,titles,profile.bookmarks,profile.followed,profile.progress,profile.notes,profile.collections,profile.history]);
   if(next===signature)return;
   signature=next;
   const records=new Map(catalog.map(p=>[p.paper_id,{...p,catalog:true}]));
@@ -189,7 +197,7 @@ function buildControls(form,specification,reader=false){
     if(!reader)return '<li>'+esc(home.papers[ch]?.title||ch)+'</li>';
     const parts=[ch.abstract&&'Abstract',ch.notes&&ch.notes+' excerpts and notes',
       ch.figures&&ch.figures+' figures',ch.architecture&&ch.architecture+' architecture images'].filter(Boolean);
-    if(spec.deep)parts.push('Gemini source check at build time');
+    if(spec.deep)parts.push(spec.policy==='LOCAL_ONLY'?'Local evidence at build time':'Gemini source check at build time');
     return '<li>'+esc(ch.title)+'<br><small>'+esc(parts.join(' · ')||'Citation only')+'</small></li>';
    }).join('')+'</ol>';
   }catch(err){plan.textContent=err.message}
@@ -206,13 +214,13 @@ async function libraryGenerator(editor){
  <input name="custom" hidden placeholder="Enter your field" maxlength="200" aria-label="Custom field"></div>
  <label>Topic or book title<input required maxlength="200" name="topic" value="${esc(profile.topics[0]||'My reading collection')}"></label></div>
  <h3>Choose papers</h3><input id="findpaper" type="search" placeholder="Search by title, author or paper ID" aria-label="Search library">
- ${choice('filter',['All papers','Analysed','Bookmarks','Following'])} <small id="matches"></small>
+ ${choice('filter',['All papers','Analysed','Bookmarks','Following',...new Set(Object.values(profile.collections||{}).map(x=>'Collection · '+x))])} <small id="matches"></small>
  <div id="picker">Loading library…</div>
  <h3>Chapter order</h3><div id="chapters"></div>
  <h3>Include when available</h3><div class="grid">
  ${[['abstracts','Abstracts'],['analysis','Paper Blog excerpts and notes'],['figures','Scientific figures'],['architecture','Architecture images and notes']].map(([k,v])=>check(k,k,v,true)).join('')}</div>
- ${home.studio?`<h3>Gemini deep analysis</h3>${check('deep','deep','Analyse selected papers with Gemini when building',false)}
- <p>Uses public paper sections or abstracts. Your field, title and private notes stay local. Preview makes no calls. Builds reuse cached analysis. If Gemini is unavailable, RIS tries the installed local model (Plan L), then source excerpts. Check coverage in Book Edition History.</p>`:''}
+ <h3>Reasoning policy</h3>${policies()}
+ <p>Plan C uses saved material. Plan L analyses local evidence on this Mac. ${home.gemini?'Plan A sends public passages to Gemini and falls back to Plan L. Your field, topic and private notes stay local.':''} Preview makes no model calls.</p>
  <p>Preview shows saved material. Papers without usable evidence may remain citation only. For interactive Netron graphs, use Detector study.</p>
  <h3>Formats</h3>${['html','epub','pdf'].map(k=>check('formats',k,k.toUpperCase(),k==='html')).join('')}
  <div id="plan" role="status"></div></form>`;
@@ -227,12 +235,13 @@ async function libraryGenerator(editor){
  buildControls(form,()=>{
   const f=new FormData(form);
   return {field:f.get('field')==='Custom field'?f.get('custom'):f.get('field'),topic:f.get('topic'),papers:[...selected.keys()],formats:f.getAll('formats'),
-   deep:f.has('deep'),abstracts:f.has('abstracts'),analysis:f.has('analysis'),figures:f.has('figures'),architecture:f.has('architecture')};
+   policy:f.get('policy'),deep:f.get('policy')!=='EXTRACTIVE',abstracts:f.has('abstracts'),analysis:f.has('analysis'),figures:f.has('figures'),architecture:f.has('architecture')};
  },true);
  let papers=[];
  function show(){
   const query=form.elements.findpaper.value.toLowerCase().trim(),filter=form.elements.filter.value;
   const rows=papers.filter(p=>{
+   if(filter.startsWith('Collection · ')&&filter!=='Collection · '+profile.collections[p.paper_id])return false;
    if(filter==='Analysed'&&!p.analysed)return false;
    if(filter==='Bookmarks'&&!profile.bookmarks.includes(p.paper_id))return false;
    if(filter==='Following'&&!profile.followed.includes(p.paper_id))return false;
@@ -292,12 +301,69 @@ function detectorGenerator(editor){
   return spec;
  });
 }
-function assistant(){
- panel.innerHTML='<form><h2>Find supporting passages</h2><p>Local retrieval from the five papers. Check the original page before citing a claim.</p><input required placeholder="How does deformable attention work?"><button>Find evidence</button></form><div id="answers"></div>';
- panel.querySelector('form').onsubmit=async e=>{
-  e.preventDefault();const refs=await api('assistant',{query:panel.querySelector('input').value});
-  $('#answers').innerHTML=refs.map(([,id,s,url])=>`<section>${esc(s)}<p><a target="_blank" rel="noopener" href="${esc(url)}">${esc(id)} ↗</a></p></section>`).join('')||'No supporting passage found.';
+async function assistant(){
+ const current=generation;
+ const [catalog,books]=await Promise.all([api('/api/catalog'),api('books')]);
+ if(current!==generation)return;
+ const targets=[['All indexed passages',{}],
+  ...new Set(Object.values(profile.collections||{}))].map(x=>typeof x==='string'?['Collection · '+x,{collection:x}]:x);
+ for(const j of books)if(j.result?.outputs?.html&&j.kind!=='living_patch')targets.push(['Book · '+(j.result.title||j.job),{book:j.result.job||j.job}]);
+ for(const p of catalog)targets.push([p.title||p.paper_id,{paper:p.paper_id}]);
+ panel.innerHTML=`<form><h2>Ask about your research</h2>
+ <label>Source<select name="target">${targets.map(([title],i)=>`<option value="${i}">${esc(title)}</option>`).join('')}</select></label>
+ <label>Question<input name="query" minlength="2" maxlength="600" required></label>
+ <label><input type="checkbox" name="local"> Plan L · Interpret evidence on this Mac</label>
+ <button>Find evidence</button><p>Plan C returns passages. Check the original source before citing.</p></form><div id="answers" aria-live="polite"></div>`;
+ const form=panel.querySelector('form'),answers=$('#answers'),button=form.querySelector('button');
+ let previous='';
+ form.elements.target.onchange=()=>{previous='';answers.replaceChildren()};
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const f=new FormData(form),query=f.get('query');
+  button.disabled=form.elements.target.disabled=true;
+  try{
+   const r=await api('question',{...targets[Number(f.get('target'))][1],query,local:f.has('local'),previous});
+   previous=(query+' '+(r.interpretation||'')).slice(0,1200);
+   answers.insertAdjacentHTML('afterbegin',`<section><h3>${esc(query)}</h3><strong>${esc(r.plan)}</strong>
+   <p>${esc(r.interpretation||r.reason||(!r.sources.length?'No supporting passages found.':''))}</p>
+   <ol>${r.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><p>${esc(s.passage)}</p></li>`).join('')}</ol></section>`);
+  }finally{button.disabled=form.elements.target.disabled=false}
  };
+}
+async function researchExplorer(i){
+ const current=generation;
+ if(i===4){
+  const {models}=await api('/arch/api/architectures');
+  if(current!==generation)return;
+  panel.innerHTML=models.map(m=>{
+   const id=encodeURIComponent(m.id);
+   return `<section><h2>${esc(m.label||m.id)}</h2><p>${esc(m.status)}</p>
+   ${m.artifacts.length?`<a href="/arch/view/${id}" target="_blank" rel="noopener">Open Netron</a>`:''}
+   <a href="/arch/api/architectures/${id}/ir" target="_blank" rel="noopener">Inspect architecture JSON</a></section>`;
+  }).join('')||'No registered architectures.';
+  return;
+ }
+ const {posts}=await api('/api/blog');
+ if(current!==generation)return;
+ panel.classList.add('grid');
+ for(let k=0;k<(i===6?2:1);k++){
+  const box=document.createElement('section');
+  box.innerHTML=`<select aria-label="Paper ${k+1}">${posts.map((p,n)=>`<option value="${n}">${esc(p.title)}</option>`).join('')}</select><div></div>`;
+  panel.append(box);
+  const pick=box.querySelector('select'),out=box.querySelector('div');
+  pick.value=String(Math.min(k,posts.length-1));
+  pick.onchange=async()=>{
+   const p=posts[pick.value];
+   if(!p)return;
+   out.textContent='Loading…';
+   const a=await api('/api/artifacts/'+encodeURIComponent(p.artifact_id));
+   if(p!==posts[pick.value])return;
+   const figures=(a.content.blocks||[]).flatMap(b=>b.figures||[]).filter(f=>/^[a-f0-9]{64}$/.test(f.image));
+   out.innerHTML=`<a href="/#/blog/${encodeURIComponent(p.paper_id)}">${esc(p.title)} · ${esc(p.revision)}</a>`+
+    (figures.map(f=>`<figure><img width="100%" loading="lazy" src="/fig/${esc(f.image)}" alt="${esc(f.caption)}"><figcaption>${esc(f.caption)} ${esc(f.attribution)}</figcaption></figure>`).join('')||'<p>No shareable figures for this revision.</p>');
+  };
+  pick.onchange();
+ }
 }
 function editions(selected){
  panel.innerHTML='<button>Refresh jobs</button><p>Local drafts require editorial review before publication.</p><div id="books" aria-live="polite">Loading editions…</div>';
@@ -331,7 +397,7 @@ function editions(selected){
     section.insertAdjacentHTML('beforeend',`<details><summary>Analysis coverage · ${count} of ${rows.length} chapters</summary>
      <ol>${rows.map(r=>`<li>${esc(r.title)}<br><small>${esc(r.status)} · ${esc(r.source)} · ${esc(r.points)} points</small></li>`).join('')}</ol></details>`);
    }
-   if(home.studio&&(j.state==='FAILED'||rows.some(r=>!r.points))){
+   if((home.gemini||j.policy==='LOCAL_ONLY')&&(j.state==='FAILED'||rows.some(r=>!r.points))){
     const retry=document.createElement('button');
     retry.textContent='Retry missing analysis';
     retry.onclick=()=>submit(retry,'reader/'+j.job+'/retry',{});
@@ -395,11 +461,12 @@ function openView(i,selected){
   location.href=home.studio+(i===4?'/#/arch':'/#/figures');
   return;
  }
+ panel.classList.remove('grid');
  generation++;active=i;refreshView=null;dirty=false;
  document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('active',k===i));
  $('h1').textContent=fields[i];panel.innerHTML='';status.textContent='';
  if(i===0)preferences();else if(i===1)literature();else if(i===2)library();
- else if(i<7)panel.textContent='Open Studio with an engineer account on the host Mac.';
+ else if(i<7)researchExplorer(i);
  else if(i===7)generator();else if(i===8)assistant();else editions(selected);
  window.scrollTo(0,0);
 }
@@ -408,7 +475,7 @@ async function sync(){
  const request=++generation;
  const next=await api('home');
  if(request!==generation||saving)return;
- if(next.user!==home.user||next.studio!==home.studio){location.reload();return}
+ if(next.user!==home.user||next.studio!==home.studio||next.gemini!==home.gemini){location.reload();return}
  const changed=JSON.stringify(profile)!==JSON.stringify(next.profile);
  if(changed && dirty){status.textContent='Changes on another device. Save your edits to merge.';return}
  home=next;profile=home.profile;

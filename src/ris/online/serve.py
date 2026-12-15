@@ -62,6 +62,34 @@ def _server(config):
     return Server(config)
 
 
+def maintain():
+    """Keep launchd file descriptors open, rotating one bounded generation per listener log."""
+    from ris.common.paths import data_dir
+    from ris.common.io import atomic_write_json
+    from ris.artifacts.papers import health
+
+    root = data_dir() / "logs"
+    for name in ("server", "llm"):
+        log = root / (name+".log")
+        if log.is_file() and log.stat().st_size >= 8 * 1024**2:
+            with log.open("r+b") as f:
+                f.seek(-8 * 1024**2, 2)
+                with log.with_suffix(".log.1").open("wb") as previous:
+                    previous.write(f.read(8 * 1024**2))
+                f.truncate(0)
+    import time
+    atomic_write_json(root/"heartbeat.json", {"utc_seconds":time.time(), "papers":health()})
+
+
+async def monitor():
+    while True:
+        try:
+            await asyncio.to_thread(maintain)
+        except OSError as exc:
+            print("Maintenance deferred", type(exc).__name__, flush=True)
+        await asyncio.sleep(60)
+
+
 async def _run(port: int, remote_port: int, gateway_port: int) -> None:
     import uvicorn
 
@@ -94,8 +122,10 @@ async def _run(port: int, remote_port: int, gateway_port: int) -> None:
         print(f"inference gateway on 127.0.0.1:{gateway_port}", flush=True)
     tasks += [asyncio.create_task(s.serve()) for s in servers[1:]]
     print(f"RIS on 127.0.0.1:{port}", flush=True)
+    monitoring = asyncio.create_task(monitor())
     done_any = asyncio.create_task(asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED))
     await asyncio.wait([done_any, asyncio.create_task(stop.wait())], return_when=asyncio.FIRST_COMPLETED)
+    monitoring.cancel()
     for s in servers:  # graceful: stop accepting, finish open requests (up to timeout_graceful_shutdown)
         s.should_exit = True
     await asyncio.gather(*tasks, return_exceptions=True)

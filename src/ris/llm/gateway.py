@@ -282,7 +282,7 @@ def create_gateway(*, dsn: str | None = None, served=None, transport: httpx.Asyn
                                     "today)", "quota_exceeded", {"Retry-After": "3600"})
         sched = scheduler.for_engine(s["base_url"])
         try:
-            ticket = sched.enqueue(f"key:{row['key_id']}")
+            ticket = await run_in_threadpool(sched.enqueue, f"key:{row['key_id']}")
         except scheduler.Busy as exc:
             raise GatewayError(429, str(exc), "queue_full", {"Retry-After": "10"}) from None
         t0 = time.monotonic()
@@ -296,6 +296,14 @@ def create_gateway(*, dsn: str | None = None, served=None, transport: httpx.Asyn
                     sched.release(ticket)
                     raise GatewayError(503, f"waited {queue_timeout:.0f} s for the local model; retry later",
                                        "queue_timeout", {"Retry-After": "30"})
+        except BaseException:
+            sched.release(ticket)
+            raise
+        # A request can have consumed the key's remaining allowance while this ticket waited.
+        try:
+            used = await run_in_threadpool(_used_today, conn(), row["key_id"])
+            if used["requests"] >= row["daily_requests"] or used["tokens"] >= row["daily_tokens"]:
+                raise GatewayError(429, "daily quota reached", "quota_exceeded", {"Retry-After": "3600"})
         except BaseException:
             sched.release(ticket)
             raise

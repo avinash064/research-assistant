@@ -33,7 +33,7 @@ the model: one generation at a time, at most 8 waiting, clients served in turn, 
   [tailscale/policy-example.hujson](tailscale/policy-example.hujson)). RIS then requires its own sign-in (library)
   or API key (inference) and checks every paper, artifact, figure and book against the account's permissions.
 * **The Studio stays on the Mac.** On the research gateway there is no Studio, no admin page, no model loading and
-  no Gemini (Plan A) analysis, accounts have no engineer role, and figures licensed for reading on this Mac only
+  accounts have no engineer role. Plan A needs a separate explicit grant. Figures licensed for reading on this Mac only
   are never sent. This is decided by which listener a request arrives on, not by its address or headers.
 * **Forged proxy headers lose privileges, never gain them.** Tailscale Serve connects from 127.0.0.1, so the local
   listener treats any request carrying `X-Forwarded-For`, `Forwarded`, `X-Real-IP` or `Tailscale-User-*` headers as
@@ -127,6 +127,6 @@ The database change (migration 0007: `llm_api_keys`, `llm_usage`) is additive; o
 * One generation at a time on the 4B model (about 55 tokens/s decode on the Mac mini M6). Larger models need more
   memory: see `python -m ris.llm.engine catalog`.
 * Splash models are not served by the gateway until one has been downloaded (with approval) and qualified.
-* Remote readers cannot start Gemini (Plan A) analyses or change models; that stays on the Mac.
+* Model management stays on the Mac. Remote Plan A requires both an engineer account on the host and membership in the JSON array in `var/online/remote-gemini.json`. Remove the entry to revoke it.
 * Figures whose paper license allows reading on this Mac only appear on the Mac only.
 * The research gateway needs HTTPS (its cookie is `Secure`): use the `https://…ts.net` address, not the plain port.

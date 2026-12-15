@@ -59,7 +59,7 @@ def model_artifacts(data: Path) -> dict[str, tuple[dict, Path]]:
     return out
 
 
-def router(data: Path) -> APIRouter:
+def router(data: Path, sanitize=redact_obj) -> APIRouter:
     r = APIRouter()
 
     @r.get("/arch/models/{artifact_id}/{filename}")
@@ -97,7 +97,7 @@ def router(data: Path) -> APIRouter:
             models.append({**{k: m.get(k) for k in ("paper", "arxiv_id", "label", "plan", "status", "source",
                                                      "ir_summary", "official_repository", "init", "updated_utc")},
                            "id": mid, "artifacts": arts})
-        return redact_obj({"models": models, "generated_utc": reg.get("generated_utc"),
+        return sanitize({"models": models, "generated_utc": reg.get("generated_utc"),
                            "netron": (data / NETRON_SOURCE / "index.html").exists()})
 
     @r.get("/arch/api/architectures/{model_id}/ir")
@@ -108,6 +108,6 @@ def router(data: Path) -> APIRouter:
         p = (data / m["manifest"]).resolve()
         if not p.is_file() or not p.is_relative_to((data / "models").resolve()):
             raise HTTPException(404, "not found")
-        return redact_obj(json.loads(p.read_text()))
+        return sanitize(json.loads(p.read_text()))
 
     return r

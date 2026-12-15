@@ -18,6 +18,7 @@ from pathlib import Path
 
 from ris.common.io import atomic_write_bytes, sha256_bytes, sha256_file, utc_now
 from ris.contracts.models import ArtifactRef
+from ris.artifacts.papers import object_path
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS artifacts (
@@ -33,7 +34,8 @@ class IntegrityError(RuntimeError):
 
 
 class ArtifactStore:
-    def __init__(self, root: str | Path):
+    def __init__(self, root: str | Path, *, paper=False):
+        self.paper = paper
         self.root = Path(root)
         (self.root / "objects").mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.root / "artifacts.sqlite", isolation_level=None, timeout=30)
@@ -44,17 +46,22 @@ class ArtifactStore:
         self.db.close()
 
     def path(self, sha256: str) -> Path:
-        return self.root / "objects" / sha256[:2] / sha256[2:4] / sha256
+        return object_path(self.root, sha256)
 
     def put(self, data: bytes, *, media_type: str, source_uri: str | None = None) -> ArtifactRef:
         digest = sha256_bytes(data)
-        target = self.path(digest)
+        target = object_path(self.root, digest, write_size=len(data) if self.paper else None)
+        if not self.paper and not target.exists():
+            target = self.root / "objects" / digest[:2] / digest[2:4] / digest
         if target.exists():
             if target.stat().st_size != len(data) or sha256_file(target) != digest:
                 raise IntegrityError(f"stored object {digest} is corrupt")
         else:
             atomic_write_bytes(target, data)
-            os.chmod(target, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+            if target.is_relative_to(self.root):
+                os.chmod(target, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+            elif sha256_file(target) != digest:
+                raise IntegrityError("Expansion paper write verification failed")
         now = utc_now()
         self.db.execute("BEGIN IMMEDIATE")
         try:

@@ -90,7 +90,7 @@ def select(rows):
     return passages
 
 
-def public_source(conn, pid, revision):
+def public_source(conn, pid, revision, *, local_only=False):
     """Resolve only publicly indexed identities. Never use the reader's title, notes or scoped abstract."""
     public = conn.execute("""
         SELECT CASE WHEN abstract_scope='global' THEN abstract END AS abstract FROM papers p
@@ -114,6 +114,8 @@ def public_source(conn, pid, revision):
         if passages:
             return passages, rev, "Paper sections"
         try:
+            if local_only:
+                raise LookupError("Use the local excerpts")
             parsed, _ = sections.parse_arxiv(pid.split(":")[1], revision=rev)
             if parsed.paper_id == pid and (not rev or parsed.revision == rev):
                 passages = select([dict(ord=s.ord, title=s.title, kind=s.kind, body=s.text) for s in parsed.sections])
@@ -125,7 +127,7 @@ def public_source(conn, pid, revision):
         passages = select([{**r, "body": r["excerpt"]} for r in rows])
         if passages:
             return passages, rev, "Section excerpts"
-    elif not abstract and re.fullmatch(r"doi:10\.\d{4,9}/\S+", pid):
+    elif not local_only and not abstract and re.fullmatch(r"doi:10\.\d{4,9}/\S+", pid):
         from ris.online.providers import OpenAlexProvider, norm_doi
 
         doi = pid[4:]
@@ -153,13 +155,13 @@ def local_points(passages, provider, model):
                                                 input_tokens=response.input_tokens, output_tokens=response.output_tokens)
 
 
-def explain(conn, user, job, pid, revision, passages, stopped):
+def explain(conn, user, job, pid, revision, passages, stopped, *, local_only=False):
     from ris.llm import engine
 
     base = dict(kind="explanation.unit", unit="book", paper_id=pid, revision=revision,
                 prompt=VERSION, input_sha256=cache.key_of(passages))
     ident = dict(base, provider="gemini", model=PLAN_A_MODEL)
-    hit = cache.lookup(conn, ident, ["global"], user_id=user)
+    hit = None if local_only else cache.lookup(conn, ident, ["global"], user_id=user)
     if hit:
         return hit["content"], "Cached Gemini", stopped
     lid = local_identity()
@@ -167,11 +169,13 @@ def explain(conn, user, job, pid, revision, passages, stopped):
         hit = cache.lookup(conn, dict(base, provider="local-llm", **lid), ["global"], user_id=user)
         if hit:
             return hit["content"], "Cached Plan L", stopped
-    if not os.environ.get("GEMINI_API_KEY"):
+    if local_only:
+        stopped = "Local only"
+    elif not os.environ.get("GEMINI_API_KEY"):
         stopped = "Gemini key unavailable"
     with conn.transaction():
         conn.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE", (user,))
-        if auth.analyses_today(conn, user) >= auth.DAILY_ANALYSES:
+        if auth.analyses_today(conn, user) >= auth.daily_limit(conn, user):
             return None, "Daily analysis limit reached", "Daily analysis limit reached"
         conn.execute("INSERT INTO job_requests(job_id, cache_key, user_id, scope) VALUES (%s,%s,%s,%s)",
                      (job+"-"+cache.key_of(ident)[:16], cache.key_of(ident), user, "user:"+user))
@@ -218,18 +222,19 @@ def explain(conn, user, job, pid, revision, passages, stopped):
 
 def enrich(conn, ctx):
     user = ctx.payload["requested_by"]
-    if "engineer" not in auth.roles(conn, user):
+    local_only = ctx.payload["spec"].get("policy") == "LOCAL_ONLY"
+    if not local_only and "engineer" not in auth.roles(conn, user):
         raise PermissionError("Gemini analysis requires an engineer account")
     chapters = ctx.payload["chapters"]
     stopped = None
     for n, ch in enumerate(chapters, 1):
         ctx.heartbeat()
         ctx.save_checkpoint(dict(chapter=n, total=len(chapters)))
-        passages, rev, coverage = public_source(conn, ch["id"], ch["revision"])
+        passages, rev, coverage = public_source(conn, ch["id"], ch["revision"], local_only=local_only)
         info = ch["deep"] = dict(coverage=coverage, revision=rev, status="Skipped", points=[])
         if not passages:
             continue
-        content, info["status"], stopped = explain(conn, user, ctx.job_id, ch["id"], rev, passages, stopped)
+        content, info["status"], stopped = explain(conn, user, ctx.job_id, ch["id"], rev, passages, stopped, local_only=local_only)
         if content:
             info.update(content)
         elif not ch["notes"]:

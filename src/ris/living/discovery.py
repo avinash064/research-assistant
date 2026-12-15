@@ -75,6 +75,10 @@ class Preferences(BaseModel):
     subscriptions: list[str] = []
     bookmarks: list[str] = []
     progress: dict[str, float] = {}
+    policy: Literal["EXTRACTIVE", "LOCAL_ONLY", "HYBRID"] = "EXTRACTIVE"
+    notes: dict[str, str] = Field(default_factory=dict)
+    collections: dict[str, str] = Field(default_factory=dict)
+    history: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check(self):
@@ -106,6 +110,12 @@ class PreferenceChanges(Preferences):
                     else:
                         members.pop(key, None)
                 values[field] = list(members)
+            elif field in {"notes", "collections", "history"}:
+                for key, value in change.items():
+                    if value.strip():
+                        values[field][key] = value.strip()
+                    else:
+                        values[field].pop(key, None)
             elif field == "progress":
                 values[field].update(change)
             else:

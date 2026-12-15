@@ -28,7 +28,7 @@ def posts(conn, scopes):
     """Read live artifacts directly so publishing and invalidation need no index maintenance."""
     return conn.execute("""
         SELECT * FROM (
-            SELECT DISTINCT ON (a.paper_id) a.paper_id, p.title, a.kind, a.created_utc,
+            SELECT DISTINCT ON (a.paper_id) a.paper_id, a.artifact_id, p.title, a.kind, a.created_utc,
                    a.cache_identity->>'revision' AS revision
             FROM artifacts a JOIN papers p USING (paper_id)
             WHERE a.scope = ANY(%s) AND a.invalidated_utc IS NULL AND a.kind IN ('blog', 'blog.v3')

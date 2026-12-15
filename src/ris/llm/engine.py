@@ -63,8 +63,18 @@ def registry_path():
 def registry() -> dict:
     """Candidates with measured results merged in (from qualification runs)."""
     measured = json.loads(registry_path().read_text()) if registry_path().is_file() else {}
-    return {k: {**v, "measured": measured.get(k, {}).get("measured"),
+    out = {k: {**v, "measured": measured.get(k, {}).get("measured"),
                 "status": measured.get(k, {}).get("status", "candidate")} for k, v in CANDIDATES.items()}
+    from ris.llm import weights
+
+    for item in out.values():
+        item.update(scientific_accuracy=None, human_reviewed=False, context_tokens=32768)
+        if item.get("revision") and item.get("hf"):
+            manifest = weights.manifest(item["hf"], item["revision"])
+            if manifest.is_file():
+                item["files"] = json.loads(manifest.read_text())
+                item["storage"] = "Expansion" if weights.root() else "Expansion offline"
+    return out
 
 
 def record(model_key: str, *, status: str, measured: dict) -> None:
@@ -156,9 +166,20 @@ def _launch(model_key: str, entry: dict, v: dict) -> tuple[list[str], dict]:
 
         from ris.llm import weights
 
-        external = weights.installed(repo, rev, v["files"], verify=True)
+        try:
+            external = weights.installed(repo, rev, v["files"], verify=True)
+        except RuntimeError:
+            external = None
         path = str(external) if external else snapshot_download(
             repo, revision=rev, allow_patterns=v["files"], local_files_only=True)
+        manifest = weights.manifest(repo, rev)
+        if not external and manifest.is_file():
+            from pathlib import Path
+            from ris.common.io import sha256_file
+
+            records = json.loads(manifest.read_text())
+            if any(sha256_file(Path(path)/name) != records[name]["sha256"] for name in v["files"]):
+                raise OSError("Internal model integrity check failed")
         py = data_dir() / "engines" / "mlx-lm" / "bin" / "python"
         cmd = [str(py), "-m", "mlx_lm.server", "--model", path, "--host", "127.0.0.1", "--port", str(PORT),
                "--chat-template-args", json.dumps({"enable_thinking": False})]

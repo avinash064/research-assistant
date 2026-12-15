@@ -46,6 +46,12 @@ class Scheduler:
 
     # ------------------------------------------------------------------ queue
     def enqueue(self, client: str) -> Ticket:
+        if os.sys.platform == "darwin":
+            from ris.llm.hardware import memory_available_bytes
+
+            free = memory_available_bytes()
+            if free and free < 2 * 1024**3:
+                raise Busy("Low available memory. Try again once the Mac has more free memory.")
         with self._cv:
             waiting = sum(len(q) for q in self._lines.values())
             line = self._lines.setdefault(client, deque())

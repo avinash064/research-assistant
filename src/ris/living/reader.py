@@ -1,5 +1,6 @@
 """Private, source-backed reading collections from the signed-in user's catalog."""
 import json
+from ris.artifacts.papers import object_path
 import re
 import subprocess
 import tempfile
@@ -21,6 +22,7 @@ class ReaderSpec(BaseModel):
     papers: list[str] = Field(min_length=1, max_length=50)
     formats: list[Literal["html", "pdf", "epub"]] = Field(min_length=1, max_length=3)
     deep: bool = False
+    policy: Literal["EXTRACTIVE", "LOCAL_ONLY", "HYBRID"] | None = None
     abstracts: bool = True
     analysis: bool = True
     figures: bool = True
@@ -28,13 +30,16 @@ class ReaderSpec(BaseModel):
 
     @model_validator(mode="after")
     def unique(self):
+        if self.policy is None:
+            self.policy = "HYBRID" if self.deep else "EXTRACTIVE"
+        self.deep = self.policy != "EXTRACTIVE"
         if len(set(self.papers)) != len(self.papers):
             raise ValueError("Choose each paper once")
         return self
 
 
 def image_path(sha):
-    return data_dir() / "artifacts/objects" / sha[:2] / sha[2:4] / sha
+    return object_path(data_dir() / "artifacts", sha, verify=True)
 
 
 def chapter(row, spec):

@@ -112,9 +112,10 @@ def run(model_key: str = "qwen3.5-4b") -> dict:
     (a1, e1), (a2, e2) = sorted(times, key=lambda x: x[1])
     out["concurrency"] = {"limit": 1, "first_s": round(e1 - a1, 2), "second_s": round(e2 - a2, 2),
                           "second_waited": (e2 - a2) > (e1 - a1) * 1.4}
-    # 5. engine stopped: Plan L falls back to Plan C
-    engine.stop()
-    fb = svc.request(conn, "user_b", PAPERS["vision"], "blog.v3", plan="l")
+    # Model startup is automatic. Simulate unavailability without stopping the live service.
+    from unittest.mock import patch
+    with patch.object(engine, "ensure_running", return_value=False):
+        fb = svc.request(conn, "user_b", PAPERS["vision"], "blog.v3", plan="l")
     out["fallback"] = {"plan": fb.get("plan"), "fallback": fb.get("fallback"), "cache": fb.get("cache")}
     checks = {
         "1 engine ready on loopback": bool(out["engine"]["ready_s"]),
@@ -122,7 +123,7 @@ def run(model_key: str = "qwen3.5-4b") -> dict:
         "3 second user: cache hits, no job, no inference": out["reuse"]["cache_hits"] == out["reuse"]["requests"]
             and out["reuse"]["new_jobs"] == 0 and out["reuse"]["new_inference_units"] == 0,
         "4 concurrent requests queue within the bound": out["concurrency"]["second_waited"],
-        "5 Plan C answers when the engine is down": fb.get("plan") == "c" and fb.get("fallback") == "plan_l_unavailable",
+        "5 Plan C selected on simulated Plan L unavailability": fb.get("plan") == "c" and fb.get("fallback") == "plan_l_unavailable",
     }
     measured = {"peak_memory_gib": round(max((v["peak_memory_bytes"] or 0) for v in out["papers"].values()) / 2**30, 2),
                 "ttft_s_median": _med([v["ttft_s_median"] for v in out["papers"].values()]),
@@ -130,7 +131,7 @@ def run(model_key: str = "qwen3.5-4b") -> dict:
                 "json_valid": f"{sum(v['json_valid'] for v in out['papers'].values())}/"
                               f"{sum(v['units'] + v['json_invalid'] for v in out['papers'].values())}",
                 "measured_utc": utc_now()}
-    engine.record(model_key, status="qualified-local" if all(checks.values()) else "tested", measured=measured)
+    engine.record(model_key, status="tested", measured=measured)
     return {"schema": "ris.plan-l-qualification/1", "generated_utc": utc_now(), **out, "measured": measured,
             "checks": checks, "passed": all(checks.values())}
 

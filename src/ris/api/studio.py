@@ -16,6 +16,7 @@ approvals and job submission stay in the CLI, where they are gated.
 from __future__ import annotations
 
 import json
+from ris.artifacts.papers import object_path
 import re
 import sqlite3
 from pathlib import Path
@@ -453,7 +454,7 @@ def create_app(repo_root: str | Path, data_dir: str | Path | None = None) -> Fas
     @app.get("/fig/{sha}")
     def figure_file(sha: str, download: int = 0):
         hit = figure_files().get(sha) if FIG_RE.fullmatch(sha) else None
-        path = data / "artifacts" / "objects" / sha[:2] / sha[2:4] / sha
+        path = object_path(data / "artifacts", sha, verify=True)
         if hit is None or not path.is_file() or path.resolve() != path.absolute():
             raise HTTPException(404, "unknown figure file")
         headers = {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"}

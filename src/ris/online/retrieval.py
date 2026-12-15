@@ -24,7 +24,7 @@ def _load():
             from huggingface_hub import snapshot_download
             from transformers import AutoModel, AutoTokenizer
 
-            path = snapshot_download(MODEL_ID, allow_patterns=["*.json", "*.txt", "model.safetensors"])
+            path = snapshot_download(MODEL_ID, local_files_only=True, allow_patterns=["*.json", "*.txt", "model.safetensors"])
             _model.update(tok=AutoTokenizer.from_pretrained(path), net=AutoModel.from_pretrained(path).eval(),
                           revision=path.rstrip("/").rsplit("/", 1)[-1], torch=torch)
     return _model
@@ -60,15 +60,22 @@ def index_paper(conn, paper_id: str, sections: list[tuple[str, str]] | None = No
     return {"model": MODEL_ID, "revision": rev, "vectors": len(vecs)}
 
 
-def hybrid(conn, query: str, scopes: list[str], *, k: int = 8) -> list[dict]:
-    """Passages from shared memory: full-text and vector rankings fused by RRF, scope-filtered."""
-    (qv,), _ = embed([query])
+def hybrid(conn, query: str, scopes: list[str], *, k: int = 8, papers=None) -> list[dict]:
+    """Rank only authorized evidence in the selected collection. Lexical search works offline."""
     lex = conn.execute("""SELECT section_id, ts_rank_cd(tsv, websearch_to_tsquery('english', %s)) AS r FROM sections
                           WHERE scope = ANY(%s) AND tsv @@ websearch_to_tsquery('english', %s)
-                          ORDER BY r DESC LIMIT 50""", (query, scopes, query)).fetchall()
-    vec = conn.execute("""SELECT section_id, 1 - (embedding <=> %s::vector) AS sim FROM sections
-                          WHERE scope = ANY(%s) AND embedding IS NOT NULL ORDER BY embedding <=> %s::vector LIMIT 50""",
-                       (_vec(qv), scopes, _vec(qv))).fetchall()
+                          AND (%s::text[] IS NULL OR paper_id=ANY(%s)) ORDER BY r DESC LIMIT 50""",
+                       (query, scopes, query, papers, papers)).fetchall()
+    try:
+        (qv,), _ = embed([query])
+    except (ImportError, OSError, RuntimeError):
+        vec = []
+    else:
+        vec = conn.execute("""SELECT section_id, 1 - (embedding <=> %s::vector) AS sim FROM sections
+                              WHERE scope = ANY(%s) AND embedding IS NOT NULL
+                              AND (%s::text[] IS NULL OR paper_id=ANY(%s))
+                              ORDER BY embedding <=> %s::vector LIMIT 50""",
+                           (_vec(qv), scopes, papers, papers, _vec(qv))).fetchall()
     fused: dict[str, dict] = {}
     for name, rows in (("lexical", lex), ("vector", vec)):
         for rank, r in enumerate(rows, 1):
@@ -112,14 +119,24 @@ def embed_papers(conn, paper_ids: list[str]) -> int:
     return len(rows)
 
 
-def papers_hybrid(conn, query: str, *, k: int = 8) -> list[dict]:
+def papers_hybrid(conn, query: str, *, k: int = 8, scopes=None) -> list[dict]:
     """Papers in shared memory by title/abstract: full text and vector fused by RRF (paper metadata is global)."""
-    (qv,), _ = embed([query])
-    lex = conn.execute("""SELECT paper_id FROM papers WHERE tsv @@ websearch_to_tsquery('english', %s)
+    scopes = scopes or ["global"]
+    visible = """(abstract_scope IS NULL OR abstract_scope=ANY(%s)) AND
+                 (EXISTS (SELECT FROM provider_records r WHERE r.paper_id=papers.paper_id AND r.scope=ANY(%s))
+                  OR EXISTS (SELECT FROM artifacts a WHERE a.paper_id=papers.paper_id AND a.scope=ANY(%s)
+                             AND a.invalidated_utc IS NULL))"""
+    lex = conn.execute(f"""SELECT paper_id FROM papers WHERE {visible} AND tsv @@ websearch_to_tsquery('english', %s)
                           ORDER BY ts_rank_cd(tsv, websearch_to_tsquery('english', %s)) DESC LIMIT 50""",
-                       (query, query)).fetchall()
-    vec = conn.execute("""SELECT paper_id FROM papers WHERE embedding IS NOT NULL ORDER BY embedding <=> %s::vector
-                          LIMIT 50""", (_vec(qv),)).fetchall()
+                       (scopes, scopes, scopes, query, query)).fetchall()
+    try:
+        (qv,), _ = embed([query])
+    except (ImportError, OSError, RuntimeError):
+        vec = []
+    else:
+        vec = conn.execute(f"""SELECT paper_id FROM papers WHERE {visible} AND embedding IS NOT NULL
+                              ORDER BY embedding <=> %s::vector LIMIT 50""",
+                           (scopes, scopes, scopes, _vec(qv))).fetchall()
     score: dict[str, float] = {}
     for rows in (lex, vec):
         for rank, r in enumerate(rows, 1):
