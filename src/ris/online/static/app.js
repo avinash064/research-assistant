@@ -34,10 +34,19 @@ function showLogin(msg) {
   };
 }
 
-const chipsFor = (k, isNew) => [
+// Analysis reads a paper's own source, which RIS fetches from arXiv only; other records cannot be analysed yet.
+const analysable = (pid) => String(pid || "").startsWith("arxiv:");
+const sourceLink = (pid) => {
+  const [scheme, id] = String(pid || "").split(/:(.*)/s);
+  return safeUrl(scheme === "doi" ? `https://doi.org/${id}` : scheme === "openalex" ? `https://openalex.org/${id}`
+    : scheme === "arxiv" ? `https://arxiv.org/abs/${id}` : "");
+};
+const chipsFor = (k, isNew, pid) => [
   ...(k.available || []).map((a) => `<span class="chip ok">${esc({ "summary.quick": "Summary", "summary.extended": "Extended summary", blog: "Blog", representation: "Scientific representation" }[a] || a)} available</span>`),
   k.in_progress ? `<span class="chip run">Analysis in progress</span>` : "",
-  !(k.available || []).length && !k.in_progress ? `<span class="chip">Needs analysis</span>` : "",
+  !(k.available || []).length && !k.in_progress ? (pid && !analysable(pid)
+    ? `<span class="chip" title="RIS analyses papers from their arXiv source">No arXiv source: cannot be analysed yet</span>`
+    : `<span class="chip">Needs analysis</span>`) : "",
   isNew ? `<span class="chip new">New to shared memory</span>` : "",
 ].join("");
 
@@ -71,7 +80,7 @@ async function searchView() {
         <p class="muted">${esc(r.results)} works · ${esc(r.new_to_memory)} new to shared memory · ${esc(r.seconds)} s</p>
         ${r.hits.map((h) => `<div class="hit"><a class="title" href="#/paper/${encodeURIComponent(h.paper_id)}">${esc(h.title)}</a>
           <div class="muted">${esc(h.paper_id)} · ${esc(h.published)} · relevance ${esc(h.signals.relevance.score)} via ${esc(h.signals.relevance.providers.join(", "))}${h.signals.popularity.citations != null ? ` · ${esc(h.signals.popularity.citations)} citations` : ""}</div>
-          <div class="chips">${chipsFor(h.knowledge, h.new_to_memory)}</div></div>`).join("")}</div>`;
+          <div class="chips">${chipsFor(h.knowledge, h.new_to_memory, h.paper_id)}</div></div>`).join("")}</div>`;
     } catch (err) { out.innerHTML = `<div class="card err">${esc(err.message)}</div>`; }
   };
   document.getElementById("rf").onsubmit = async (e) => {
@@ -376,9 +385,10 @@ async function paperView(pid, full = false) {
   }
   view.innerHTML = `<div class="card"><a href="#/search">← Search</a> · <a href="#/blog">Paper Blog</a><h2>${esc(p.title)}</h2>
     <div class="muted">${esc((p.authors || []).slice(0, 6).join(", "))} · ${esc(p.published)} · ${esc(p.paper_id)}</div>
-    <div class="chips">${chipsFor(p.knowledge, false)}${cov}</div>
+    <div class="chips">${chipsFor(p.knowledge, false, pid)}${cov}</div>
     <p class="loc">Verification: author quotations are located in the paper and not independently verified; RIS explanations had their numbers checked against the sections they used, not their reasoning.</p>
     <p>${planButtons}${supported ? '<button class="ghost" id="follow">Follow for new revisions</button>' : ''}</p>
+    ${supported ? "" : `<p class="muted">No analysis buttons here: RIS analyses a paper from its arXiv source, and this record (${esc(pid.split(":")[0].toUpperCase())}) has no arXiv version, so it cannot be analysed yet.${sourceLink(pid) ? ` <a href="${esc(sourceLink(pid))}" target="_blank" rel="noopener noreferrer">Open the paper</a>` : ""}</p>`}
     <div id="status" class="muted"></div></div>
     <div class="card"><div class="tabs">${READER_TABS.map(([k, l]) => `<button class="ghost" data-tab="${k}">${esc(l)}</button>`).join("")}</div><div id="tab"></div></div>`;
   view.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => readerTab(b.dataset.tab)));
