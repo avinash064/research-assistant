@@ -266,11 +266,13 @@ This app tried to access some sensitive info in your Google Account. To keep you
 - Actual: explanation missing for the vision paper; JSON validity 17/18
 - Attempted: free local providers retry invalid JSON once (json_retry recorded); a finished job whose artifact is missing starts a numbered fresh attempt; units already done are reused; rerun 5/5 checks
 
-## F-5953faa6 [open] Tailnet Serve requires administrator activation
+## F-5953faa6 [resolved] Tailnet Serve requires administrator activation
 
 - Task: P7.41; categories: network
 - Reproduce: deploy/ris-service.sh serve-on
 - Actual: Serve is disabled on the personal tailnet. No HTTPS listener is available.
 - Root-cause hypothesis: Account administrator must enable Serve before HTTPS can be configured.
 - Fallback: Use authenticated loopback, keep Funnel off, repeat remote browser and inference probes once enabled.
+- Regression test: deploy/ris-service.sh health and docs/qualification/tailnet-server-acceptance.md
+- Attempted: 16 December: existing Tailscale Serve configuration maps HTTPS 443 and 8443 to loopback 8771 and 8780. Both passed health from the host Mac. Independent client acceptance remains separate.
 

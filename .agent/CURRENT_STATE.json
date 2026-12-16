@@ -117,62 +117,27 @@
     "report.maturity.v2": "docs/reports/2026-12-14-progress-and-architecture-maturity.md updated with the V2 checkpoint at 6e7a830; figures from python -m ris.reports.figures"
   },
   "failed": [],
-  "generated_utc": "2026-12-15T19:23:24.192744Z",
+  "generated_utc": "2026-12-16T16:54:50.996711Z",
   "git": {
     "available": true,
     "branch": "main",
-    "commit": "3c43d0cf11ea2e7ca4bffc2cf0017e6a5f785e26",
+    "commit": "980296231f94336e8c586caceab2878eba2c8c09",
     "dirty": true,
     "modified": [
       "agent/CURRENT_STATE.json",
       ".agent/FAILED_APPROACHES.md",
       ".agent/HANDOFF.md",
-      ".agent/KNOWN_ISSUES.md",
       ".agent/PROGRESS.md",
       ".agent/TASK_GRAPH.json",
       ".agent/ledger/events.jsonl",
       ".agent/ledger/tasks.sqlite",
-      ".env.example",
-      "docs/qualification/plan-l-qwen3.5-4b.json",
-      "docs/qualification/plan-l-qwen3.5-4b.md",
-      "docs/qualification/v2-blog-v3-plan-c.json",
-      "docs/qualification/v2-blog-v3-plan-c.md"
+      ".env.example"
     ],
     "untracked": [
-      ".agent/checkpoints/20261215T192324Z_S-20261215T173537Z-e46bcd.json",
-      ".agent/evidence/probes/P2.16__probe__20261215T173808034385Z.log",
-      ".agent/evidence/probes/P5.19__probe__20261215T173742810644Z.log",
-      ".agent/evidence/probes/P5.19__probe__20261215T191655744517Z.log",
-      ".agent/evidence/probes/P5.24__probe__20261215T173759399091Z.log",
-      ".agent/evidence/probes/P5.24__probe__20261215T191656236310Z.log",
-      ".agent/evidence/probes/P5.26__probe__20261215T173839573530Z.log",
-      ".agent/evidence/probes/P5.26__probe__20261215T192201137307Z.log",
-      ".agent/evidence/probes/P7.18__probe__20261215T191841810817Z.log",
-      ".agent/evidence/probes/P7.24__probe__20261215T192156544844Z.log",
-      ".agent/evidence/probes/P7.25__probe__20261215T173831323641Z.log",
-      ".agent/evidence/probes/P7.38__probe__20261215T173854371283Z.log",
-      ".agent/evidence/probes/P7.38__probe__20261215T192216883124Z.log",
-      ".agent/evidence/probes/P7.38__probe__20261215T192218450863Z.log",
-      ".agent/evidence/probes/P7.39__probe__20261215T173900576022Z.log",
-      ".agent/evidence/probes/P7.39__probe__20261215T192228150670Z.log",
-      ".agent/evidence/qualification/P3.17__qualification__20261215T173807096306Z.log",
-      ".agent/evidence/tests/P2.16__test__20261215T173807494746Z.log",
-      ".agent/evidence/tests/P2.17__test__20261215T191655145658Z.log",
-      ".agent/evidence/tests/P4.13__test__20261215T173727573020Z.log",
-      ".agent/evidence/tests/P5.18__test__20261215T173731432525Z.log",
-      ".agent/evidence/tests/P5.19__test__20261215T173737232753Z.log",
-      ".agent/evidence/tests/P5.24__test__20261215T173750865894Z.log",
-      ".agent/evidence/tests/P5.26__test__20261215T173835789356Z.log",
-      ".agent/evidence/tests/P5.26__test__20261215T192157268376Z.log",
-      ".agent/evidence/tests/P7.16__test__20261215T173717238676Z.log",
-      ".agent/evidence/tests/P7.18__test__20261215T191835604118Z.log",
-      ".agent/evidence/tests/P7.24__test__20261215T192133875269Z.log",
-      ".agent/evidence/tests/P7.25__test__20261215T173809423613Z.log",
-      ".agent/evidence/tests/P7.38__test__20261215T173847639974Z.log",
-      ".agent/evidence/tests/P7.38__test__20261215T192209703266Z.log",
-      ".agent/evidence/tests/P7.39__test__20261215T173855652620Z.log",
-      ".agent/evidence/tests/P7.39__test__20261215T192222778172Z.log",
-      ".agent/sessions/S-20261215T173537Z-e46bcd.json"
+      ".agent/checkpoints/20261216T165450Z_S-20261216T165057Z-6bcbfc.json",
+      ".agent/evidence/probes/P7.41__probe__20261216T165430287133Z.log",
+      ".agent/evidence/tests/P7.41__test__20261216T165430569778Z.log",
+      ".agent/sessions/S-20261216T165057Z-6bcbfc.json"
     ]
   },
   "in_flight": [
@@ -195,6 +160,12 @@
       "task_id": "P0.16"
     },
     {
+      "execution_uncertain": false,
+      "lease_owner": null,
+      "state": "REVIEW_REQUIRED",
+      "task_id": "P1.01"
+    },
+    {
       "execution_uncertain": true,
       "lease_owner": null,
       "state": "REVIEW_REQUIRED",
@@ -213,9 +184,9 @@
       "task_id": "P3.15"
     },
     {
-      "execution_uncertain": false,
+      "execution_uncertain": true,
       "lease_owner": null,
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P3.17"
     },
     {
@@ -267,21 +238,21 @@
       "task_id": "P7.17"
     },
     {
-      "execution_uncertain": false,
+      "execution_uncertain": true,
       "lease_owner": null,
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.18"
     },
     {
-      "execution_uncertain": false,
+      "execution_uncertain": true,
       "lease_owner": null,
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.24"
     },
     {
       "execution_uncertain": true,
       "lease_owner": null,
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.25"
     },
     {
@@ -317,49 +288,48 @@
     {
       "execution_uncertain": true,
       "lease_owner": null,
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.35"
     },
     {
-      "execution_uncertain": false,
-      "lease_owner": "S-20261215T175712Z-f3340b",
+      "execution_uncertain": true,
+      "lease_owner": null,
       "state": "VALIDATING",
       "task_id": "P7.41"
     }
   ],
   "last_session": {
     "agent": "codex",
-    "dirty_files": "[\"agent/CURRENT_STATE.json\",\".agent/FAILED_APPROACHES.md\",\".agent/HANDOFF.md\",\".agent/PROGRESS.md\",\".agent/TASK_GRAPH.json\",\".agent/ledger/events.jsonl\",\".agent/ledger/tasks.sqlite\",\".env.example\",\"README.md\",\"docs/qualification/architecture-qualification-v1.json\",\"docs/qualification/architecture-qualification-v1.md\",\"docs/qualification/plan-l-qwen3.5-4b.json\",\"docs/qualification/plan-l-qwen3.5-4b.md\",\"docs/qualification/v2-blog-v3-plan-c.json\",\"docs/qualification/v2-blog-v3-plan-c.md\",\"src/ris/memory/task_graph_v1.py\",\".agent/evidence/probes/P2.16__probe__20261215T173808034385Z.log\",\".agent/evidence/probes/P5.19__probe__20261215T173742810644Z.log\",\".agent/evidence/probes/P5.24__probe__20261215T173759399091Z.log\",\".agent/evidence/probes/P5.26__probe__20261215T173839573530Z.log\",\".agent/evidence/probes/P7.25__probe__20261215T173831323641Z.log\",\".agent/evidence/probes/P7.38__probe__20261215T173854371283Z.log\",\".agent/evidence/probes/P7.39__probe__20261215T173900576022Z.log\",\".agent/evidence/qualification/P3.17__qualification__20261215T173807096306Z.log\",\".agent/evidence/tests/P2.16__test__20261215T173807494746Z.log\",\".agent/evidence/tests/P4.13__test__20261215T173727573020Z.log\",\".agent/evidence/tests/P5.18__test__20261215T173731432525Z.log\",\".agent/evidence/tests/P5.19__test__20261215T173737232753Z.log\",\".agent/evidence/tests/P5.24__test__20261215T173750865894Z.log\",\".agent/evidence/tests/P5.26__test__20261215T173835789356Z.log\",\".agent/evidence/tests/P7.16__test__20261215T173717238676Z.log\",\".agent/evidence/tests/P7.25__test__20261215T173809423613Z.log\",\".agent/evidence/tests/P7.38__test__20261215T173847639974Z.log\",\".agent/evidence/tests/P7.39__test__20261215T173855652620Z.log\",\".agent/sessions/S-20261215T173537Z-e46bcd.json\"]",
-    "ended_utc": "2026-12-15T18:18:57.884736Z",
+    "dirty_files": "[\"env.example\"]",
+    "ended_utc": "2026-12-16T16:54:50.932097Z",
     "git_branch": "main",
-    "git_commit_end": "85f92735844925dfddb63c7e359ff181f69df8cf",
-    "git_commit_start": "6264ce56fb7dce29603995508727d2115590b3d8",
-    "next_action": "After Serve authorization run deploy/ris-service.sh serve-on, then deploy/remote_reader_check.py and deploy/llm_client_check.py from authorized clients. Review P7.41 evidence.",
-    "plan": "P7.41 private server, shared Plan A/L/C, independent access, storage and recovery checks",
-    "session_id": "S-20261215T175712Z-f3340b",
-    "started_utc": "2026-12-15T17:57:12.923441Z",
+    "git_commit_end": "980296231f94336e8c586caceab2878eba2c8c09",
+    "git_commit_start": "507da04006e3fed936ca12a9a0163e833a0a9554",
+    "next_action": "P7.41 run deploy/remote_reader_check.py and deploy/llm_client_check.py on authorized separate devices per deploy/README.md",
+    "plan": "Document RIS architecture and workflows, verify existing private Serve routes and refresh storage guidance",
+    "session_id": "S-20261216T165057Z-6bcbfc",
+    "started_utc": "2026-12-16T16:50:57.540782Z",
     "status": "ended",
-    "summary": "P7.41 VALIDATING. Server 90a055f and signed desktop running. Expansion receives new retained paper objects and 243 public snapshots, PostgreSQL stays local. Both encrypted archives verified and isolated Mac restore passed before external tier. 273 tests passed plus all nine opt-ins separately. Fixed cancelled stream slot leak, verified subsequent call and revocation. Uncached local chapter and reuse passed after bounded evidence retry. F-5953faa6 blocks HTTPS and three independent clients. Human model evaluation, larger exports and GraphRAG pending."
+    "summary": "Updated README and operations guide. Rendered all three Mermaid diagrams in Chrome, verified 133 local links and anchors. Host health and 25 access tests passed on release 9b2f86b. Serve 443 and 8443 active, F-5953faa6 resolved. Login restart unverified because launchctl could not locate jobs despite healthy listeners. Independent device checks pending."
   },
-  "ledger_event_seq": 1498,
+  "ledger_event_seq": 1520,
   "next_ready_tasks": [
     "P1.10",
     "P1.06",
     "P1.07",
     "P1.16",
     "P1.17",
-    "P2.01",
     "P2.06",
     "P2.12",
-    "P3.01",
-    "P4.16"
+    "P4.16",
+    "P4.18",
+    "P5.01"
   ],
   "open_failures": [
     "F-21137519",
     "F-fbd85595",
     "F-1eafd4d1",
-    "F-6c169c99",
-    "F-5953faa6"
+    "F-6c169c99"
   ],
   "open_issues": [
     "I-6f7243d3",
@@ -374,7 +344,7 @@
   ],
   "progress": {
     "basis": "weighted tasks in the Task Ledger, phases P0-P7, excluding DEFERRED and tasks not applicable to the profile",
-    "implementation_completion_pct": 31.1,
+    "implementation_completion_pct": 27.6,
     "phases": {
       "P0": {
         "gate": {
@@ -398,6 +368,7 @@
         "gate": {
           "gate_task_state": "PENDING",
           "not_passed": [
+            "P1.01",
             "P1.06",
             "P1.07",
             "P1.08",
@@ -412,9 +383,9 @@
           "qualifies": false,
           "required": 12
         },
-        "passed": 7,
+        "passed": 6,
         "tasks": 18,
-        "verified_weighted_pct": 47.1
+        "verified_weighted_pct": 41.2
       },
       "P2": {
         "gate": {
@@ -564,14 +535,14 @@
     "profile": "C",
     "tasks_by_state": {
       "BLOCKED": 2,
-      "PASSED": 51,
-      "PENDING": 73,
-      "READY": 18,
-      "REVIEW_REQUIRED": 18,
-      "VALIDATING": 6
+      "PASSED": 50,
+      "PENDING": 76,
+      "READY": 15,
+      "REVIEW_REQUIRED": 24,
+      "VALIDATING": 1
     },
     "total_weight": 283.0,
-    "verification_completion_pct": 27.6
+    "verification_completion_pct": 26.9
   },
   "task_graph_id": "ris-v1-taskgraph-2026-12-13+blueprint-1.0"
 }

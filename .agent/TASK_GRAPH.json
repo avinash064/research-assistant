@@ -1393,7 +1393,7 @@
       "to": "P7.G"
     }
   ],
-  "generated_utc": "2026-12-15T19:23:24.193191Z",
+  "generated_utc": "2026-12-16T16:54:50.997134Z",
   "nodes": [
     {
       "acceptance": [
@@ -1883,7 +1883,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "PASSED",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P1.01",
       "title": "Content-addressed artifact store",
       "weight": 2.0
@@ -2328,7 +2328,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P2.01",
       "title": "Research Evidence Bus persistence and schema validation",
       "weight": 3.0
@@ -2784,7 +2784,7 @@
         "test",
         "probe"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P3.01",
       "title": "Repository discovery and commit pinning",
       "weight": 2.0
@@ -3143,7 +3143,7 @@
       "required_evidence": [
         "qualification"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P3.17",
       "title": "N08 Architecture qualification: Plan A/B/C fallback on DETR, Deformable DETR, DINO, RT-DETR, RF-DETR",
       "weight": 2.0
@@ -4912,7 +4912,7 @@
       "required_evidence": [
         "test"
       ],
-      "state": "READY",
+      "state": "PENDING",
       "task_id": "P7.06",
       "title": "Backups and restoration",
       "weight": 2.0
@@ -5200,7 +5200,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.18",
       "title": "V2 RIS Online: search-first research workspace with shared-knowledge indicators",
       "weight": 2.0
@@ -5340,7 +5340,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.24",
       "title": "V2 One login: Research Workspace inside RIS Online (per-user preferences and books, private by default)",
       "weight": 1.0
@@ -5368,7 +5368,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.25",
       "title": "V2 One package: Studio, search and Workspace in one app, one login, one command (ris up)",
       "weight": 1.0
@@ -5605,7 +5605,7 @@
         "test",
         "probe"
       ],
-      "state": "VALIDATING",
+      "state": "REVIEW_REQUIRED",
       "task_id": "P7.35",
       "title": "Gemini analysis for library book chapters from public evidence",
       "weight": 2.0
