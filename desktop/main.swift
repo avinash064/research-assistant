@@ -108,7 +108,22 @@ final class Studio: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDow
             if answer == .alertFirstButtonReturn { self.connect(0) } else { NSApp.terminate(nil) }
         }
     }
+    // When RIS runs as a login service (deploy/ris-service.sh install), the app never starts a second backend: right
+    // after a restart the service may still be starting, and a backend started here would hold port 8770 and lock the
+    // service (and the tailnet addresses) out. The app asks launchd to start the service and waits for it instead.
+    var managedByService: Bool {
+        FileManager.default.fileExists(atPath: NSHomeDirectory() + "/Library/LaunchAgents/com.ris.server.plist")
+    }
+    func startService() {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/launchctl")
+        task.arguments = ["kickstart", "gui/\(getuid())/com.ris.server"]
+        task.standardOutput = FileHandle.nullDevice
+        task.standardError = FileHandle.nullDevice
+        try? task.run()
+    }
     func startServer() throws {
+        if managedByService { startService(); return }
         let resources = Bundle.main.resourceURL!
         let project = try String(contentsOf: resources.appendingPathComponent("ProjectPath"), encoding: .utf8)
         let root = URL(fileURLWithPath: project, isDirectory: true)
@@ -144,7 +159,10 @@ final class Studio: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDow
                 if attempt == 0 && self.server?.isRunning != true {
                     do { try self.startServer() } catch { self.failed(error.localizedDescription); return }
                 }
-                if attempt >= 60 { self.failed("Check the project folder, Python environment and local PostgreSQL service."); return }
+                if attempt >= (self.managedByService ? 300 : 60) {
+                    self.failed(self.managedByService
+                        ? "The RIS service did not start. In Terminal: deploy/ris-service.sh status, then logs server."
+                        : "Check the project folder, Python environment and local PostgreSQL service."); return }
                 DispatchQueue.main.asyncAfter(deadline: .now()+0.4) { self.connect(attempt+1) }
             }
         }.resume()
